@@ -23,7 +23,7 @@ description: How build agents work on Omni, what done means, and how the conduct
 - Every "Done when" line of the task is true, and you can show the command output.
 - The task's checkbox in `.kiro/specs/omni/tasks.md` is ticked, and `docs/progress/STATUS.md` shows the task as done, with evidence.
 - `docs/progress/LOG.md` has an entry covering what you built, decisions, measurements and follow-ups.
-- A local commit on branch `build` with the message `T<id>: <one-line summary>`. Commit at checkpoints along the way too, so a timeout loses little.
+- A local commit on branch `build` with the message `T<id>: <one-line summary>`, made with `sh scripts/commit.sh -m "T<id>: <summary>"`. A plain `git commit` uses a private email that GitHub rejects on push. Commit at checkpoints along the way too, so a timeout loses little.
 
 ## Final report
 Your last message leads with the outcome. Then list the checks you ran and their results, measurements, files added or changed, anything blocked, and follow-ups. Keep it under 300 words.
