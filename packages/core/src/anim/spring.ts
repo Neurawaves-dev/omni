@@ -57,6 +57,8 @@ export function makeSpring(params: SpringParams): Spring {
   const v0 = params.velocity ?? 0;
   if (!Number.isFinite(v0)) check('velocity', v0, Number.NEGATIVE_INFINITY, true);
   const tol = check('precision', params.precision ?? DEFAULT_SPRING_PRECISION, 0, false);
+  // Solve against a slightly tighter target so rounding in 1 + y never lands just outside precision.
+  const target = tol * (1 - 1e-6);
   const w0 = Math.sqrt(k / m);
   const zeta = c / (2 * Math.sqrt(k * m));
   const y0 = -1;
@@ -69,7 +71,7 @@ export function makeSpring(params: SpringParams): Spring {
     return {
       regime: 'critical',
       progress: (s) => (s <= 0 ? 0 : 1 + (a + b * s) * Math.exp(-w0 * s)),
-      settleTime: solveDecreasing(bound, peak, tol),
+      settleTime: solveDecreasing(bound, peak, target),
     };
   }
   if (zeta < 1) {
@@ -81,7 +83,7 @@ export function makeSpring(params: SpringParams): Spring {
     return {
       regime: 'under',
       progress: (s) => (s <= 0 ? 0 : 1 + Math.exp(-decay * s) * (a * Math.cos(wd * s) + b * Math.sin(wd * s))),
-      settleTime: decay === 0 ? Number.POSITIVE_INFINITY : Math.max(0, Math.log(amp / tol) / decay),
+      settleTime: decay === 0 ? Number.POSITIVE_INFINITY : Math.max(0, Math.log(amp / target) / decay),
     };
   }
   const root = Math.sqrt(zeta * zeta - 1);
@@ -93,7 +95,7 @@ export function makeSpring(params: SpringParams): Spring {
   return {
     regime: 'over',
     progress: (s) => (s <= 0 ? 0 : 1 + c1 * Math.exp(r1 * s) + c2 * Math.exp(r2 * s)),
-    settleTime: solveDecreasing(bound, 0, tol),
+    settleTime: solveDecreasing(bound, 0, target),
   };
 }
 
