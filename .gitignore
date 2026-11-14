@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.omni/
+out/
+*.log
+.env
+.env.*
+.dev.vars
+.wrangler/
+.DS_Store
+.tavily/
+bench/results/raw/
+evals/runs/

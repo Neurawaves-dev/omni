@@ -1,0 +1,137 @@
+# Tasks: Omni
+
+**Routing:** `OPUS` means Claude Opus 5.5 and `SONNET` means Claude Sonnet 5.5, each at the effort shown (xhigh or max). Critical or complex work goes to OPUS (decision D8).
+
+**Format:** each task lists its dependencies, the requirements and correctness properties it covers, its deliverables, and "Done when" lines that must all be true. The conductor fills in the full details of each task after M1 just before dispatching it, based on what has been built by then. How to work: `.kiro/steering/agent-loop.md`.
+
+## M0 Foundation
+- [x] T0 [conductor] Spec, steering, agent guide, progress board and research notes.
+
+## M1 Engine spine
+- [ ] T1 [OPUS max] Tooling and the core time model
+  - Depends on: T0. Covers: R1, R2.2, R2.4, R28. Properties: P1, P2 (non-simulation nodes), P6, P11.
+  - Deliverables:
+    - Workspace: root `package.json` (private, pnpm), `pnpm-workspace.yaml`, `tsconfig.base.json` (strict), `biome.json`, Vitest config capped at 2 workers.
+    - Licensing: `LICENSE` (the Apache-2.0 text, fetched from apache.org) and a `scripts/licenses.mjs` that writes `THIRD_PARTY_LICENSES.md` from the lockfile and fails on disallowed licenses.
+    - `packages/core`:
+      - IR types with a generated JSON Schema; canonical JSON and BLAKE3 subtree hashes; the node-type registry.
+      - TS builders (`composition`, `group`, `rect`, `ellipse`, `path`, `image`), keyframes, tweens, the cubic-bezier solver, named easings and closed-form springs.
+      - stagger, sequence, loop, hold, nested time remapping and speed ramps.
+      - The seeded rng, TS expressions, anchor types with resolution hooks, and `evaluate(ir, t)` returning a FrameState for the built-in node types.
+      - The purity guard.
+    - `docs/agents/INDEX.md` and `docs/agents/core.md`, plus `packages/core/README.md`.
+  - Done when:
+    - `pnpm install`, `pnpm -r typecheck`, `pnpm -r test` and `pnpm lint` all pass.
+    - Each property runs at least 200 cases.
+    - The license script passes.
+    - Committed on `build`.
+
+- [ ] T2 [OPUS max] Node renderer and encoder
+  - Depends on: T1. Covers: R3.1, R3.3, R3.4, R4.1, R4.2, R4.4. Properties: P1 (byte level).
+  - Deliverables:
+    - `packages/render`:
+      - CanvasKit loading in Node, the backend interface, and the Node raster backend.
+      - The draw-list executor: matrices, clips, `saveLayer` with opacity and blend modes, fills, strokes with dash and trim, gradients and images.
+      - SHA-256 frame hashes and layer caching.
+      - The ffmpeg encoder: a raw RGBA pipe; libx264, h264_nvenc and hevc_nvenc with detection, trial and fallback; VP9 with alpha, ProRes, GIF and PNG sequences; audio mux from a WAV input.
+      - Parallel chunk rendering with `worker_threads` and concat joins.
+      - Format presets.
+    - `packages/agent` with a minimal `omni render <module.ts> -o <file>`.
+    - The reference scene `examples/spine/shapes.ts`: 10 s at 1080p30 with shapes, springs, staggered motion, a gradient and an image.
+  - Done when:
+    - The reference scene renders to MP4 with libx264, and with NVENC or a recorded NVENC failure followed by fallback.
+    - Two renders give identical frame hashes, and a golden-hash test passes.
+    - ms per frame, fps and peak RSS for 1 and 2 workers are in the log.
+
+- [ ] T3 [OPUS max] Text and fonts
+  - Depends on: T2. Covers: R5, R16.1 (missing glyphs). Properties: P12.
+  - Deliverables:
+    - `packages/text`:
+      - A curated set of OFL fonts committed under `packages/text/fonts/` with their license files, a `manifest.json` holding SHA-256 hashes, and a verify script. The set covers sans, serif, mono, Arabic naskh and kufi, handwritten and math, plus Noto fallbacks.
+      - A paragraph wrapper over CanvasKit; style tokens.
+      - Kinetic units (grapheme, word, line) taken from shaped lines; a cluster-safe mask reveal; auto-fit; text on a path; animatable variable axes; missing-glyph detection.
+    - The reference scene `examples/spine/type.ts`, with English and Arabic kinetic text and one mixed-direction line.
+  - Done when:
+    - Arabic renders joined and in the right order: crops of its frames match headless Chromium rendering the same text and font with SSIM ≥ 0.98, or, until T5 lands, a frame sheet reviewed and logged.
+    - The P12 test passes and golden hashes are stable.
+
+- [ ] T4 [OPUS xhigh] Layout
+  - Depends on: T3. Covers: R6. Properties: P7.
+  - Deliverables: `packages/layout` with Yoga containers, relations compiled to kiwi.js constraints, format safe zones, the collision pass, layout caching, and the reference scene `examples/spine/layout.ts` (a title, body and chart placeholder, laid out by relations in 9:16 and 16:9).
+  - Done when: P7 passes, both formats render with no overlap reported, and timings are logged.
+
+- [ ] T5 [OPUS xhigh] Browser backend and player
+  - Depends on: T2, and T3 for the text scenes. Covers: R3.1, R3.2, R4.3.
+  - Deliverables:
+    - The WebGL and CPU-raster browser backends.
+    - `@omni/player` inside `packages/render`, with play, pause, seek, scrub and loop, plus an audio clock hook.
+    - A parity harness that runs one headless Chromium at a time and compares frames by SSIM.
+    - MP4 export through WebCodecs and Mediabunny.
+  - Done when: SSIM between Node and browser is logged for every reference scene, the target in R3.2 is either met or adjusted with evidence, and a browser export plays in ffprobe with the right frame count.
+
+## M2 Media, audio and speech
+- [ ] T6 [OPUS max] Audio engine. Covers R13; property P9. Depends on T2.
+- [ ] T7 [OPUS max] Speech, anchors and captions, with the Neurawaves adapter against the server-sent event contract and recorded fixtures, plus a fake provider. Covers R14; properties P3, P4, P5, P8, P15. Depends on T3 and T6.
+- [ ] T8 [OPUS xhigh] Media decoding and editing operations. Covers R12. Depends on T2 and T6.
+- [ ] T9 [OPUS xhigh] Vector graphics, morphing, SVG, Lottie, the effect registry and masks. Covers R7. Depends on T2.
+
+## M3 Packs and themes
+- [ ] T10 [OPUS max] Math pack. Covers R8. Depends on T3, T4 and T9.
+- [ ] T11 [SONNET xhigh] Physics pack. Covers R9; property P2. Depends on T1 and T9.
+- [ ] T12 [SONNET xhigh] Code pack. Covers R10.1. Depends on T3 and T9.
+- [ ] T13 [SONNET xhigh] Data pack. Covers R10.2. Depends on T4 and T9.
+- [ ] T14 [SONNET xhigh] Diagram, UI, kinetic and formats packs. Covers R10.3 to R10.5. Depends on T4 and T9.
+- [ ] T15 [SONNET max] Themes: the schema, ten built-ins with gallery renders, the generator and contrast checks. Covers R11. Depends on T3, T6 and T9.
+- [ ] T16 [OPUS xhigh] 3D and web layers, plus the HyperFrames composition adapter. Covers R10.6 and R10.7. Depends on T5.
+
+## M4 Agent surface and quality
+- [ ] T17 [OPUS max] Quality checks, frame sheets, cliché lint and model review. Covers R16. Depends on T3 through T9.
+- [ ] T18 [OPUS max] Declarative scenes and the safe expression language. Covers R18; property P11. Depends on T1 and T4.
+- [ ] T19 [OPUS max] Agent surface: the CLI, MCP server, docs index, error catalog, brief schema, storyboard and stills pipeline, inspect and why, cache, cost preview and scaffolds. Covers R17. Depends on T7, T17 and T18.
+- [ ] T20 [SONNET xhigh] Model adapters. Covers R19. Depends on T1.
+
+## M5 Live mode
+- [ ] T21 [OPUS max] Live runtime. Covers R15. Depends on T5, T7, T18 and T20.
+- [ ] T22 [OPUS max] Studio server on Cloudflare: auth, budget ledger, model and voice proxies, and the bundle guard. Covers R22.2, R22.3 and R26; property P10. Depends on T20 and T21.
+- [ ] T23 [SONNET max] Studio UI. Covers R22.1 and R27.2. Depends on T15 and T22.
+
+## M6 Desktop and social
+- [ ] T24 [OPUS max] Desktop module for Linux: recording, action log, control layers, safety gate and auto-edit. Covers R20; property P14. Depends on T8 and T19.
+- [ ] T25 [SONNET xhigh] Social radar. Covers R21.1 and R21.2. Depends on T20.
+- [ ] T26 [OPUS xhigh] Writer and auditor. Covers R21.3 and R21.4. Depends on T7 and T25.
+- [ ] T27 [OPUS xhigh] Publisher, OAuth, approval queue and audit log. Covers R21.5 and R21.6; property P13. Depends on T26.
+
+## M7 Integrations
+- [ ] T28 [OPUS xhigh] Neurawaves developer keys, in `/home/hassenhamdi/Neurawaves-project` on branch `dev-keys`, with no deploy. Keys are hashed and scoped (tts, stt, voice-design, voices), with a spend cap per key, header auth on those routes, an admin script that mints keys, and tests. Covers R14.6 and R26.1. Has no dependencies.
+- [ ] T29 [SONNET xhigh] Kiro Crew app in a new local repo `omni-crew`. Covers R23. Depends on T19 and T27.
+- [ ] T30 [SONNET xhigh] Kiro power and Kiro hooks, with their formats verified against Kiro's docs. Covers R29. Depends on T19.
+
+## M8 Proof and polish
+- [ ] T31 [SONNET xhigh] Benchmarks against Remotion and HyperFrames. Covers R24. Depends on T17.
+- [ ] T32 [SONNET xhigh] Agent evals across models and efforts. Covers R25. Depends on T18 and T19.
+- [ ] T33 [OPUS xhigh] Independent review with fresh context, repeated at the end of each milestone. Its findings become tasks.
+- [ ] T34 [SONNET max] Examples gallery: 24 examples across topics and themes, each with a frame sheet. Covers R11.5. Depends on the packs and T15.
+- [ ] T35 [SONNET max] Submission assets: a demo video made with Omni, the README, a docs site, and drafts of the write-up and posts. Depends on most tasks.
+
+## Owner actions (outside the build)
+- Load Cloudflare AI Gateway credits so Ember can run.
+- Approve deploying the Neurawaves developer keys (T28) and the studio (T22, T23).
+- Create the X, LinkedIn and Bluesky apps and accounts, and enter their OAuth credentials as secrets.
+- Enter the Tavily key as a secret for the studio and the Crew app.
+- Request the TikTok and YouTube audits and Reddit API access.
+- Register on Devpost, and send the Kiro credit form by Dec 1.
+
+## Convergence
+The conductor runs this loop:
+1. Pick the ready task.
+2. Dispatch it with its routing.
+3. Re-run its checks.
+4. Accept it, or reopen it with findings.
+5. At the end of each milestone, run T33 and add its findings as new tasks.
+
+The loop stops when:
+- every task is done;
+- `pnpm -r typecheck`, `pnpm -r test`, `pnpm lint` and the determinism and parity gates pass;
+- two reviews in a row find nothing blocking;
+- `bench/RESULTS.md` and the eval results are recorded, with every target either met or its miss explained;
+- only owner actions remain.
