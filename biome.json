@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!**/schema/*.schema.json"]
+    "includes": ["**", "!**/schema/*.schema.json", "!**/*.md"]
   },
   "formatter": {
     "enabled": true,

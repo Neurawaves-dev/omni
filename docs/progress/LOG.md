@@ -3,7 +3,6 @@
 Newest entries at the bottom. Each entry: task, date, what was built, decisions, measurements, follow-ups.
 
 ## T0, 2026-11-14 (conductor)
-
 - Wrote the spec (`.kiro/specs/omni/requirements.md`, `design.md`, `tasks.md`), the steering files, `AGENTS.md` and research notes.
 - Decisions D1 to D10 recorded in the requirements. The owner said "skip grill, start", so every open recommendation was taken as accepted.
 - Dev machine checked: 12 threads, GTX 1650 Ti, 11 GB RAM with about 3 GB free, ffmpeg 8.1 with NVENC encoders listed, Node 26.8, pnpm present, `/usr/bin/brave` as the headless Chromium.

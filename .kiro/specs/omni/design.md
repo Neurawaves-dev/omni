@@ -19,15 +19,15 @@ The research behind these choices is in `docs/research/2026-11-14-motion-researc
 
 ## 2. Where Omni aims to lead, and how that is measured
 
-| Axis                     | Mechanism                                                                                            | Measured by              |
-| ------------------------ | ---------------------------------------------------------------------------------------------------- | ------------------------ |
-| Agent success            | Small core, progressive docs, anchors, layout by relation, text inspection, errors that name the fix | evals (R25)              |
-| Render speed             | Draw straight to pixels and pipe them to the encoder, with no per-frame browser capture for 2D       | bench (R24)              |
-| Memory                   | No browser needed for 2D renders                                                                     | bench (R24)              |
-| Determinism              | Pure evaluation, seeded randomness, fixed-step simulation                                            | hash gates (P1, P2)      |
-| Sync                     | Word, beat and marker anchors                                                                        | cue error in ms (R15.6)  |
-| Live and rendered parity | The same IR and drawing code in both                                                                 | SSIM gate (R3.2)         |
-| Text in any script       | HarfBuzz and ICU through CanvasKit                                                                   | Arabic golden tests (T3) |
+| Axis | Mechanism | Measured by |
+|---|---|---|
+| Agent success | Small core, progressive docs, anchors, layout by relation, text inspection, errors that name the fix | evals (R25) |
+| Render speed | Draw straight to pixels and pipe them to the encoder, with no per-frame browser capture for 2D | bench (R24) |
+| Memory | No browser needed for 2D renders | bench (R24) |
+| Determinism | Pure evaluation, seeded randomness, fixed-step simulation | hash gates (P1, P2) |
+| Sync | Word, beat and marker anchors | cue error in ms (R15.6) |
+| Live and rendered parity | The same IR and drawing code in both | SSIM gate (R3.2) |
+| Text in any script | HarfBuzz and ICU through CanvasKit | Arabic golden tests (T3) |
 
 Remotion keeps the lead on ecosystem size, and HyperFrames on treating any web page as a frame. Omni covers the second with its web layer, at their speed.
 
@@ -35,29 +35,15 @@ Remotion keeps the lead on ecosystem size, and HyperFrames on treating any web p
 
 ```ts
 type Composition = {
-  irVersion: 1;
-  id: string;
-  width: number;
-  height: number;
-  fps: { num: number; den: number };
-  durationFrames: number;
-  seed: number;
-  theme?: ThemeRef;
-  root: NodeId;
-  nodes: Record<NodeId, Node>;
-  anchors: Record<AnchorId, Anchor>;
-  audio: AudioGraph;
-  assets: Record<AssetId, AssetRef>;
+  irVersion: 1; id: string; width: number; height: number;
+  fps: { num: number; den: number }; durationFrames: number;
+  seed: number; theme?: ThemeRef; root: NodeId;
+  nodes: Record<NodeId, Node>; anchors: Record<AnchorId, Anchor>;
+  audio: AudioGraph; assets: Record<AssetId, AssetRef>;
 };
 type Node = {
-  id: NodeId;
-  type: string;
-  parent?: NodeId;
-  children: NodeId[];
-  props: Record<string, Prop>;
-  window?: [TimeRef, TimeRef];
-  layout?: LayoutSpec;
-  meta?: Record<string, unknown>;
+  id: NodeId; type: string; parent?: NodeId; children: NodeId[];
+  props: Record<string, Prop>; window?: [TimeRef, TimeRef]; layout?: LayoutSpec; meta?: Record<string, unknown>;
 };
 type Prop = Const | Keyframes | Tween | Spring | Expr | Driver;
 type TimeRef = number | { anchor: AnchorId; offset?: number; edge?: 'start' | 'end' };
@@ -148,7 +134,6 @@ type Anchor = { id: AnchorId; kind: 'word' | 'beat' | 'marker' | 'event'; ref: s
 ## 14. Speech and anchors
 
 **Cue script grammar** (PEG):
-
 - Narration is plain text.
 - `{verb target args...}` is a cue. `{mark name}` sets a marker, and `{pause 0.4}` adds a pause.
 - `[direction]` is a voice direction. It is passed to the provider when supported, and stripped otherwise.
@@ -157,12 +142,10 @@ type Anchor = { id: AnchorId; kind: 'word' | 'beat' | 'marker' | 'event'; ref: s
 - `\{` escapes a brace.
 
 **Alignment:**
-
 - Narration tokens and provider words are normalized: case and punctuation, numbers to their spoken form per language, and Arabic diacritics, tatweel and alef variants.
 - The two token lists are aligned with Needleman-Wunsch at fixed costs. Each cue maps to its word time.
 
 **Provider interface:**
-
 - `synthesize`, `stream` and `transcribe`.
 - `stream` yields events: `meta` (with `timing: 'exact' | 'none'`), `audio` chunks and `words` (`[{ text, start, end }]`).
 - The Neurawaves adapter maps these to `POST /api/tts` (server-sent events) and `POST /api/stt`, with the developer key in a request header. The keys themselves are task T28.
@@ -171,7 +154,6 @@ type Anchor = { id: AnchorId; kind: 'word' | 'beat' | 'marker' | 'event'; ref: s
 **Fallback timing:** when `timing` is `none`, the generated audio is transcribed to get word times.
 
 **Re-voicing:**
-
 1. The model translates or rewrites the narration with cue tokens left in place.
 2. The validator checks that the cue multiset and order are unchanged.
 3. The narration is synthesized, aligned, and the anchors are updated (P5).
@@ -181,7 +163,6 @@ type Anchor = { id: AnchorId; kind: 'word' | 'beat' | 'marker' | 'event'; ref: s
 ## 15. Live runtime
 
 **Pipeline in the browser:**
-
 1. Input is typed text, or the microphone through VAD (`onnxruntime-web`). Each utterance is transcribed through the studio Worker.
 2. The model's reply streams through the Worker into an incremental cue-script parser, which emits one unit per sentence, with its cues.
 3. Speech is requested per sentence, at least 2 sentences ahead, and its audio buffers are scheduled on the AudioContext.
@@ -191,7 +172,6 @@ type Anchor = { id: AnchorId; kind: 'word' | 'beat' | 'marker' | 'event'; ref: s
 **Readiness:** each cue declares the assets it needs, and preparation starts when the cue is parsed. If an asset is still not ready at the boundary of its sentence, the scheduler waits up to 600 ms. After that it holds the narration until the asset is ready (R15.2).
 
 **Barge-in:**
-
 1. When VAD detects speech, gain ramps to 0 over 80 ms and the sources stop.
 2. The interrupted word index is recorded, and pending speech and cues are cancelled.
 3. The scene is kept, and the model receives `{ interruptedAt: wordIndex, sceneSummary }`.
@@ -267,23 +247,23 @@ type Anchor = { id: AnchorId; kind: 'word' | 'beat' | 'marker' | 'event'; ref: s
 
 ## 22. Correctness properties
 
-| ID  | Property                                                                                                                                                                          | Requirements |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| P1  | `evaluate(ir, t)` is pure: equal inputs give deep-equal FrameStates, and rendering twice gives identical bytes on one backend                                                     | R1.2, R1.5   |
-| P2  | The state at t is the same after sequential playback or a random seek, including simulations                                                                                      | R1.1, R9.2   |
-| P3  | Cues fire in script order, resolved times never decrease, and each cue fires exactly once                                                                                         | R14.2, R15.1 |
-| P4  | Every resolved cue time lies inside its clip window and the audio duration                                                                                                        | R14.2        |
-| P5  | Re-voicing keeps the cue set, order and targets; only the times change                                                                                                            | R14.4        |
-| P6  | Easings satisfy f(0)=0 and f(1)=1, monotone easings stay monotone, and springs settle within tolerance by their settle time                                                       | R1.3         |
-| P7  | Required relations hold within epsilon, and safe-zone nodes stay inside or are reported                                                                                           | R6           |
-| P8  | Captions cover every word once, in order, without overlap, within length and duration limits                                                                                      | R14.5        |
-| P9  | Mixing is deterministic, ducking never raises music above its base, normalization hits the target within 0.5 LU on reference signals, and no sample exceeds the true-peak ceiling | R13          |
-| P10 | Cumulative spend never exceeds the cap, and requests that would exceed it are refused                                                                                             | R22.2        |
-| P11 | IR and JSON scenes round-trip: serialize, parse, serialize gives identical bytes                                                                                                  | R18.1        |
-| P12 | Reveal effects never split a joined cluster in scripts that join letters                                                                                                          | R5.2         |
-| P13 | The publisher never sends identical text to two accounts on one platform, and never posts without approval unless auto-post is on for that account                                | R21.5, R21.6 |
-| P14 | No desktop action targets a password field or Kiro Crew's dashboard, and every action is logged before it runs                                                                    | R20.3, R20.4 |
-| P15 | The cue parser round-trips (parse after print gives the same AST), and malformed input yields positioned errors, never a crash                                                    | R14.1        |
+| ID | Property | Requirements |
+|---|---|---|
+| P1 | `evaluate(ir, t)` is pure: equal inputs give deep-equal FrameStates, and rendering twice gives identical bytes on one backend | R1.2, R1.5 |
+| P2 | The state at t is the same after sequential playback or a random seek, including simulations | R1.1, R9.2 |
+| P3 | Cues fire in script order, resolved times never decrease, and each cue fires exactly once | R14.2, R15.1 |
+| P4 | Every resolved cue time lies inside its clip window and the audio duration | R14.2 |
+| P5 | Re-voicing keeps the cue set, order and targets; only the times change | R14.4 |
+| P6 | Easings satisfy f(0)=0 and f(1)=1, monotone easings stay monotone, and springs settle within tolerance by their settle time | R1.3 |
+| P7 | Required relations hold within epsilon, and safe-zone nodes stay inside or are reported | R6 |
+| P8 | Captions cover every word once, in order, without overlap, within length and duration limits | R14.5 |
+| P9 | Mixing is deterministic, ducking never raises music above its base, normalization hits the target within 0.5 LU on reference signals, and no sample exceeds the true-peak ceiling | R13 |
+| P10 | Cumulative spend never exceeds the cap, and requests that would exceed it are refused | R22.2 |
+| P11 | IR and JSON scenes round-trip: serialize, parse, serialize gives identical bytes | R18.1 |
+| P12 | Reveal effects never split a joined cluster in scripts that join letters | R5.2 |
+| P13 | The publisher never sends identical text to two accounts on one platform, and never posts without approval unless auto-post is on for that account | R21.5, R21.6 |
+| P14 | No desktop action targets a password field or Kiro Crew's dashboard, and every action is logged before it runs | R20.3, R20.4 |
+| P15 | The cue parser round-trips (parse after print gives the same AST), and malformed input yields positioned errors, never a crash | R14.1 |
 
 ## 23. Testing strategy
 
@@ -295,12 +275,12 @@ type Anchor = { id: AnchorId; kind: 'word' | 'beat' | 'marker' | 'event'; ref: s
 
 ## 24. Risks
 
-| Risk                                                        | Mitigation                                                                                |
-| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| CanvasKit WebGL and CPU raster differ in antialiasing       | CPU raster mode in the browser when exact parity is needed; tune the SSIM target          |
+| Risk | Mitigation |
+|---|---|
+| CanvasKit WebGL and CPU raster differ in antialiasing | CPU raster mode in the browser when exact parity is needed; tune the SSIM target |
 | Node raster is slower than browser capture on simple scenes | Measure in T2, then use layer caching and parallel workers; publish the result either way |
-| Arabic shaping in CanvasKit is untested here                | Golden tests against Chromium's rendering in T3                                           |
-| Cloudflare may not pass media input to Ember                | OpenRouter fallback in `@omni/llm`                                                        |
-| Neurawaves developer keys are not live yet                  | Fake provider and recorded fixtures until T28 is deployed by the owner                    |
-| Only about 3 GB of RAM is free                              | Serialize heavy work; one build agent at a time                                           |
-| Social API approvals may arrive late                        | Private modes; the demo uses X, LinkedIn and Bluesky                                      |
+| Arabic shaping in CanvasKit is untested here | Golden tests against Chromium's rendering in T3 |
+| Cloudflare may not pass media input to Ember | OpenRouter fallback in `@omni/llm` |
+| Neurawaves developer keys are not live yet | Fake provider and recorded fixtures until T28 is deployed by the owner |
+| Only about 3 GB of RAM is free | Serialize heavy work; one build agent at a time |
+| Social API approvals may arrive late | Private modes; the demo uses X, LinkedIn and Bluesky |
