@@ -10,7 +10,9 @@ Updated by the conductor after each wave. Build agents update their own task's r
 | T3 Text and fonts | OPUS max | waiting on T2 | |
 | T4 Layout | OPUS xhigh | waiting on T3 | |
 | T5 Browser backend and player | OPUS xhigh | waiting on T2 | |
-| T6 to T35 | see tasks.md | not started | |
+| T6 to T27 | see tasks.md | not started | |
+| T28 Neurawaves developer keys | OPUS xhigh | in progress (branch `dev-keys` in the Neurawaves repo) | |
+| T29 to T35 | see tasks.md | not started | |
 
 ## Blocked on the owner
 - Cloudflare AI Gateway credits for Ember.
