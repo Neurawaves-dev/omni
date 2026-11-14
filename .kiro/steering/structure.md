@@ -1,4 +1,5 @@
 ---
+
 inclusion: always
 name: structure
 description: Where code goes in the Omni monorepo and how packages may depend on each other
@@ -36,11 +37,13 @@ docs/       agents/ (index and topic pages), progress/, decisions/, research/
 ```
 
 ## Dependency direction
+
 - Lower layers never import higher ones, and there are no cycles. The layers, from the bottom: `core`; `render`, `text`, `layout`, `vector`; `math`, `physics`, `media`, `audio`, `themes`, `packs/*`; `speech`, `scene`, `qa`, `llm`; `live`, `agent`; `desktop`, `social`, `apps/studio`, `bench`, `evals`.
 - Packs never import each other.
 - Only `agent`, `desktop`, `social`, `llm`, `apps/studio`, `bench` and `evals` touch the network or spawn processes, apart from ffmpeg and font loading.
 
 ## Conventions
+
 - Each package's public API is its `src/index.ts`; everything else is internal.
 - One concept per file. Split any file that grows past about 400 lines.
 - Tests sit beside the code: `*.test.ts`, property tests in `*.prop.test.ts`, golden frame hashes in `test/golden/`.

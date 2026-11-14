@@ -1,0 +1,112 @@
+import { didYouMean, OmniError } from './errors.ts';
+import type { BlendMode, LeafOp } from './frame-state.ts';
+import type { AssetRef } from './ir/types.ts';
+import type { Mat2D } from './matrix.ts';
+import { BUILTIN_NODE_TYPES, COMMON_PROPS } from './nodes/builtins.ts';
+import type { PropDef } from './props/kinds.ts';
+
+/** What a node type's `emit` receives for one node at one time. */
+export type EmitContext = {
+  id: string;
+  type: string;
+  /** Every prop of the node, resolved and clamped. */
+  props: Readonly<Record<string, unknown>>;
+  /** World matrix: the node's local space to canvas pixels. */
+  matrix: Mat2D;
+  /** Opacity and blend for the node's own drawing (1 and "normal" when a begin op already applies them). */
+  opacity: number;
+  blend: BlendMode;
+  /** Look up an asset; throws OMNI_CORE_UNKNOWN_ASSET. */
+  asset(id: string): AssetRef;
+};
+
+export type NodeTypeDef = {
+  /** Lower case, with optional "." or "-" separated parts, for example "chart.bar". */
+  type: string;
+  /** The type's own props. The common transform, opacity, visibility, zIndex and blend props are added. */
+  props: Record<string, PropDef>;
+  /** Draw ops for the node itself; its children are drawn after, on top. */
+  emit?: (ctx: EmitContext) => LeafOp | readonly LeafOp[] | null;
+  doc?: string;
+};
+
+export type NodeType = {
+  type: string;
+  /** Common props merged with the type's own props. */
+  props: Readonly<Record<string, PropDef>>;
+  emit: NonNullable<NodeTypeDef['emit']> | undefined;
+  def: NodeTypeDef;
+};
+
+const TYPE_NAME = /^[a-z][a-z0-9]*([.-][a-z0-9]+)*$/;
+
+/** The node-type registry: packages add node types here without touching core. */
+export class NodeTypeRegistry {
+  readonly #types = new Map<string, NodeType>();
+
+  register(def: NodeTypeDef): void {
+    if (!TYPE_NAME.test(def.type)) {
+      throw new OmniError('OMNI_CORE_BAD_VALUE', `Node type name "${def.type}" is not valid.`, {
+        hint: 'Use lower case letters and digits, with "." or "-" between parts, for example "chart.bar".',
+      });
+    }
+    const existing = this.#types.get(def.type);
+    if (existing !== undefined) {
+      if (existing.def === def) return;
+      throw new OmniError('OMNI_CORE_DUPLICATE_NODE_TYPE', `Node type "${def.type}" is already registered.`);
+    }
+    for (const name of Object.keys(def.props)) {
+      if (name in COMMON_PROPS) {
+        throw new OmniError('OMNI_CORE_BAD_VALUE', `Node type "${def.type}" redefines the common prop "${name}".`, {
+          hint: 'Common props (transform, opacity, visible, zIndex, blend) come with every node type; remove it from the type.',
+        });
+      }
+    }
+    this.#types.set(def.type, {
+      type: def.type,
+      props: Object.freeze({ ...COMMON_PROPS, ...def.props }),
+      emit: def.emit,
+      def,
+    });
+  }
+
+  get(type: string): NodeType | undefined {
+    return this.#types.get(type);
+  }
+
+  has(type: string): boolean {
+    return this.#types.has(type);
+  }
+
+  /** The node type, or OMNI_CORE_UNKNOWN_NODE_TYPE. */
+  require(type: string, path?: string): NodeType {
+    const found = this.#types.get(type);
+    if (found !== undefined) return found;
+    throw new OmniError(
+      'OMNI_CORE_UNKNOWN_NODE_TYPE',
+      `No node type "${type}" is registered.${didYouMean(type, this.#types.keys())}`,
+      {
+        ...(path === undefined ? {} : { path }),
+      },
+    );
+  }
+
+  types(): string[] {
+    return [...this.#types.keys()].sort();
+  }
+}
+
+/** A new registry holding the built-in node types (group, rect, ellipse, path, image). */
+export function createRegistry(): NodeTypeRegistry {
+  const registry = new NodeTypeRegistry();
+  for (const def of BUILTIN_NODE_TYPES) registry.register(def);
+  return registry;
+}
+
+/** The registry evaluate() uses unless given another one. */
+export const defaultRegistry: NodeTypeRegistry = createRegistry();
+
+/** Register a node type in the default registry. */
+export function registerNodeType(def: NodeTypeDef): void {
+  defaultRegistry.register(def);
+}

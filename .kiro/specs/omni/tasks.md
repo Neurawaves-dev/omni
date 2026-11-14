@@ -5,9 +5,11 @@
 **Format:** each task lists its dependencies, the requirements and correctness properties it covers, its deliverables, and "Done when" lines that must all be true. The conductor fills in the full details of each task after M1 just before dispatching it, based on what has been built by then. How to work: `.kiro/steering/agent-loop.md`.
 
 ## M0 Foundation
+
 - [x] T0 [conductor] Spec, steering, agent guide, progress board and research notes.
 
 ## M1 Engine spine
+
 - [ ] T1 [OPUS max] Tooling and the core time model
   - Depends on: T0. Covers: R1, R2.2, R2.4, R28. Properties: P1, P2 (non-simulation nodes), P6, P11.
   - Deliverables:
@@ -70,12 +72,14 @@
   - Done when: SSIM between Node and browser is logged for every reference scene, the target in R3.2 is either met or adjusted with evidence, and a browser export plays in ffprobe with the right frame count.
 
 ## M2 Media, audio and speech
+
 - [ ] T6 [OPUS max] Audio engine. Covers R13; property P9. Depends on T2.
 - [ ] T7 [OPUS max] Speech, anchors and captions, with the Neurawaves adapter against the server-sent event contract and recorded fixtures, plus a fake provider. Covers R14; properties P3, P4, P5, P8, P15. Depends on T3 and T6.
 - [ ] T8 [OPUS xhigh] Media decoding and editing operations. Covers R12. Depends on T2 and T6.
 - [ ] T9 [OPUS xhigh] Vector graphics, morphing, SVG, Lottie, the effect registry and masks. Covers R7. Depends on T2.
 
 ## M3 Packs and themes
+
 - [ ] T10 [OPUS max] Math pack. Covers R8. Depends on T3, T4 and T9.
 - [ ] T11 [SONNET xhigh] Physics pack. Covers R9; property P2. Depends on T1 and T9.
 - [ ] T12 [SONNET xhigh] Code pack. Covers R10.1. Depends on T3 and T9.
@@ -85,28 +89,33 @@
 - [ ] T16 [OPUS xhigh] 3D and web layers, plus the HyperFrames composition adapter. Covers R10.6 and R10.7. Depends on T5.
 
 ## M4 Agent surface and quality
+
 - [ ] T17 [OPUS max] Quality checks, frame sheets, cliché lint and model review. Covers R16. Depends on T3 through T9.
 - [ ] T18 [OPUS max] Declarative scenes and the safe expression language. Covers R18; property P11. Depends on T1 and T4.
 - [ ] T19 [OPUS max] Agent surface: the CLI, MCP server, docs index, error catalog, brief schema, storyboard and stills pipeline, inspect and why, cache, cost preview and scaffolds. Covers R17. Depends on T7, T17 and T18.
 - [ ] T20 [SONNET xhigh] Model adapters. Covers R19. Depends on T1.
 
 ## M5 Live mode
+
 - [ ] T21 [OPUS max] Live runtime. Covers R15. Depends on T5, T7, T18 and T20.
 - [ ] T22 [OPUS max] Studio server on Cloudflare: auth, budget ledger, model and voice proxies, and the bundle guard. Covers R22.2, R22.3 and R26; property P10. Depends on T20 and T21.
 - [ ] T23 [SONNET max] Studio UI. Covers R22.1 and R27.2. Depends on T15 and T22.
 
 ## M6 Desktop and social
+
 - [ ] T24 [OPUS max] Desktop module for Linux: recording, action log, control layers, safety gate and auto-edit. Covers R20; property P14. Depends on T8 and T19.
 - [ ] T25 [SONNET xhigh] Social radar. Covers R21.1 and R21.2. Depends on T20.
 - [ ] T26 [OPUS xhigh] Writer and auditor. Covers R21.3 and R21.4. Depends on T7 and T25.
 - [ ] T27 [OPUS xhigh] Publisher, OAuth, approval queue and audit log. Covers R21.5 and R21.6; property P13. Depends on T26.
 
 ## M7 Integrations
+
 - [ ] T28 [OPUS xhigh] Neurawaves developer keys, in `/home/hassenhamdi/Neurawaves-project` on branch `dev-keys`, with no deploy. Keys are hashed and scoped (tts, stt, voice-design, voices), with a spend cap per key, header auth on those routes, an admin script that mints keys, and tests. Covers R14.6 and R26.1. Has no dependencies.
 - [ ] T29 [SONNET xhigh] Kiro Crew app in a new local repo `omni-crew`. Covers R23. Depends on T19 and T27.
 - [ ] T30 [SONNET xhigh] Kiro power and Kiro hooks, with their formats verified against Kiro's docs. Covers R29. Depends on T19.
 
 ## M8 Proof and polish
+
 - [ ] T31 [SONNET xhigh] Benchmarks against Remotion and HyperFrames. Covers R24. Depends on T17.
 - [ ] T32 [SONNET xhigh] Agent evals across models and efforts. Covers R25. Depends on T18 and T19.
 - [ ] T33 [OPUS xhigh] Independent review with fresh context, repeated at the end of each milestone. Its findings become tasks.
@@ -114,6 +123,7 @@
 - [ ] T35 [SONNET max] Submission assets: a demo video made with Omni, the README, a docs site, and drafts of the write-up and posts. Depends on most tasks.
 
 ## Owner actions (outside the build)
+
 - Load Cloudflare AI Gateway credits so Ember can run.
 - Approve deploying the Neurawaves developer keys (T28) and the studio (T22, T23).
 - Create the X, LinkedIn and Bluesky apps and accounts, and enter their OAuth credentials as secrets.
@@ -122,7 +132,9 @@
 - Register on Devpost, and send the Kiro credit form by Dec 1.
 
 ## Convergence
+
 The conductor runs this loop:
+
 1. Pick the ready task.
 2. Dispatch it with its routing.
 3. Re-run its checks.
@@ -130,6 +142,7 @@ The conductor runs this loop:
 5. At the end of each milestone, run T33 and add its findings as new tasks.
 
 The loop stops when:
+
 - every task is done;
 - `pnpm -r typecheck`, `pnpm -r test`, `pnpm lint` and the determinism and parity gates pass;
 - two reviews in a row find nothing blocking;

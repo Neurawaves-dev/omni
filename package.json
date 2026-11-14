@@ -1,0 +1,26 @@
+{
+  "name": "omni-monorepo",
+  "private": true,
+  "type": "module",
+  "description": "Omni: programmatic motion, video and audio for coding agents, by Neurawaves",
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@11.6.0",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "check:licenses": "node scripts/licenses.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.7",
+    "@types/node": "22.20.5",
+    "fast-check": "4.10.2",
+    "typescript": "7.0.2",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  }
+}

@@ -1,0 +1,841 @@
+{
+  "$id": "https://omni.neurawaves.dev/schema/ir.schema.json",
+  "title": "Omni composition IR",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/Composition",
+  "definitions": {
+    "Composition": {
+      "type": "object",
+      "properties": {
+        "irVersion": {
+          "type": "number",
+          "const": 1
+        },
+        "id": {
+          "type": "string"
+        },
+        "width": {
+          "type": "number",
+          "description": "Canvas size in pixels. The origin is the top-left corner and y points down."
+        },
+        "height": {
+          "type": "number"
+        },
+        "fps": {
+          "$ref": "#/definitions/Fps"
+        },
+        "durationFrames": {
+          "type": "number"
+        },
+        "seed": {
+          "type": "number",
+          "description": "Unsigned 32-bit seed for rng(seed, nodeId, prop)."
+        },
+        "theme": {
+          "$ref": "#/definitions/ThemeRef"
+        },
+        "root": {
+          "$ref": "#/definitions/NodeId"
+        },
+        "nodes": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/Node"
+          }
+        },
+        "anchors": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/Anchor"
+          }
+        },
+        "audio": {
+          "$ref": "#/definitions/AudioGraph"
+        },
+        "assets": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/AssetRef"
+          }
+        }
+      },
+      "required": [
+        "irVersion",
+        "id",
+        "width",
+        "height",
+        "fps",
+        "durationFrames",
+        "seed",
+        "root",
+        "nodes",
+        "anchors",
+        "audio",
+        "assets"
+      ],
+      "additionalProperties": false
+    },
+    "Fps": {
+      "type": "object",
+      "properties": {
+        "num": {
+          "type": "number"
+        },
+        "den": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "description": "Frames per second as a rational number num/den, for example 30000/1001 for 29.97."
+    },
+    "ThemeRef": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "NodeId": {
+      "type": "string"
+    },
+    "Node": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/NodeId"
+        },
+        "type": {
+          "type": "string",
+          "description": "A type from the node-type registry, for example \"rect\"."
+        },
+        "parent": {
+          "$ref": "#/definitions/NodeId"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/NodeId"
+          },
+          "description": "Children in draw order (before zIndex sorting)."
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/Prop"
+          }
+        },
+        "window": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TimeRef"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Visible for parent-timeline times in [start, end)."
+        },
+        "time": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TimeOp"
+          },
+          "description": "Maps the parent's timeline to this node's local timeline, applied in order."
+        },
+        "layout": {
+          "$ref": "#/definitions/LayoutSpec",
+          "description": "Layout input, owned by"
+        },
+        "meta": {
+          "$ref": "#/definitions/JsonObject",
+          "description": "Free-form data for tools. Never read by evaluation."
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "children",
+        "props"
+      ],
+      "additionalProperties": false
+    },
+    "Prop": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Json"
+        },
+        {
+          "$ref": "#/definitions/ConstProp"
+        },
+        {
+          "$ref": "#/definitions/KeyframesProp"
+        },
+        {
+          "$ref": "#/definitions/TweenProp"
+        },
+        {
+          "$ref": "#/definitions/SpringProp"
+        },
+        {
+          "$ref": "#/definitions/ExprProp"
+        },
+        {
+          "$ref": "#/definitions/DriverProp"
+        }
+      ],
+      "description": "A prop is a constant JSON value or an animation object. A constant object that itself has a `kind` key must be wrapped in { kind: \"const\", value }."
+    },
+    "Json": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Json"
+          }
+        },
+        {
+          "$ref": "#/definitions/JsonObject"
+        }
+      ],
+      "description": "A JSON value."
+    },
+    "JsonObject": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/Json"
+      }
+    },
+    "ConstProp": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "const"
+        },
+        "value": {
+          "$ref": "#/definitions/Json"
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "KeyframesProp": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "keyframes"
+        },
+        "frames": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Keyframe"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "frames"
+      ],
+      "additionalProperties": false
+    },
+    "Keyframe": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "$ref": "#/definitions/TimeRef"
+        },
+        "value": {
+          "$ref": "#/definitions/Json"
+        },
+        "easing": {
+          "$ref": "#/definitions/Easing",
+          "description": "Easing of the segment that arrives at this keyframe. Default \"linear\"."
+        }
+      },
+      "required": [
+        "at",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "TimeRef": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "$ref": "#/definitions/AnchorRef"
+        }
+      ],
+      "description": "A time in seconds, or a reference to an anchor."
+    },
+    "AnchorRef": {
+      "type": "object",
+      "properties": {
+        "anchor": {
+          "$ref": "#/definitions/AnchorId"
+        },
+        "offset": {
+          "type": "number",
+          "description": "Seconds added in the anchor's own timeline."
+        },
+        "edge": {
+          "type": "string",
+          "enum": [
+            "start",
+            "end"
+          ],
+          "description": "Which edge of the anchor; words have a start and an end. Default \"start\"."
+        }
+      },
+      "required": [
+        "anchor"
+      ],
+      "additionalProperties": false
+    },
+    "AnchorId": {
+      "type": "string"
+    },
+    "Easing": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/EasingName"
+        },
+        {
+          "$ref": "#/definitions/CubicBezierEasing"
+        },
+        {
+          "$ref": "#/definitions/StepsEasing"
+        },
+        {
+          "$ref": "#/definitions/BackEasing"
+        },
+        {
+          "$ref": "#/definitions/ElasticEasing"
+        }
+      ]
+    },
+    "EasingName": {
+      "type": "string",
+      "enum": [
+        "linear",
+        "hold",
+        "ease",
+        "ease-in",
+        "ease-out",
+        "ease-in-out",
+        "sine-in",
+        "sine-out",
+        "sine-in-out",
+        "quad-in",
+        "quad-out",
+        "quad-in-out",
+        "cubic-in",
+        "cubic-out",
+        "cubic-in-out",
+        "quart-in",
+        "quart-out",
+        "quart-in-out",
+        "quint-in",
+        "quint-out",
+        "quint-in-out",
+        "expo-in",
+        "expo-out",
+        "expo-in-out",
+        "circ-in",
+        "circ-out",
+        "circ-in-out",
+        "back-in",
+        "back-out",
+        "back-in-out",
+        "elastic-in",
+        "elastic-out",
+        "elastic-in-out",
+        "bounce-in",
+        "bounce-out",
+        "bounce-in-out"
+      ]
+    },
+    "CubicBezierEasing": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "const": "cubic-bezier"
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4,
+          "description": "[x1, y1, x2, y2], with x1 and x2 in 0..1."
+        }
+      },
+      "required": [
+        "name",
+        "points"
+      ],
+      "additionalProperties": false
+    },
+    "StepsEasing": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "const": "steps"
+        },
+        "count": {
+          "type": "number"
+        },
+        "position": {
+          "type": "string",
+          "enum": [
+            "start",
+            "end"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "count"
+      ],
+      "additionalProperties": false
+    },
+    "BackEasing": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": [
+            "back-in",
+            "back-out",
+            "back-in-out"
+          ]
+        },
+        "overshoot": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "overshoot"
+      ],
+      "additionalProperties": false
+    },
+    "ElasticEasing": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": [
+            "elastic-in",
+            "elastic-out",
+            "elastic-in-out"
+          ]
+        },
+        "amplitude": {
+          "type": "number"
+        },
+        "period": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "TweenProp": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "tween"
+        },
+        "from": {
+          "$ref": "#/definitions/Json"
+        },
+        "to": {
+          "$ref": "#/definitions/Json"
+        },
+        "start": {
+          "$ref": "#/definitions/TimeRef"
+        },
+        "duration": {
+          "type": "number",
+          "description": "Seconds, at least 0."
+        },
+        "easing": {
+          "$ref": "#/definitions/Easing"
+        }
+      },
+      "required": [
+        "kind",
+        "from",
+        "to",
+        "start",
+        "duration"
+      ],
+      "additionalProperties": false
+    },
+    "SpringProp": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "spring"
+        },
+        "from": {
+          "$ref": "#/definitions/Json"
+        },
+        "to": {
+          "$ref": "#/definitions/Json"
+        },
+        "start": {
+          "$ref": "#/definitions/TimeRef"
+        },
+        "stiffness": {
+          "type": "number"
+        },
+        "damping": {
+          "type": "number"
+        },
+        "mass": {
+          "type": "number"
+        },
+        "velocity": {
+          "type": "number",
+          "description": "Initial velocity in progress units per second (1 = the whole distance per second)."
+        },
+        "precision": {
+          "type": "number",
+          "description": "Settle tolerance in progress units. Default 0.0001."
+        }
+      },
+      "required": [
+        "kind",
+        "from",
+        "to",
+        "start",
+        "stiffness",
+        "damping",
+        "mass"
+      ],
+      "additionalProperties": false,
+      "description": "Closed-form damped spring from `from` to `to`, starting at `start`."
+    },
+    "ExprProp": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "expr"
+        },
+        "lang": {
+          "type": "string"
+        },
+        "src": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "lang",
+        "src"
+      ],
+      "additionalProperties": false,
+      "description": "An expression. `lang: \"ts\"` holds the function source for inspection and hashing; the function itself is attached at runtime by the TS builders and is never serialized."
+    },
+    "DriverProp": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "driver"
+        },
+        "source": {
+          "type": "string"
+        },
+        "default": {
+          "$ref": "#/definitions/Json"
+        }
+      },
+      "required": [
+        "kind",
+        "source",
+        "default"
+      ],
+      "additionalProperties": false,
+      "description": "A prop bound to an external value stream (live mode). Holds `default` until a sample arrives."
+    },
+    "TimeOp": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ShiftOp"
+        },
+        {
+          "$ref": "#/definitions/RateOp"
+        },
+        {
+          "$ref": "#/definitions/RampOp"
+        },
+        {
+          "$ref": "#/definitions/LoopOp"
+        },
+        {
+          "$ref": "#/definitions/HoldOp"
+        },
+        {
+          "$ref": "#/definitions/RemapOp"
+        }
+      ]
+    },
+    "ShiftOp": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "shift"
+        },
+        "by": {
+          "$ref": "#/definitions/TimeRef"
+        }
+      },
+      "required": [
+        "op",
+        "by"
+      ],
+      "additionalProperties": false,
+      "description": "local = input - by."
+    },
+    "RateOp": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "rate"
+        },
+        "rate": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "op",
+        "rate"
+      ],
+      "additionalProperties": false,
+      "description": "local = input * rate. A negative rate plays backwards."
+    },
+    "RampOp": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "ramp"
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RampPoint"
+          }
+        }
+      },
+      "required": [
+        "op",
+        "points"
+      ],
+      "additionalProperties": false,
+      "description": "local = integral of speed from 0 to input, with speed linear between points (a speed ramp)."
+    },
+    "RampPoint": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "type": "number"
+        },
+        "speed": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "at",
+        "speed"
+      ],
+      "additionalProperties": false
+    },
+    "LoopOp": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "loop"
+        },
+        "period": {
+          "type": "number"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "repeat",
+            "pingpong"
+          ]
+        },
+        "count": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "op",
+        "period"
+      ],
+      "additionalProperties": false,
+      "description": "Repeats [0, period). After `count` loops (if set) time stays at the end of the last loop."
+    },
+    "HoldOp": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "hold"
+        },
+        "at": {
+          "type": "number"
+        },
+        "duration": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "op",
+        "at",
+        "duration"
+      ],
+      "additionalProperties": false,
+      "description": "Freezes local time at `at` for `duration` seconds, then continues."
+    },
+    "RemapOp": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "remap"
+        },
+        "frames": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Keyframe"
+          }
+        }
+      },
+      "required": [
+        "op",
+        "frames"
+      ],
+      "additionalProperties": false,
+      "description": "local = keyframes(input): a time remap curve. Values are seconds."
+    },
+    "LayoutSpec": {
+      "$ref": "#/definitions/JsonObject",
+      "description": "Layout input, owned by"
+    },
+    "Anchor": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/AnchorId"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "word",
+            "beat",
+            "marker",
+            "event"
+          ]
+        },
+        "ref": {
+          "type": "string",
+          "description": "What the anchor points at: the word text, the beat index, the marker or event name."
+        },
+        "time": {
+          "type": "number",
+          "description": "Start time in seconds, once resolved."
+        },
+        "end": {
+          "type": "number",
+          "description": "End time in seconds, for anchors with a duration such as words."
+        },
+        "scope": {
+          "$ref": "#/definitions/NodeId",
+          "description": "The node whose local timeline `time` is measured in. Default: composition time."
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "ref"
+      ],
+      "additionalProperties": false
+    },
+    "AudioGraph": {
+      "$ref": "#/definitions/JsonObject",
+      "description": "The audio graph, owned by"
+    },
+    "AssetRef": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "description": "\"image\", \"video\", \"audio\", \"font\", or a kind a package defines."
+        },
+        "src": {
+          "type": "string"
+        },
+        "width": {
+          "type": "number",
+          "description": "Intrinsic size in pixels, for images and video."
+        },
+        "height": {
+          "type": "number"
+        },
+        "duration": {
+          "type": "number",
+          "description": "Seconds, for audio and video."
+        },
+        "sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "src"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

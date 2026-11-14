@@ -1,0 +1,8 @@
+packages:
+  - packages/*
+  - packages/packs/*
+  - apps/*
+
+# Run recursive scripts one package at a time, so `pnpm -r test` never runs
+# more than one Vitest (capped at 2 workers) on this 3 GB-free machine.
+workspaceConcurrency: 1
