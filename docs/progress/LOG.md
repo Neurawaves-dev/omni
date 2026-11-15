@@ -167,3 +167,19 @@ Follow-ups:
 - The conductor rendered the recorded session (1,305 frames at 1280x720, -15.8 LUFS, -3.0 dBTP) and looked at a 4x3 frame sheet: every cue's visual arrives in order and the height line cut by the barge-in in turn 1 returns in turn 2.
 - Reading of R15.3 for the record: the 100 ms fade target is met inside the audio graph (85 ms). Heard silence adds the device's output latency (40 ms here). T22 or T23 can shorten the fade to 40 ms if the target is meant at the speaker.
 - Follow-ups carried: T21b implements `LiveEngine` reusing `CueStream`, `liveScene`, `promptCard`, `summarize` and `compileRecording`; T22 puts the speech and chat handlers behind auth and the budget ledger and rate-limits `/transcribe`; stream the first sentence's audio to cut first-audio time with real voices; measure Silero on licensed weights.
+
+## Conductor, 2026-11-15: accepted and merged T22
+- T22 (Opus 5.5 xhigh) built `apps/studio`, a Cloudflare Worker:
+  - judge login with PBKDF2 (100k iterations, the Workers maximum), `__Host-` HttpOnly Secure SameSite=Lax cookies stored only as SHA-256, CSRF tokens plus Origin and Sec-Fetch-Site checks, and login rate limits written before the password check;
+  - a D1 budget ledger that reserves each call in one `INSERT ... SELECT ... WHERE` against the studio, user and session caps, then settles with the actual cost (an unknown cost keeps the reservation);
+  - metered model and voice proxies, a Durable Object per live session with a cue WebSocket, R2 renders;
+  - migrations, a judge-seeding script, a bundle guard, a repo-wide secret scan and a runbook.
+  Nothing was deployed and no Cloudflare account was touched.
+- Full gates on merged `build`: typecheck, 1,139 tests across 14 packages (7 skipped), lint, licenses, `check:secrets`, `check:bundle` and the vendor scan pass.
+- Conductor's checks: the studio (60) and speech suites; the local smoke run (`dev:fake --smoke`: login 200 with the secure cookie, one proxied chat call 200 from the fake model, the budget read back at $0.000005 of $50); a read of the ledger, metering and auth code. The conductor also planted values into the bundle guard. A random `sk-ant` key and a vendor name were caught. A random Neurawaves key (`nwk_live_...`) was not, for two reasons: no rule matched it, and the fixture heuristic took the words in its prefix as a sign of a hand-written value. The conductor added a `neurawaves-key` rule, made the heuristic ignore known key prefixes, and added a test (`2fefac2`); the repo still scans clean.
+- Shared changes accepted:
+  - `@omni/speech/neurawaves`, a Workers-safe entry; the adapter now uses `@noble/hashes`, already a speech dependency, instead of `node:crypto`.
+  - `pnpm-workspace.yaml` skips sharp's optional `@img/*` libvips binaries, which are LGPL-3.0; Miniflare's Images binding is unused.
+  - `scripts/licenses.mjs` allows CC0-1.0, a public-domain dedication more permissive than MIT, for one dev-only package under Miniflare. Recorded here for owner review, as BlueOak was.
+- Defaults: the studio cap is USD 50 (D7, still open with the owner), and the per-user cap is USD 10.
+- Follow-ups: T21b adds the platform's chat route with its own auth and a `Meter`, reads the summary from the Durable Object and publishes cues to it. T23 sends `x-csrf-token` and `x-omni-live-session`. The owner sets the real Neurawaves rates, voice, origin and D1 id (RUNBOOK). A cleanup job for stale reservations is a later item.

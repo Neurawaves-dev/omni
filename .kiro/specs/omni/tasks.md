@@ -238,7 +238,7 @@
     - With the owner's key, a live session in English and one in Arabic each run end to end.
     - Transcript-pacing cue error, Ember's time to first token at `minimal` effort, and the per-minute cost are measured and logged.
     - The vendor's name appears nowhere in the repo or the browser bundle.
-- [ ] T22 [OPUS max] Studio server on Cloudflare: auth, budget ledger, model and voice proxies, and the bundle guard. Covers R22.2, R22.3 and R26; property P10. Depends on T20 and T21.
+- [x] T22 [OPUS max] Studio server on Cloudflare: auth, budget ledger, model and voice proxies, and the bundle guard. Covers R22.2, R22.3 and R26; property P10. Depends on T20 and T21.
   - Deliverables:
     - `apps/studio` (`@omni/studio`), a Worker with a small router of its own. Wrangler config with bindings: D1 (users, sessions, login attempts, budget ledger, render metadata), R2 (renders), a Durable Object per live session, Workers AI with an AI Gateway id, and secrets for the Neurawaves key and the hosted engine's base URL and key. Nothing is created in a Cloudflare account and nothing is deployed.
     - D1 migrations, and an owner script that seeds judge accounts locally or prints the SQL to apply.
