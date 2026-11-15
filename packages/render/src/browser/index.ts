@@ -72,6 +72,8 @@ export {
   outputGeometry,
 } from '../frame-core.ts';
 export { checkRange, type FrameRange, parseFrameRange, splitRange } from '../parallel/chunks.ts';
+// Packages call registerWorkerModule from their browser-safe entries too; browsers have no render workers.
+export { registerWorkerModule, workerModules } from '../parallel/modules.ts';
 export { unpremultiply } from '../pixels.ts';
 export { type Aspect, fitsPreset, getPreset, listPresets, PRESETS, type Preset } from '../presets.ts';
 export {

@@ -1,3 +1,4 @@
+import { callerModule } from './caller.ts';
 import { didYouMean, OmniError } from './errors.ts';
 import type { LayoutPass } from './evaluate/layout-pass.ts';
 import type { ExprFn } from './expr.ts';
@@ -59,9 +60,14 @@ export type NodeType = {
   props: Readonly<Record<string, PropDef>>;
   emit: NonNullable<NodeTypeDef['emit']> | undefined;
   def: NodeTypeDef;
+  /** URL of the module that registered the type, read from the call stack (best effort, for error messages). */
+  origin: string | undefined;
 };
 
 const TYPE_NAME = /^[a-z][a-z0-9]*([.-][a-z0-9]+)*$/;
+
+/** This file, skipped when reading which module called into the registry. */
+const OWN_URL = import.meta.url;
 
 /**
  * An expression language other than TS. `compile` turns an expression's source
@@ -80,6 +86,7 @@ export class NodeTypeRegistry {
   readonly #types = new Map<string, NodeType>();
   readonly #languages = new Map<string, ExprLanguage>();
   #layout: LayoutPass | undefined;
+  #layoutOrigin: string | undefined;
 
   /** Install an expression language. The same definition again is a no-op. */
   registerExprLanguage(language: ExprLanguage): void {
@@ -114,12 +121,18 @@ export class NodeTypeRegistry {
         hint: 'Import one copy of @omni/layout, or use createRegistry() for an isolated registry.',
       });
     }
+    if (this.#layout === undefined) this.#layoutOrigin = callerModule(OWN_URL);
     this.#layout = pass;
   }
 
   /** The installed layout pass, if any. */
   get layoutPass(): LayoutPass | undefined {
     return this.#layout;
+  }
+
+  /** URL of the module that installed the layout pass, read from the call stack (best effort, for error messages). */
+  get layoutPassOrigin(): string | undefined {
+    return this.#layoutOrigin;
   }
 
   register(def: NodeTypeDef): void {
@@ -145,6 +158,7 @@ export class NodeTypeRegistry {
       props: Object.freeze({ ...COMMON_PROPS, ...def.props }),
       emit: def.emit,
       def,
+      origin: callerModule(OWN_URL),
     });
   }
 

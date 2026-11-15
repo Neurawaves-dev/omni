@@ -18,6 +18,7 @@ import { createFrameRenderer, type LayerCacheOptions, outputGeometry } from './f
 import { checkRange, type FrameRange } from './parallel/chunks.ts';
 import { type LoopResult, renderLoop } from './parallel/loop.ts';
 import { renderInWorkers } from './parallel/pool.ts';
+import { workerExpectations } from './parallel/worker-check.ts';
 import { type CompositionSource, loadComposition, sourceFor } from './source.ts';
 import { now, processMaxRss, RssSampler, summarize, type Timing } from './stats.ts';
 
@@ -187,6 +188,7 @@ export async function render(input: Composition | CompositionSource, options: Re
     } else {
       const pool = await renderInWorkers({
         source: sourceFor(ir, source),
+        expect: workerExpectations(ir),
         workers,
         range,
         spec,

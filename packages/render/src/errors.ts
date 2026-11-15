@@ -82,6 +82,11 @@ export const RENDER_ERRORS = {
     summary: 'A render worker failed.',
     hint: 'Read details.cause for the worker error; rerun with --workers 1 to see it directly.',
   },
+  OMNI_RENDER_WORKER_MODULE: {
+    summary:
+      'A render worker lacks a node type or the layout pass the main thread has, or could not import a worker module: the package that registers it did not add itself with registerWorkerModule.',
+    hint: 'Call registerWorkerModule(import.meta.url) from @omni/render in the module that registers the node type, render from a module that imports it (moduleSource), or use workers: 1.',
+  },
   OMNI_RENDER_BAD_OPTIONS: {
     summary: 'A render option has an invalid value.',
     hint: 'Check the option named in the message against the render documentation.',

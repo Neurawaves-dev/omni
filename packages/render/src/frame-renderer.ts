@@ -4,7 +4,7 @@
  * drawing loop itself is shared with browsers (frame-core.ts).
  */
 import type { Composition } from '@omni/core';
-import { type AssetOptions, loadImageAssets } from './assets.ts';
+import { type AssetOptions, loadImageAssets, runAssetLoaders } from './assets.ts';
 import { FrameRendererCore, type FrameRendererCoreOptions } from './frame-core.ts';
 import { frameHash } from './hash.ts';
 import { createNodeBackend, type NodeRasterBackend, type NodeSurface } from './node-backend.ts';
@@ -30,12 +30,16 @@ export class FrameRenderer extends FrameRendererCore<NodeSurface, NodeRasterBack
   }
 }
 
-/** Prepare a composition for rendering: load CanvasKit (once per thread), decode image assets, create the surface. */
+/**
+ * Prepare a composition for rendering: load CanvasKit (once per thread), decode image assets, run the registered
+ * asset loaders (registerAssetLoader), create the surface.
+ */
 export async function createFrameRenderer(ir: Composition, options: FrameRendererOptions = {}): Promise<FrameRenderer> {
   const owns = options.backend === undefined;
   const backend = options.backend ?? (await createNodeBackend());
   try {
     await loadImageAssets(ir, backend.images, options.assets);
+    await runAssetLoaders(ir, options.assets);
     return new FrameRenderer(ir, backend, owns, options);
   } catch (error) {
     if (owns) backend.dispose();

@@ -18,10 +18,14 @@ import { renderError } from '../errors.ts';
 import type { CompositionSource } from '../source.ts';
 import { type FrameRange, splitRange } from './chunks.ts';
 import type { LoopResult } from './loop.ts';
+import { workerModules } from './modules.ts';
 import type { WorkerJob, WorkerMessage } from './worker.ts';
+import type { WorkerExpectations } from './worker-check.ts';
 
 export type PoolJob = {
   source: CompositionSource;
+  /** What workers must know for this composition (workerExpectations). */
+  expect: WorkerExpectations;
   workers: number;
   range: FrameRange;
   spec: CodecSpec;
@@ -100,10 +104,13 @@ export async function renderInWorkers(job: PoolJob): Promise<PoolResult> {
       join(workDir, `chunk-${String(i).padStart(3, '0')}${chunkExtension(job.spec, job.output)}`),
     );
     const progress = chunks.map(() => 0);
+    const modules = workerModules();
     const running = chunks.map((chunk, i) =>
       startWorker(
         {
           source: job.source,
+          modules,
+          expect: job.expect,
           renderer: job.renderer,
           range: chunk,
           encode: {

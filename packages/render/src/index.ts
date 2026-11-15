@@ -2,7 +2,14 @@
  * @omni/render: CanvasKit backends, draw(frame), frame hashes, layer caching,
  * ffmpeg encoders, parallel chunk rendering and format presets.
  */
-export { type AssetOptions, assetPath, loadImageAssets, readAsset } from './assets.ts';
+export {
+  type AssetLoader,
+  type AssetOptions,
+  assetPath,
+  loadImageAssets,
+  readAsset,
+  registerAssetLoader,
+} from './assets.ts';
 export type { Backend, CanvasKitBackend, DrawOptions, RenderSurface } from './backend.ts';
 export { type Deletable, LayerCache, type LayerCacheStats } from './cache/layer-cache.ts';
 export {
@@ -98,6 +105,8 @@ export { frameHash } from './hash.ts';
 export { createNodeBackend, type NodeBackendOptions, NodeRasterBackend, type NodeSurface } from './node-backend.ts';
 export { checkRange, type FrameRange, parseFrameRange, splitRange } from './parallel/chunks.ts';
 export { type LoopResult, renderLoop } from './parallel/loop.ts';
+export { registerWorkerModule, workerModules } from './parallel/modules.ts';
+export { checkWorker, packageOf, type WorkerExpectations, workerExpectations } from './parallel/worker-check.ts';
 export { unpremultiply } from './pixels.ts';
 export { type Aspect, fitsPreset, getPreset, listPresets, PRESETS, type Preset } from './presets.ts';
 export {

@@ -140,8 +140,11 @@ The module could not be imported, or its export is neither a composition nor a f
 ### OMNI_RENDER_WORKER
 A render worker crashed or exited early. `details.cause` or `details.stack` has the worker's error. Fix: rerun with `--workers 1` to see the error in the main thread.
 
+### OMNI_RENDER_WORKER_MODULE
+A render worker lacks a node type (or the layout pass) that the main thread has for this composition, or could not import a worker module. Worker threads start empty and import only the modules registered with `registerWorkerModule`, then the composition's module when it comes from one. The message names the type, the node that uses it and the package that registered it in the main thread (`details.package`, `details.origin`, read from the call stack at registration; `details.modules` lists what workers imported). Fix: call `registerWorkerModule(import.meta.url)` from `@omni/render` in the module that registers the type (a package's entry), render from a module that imports the package (`moduleSource(path)` or `omni render <module.ts>`), or use one worker.
+
 ### OMNI_RENDER_BAD_OPTIONS
-A render option is invalid: an output size that changes the aspect ratio, a non-positive frame rate, a bad worker count, or a frame buffer of the wrong size. Fix: correct the option named in the message.
+A render option is invalid: an output size that changes the aspect ratio, a non-positive frame rate, a bad worker count, a frame buffer of the wrong size, or a worker module that is not an absolute URL. Fix: correct the option named in the message.
 
 ### OMNI_RENDER_WEBGL
 In a browser, the WebGL2 backend could not start or went away: the page cannot make a WebGL2 context (WebGL disabled, no GPU and no SwiftShader), CanvasKit could not make a GPU context or surface on it, reading pixels back failed, or the context was lost (`webglcontextlost`, from memory pressure or a GPU reset). Fix: use the CPU raster backend (`backend: 'raster'`, which also gives Node's exact bytes); after a context loss, create a new renderer. Headless Chromium needs `--use-angle=gl-egl` (a GPU) or `--use-angle=swiftshader --enable-unsafe-swiftshader` ([render.md](render.md#browser)).

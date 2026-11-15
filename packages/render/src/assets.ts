@@ -92,3 +92,24 @@ export async function loadImageAssets(
   }
   return count;
 }
+
+/**
+ * Loads a composition's assets of another kind into this thread (a package's own store), before a renderer is
+ * made. Runs outside frame code, so it may read files.
+ */
+export type AssetLoader = (ir: Composition, options: AssetOptions) => Promise<void>;
+
+const assetLoaders: AssetLoader[] = [];
+
+/**
+ * Have every Node renderer run `loader` before it is made, in this thread and in each render worker (a package
+ * registers it from a worker module, so workers register it too). The same loader again is ignored.
+ */
+export function registerAssetLoader(loader: AssetLoader): void {
+  if (!assetLoaders.includes(loader)) assetLoaders.push(loader);
+}
+
+/** Run the registered asset loaders for `ir`, in registration order. */
+export async function runAssetLoaders(ir: Composition, options: AssetOptions = {}): Promise<void> {
+  for (const loader of assetLoaders) await loader(ir, options);
+}
