@@ -33,12 +33,12 @@ player.on('draw', ({ t, frame }) => label.textContent = `${t.toFixed(2)} s, fram
 ## Measured (headless Chromium 156, 1.5 s of spine/type at 30 fps into a 960x540 canvas, WebGL)
 | clock | draws | composition time played | wall time | skipped or backward frames |
 |---|---|---|---|---|
-| page | 45 | 1.5003 s | 1.5003 s | 0 |
-| AudioContext, output time | 45 | 1.4937 s (= the clock's advance) | 1.5004 s | 0 |
-| AudioContext, currentTime | 45 | 1.504 s | 1.500 s | 0 |
-| manual (never moves) | 1 | 0 | 1.5 s | 0 |
+| page | 45 | 1.5005 s | 1.5005 s | 0 |
+| AudioContext, output time | 46 | 1.5120 s (= the clock's advance; 1.4937 s in another run) | 1.5008 s | 0 |
+| AudioContext, currentTime | 45 | 1.4933 s | 1.5001 s | 0 |
+| manual (never moves) | 1 | 0 | 1.5003 s | 0 |
 
-In headless Chromium the audio output starts about 250 ms after `resume()` (currentTime holds at 0.0107 s and the output timestamp is empty); afterwards the output time trails currentTime by 56 ms, matching `outputLatency` (48 ms) plus one render quantum.
+Composition time always equals the clock's advance. The audio clocks step with the device's 10.7 ms buffers, so over 1.5 s they land within 13 ms of wall time. In headless Chromium the audio output starts about 250 ms after `resume()` (currentTime holds at 0.0107 s and the output timestamp is empty); afterwards the output time trails currentTime by 56 ms, matching `outputLatency` (48 ms) plus one device buffer.
 
 ## Limits
 - The player does not play audio itself yet: live mode and the studio start the audio (for example `@omni/audio`'s worklet) and hand the player its clock.
