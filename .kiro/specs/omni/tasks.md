@@ -130,7 +130,7 @@
     - It implements the provider interface over the upstream voice vendor's API: streaming speech with word timings, transcription, and the voice list.
     - Request formats, pinned model ids and server-sent event parsing are ported from the owner's own Neurawaves provider code. The conductor's brief names the files. Agents must not read `.dev.vars`.
     - The key comes from `VOICE_BRIDGE_KEY` in the environment, or from `~/.config/omni/voice-bridge.env`, which the owner writes and agents never open.
-    - Spend guard: estimate the price per call from input bytes and the model's rate, refuse anything over a per-command cap (default $0.50) or a daily cap (default $2.00), and append each call's cost, reason, model and size to `omni-voice-bridge/spend.jsonl`.
+    - Cost log, with no spend cap (the owner asked to ignore caps): append each call's estimated cost, reason, model and size to `omni-voice-bridge/spend.jsonl`, and print a running total per command.
     - Default voices are the Neurawaves house voices or featured fictional voices for English, French and Arabic, never a real person's clone.
   - Done when:
     - The contract tests pass for the fake and for the bridge in mock mode.
@@ -163,7 +163,17 @@
 - [ ] T20 [SONNET xhigh] Model adapters. Covers R19. Depends on T1.
 
 ## M5 Live mode
-- [ ] T21 [OPUS max] Live runtime. Covers R15. Depends on T5, T7, T18 and T20. Includes audio output in `@omni/player` and a fetch-based audio asset loader, both T5 follow-ups.
+- [ ] T21 [OPUS max] Live runtime with the Omni engine. Covers R15.1 to R15.7. Depends on T5, T7, T18 and T20. Includes audio output in `@omni/player` and a fetch-based audio asset loader, both T5 follow-ups. Defines the engine interface that T21b implements.
+- [ ] T21b [OPUS max] Hosted agent engine (design 15b). Covers R15.7 to R15.9. Depends on T21 and T22.
+  - The OpenAI-compatible chat-completions route in the studio Worker, backed by Ember, which adds scene context and snapshots, cuts out cues, and publishes them to the session's Durable Object.
+  - Client tools for canvas actions and state.
+  - The browser engine: `livekit-client` plus Omni's own implementation of the documented protocol, with cue firing from paced transcripts and cancellation on interruption.
+  - Session minting with the vendor base URL and key from Worker secrets.
+  - Done when:
+    - A recorded fixture test covers cue firing, interruption and client tools.
+    - With the owner's key, a live session in English and one in Arabic each run end to end.
+    - Transcript-pacing cue error, Ember's time to first token at `minimal` effort, and the per-minute cost are measured and logged.
+    - The vendor's name appears nowhere in the repo or the browser bundle.
 - [ ] T22 [OPUS max] Studio server on Cloudflare: auth, budget ledger, model and voice proxies, and the bundle guard. Covers R22.2, R22.3 and R26; property P10. Depends on T20 and T21.
 - [ ] T23 [SONNET max] Studio UI. Covers R22.1 and R27.2. Depends on T15 and T22.
 
@@ -185,6 +195,12 @@
 - [ ] T33 [OPUS xhigh] Independent review with fresh context, repeated at the end of each milestone. Its findings become tasks.
 - [ ] T34 [SONNET max] Examples gallery: 24 examples across topics and themes, each with a frame sheet. Covers R11.5. Depends on the packs and T15.
 - [ ] T35 [SONNET max] Submission assets: a demo video made with Omni, the README, a docs site, and drafts of the write-up and posts. Depends on most tasks.
+- [ ] T36 [OPUS max] Readiness and polish audit, with fresh context, repeated until clean.
+  - Walk the judges' path from a fresh clone: install, run, render the examples, sign in to the studio, run a live lesson in both engines, export a video.
+  - Check every Devpost requirement: a public repo with an OSI license shown in the About section, `.kiro/` committed, a working app URL with test credentials, a video of 3 minutes or less showing the app working, no third-party trademarks or copyrighted music, and disclosure of pre-existing work.
+  - Review UI polish against the frontend skills, docs accuracy, examples quality and the demo video.
+  - Every finding becomes a task.
+  - Done when: two audits in a row find nothing blocking.
 
 ## Owner actions (outside the build)
 - Load Cloudflare AI Gateway credits so Ember can run.
@@ -206,5 +222,6 @@ The loop stops when:
 - every task is done;
 - `pnpm -r typecheck`, `pnpm -r test`, `pnpm lint` and the determinism and parity gates pass;
 - two reviews in a row find nothing blocking;
+- T36's readiness and polish audit passes twice in a row;
 - `bench/RESULTS.md` and the eval results are recorded, with every target either met or its miss explained;
 - only owner actions remain.

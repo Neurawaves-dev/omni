@@ -189,6 +189,26 @@ type Anchor = { id: AnchorId; kind: 'word' | 'beat' | 'marker' | 'event'; ref: s
 
 **Metrics** per turn: time to first audio, cue error (actual fire time minus word start), underruns and holds (R15.6).
 
+### 15b. Hosted agent engine (R15.7 to R15.9)
+
+A hosted voice-agent platform runs the call: speech recognition, endpointing, barge-in, speech synthesis, tool execution, recordings and telephony. The platform verified on 2026-11-15 also offers 52 speaking languages (including Arabic and French) through its cascade speech models, and a full-duplex model that speaks English only. Omni plugs into three of its documented hooks:
+
+1. **Custom model endpoint.** The platform sends `POST {base}/chat/completions` (`stream: true`) with the assembled context, the tools in OpenAI function format, and a `extra_body` object that Omni sets per session at creation. Omni's endpoint (a route in the studio Worker) calls the model, with Muse Ember through the Workers AI binding at `minimal` effort as the default.
+   - It adds the scene summary from the session's Durable Object, plus a canvas or camera snapshot when the question is visual.
+   - It streams back only speakable text.
+   - Cue tokens are cut out of the stream and published, with their character offsets in the spoken text, to the session's Durable Object. The browser receives them over its WebSocket.
+   - Platform limits to respect: a 10 s cap per request with one retry, and a recommended time to first token under 800 ms.
+2. **Client tools.** Canvas actions that may pause speech (`scene_state`, `snapshot`, `goto_step`, `reset_board`) are client tools. The browser runs them and returns compact results (the data channel caps a message at 64 KB). Word-timed visuals stay inline cues, because a tool call ends the spoken segment.
+3. **Transcript pacing.** The platform streams the agent's transcript in step with audio playback, and an interrupted segment closes with only the words actually spoken. The browser aligns that transcript to the endpoint's spoken text with `@omni/speech`'s aligner, and fires each cue when its offset is reached. Cues after an interruption point are cancelled.
+
+The browser talks to the platform through `livekit-client` (Apache-2.0) and Omni's own implementation of the documented message protocol (`agent-event` and `client-event` topics, `lk.transcription` text streams, the `lk.agent.state` attribute). No vendor SDK goes into the bundle. The studio Worker mints sessions server-side, with the vendor's base URL and key held in Worker secrets.
+
+**To measure (T21b):**
+- the granularity of transcript pacing, and the cue error it gives (target at most 150 ms at p95);
+- Ember's time to first token at `minimal` effort;
+- whether the LiveKit URL the platform returns exposes the vendor's name in network traffic;
+- the platform's per-minute agent price, which its pricing page does not list.
+
 ## 16. Quality
 
 - Checks run on the IR, on evaluated FrameStates (sampled at scene boundaries and every k frames), on rendered pixels (contrast, and flashing per the WCAG 2.3.1 general flash thresholds), and on the audio mix.

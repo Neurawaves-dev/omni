@@ -139,6 +139,13 @@ Omni is an open-source (Apache-2.0) engine and kit for programmatic motion, vide
 4. THE runtime SHALL bind live values to nodes, so that the screen shows exact values while the speech stays qualitative.
 5. THE runtime SHALL record a live session as IR and audio that the offline renderer can render.
 6. THE runtime SHALL report the time to first audio and the cue timing error of every turn. Targets: first audio within 1.2 s of the end of speech at p50, and cue error within 50 ms at p95.
+7. THE live runtime SHALL offer two engines behind one interface. The **Omni engine** runs its own cascade (VAD, transcription, model, speech per sentence) and fires cues from speech word timings. The **hosted agent engine** lets a hosted voice-agent platform run speech recognition, turn-taking, barge-in, speech and tool execution, while Omni supplies the model through its own OpenAI-compatible chat-completions endpoint.
+8. WHERE the hosted agent engine is selected, THE endpoint SHALL:
+   - call the configured model (Muse Ember by default) with the scene summary and, when useful, canvas or camera snapshots;
+   - strip cues from the text it returns to the platform, and deliver them to the browser keyed by the session;
+   - expose canvas actions and scene queries as client tools.
+   THE browser SHALL fire each cue when the agent's transcript, which streams paced to audio playback, reaches the cue's anchor word.
+9. THE vendor behind a hosted agent engine SHALL be configured, not named in this repo: its API base URL and key live in configuration or in the private bridge, and the browser talks to it through the generic LiveKit client and protocol code.
 
 ### R16 Quality checks
 **User story:** As an agent, I want the engine to tell me what is wrong with my video, with times and fixes, so that I can repair it before a person sees it.
