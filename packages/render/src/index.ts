@@ -16,7 +16,7 @@ export {
   type SelectOptions,
   selectLayers,
 } from './cache/layer-plan.ts';
-export { type CanvasKit, type CanvasKitInfo, canvasKitInfo, loadCanvasKit } from './canvaskit.ts';
+export { type CanvasKit, type CanvasKitInfo, canvasKitInfo, loadCanvasKit, loadedCanvasKit } from './canvaskit.ts';
 export { ckBlend, ckMatrix, SUPPORTED_BLENDS } from './draw/convert.ts';
 export {
   type CustomDrawer,

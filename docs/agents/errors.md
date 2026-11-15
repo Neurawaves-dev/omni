@@ -142,3 +142,26 @@ A render worker crashed or exited early. `details.cause` or `details.stack` has 
 
 ### OMNI_RENDER_BAD_OPTIONS
 A render option is invalid: an output size that changes the aspect ratio, a non-positive frame rate, a bad worker count, or a frame buffer of the wrong size. Fix: correct the option named in the message.
+
+## Text (`@omni/text`)
+
+### OMNI_TEXT_NOT_READY
+Text was evaluated before CanvasKit was loaded in this thread, or a disposed text engine was used. Shaping happens during evaluation, so it needs CanvasKit. `omni render` and `createFrameRenderer` load it first; plain `evaluate()`, `measureText()` and `findMissingGlyphs()` need `await textReady()` once per thread. Fix: call `await textReady()` before evaluating.
+
+### OMNI_TEXT_UNKNOWN_FONT
+A style names a family that is neither in the curated set nor registered. The message suggests the closest name. Fix: use a family from `listFonts()` (Inter, Source Serif 4, JetBrains Mono, Noto Naskh Arabic, Noto Kufi Arabic, Caveat, STIX Two Math, the Noto fallbacks), or `registerFont({ data })` first.
+
+### OMNI_TEXT_FONT_LOAD
+A font file could not be read or decoded, or a committed file does not match its SHA-256 in `packages/text/fonts/manifest.json`. Fix: restore the fonts from git and run `pnpm -F @omni/text fonts:verify`; `registerFont()` takes TTF, OTF or WOFF2 bytes.
+
+### OMNI_TEXT_FONT_CONFLICT
+`registerFont()` got a different font for a family and style that already has one, or a curated family name. Fix: register each family and style once, or give the font its own family name.
+
+### OMNI_TEXT_BAD_STYLE
+A text prop has an invalid value: an unknown type token or style field, a span without `text`, a bad OpenType tag, a kinetic spec with an unknown field or easing, or `fit` without both `width` and `height`. `path` names the prop. Fix: check the prop against [text.md](text.md).
+
+### OMNI_TEXT_BAD_PATH
+The `path` of text on a path is not valid SVG path data, or it has no length. Fix: give SVG path data with at least one segment, such as `M0 0 C 200 -100, 400 100, 600 0`.
+
+### OMNI_TEXT_MISSING_GLYPH
+Reported, not thrown, by `findMissingGlyphs(node)` and `findMissingGlyphsIn(ir)`: characters with glyph id 0 in every font of the node's fallback chain, which would draw as empty boxes. Each issue has `nodeId`, the `missing` characters, `codepoints`, `ranges`, the `fonts` checked and a `hint`. Fix: choose a font that covers the script, add one to `fallback`, or register one. CJK is not in the curated set.
