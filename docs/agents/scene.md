@@ -61,7 +61,7 @@ Fix each path as the message says, then run `omni scene check` again until it pr
 
 ## Nodes
 `{ "type": "...", "id"?, ...props, "children"?, "window"?, "time"?, "layout"?, "meta"? }`
-- Types come from the registry: `group`, `rect`, `ellipse`, `path`, `image` (core), `text`, `row`, `column`, `stack`, `grid` (layout), `captions` (speech), and any type a pack registers. The registry's prop definitions check every prop, so new types need no scene code.
+- Types come from the registry: `group`, `rect`, `ellipse`, `path`, `image` (core), `text`, `row`, `column`, `stack`, `grid` (layout), `captions` (speech), `tex`, `geometry`, `plot.*` (math, [math.md](math.md#json-scenes)), and any type a pack registers. The registry's prop definitions check every prop, so new types need no scene code.
 - `id`: letters, digits, `_ - . :`. Leave it out and the node gets `parent/type-n` (`root/rect-0`).
 - `window`: `[start, end]`, visible in that local time range. `time`: time ops, as in TS: `{ "op": "shift", "by": 0.5 }` (the same as `delay`), `rate`, `ramp`, `loop`, `hold`, `remap`.
 - `layout`: relations such as `{ "below": { "to": "title", "margin": 24 } }` ([layout.md](layout.md)).

@@ -27,7 +27,7 @@ const scene = composition({
 
 Main exports:
 - Nodes: `fx(name, …)` and `adjust(name, …)` for any registered effect, with `grain`, `vignette`, `blur`, `glow`, `lutGrade`, `chromaKey` shortcuts; `mask(content, matte, …)`; `transition(from, to, …)` (crossfade, wipe, push, zoom, shape reveal); `lottie`; `draw`; `pathBool`; `svg(text, options)`.
-- Paths: `morph(from, to, options)` and `morphPaths`, `pathOp(op, a, b)`, `PATH_OPS`.
+- Paths: `morph(from, to, options)` and `morphPaths`, `pathOp(op, a, b)`, `PATH_OPS`; path data as cubic contours: `parsePath`, `formatContours`, `transformContours`, `contourBounds`, `flattenContour`, `cubicAt` (used by `@omni/math`).
 - SVG: `importSvg(text, options)` gives `{ node, width, height, warnings }`.
 - Assets: `lottieAsset`, `lottieInfo`, `lottiePlayback`, `lutAsset`, `parseCube`, `writeCube`, `dataAsset`, `provideAsset`.
 - Effects: `registerEffect` (SkSL or native), `effectNames`, `effectDef`, `registerEffectNodes`, `registerVector(registry)` for a registry other than the default one.

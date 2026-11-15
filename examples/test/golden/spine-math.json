@@ -1,0 +1,18 @@
+{
+  "scene": "spine-math",
+  "recordedWith": {
+    "node": "v26.8.1",
+    "v8": "14.6.202.34-node.28",
+    "canvaskit": "0.42.0"
+  },
+  "frames": {
+    "0": "463edb206e81d6287ee07767e5b8e9416e08472bb4e1cf7bb50d28535c9d7002",
+    "46": "4ae26ef558712e115d35b231a63acb50ec881f42978402c0e84bc3d90eed6dec",
+    "80": "f394d4c9dc0996b23e123718d18c45ef723e26a19771e402a2c6edfb3393c30d",
+    "115": "a30ebda1583dc672cd1ae0a4d6bbb68d307e05ae248251eecac57301530e4f1e",
+    "185": "56bdb44a8944d1e56db9f6829f84448bd9645c606eac932a218f4efa111cbec5",
+    "253": "7f9368ae10d02bd001349c39fa4d2009898e8248e7c50fcdaec3fdaefa815e88",
+    "300": "f64f2f9e72ef3e451d20e53628e87c3a950793d9a1b24ff17c4d4515f14e8904",
+    "359": "476089d11b06b8d4d15310982c7aae8eacc425795c5e3ac39df216b1eccd7e6b"
+  }
+}

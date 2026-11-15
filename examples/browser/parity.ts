@@ -3,7 +3,7 @@
  * page.ts, serves it from 127.0.0.1, and drives one headless Chromium at a
  * time over the DevTools protocol:
  *
- * 1. Frames: each scene (spine/shapes, spine/type, spine/sound, spine/vector) is drawn with
+ * 1. Frames: each scene (spine/shapes, spine/type, spine/sound, spine/vector, spine/math) is drawn with
  *    the browser CPU raster backend and the WebGL2 backend, and every sampled
  *    frame is compared with the Node raster frame: SHA-256, then SSIM and
  *    byte statistics when they differ. WebGL runs on each GPU mode asked for
@@ -16,7 +16,7 @@
  *    mix bit for bit.
  * 4. Player: @omni/player plays a scene on the page clock and an AudioContext clock.
  *
- *   node examples/browser/parity.ts [--browser <chromium>] [--every 15] [--scenes shapes,type,sound,vector]
+ *   node examples/browser/parity.ts [--browser <chromium>] [--every 15] [--scenes shapes,type,sound,vector,math]
  *        [--modes gpu-nvidia,gpu-default,swiftshader] [--stock-sw] [--no-export] [--no-audio] [--no-player]
  *
  * --stock-sw also measures CanvasKit's stock MakeSWCanvasSurface (unpremultiplied memory) next to
@@ -45,7 +45,7 @@ import {
 } from '@omni/parity';
 import { createFrameRenderer, frameHash, loadCanvasKit, loadComposition, moduleSource } from '@omni/render';
 import '@omni/text';
-import { GOLDEN_FRAMES, TYPE_FRAMES, VECTOR_FRAMES } from '../test/golden.ts';
+import { GOLDEN_FRAMES, MATH_FRAMES, TYPE_FRAMES, VECTOR_FRAMES } from '../test/golden.ts';
 import { compareBits, decodeFrame, diffImage, ffprobe, png } from './tools.ts';
 
 const args = process.argv.slice(2);
@@ -61,11 +61,11 @@ const BUNDLE = join(OUT, 'bundle');
 const DATA = join(OUT, 'data');
 const PROFILE = join(process.env.KIROCREW_SCRATCH ?? OUT, 'omni-chromium-profile');
 const EVERY = Number(option('--every', '15'));
-const SCENES = option('--scenes', 'shapes,type,sound,vector').split(',') as SceneName[];
+const SCENES = option('--scenes', 'shapes,type,sound,vector,math').split(',') as SceneName[];
 const MODE_IDS = option('--modes', 'gpu-nvidia,gpu-default,swiftshader').split(',');
 const BINARY = findChromium(args.includes('--browser') ? option('--browser', '') : undefined);
 
-type SceneName = 'shapes' | 'type' | 'sound' | 'vector';
+type SceneName = 'shapes' | 'type' | 'sound' | 'vector' | 'math';
 /** "canvaskit-sw" is measured only: CanvasKit's stock MakeSWCanvasSurface. */
 type Backend = 'raster' | 'webgl' | 'canvaskit-sw';
 
@@ -90,6 +90,7 @@ const compositions: Record<SceneName, Composition> = {
   type: await loadComposition(moduleSource(join(SPINE, 'type.ts'))),
   sound: await loadComposition(moduleSource(join(SPINE, 'sound.ts'))),
   vector: await loadComposition(moduleSource(join(SPINE, 'vector.ts'))),
+  math: await loadComposition(moduleSource(join(SPINE, 'math.ts'))),
 };
 writeFileSync(join(DATA, 'sound.json'), serialize(compositions.sound));
 
@@ -97,7 +98,13 @@ function sample(name: SceneName): number[] {
   const n = compositions[name].durationFrames;
   const set = new Set<number>([
     n - 1,
-    ...(name === 'type' ? TYPE_FRAMES : name === 'vector' ? VECTOR_FRAMES : GOLDEN_FRAMES),
+    ...(name === 'type'
+      ? TYPE_FRAMES
+      : name === 'vector'
+        ? VECTOR_FRAMES
+        : name === 'math'
+          ? MATH_FRAMES
+          : GOLDEN_FRAMES),
   ]);
   for (let f = 0; f < n; f += EVERY) set.add(f);
   return [...set].filter((f) => f < n).sort((a, b) => a - b);

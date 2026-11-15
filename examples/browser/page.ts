@@ -37,11 +37,12 @@ import {
   type WebGLSurface,
 } from '@omni/render/browser';
 import { loadFonts, textReady } from '@omni/text/browser';
+import math from '../spine/math.ts';
 import shapes from '../spine/shapes.ts';
 import type from '../spine/type.ts';
 import { makeVectorScene } from '../spine/vector-scene.ts';
 
-type SceneName = 'shapes' | 'type' | 'sound' | 'vector';
+type SceneName = 'shapes' | 'type' | 'sound' | 'vector' | 'math';
 /** "canvaskit-sw" is measured only: CanvasKit's own MakeSWCanvasSurface (unpremultiplied memory). */
 type HarnessBackend = BrowserBackendKind | 'canvaskit-sw';
 
@@ -93,6 +94,7 @@ const scenes: Record<string, () => Promise<Composition>> = {
       cube: await text('vector-grade.cube'),
     });
   },
+  math: async () => math,
 };
 
 let renderer: BrowserRenderer | null = null;

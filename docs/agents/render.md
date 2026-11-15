@@ -71,7 +71,7 @@ import { registerWorkerModule } from '@omni/render';
 registerNodeType(MY_TYPE); registerCustomDrawer(MY_DRAWER);
 registerWorkerModule(import.meta.url);   // absolute URL; repeats ignored; a no-op list in browsers
 ```
-- `@omni/text`, `@omni/layout`, `@omni/speech`, `@omni/vector` and `@omni/vector/node` do this, so importing a package is enough for `render(ir, { workers: n })` with an in-memory composition. `workerModules()` lists what workers will import.
+- `@omni/text`, `@omni/layout`, `@omni/speech`, `@omni/vector`, `@omni/vector/node` and `@omni/math` do this, so importing a package is enough for `render(ir, { workers: n })` with an in-memory composition. `workerModules()` lists what workers will import.
 - Drawer `prepare` hooks run in every worker's renderer, so data: assets (Lottie) are parsed per worker. Node-side asset loaders (`registerAssetLoader((ir, { baseDir }) => ...)`) run in `createFrameRenderer`, in the main thread and in each worker: `@omni/vector/node` registers one that reads file-backed Lottie and LUT assets (relative to `assets.baseDir`). Bytes given only with `provideAsset` stay in the thread that got them; use a file or a data: asset for parallel renders.
 - Before loading the composition, a worker checks it has every non-built-in node type the composition uses and, when nodes have `layout` input, the layout pass. A missing one throws [`OMNI_RENDER_WORKER_MODULE`](errors.md#omni_render_worker_module), naming the type, the node and the package that registered it in the main thread (core records each registration's module from the call stack: `NodeType.origin`, `registry.layoutPassOrigin`).
 - Still per thread: a `draw()` node's function and an expression language (`@omni/scene` installs "omni" without adding itself yet), so render those from a module.
@@ -118,5 +118,6 @@ WebCodecs `VideoEncoder` through Mediabunny 1.66 (MPL-2.0, unmodified), muxed to
 | spine/type | 0.99963 / 0.99970 | 0.99983 / 0.99991 | 0.99989 / 0.99998 | identical (18/18) |
 | spine/sound | 0.99921 / 0.99926 | 0.99959 / 0.99964 | 0.99960 / 0.99965 | identical (21/21) |
 | spine/vector (T9, every 60th frame and its goldens) | not measured | not measured | 0.99961 / 0.99983 | identical (11/11) |
+| spine/math (T10, every 60th frame and its goldens) | not measured | not measured | 0.99880 / 0.99914 | identical (12/12) |
 
 WebGL differs at antialiased edges (up to 89 levels on a few pixels) and by a level in gradients (3 to 33% of pixels). Headless Chromium on Linux gets WebGL2 with `--use-angle=gl-egl` (a GPU; `__EGL_VENDOR_LIBRARY_FILENAMES` picks NVIDIA's EGL) or `--use-angle=swiftshader --enable-unsafe-swiftshader`. On this machine `/usr/bin/brave` is a wrapper that appends desktop flags (X11, ANGLE on Vulkan) which leave headless Chromium without WebGL, so the harness runs `/usr/lib/brave-browser/brave`. Brave adds noise to canvas and Web Audio readback unless fingerprinting is allowed, so harness profiles allow it.

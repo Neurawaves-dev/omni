@@ -1,0 +1,23 @@
+/** The 20 expressions checked against MathJax's own SVG (src/tex/mathjax.test.ts). */
+export const EXPRESSIONS = [
+  'x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}',
+  'e^{i\\pi} + 1 = 0',
+  '\\int_0^\\infty e^{-x^2}\\,dx = \\frac{\\sqrt{\\pi}}{2}',
+  '\\sum_{n=1}^{\\infty} \\frac{1}{n^2} = \\frac{\\pi^2}{6}',
+  '\\lim_{x \\to 0} \\frac{\\sin x}{x} = 1',
+  '\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}',
+  "f'(x) = \\lim_{h\\to 0}\\frac{f(x+h)-f(x)}{h}",
+  '\\nabla \\cdot \\mathbf{E} = \\frac{\\rho}{\\varepsilon_0}',
+  '\\mathbb{R}^n \\to \\mathbb{C}',
+  '\\left( \\frac{a}{b} \\right)^{2}',
+  '\\binom{n}{k} = \\frac{n!}{k!(n-k)!}',
+  '\\sqrt[3]{x^3 + y^3}',
+  'A = \\tfrac{1}{2} b h',
+  '\\cos^2\\theta + \\sin^2\\theta = 1',
+  '\\hat{x} + \\bar{y} + \\dot{z} = \\tilde{w}',
+  '\\vec{F} = m\\vec{a}',
+  '\\left\\{ \\begin{aligned} x + y &= 3 \\\\ x - y &= 1 \\end{aligned} \\right.',
+  '\\mathcal{L}\\{f\\}(s) = \\int_0^\\infty f(t) e^{-st}\\, dt',
+  '\\frac{\\partial^2 u}{\\partial t^2} = c^2 \\frac{\\partial^2 u}{\\partial x^2}',
+  '{{lhs: a^2 + b^2}} = c^2 \\quad \\angle C = 90^\\circ',
+];

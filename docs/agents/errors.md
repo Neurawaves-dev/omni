@@ -391,6 +391,28 @@ A path boolean failed: CanvasKit returned no result (degenerate or self-intersec
 ### OMNI_VECTOR_BAD_TRANSITION
 A `transition` or a `mask` does not have exactly two children. A transition takes the scene that leaves and the scene that arrives; a mask takes the content and the matte. Fix: pass two nodes; wrap several in a `group`.
 
+## Math (`@omni/math`)
+
+Thrown while a composition is evaluated, with `path` naming the node or element at fault and `details` giving the TeX or the expression. See [math.md](math.md).
+
+### OMNI_MATH_TEX
+MathJax could not parse a TeX expression: an undefined control sequence, a missing brace, `\frac` with one argument, or a macro from a package Omni does not load. `\newcommand` and `\def` are not loaded on purpose, so one expression can never change how another one renders. The message has MathJax's own text. Fix: correct the TeX; loaded packages are base, ams, html (`\cssId`), color, boldsymbol and braket.
+
+### OMNI_MATH_UNSUPPORTED
+The expression needs a character from a font range Omni does not bundle (Hebrew, Cyrillic, Arabic, Devanagari, extended Greek, Braille, bold or italic forms of accented Latin, ...), so MathJax would draw it as text, or MathJax drew an element Omni does not convert. `details.text` or `details.element` names it. Fix: use the bundled ranges (Latin, Greek letters, math symbols, arrows, calligraphic, script, fraktur, double-struck, sans-serif, monospace), or draw that text with a `text` node beside the formula.
+
+### OMNI_MATH_BAD_TERM
+A `{{name: tex}}` term is not closed, or its braces do not balance. `details.position` is where it opens. Fix: close it with `}}`, or write `\cssId{name}{tex}`.
+
+### OMNI_MATH_BAD_EXPR
+A math expression (a plot's `fn`, `xt`, `yt`, `fx`, `fy`, or a number in a construction) does not parse, calls an unknown function, uses a name that is neither a variable of the node (x, y, t) nor a key of its `values`, or passes the wrong number of arguments; or `values` holds something other than finite numbers. The message has the position and a caret. Fix: correct the expression, or add the name to `values`.
+
+### OMNI_MATH_BAD_CONSTRUCTION
+A geometry element has no id or a repeated one, an unknown kind, a field that names an element that is not listed before it, or a reference of the wrong kind (a segment as a circle's center). `path` is `elements[i]`. Configurations with no answer (parallel lines meeting, a tangent from inside a circle) are not errors: those elements and everything built on them are just not drawn. Fix: list elements so each one comes after what it uses, and use the kinds math.md gives for each field.
+
+### OMNI_MATH_BAD_PLOT
+A plot's `xRange` or `yRange` is not `[min, max]` with min < max, its width or height is 0, or a number line's `range` is empty. Fix: give increasing ranges and a positive size.
+
 ## Scene (`@omni/scene`)
 
 `compileScene(scene)` and `omni scene check` return every problem at once. Each has a scene code, a fix hint and `path`, the JSON path of the value at fault (`children[2].fill`, `audio.nodes[0].kind`, `(scene)` for the top level, `(text):3:16` for JSON syntax). Problems another package finds keep their own code in `details.source`. Expression errors give the column and an excerpt with a caret. See [scene.md](scene.md).

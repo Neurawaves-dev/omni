@@ -9,45 +9,60 @@ Platform-specific binary packages are listed once, with `<platform>` in the name
 
 - (Apache-2.0 AND BSD-3-Clause): 1
 - 0BSD: 1
-- Apache-2.0: 11
+- Apache-2.0: 16
 - BSD-3-Clause: 6
-- BlueOak-1.0.0: 5
+- BlueOak-1.0.0: 8
 - CC0-1.0: 1
 - ISC: 2
 - MIT OR Apache-2.0: 6
-- MIT: 79
+- MIT: 81
 - MPL-2.0: 3
 
-## Runtime dependencies (24)
+## Runtime dependencies (39)
 
 | Package | Version | License | Homepage |
 |---|---|---|---|
 | @bufbuild/protobuf | 1.10.1 | (Apache-2.0 AND BSD-3-Clause) | https://github.com/bufbuild/protobuf-es#readme |
+| @isaacs/nonrecursive-glob-match | 1.1.0 | BlueOak-1.0.0 |  |
 | @livekit/mutex | 1.1.1 | Apache-2.0 | https://github.com/livekit/ts-mutex#readme |
 | @livekit/protocol | 1.53.0 | Apache-2.0 | https://github.com/livekit/protocol#readme |
+| @mathjax/mathjax-newcm-font | 4.1.3 | Apache-2.0 | https://github.com/mathjax/MathJax-fonts#readme |
+| @mathjax/src | 4.1.3 | Apache-2.0 | https://github.com/mathjax/Mathjax-src#readme |
 | @noble/hashes | 2.4.0 | MIT | https://paulmillr.com/noble/ |
 | @types/dom-mediacapture-record | 1.0.22 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/dom-mediacapture-record |
 | @types/dom-mediacapture-transform | 0.1.12 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/dom-mediacapture-transform |
 | @types/dom-webcodecs | 0.1.13 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/dom-webcodecs |
 | @types/sdp-transform | 2.15.0 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/sdp-transform |
 | @webgpu/types | 0.1.21 | BSD-3-Clause | https://github.com/gpuweb/types |
+| @xmldom/xmldom | 0.9.12 | MIT | https://github.com/xmldom/xmldom |
+| balanced-match | 4.0.4 | MIT | https://github.com/juliangruber/balanced-match#readme |
+| brace-expansion | 5.0.13 | MIT | https://github.com/juliangruber/brace-expansion#readme |
 | canvaskit-wasm | 0.42.0 | BSD-3-Clause | https://github.com/google/skia/tree/main/modules/canvaskit |
+| commander | 14.0.3 | MIT | https://github.com/tj/commander.js#readme |
 | events | 3.3.0 | MIT | https://github.com/Gozala/events#readme |
 | jose | 6.2.17 | MIT | https://github.com/panva/jose |
 | kiwi.js | 1.1.3 | BSD-3-Clause | https://github.com/IjzerenHein/kiwi.js |
 | livekit-client | 2.24.1 | Apache-2.0 | https://github.com/livekit/client-sdk-js#readme |
 | loglevel | 1.9.2 | MIT | https://github.com/pimterry/loglevel |
+| lru-cache | 11.5.3 | BlueOak-1.0.0 | https://github.com/isaacs/node-lru-cache#readme |
 | machina | 7.0.1 | MIT | https://machina-js.org/ |
 | mediabunny | 1.66.0 | MPL-2.0 | https://mediabunny.dev/ |
+| mhchemparser | 4.2.1 | Apache-2.0 | https://github.com/mhchem/mhchemParser |
+| minipass | 7.1.3 | BlueOak-1.0.0 | https://github.com/isaacs/minipass#readme |
+| mj-context-menu | 1.0.0 | Apache-2.0 | https://github.com/zorkow/context-menu |
+| package-json-from-dist | 1.0.1 | BlueOak-1.0.0 | https://github.com/isaacs/package-json-from-dist#readme |
+| rimraf | 6.1.4 | BlueOak-1.0.0 | https://github.com/isaacs/rimraf#readme |
 | rxjs | 7.8.2 | Apache-2.0 | https://rxjs.dev |
 | sdp | 3.2.3 | MIT | https://github.com/fippo/sdp#readme |
 | sdp-transform | 2.15.0 | MIT | https://github.com/clux/sdp-transform#readme |
+| speech-rule-engine | 5.0.0-rc.4 | Apache-2.0 | https://github.com/zorkow/speech-rule-engine |
 | tslib | 2.8.1, 2.9.1 | 0BSD | https://www.typescriptlang.org/ |
 | typed-emitter | 2.1.0 | MIT | https://github.com/andywer/typed-emitter#readme |
 | webrtc-adapter | 9.0.6 | BSD-3-Clause | https://github.com/webrtchacks/adapter#readme |
+| wicked-good-xpath | 1.3.0 | MIT | https://github.com/google/wicked-good-xpath |
 | yoga-layout | 3.2.1 | MIT | https://yogalayout.dev/ |
 
-## Development dependencies (91)
+## Development dependencies (86)
 
 | Package | Version | License | Homepage |
 |---|---|---|---|
@@ -81,11 +96,8 @@ Platform-specific binary packages are listed once, with `<platform>` in the name
 | @vitest/spy | 5.1.0 | MIT | https://vitest.dev/api/mock |
 | ajv | 8.20.0 | MIT | https://ajv.js.org |
 | assertion-error | 2.0.1 | MIT | https://github.com/chaijs/assertion-error#readme |
-| balanced-match | 4.0.4 | MIT | https://github.com/juliangruber/balanced-match#readme |
 | blake3-wasm | 2.1.5 | MIT | https://github.com/connor4312/blake3#readme |
-| brace-expansion | 5.0.13 | MIT | https://github.com/juliangruber/brace-expansion#readme |
 | chai | 6.3.0 | MIT | http://chaijs.com |
-| commander | 14.0.3 | MIT | https://github.com/tj/commander.js#readme |
 | cookie | 1.1.1 | MIT | https://github.com/jshttp/cookie#readme |
 | detect-libc | 2.1.2 | Apache-2.0 | https://github.com/lovell/detect-libc#readme |
 | error-stack-parser-es | 1.0.5 | MIT | https://github.com/antfu/error-stack-parser-es#readme |
@@ -97,21 +109,19 @@ Platform-specific binary packages are listed once, with `<platform>` in the name
 | fast-deep-equal | 3.1.3 | MIT | https://github.com/epoberezkin/fast-deep-equal#readme |
 | fast-uri | 3.1.9 | BSD-3-Clause | https://github.com/fastify/fast-uri |
 | fdir | 6.5.0 | MIT | https://github.com/thecodrr/fdir#readme |
-| glob | 13.0.7 | BlueOak-1.0.0 | https://github.com/isaacs/node-glob#readme |
+| glob | 13.0.7, 14.0.6 | BlueOak-1.0.0 | https://github.com/isaacs/node-glob#readme |
 | json-schema-traverse | 1.0.0 | MIT | https://github.com/epoberezkin/json-schema-traverse#readme |
 | json5 | 2.2.3 | MIT | http://json5.org/ |
 | kleur | 4.1.5 | MIT | https://github.com/lukeed/kleur#readme |
 | lightningcss | 1.33.0 | MPL-2.0 | https://github.com/parcel-bundler/lightningcss#readme |
 | lightningcss-<platform> | 1.33.0 | MPL-2.0 | https://github.com/parcel-bundler/lightningcss#readme |
-| lru-cache | 11.5.3 | BlueOak-1.0.0 | https://github.com/isaacs/node-lru-cache#readme |
 | magic-string | 1.4.5 | MIT | https://github.com/Rich-Harris/magic-string#readme |
 | miniflare | 5.20261113.0-beta | MIT | https://github.com/cloudflare/workers-sdk/tree/main/packages/miniflare#readme |
-| minimatch | 10.2.6 | BlueOak-1.0.0 | https://github.com/isaacs/minimatch#readme |
-| minipass | 7.1.3 | BlueOak-1.0.0 | https://github.com/isaacs/minipass#readme |
+| minimatch | 10.2.6, 11.0.8 | BlueOak-1.0.0 | https://github.com/isaacs/minimatch#readme |
 | nanoid | 3.3.20 | MIT | https://github.com/ai/nanoid#readme |
 | normalize-path | 3.0.0 | MIT | https://github.com/jonschlinkert/normalize-path |
 | obug | 3.0.0 | MIT | https://github.com/sxzz/obug#readme |
-| path-scurry | 2.0.2 | BlueOak-1.0.0 | https://github.com/isaacs/path-scurry#readme |
+| path-scurry | 2.0.2, 3.0.0 | BlueOak-1.0.0 | https://github.com/isaacs/path-scurry#readme |
 | path-to-regexp | 6.3.0 | MIT | https://github.com/pillarjs/path-to-regexp#readme |
 | pathe | 2.0.3 | MIT | https://github.com/unjs/pathe#readme |
 | picocolors | 1.1.1 | ISC | https://github.com/alexeyraspopov/picocolors#readme |
