@@ -193,7 +193,7 @@
     - A fast-check fuzz of random expressions shows parse(print(x)) equals x, deterministic evaluation under the purity guard, and no reach to globals or prototypes.
     - The schema is committed, and `docs/agents/scene.md` has worked examples.
 - [ ] T19 [OPUS max] Agent surface: the CLI, MCP server, docs index, error catalog, brief schema, storyboard and stills pipeline, inspect and why, cache, cost preview and scaffolds. Covers R17. Depends on T7, T17 and T18. Includes `omni scene print` and an MCP scene tool (T18 follow-ups).
-- [ ] T20 [SONNET xhigh] Model adapters
+- [x] T20 [SONNET xhigh] Model adapters
   - Depends on: T1, T7. Covers: R19, and the model-backed translator from R14.4.
   - Deliverables:
     - `packages/llm` (`@omni/llm`), runtime-agnostic, using only `fetch` and Web Streams: `stream(request)`, which yields text deltas, tool-call deltas, usage and a finish reason, and `complete(request)`. Requests carry messages or input, tools, a JSON schema, reasoning effort (`minimal` to `max`) and media parts (image, audio, video).
@@ -215,6 +215,19 @@
 
 ## M5 Live mode
 - [ ] T21 [OPUS max] Live runtime with the Omni engine. Covers R15.1 to R15.7. Depends on T5, T7, T18 and T20. Includes audio output in `@omni/player` and a fetch-based audio asset loader, both T5 follow-ups. Defines the engine interface that T21b implements.
+  - Deliverables:
+    - `packages/live` (`@omni/live`), browser-first: a `LiveEngine` interface (start, send text, interrupt, dispose; events for transcript, cue, state and metrics) that T21b's hosted engine also implements, and `omniEngine`, which runs Omni's own cascade.
+    - A streaming cue-script parser that is safe in the browser (split out of `@omni/speech` if needed), emitting one unit per sentence with its cues.
+    - Speech requested per sentence with at least two sentences of look-ahead, through a fetch-based speech and transcription client with a configurable endpoint. The model is called through `@omni/llm`.
+    - An audio-clock scheduler: buffers scheduled on the AudioContext, anchors resolved from word timings, IR mutations applied at their anchor times, and `@omni/player` drawing `evaluate(t)` from the audio clock.
+    - Readiness (prepare on parse, wait up to 600 ms, then hold at the sentence boundary), barge-in (pluggable VAD, with an `onnxruntime-web` Silero adapter; gain to 0 over 80 ms; the model receives `{ interruptedAt, sceneSummary }`), drivers with smoothing, the model prompt card, per-turn metrics, and recording to a Composition.
+    - Audio output and a fetch-based audio asset loader in `@omni/player`.
+    - A browser demo in `examples/live/` that runs on a scripted fake model and fake speech, plus a mode for real providers when they are configured.
+  - Done when:
+    - Deterministic tests with a fake model, fake speech and a fake clock cover look-ahead, cue firing, a late asset holding the narration, and barge-in.
+    - A headless browser run of the demo measures time to first audio and cue error on the real AudioContext clock (cue error at most 50 ms at p95), and barge-in fades within 100 ms.
+    - A recorded session compiles to a Composition that `omni render` renders.
+    - The docs are written, and the vendor scan is empty.
 - [ ] T21b [OPUS max] Hosted agent engine (design 15b). Covers R15.7 to R15.9. Depends on T21 and T22.
   - The OpenAI-compatible chat-completions route in the studio Worker, backed by Ember, which adds scene context and snapshots, cuts out cues, and publishes them to the session's Durable Object.
   - Client tools for canvas actions and state.
