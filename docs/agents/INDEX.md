@@ -7,6 +7,7 @@ Short pages, one topic each. Read only the ones your task needs.
 | Core | [core.md](core.md) | Build approach, IR, transforms, built-in node types, animation, time ops, anchors, expressions, drivers, rng, evaluate and FrameState, hashing, the node-type registry, the purity guard |
 | Render | [render.md](render.md) | CanvasKit loading, backends, drawing rules (clips, layers, blend modes, gradients, strokes, trims, images), frame hashes, the layer cache, codecs and hardware fallback, audio mux, parallel chunks, presets, measurements, `omni render` |
 | Text | [text.md](text.md) | The `text` node, curated OFL fonts and the manifest, fallback chains, style tokens, spans, kinetic units (graphemes, words, lines), cluster-safe mask reveals for Arabic and other joined scripts, auto-fit, text on a path, variable axes, missing-glyph checks, `measureText`, the paragraph cache, Chromium parity |
+| Audio | [audio.md](audio.md) | The audio graph in `Composition.audio`, node kinds, parameter automation and anchors, synth recipes, presets and palettes, mixing, ducking, the true-peak limiter, loudness and platform targets, beats as anchors, WAV files, the AudioWorklet processor, `omni render` with audio |
 | Errors | [errors.md](errors.md) | Every `OMNI_*` error code with its fix |
 
 Package READMEs: [`packages/core`](../../packages/core/README.md), [`packages/render`](../../packages/render/README.md), [`packages/agent`](../../packages/agent/README.md). Reference scenes: [`examples`](../../examples/README.md).

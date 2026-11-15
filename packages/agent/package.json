@@ -26,6 +26,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@omni/audio": "workspace:*",
     "@omni/core": "workspace:*",
     "@omni/render": "workspace:*"
   },

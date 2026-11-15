@@ -165,3 +165,55 @@ The `path` of text on a path is not valid SVG path data, or it has no length. Fi
 
 ### OMNI_TEXT_MISSING_GLYPH
 Reported, not thrown, by `findMissingGlyphs(node)` and `findMissingGlyphsIn(ir)`: characters with glyph id 0 in every font of the node's fallback chain, which would draw as empty boxes. Each issue has `nodeId`, the `missing` characters, `codepoints`, `ranges`, the `fonts` checked and a `hint`. Fix: choose a font that covers the script, add one to `fallback`, or register one. CJK is not in the curated set.
+
+## Audio (`@omni/audio`)
+
+Graph problems carry a `path` such as `audio.nodes.bed.gain`. `compileGraph` and `mix` throw the first problem and list all of them in `details.issues`; `validateGraph` returns them. Times that name an unknown or unresolved anchor raise the core codes `OMNI_CORE_UNKNOWN_ANCHOR` and `OMNI_CORE_UNRESOLVED_ANCHOR`.
+
+### OMNI_AUDIO_INVALID_GRAPH
+`Composition.audio` is not a graph: `version` is not 1, `nodes` is missing, a node's `id` differs from its key, a processor has no `inputs` or a source has some, an input is listed twice, a fade has neither `in` nor `out`, or `master` is malformed. Fix: build the graph with `audioGraph()` and the node builders, or fix the field at `path`.
+
+### OMNI_AUDIO_UNKNOWN_KIND
+A node's `kind` is not one of clip, voice, synth, bus, gain, pan, eq, compressor, limiter, reverb, delay, duck or fade. The message suggests the closest kind. Fix: correct the kind.
+
+### OMNI_AUDIO_UNKNOWN_NODE
+An entry of `inputs`, a `sidechain` or the graph's `output` names a node that does not exist. The message suggests the closest id. Fix: correct the id or add the node.
+
+### OMNI_AUDIO_CYCLE
+Nodes feed each other in a loop; `details.cycle` lists it. Fix: remove one edge. For echoes, use a delay node with `feedback`.
+
+### OMNI_AUDIO_UNUSED_NODE
+A node does not reach the output through inputs or sidechains, so it would never be heard. Fix: add it to a bus that reaches the output, or remove it. To render part of a graph on purpose, pass `output: '<node>'` to `mix`.
+
+### OMNI_AUDIO_BAD_PARAM
+A parameter or setting is out of range or of the wrong kind: a gain above 24 dB, a pan outside -1..1, a frequency outside 10..24000 Hz, an anchor with a `scope` (audio runs in composition time), or a TS expression or function. Fix: give a number, or `keyframes`, `tween`, `spring` or `driver` from `@omni/core` with number values.
+
+### OMNI_AUDIO_UNKNOWN_PRESET
+A synth node's `recipe` names no preset. The message suggests the closest name. Fix: use one of `PRESET_NAMES` (whoosh, swoosh, pop, click, tick, riser, impact, chime, typing, success, error, notification), or an inline recipe.
+
+### OMNI_AUDIO_BAD_RECIPE
+A synth recipe is malformed: no positive `duration`, no `layers`, a source without `osc`, `noise` or `fm`, a non-positive frequency, or envelope times outside 0..60 s. The message names the field at `path`. Fix: follow the recipe shape in `docs/agents/audio.md`.
+
+### OMNI_AUDIO_UNKNOWN_ASSET
+A clip or voice node plays an asset that `composition.assets` does not define, or that was not passed to `mix` in `assets`. Fix: add `{ kind: 'audio', src: 'file.wav' }` to the composition's assets, and load it with `loadAudioAssets` from `@omni/audio/node` (the CLI does this).
+
+### OMNI_AUDIO_ASSET_LOAD
+An audio asset file could not be read, or its `src` is a URL (only local files and `file:` URLs are read). Fix: check the path; relative paths resolve against the assets base directory (the CLI uses the module's directory).
+
+### OMNI_AUDIO_ASSET_HASH
+The asset's bytes do not match its `sha256` (`details.expected`, `details.actual`). Fix: restore the original file, or update `sha256` if the change is intended.
+
+### OMNI_AUDIO_BAD_WAV
+The file is not a WAV the decoder reads: not RIFF/WAVE, no `fmt ` or `data` chunk, or a sample format other than 8, 16, 24 or 32-bit PCM or 32 or 64-bit float. Fix: convert it, for example `ffmpeg -i in.mp3 -c:a pcm_s24le out.wav`.
+
+### OMNI_AUDIO_SAMPLE_RATE
+The engine runs at 48000 Hz and got something else: an AudioContext at another rate, or audio at another rate passed to the loudness meter or beat detection. Clip assets at other rates are resampled when loaded. Fix: create the AudioContext with `{ sampleRate: 48000 }`, or resample with `resample(data, 48000)`.
+
+### OMNI_AUDIO_UNKNOWN_PLATFORM
+`master.normalize.platform` names no row of `LOUDNESS_TARGETS`. The message suggests the closest id. Fix: use an id such as `spotify`, `youtube`, `apple-podcasts` or `ebu-r128`, or give `{ target: -14 }` in LUFS.
+
+### OMNI_AUDIO_BAD_PALETTE
+A sound palette is malformed, names an unknown role or preset, or a role was asked for that does not exist. Fix: map roles from `SOUND_ROLES` to `{ sound: '<preset>' | recipe, gain?, pitch? }`.
+
+### OMNI_AUDIO_BAD_ANALYSIS
+Beat analysis got too little audio (under two 2048-sample frames, or too short for a tempo), or a beat anchor's `ref` is not `"<index>"` or `"onset:<index>"`, or points past the beats found. Fix: analyze a few seconds or more of music, and reference beats the analysis found (`analysis.beats.length`).

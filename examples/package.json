@@ -9,9 +9,12 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "make:tile": "node spine/make-tile.ts",
-    "golden:update": "node test/update-golden.ts"
+    "make:voice": "node spine/make-voice.ts",
+    "golden:update": "node test/update-golden.ts",
+    "golden:sound": "node test/update-sound-golden.ts"
   },
   "dependencies": {
+    "@omni/audio": "workspace:*",
     "@omni/core": "workspace:*",
     "@omni/render": "workspace:*",
     "@omni/text": "workspace:*"

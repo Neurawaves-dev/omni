@@ -1,0 +1,1565 @@
+{
+  "$id": "https://omni.neurawaves.dev/schema/audio-graph.schema.json",
+  "title": "Omni audio graph (Composition.audio)",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/CompositionAudio",
+  "definitions": {
+    "CompositionAudio": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/AudioGraph"
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "not": {}
+          }
+        }
+      ],
+      "description": "What `Composition.audio` holds: an audio graph, or an empty object for no audio."
+    },
+    "AudioGraph": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "number",
+          "const": 1
+        },
+        "nodes": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/AudioNode"
+          }
+        },
+        "output": {
+          "$ref": "#/definitions/AudioNodeId",
+          "description": "The node that feeds the master stage."
+        },
+        "master": {
+          "$ref": "#/definitions/MasterSpec"
+        }
+      },
+      "required": [
+        "version",
+        "nodes",
+        "output"
+      ],
+      "additionalProperties": false
+    },
+    "AudioNode": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ClipNode"
+        },
+        {
+          "$ref": "#/definitions/VoiceNode"
+        },
+        {
+          "$ref": "#/definitions/SynthNode"
+        },
+        {
+          "$ref": "#/definitions/BusNode"
+        },
+        {
+          "$ref": "#/definitions/GainNode"
+        },
+        {
+          "$ref": "#/definitions/PanNode"
+        },
+        {
+          "$ref": "#/definitions/EqNode"
+        },
+        {
+          "$ref": "#/definitions/CompressorNode"
+        },
+        {
+          "$ref": "#/definitions/LimiterNode"
+        },
+        {
+          "$ref": "#/definitions/ReverbNode"
+        },
+        {
+          "$ref": "#/definitions/DelayNode"
+        },
+        {
+          "$ref": "#/definitions/DuckNode"
+        },
+        {
+          "$ref": "#/definitions/FadeNode"
+        }
+      ]
+    },
+    "ClipNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "clip"
+        },
+        "asset": {
+          "type": "string",
+          "description": "Id of an asset of kind \"audio\" in composition.assets."
+        },
+        "start": {
+          "$ref": "#/definitions/TimeRef",
+          "description": "Composition time where playback starts. Default 0."
+        },
+        "offset": {
+          "type": "number",
+          "description": "Seconds into the asset where playback begins. Default 0."
+        },
+        "duration": {
+          "type": "number",
+          "description": "Seconds of the asset to play. Default: to its end (forever when looping)."
+        },
+        "loop": {
+          "type": "boolean",
+          "description": "Loop the played part of the asset until `duration` (or the end of the mix)."
+        },
+        "fadeIn": {
+          "type": "number",
+          "description": "Seconds of fade at the start and end of the played part. Default 0."
+        },
+        "fadeOut": {
+          "type": "number"
+        },
+        "gain": {
+          "$ref": "#/definitions/Param",
+          "description": "dB. Default 0."
+        },
+        "pan": {
+          "$ref": "#/definitions/Param",
+          "description": "-1 (left) to 1 (right). Constant power with 0 dB at the center. Default 0."
+        },
+        "id": {
+          "$ref": "#/definitions/AudioNodeId"
+        },
+        "meta": {
+          "$ref": "#/definitions/JsonObject",
+          "description": "Free-form data for tools. Never read by the mixer."
+        }
+      },
+      "required": [
+        "asset",
+        "id",
+        "kind"
+      ],
+      "description": "Plays an audio asset."
+    },
+    "TimeRef": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "$ref": "#/definitions/AnchorRef"
+        }
+      ],
+      "description": "A time in seconds, or a reference to an anchor."
+    },
+    "AnchorRef": {
+      "type": "object",
+      "properties": {
+        "anchor": {
+          "$ref": "#/definitions/AnchorId"
+        },
+        "offset": {
+          "type": "number",
+          "description": "Seconds added in the anchor's own timeline."
+        },
+        "edge": {
+          "type": "string",
+          "enum": [
+            "start",
+            "end"
+          ],
+          "description": "Which edge of the anchor; words have a start and an end. Default \"start\"."
+        }
+      },
+      "required": [
+        "anchor"
+      ],
+      "additionalProperties": false
+    },
+    "AnchorId": {
+      "type": "string"
+    },
+    "Param": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "$ref": "#/definitions/ParamKeyframes"
+        },
+        {
+          "$ref": "#/definitions/ParamTween"
+        },
+        {
+          "$ref": "#/definitions/ParamSpring"
+        },
+        {
+          "$ref": "#/definitions/ParamDriver"
+        }
+      ],
+      "description": "A number, or automation over time. Automation is evaluated at the edges of every 128-sample block and ramped linearly in between."
+    },
+    "ParamKeyframes": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "keyframes"
+        },
+        "frames": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ParamKeyframe"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "frames"
+      ],
+      "additionalProperties": false,
+      "description": "Automation, using core's animation props with number values. Times are composition time."
+    },
+    "ParamKeyframe": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "$ref": "#/definitions/TimeRef"
+        },
+        "value": {
+          "type": "number"
+        },
+        "easing": {
+          "$ref": "#/definitions/Easing"
+        }
+      },
+      "required": [
+        "at",
+        "value"
+      ],
+      "additionalProperties": false,
+      "description": "A parameter keyframe: a number at a time (seconds or an anchor reference)."
+    },
+    "Easing": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/EasingName"
+        },
+        {
+          "$ref": "#/definitions/CubicBezierEasing"
+        },
+        {
+          "$ref": "#/definitions/StepsEasing"
+        },
+        {
+          "$ref": "#/definitions/BackEasing"
+        },
+        {
+          "$ref": "#/definitions/ElasticEasing"
+        }
+      ]
+    },
+    "EasingName": {
+      "type": "string",
+      "enum": [
+        "linear",
+        "hold",
+        "ease",
+        "ease-in",
+        "ease-out",
+        "ease-in-out",
+        "sine-in",
+        "sine-out",
+        "sine-in-out",
+        "quad-in",
+        "quad-out",
+        "quad-in-out",
+        "cubic-in",
+        "cubic-out",
+        "cubic-in-out",
+        "quart-in",
+        "quart-out",
+        "quart-in-out",
+        "quint-in",
+        "quint-out",
+        "quint-in-out",
+        "expo-in",
+        "expo-out",
+        "expo-in-out",
+        "circ-in",
+        "circ-out",
+        "circ-in-out",
+        "back-in",
+        "back-out",
+        "back-in-out",
+        "elastic-in",
+        "elastic-out",
+        "elastic-in-out",
+        "bounce-in",
+        "bounce-out",
+        "bounce-in-out"
+      ]
+    },
+    "CubicBezierEasing": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "const": "cubic-bezier"
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4,
+          "description": "[x1, y1, x2, y2], with x1 and x2 in 0..1."
+        }
+      },
+      "required": [
+        "name",
+        "points"
+      ],
+      "additionalProperties": false
+    },
+    "StepsEasing": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "const": "steps"
+        },
+        "count": {
+          "type": "number"
+        },
+        "position": {
+          "type": "string",
+          "enum": [
+            "start",
+            "end"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "count"
+      ],
+      "additionalProperties": false
+    },
+    "BackEasing": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": [
+            "back-in",
+            "back-out",
+            "back-in-out"
+          ]
+        },
+        "overshoot": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "overshoot"
+      ],
+      "additionalProperties": false
+    },
+    "ElasticEasing": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": [
+            "elastic-in",
+            "elastic-out",
+            "elastic-in-out"
+          ]
+        },
+        "amplitude": {
+          "type": "number"
+        },
+        "period": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "ParamTween": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "tween"
+        },
+        "from": {
+          "type": "number"
+        },
+        "to": {
+          "type": "number"
+        },
+        "start": {
+          "$ref": "#/definitions/TimeRef"
+        },
+        "duration": {
+          "type": "number"
+        },
+        "easing": {
+          "$ref": "#/definitions/Easing"
+        }
+      },
+      "required": [
+        "kind",
+        "from",
+        "to",
+        "start",
+        "duration"
+      ],
+      "additionalProperties": false
+    },
+    "ParamSpring": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "spring"
+        },
+        "from": {
+          "type": "number"
+        },
+        "to": {
+          "type": "number"
+        },
+        "start": {
+          "$ref": "#/definitions/TimeRef"
+        },
+        "stiffness": {
+          "type": "number"
+        },
+        "damping": {
+          "type": "number"
+        },
+        "mass": {
+          "type": "number"
+        },
+        "velocity": {
+          "type": "number"
+        },
+        "precision": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind",
+        "from",
+        "to",
+        "start",
+        "stiffness",
+        "damping",
+        "mass"
+      ],
+      "additionalProperties": false
+    },
+    "ParamDriver": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "driver"
+        },
+        "source": {
+          "type": "string"
+        },
+        "default": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind",
+        "source",
+        "default"
+      ],
+      "additionalProperties": false,
+      "description": "Bound to a live value stream (driver samples passed to the mixer); holds `default` until a sample arrives."
+    },
+    "AudioNodeId": {
+      "type": "string"
+    },
+    "JsonObject": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/Json"
+      }
+    },
+    "Json": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Json"
+          }
+        },
+        {
+          "$ref": "#/definitions/JsonObject"
+        }
+      ],
+      "description": "A JSON value."
+    },
+    "VoiceNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "voice"
+        },
+        "asset": {
+          "type": "string"
+        },
+        "start": {
+          "$ref": "#/definitions/TimeRef"
+        },
+        "offset": {
+          "type": "number"
+        },
+        "duration": {
+          "type": "number"
+        },
+        "fadeIn": {
+          "type": "number"
+        },
+        "fadeOut": {
+          "type": "number"
+        },
+        "text": {
+          "type": "string",
+          "description": "The spoken text."
+        },
+        "speaker": {
+          "type": "string"
+        },
+        "words": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VoiceWord"
+          }
+        },
+        "gain": {
+          "$ref": "#/definitions/Param",
+          "description": "dB. Default 0."
+        },
+        "pan": {
+          "$ref": "#/definitions/Param",
+          "description": "-1 (left) to 1 (right). Constant power with 0 dB at the center. Default 0."
+        },
+        "id": {
+          "$ref": "#/definitions/AudioNodeId"
+        },
+        "meta": {
+          "$ref": "#/definitions/JsonObject",
+          "description": "Free-form data for tools. Never read by the mixer."
+        }
+      },
+      "required": [
+        "asset",
+        "id",
+        "kind"
+      ],
+      "description": "Plays a recorded or synthesized voice line. It mixes like a clip; `words` carry word timings for the speech package (T7) to turn into anchors."
+    },
+    "VoiceWord": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "start": {
+          "type": "number"
+        },
+        "end": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "text",
+        "start",
+        "end"
+      ],
+      "additionalProperties": false,
+      "description": "A word in a voice clip, in seconds from the start of the played part."
+    },
+    "SynthNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "synth"
+        },
+        "recipe": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/definitions/SynthRecipe"
+            }
+          ],
+          "description": "A preset name (see PRESET_NAMES) or an inline recipe."
+        },
+        "start": {
+          "$ref": "#/definitions/TimeRef",
+          "description": "When to play it once. Ignored when `notes` is given. Default 0."
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SynthNote"
+          }
+        },
+        "pitch": {
+          "type": "number",
+          "description": "Semitones added to every note. Default 0."
+        },
+        "seed": {
+          "type": "number",
+          "description": "Seed for noise and jitter, mixed with the composition seed. Default 0."
+        },
+        "gain": {
+          "$ref": "#/definitions/Param",
+          "description": "dB. Default 0."
+        },
+        "pan": {
+          "$ref": "#/definitions/Param",
+          "description": "-1 (left) to 1 (right). Constant power with 0 dB at the center. Default 0."
+        },
+        "id": {
+          "$ref": "#/definitions/AudioNodeId"
+        },
+        "meta": {
+          "$ref": "#/definitions/JsonObject",
+          "description": "Free-form data for tools. Never read by the mixer."
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "recipe"
+      ],
+      "description": "Synthesizes a preset or recipe once at `start`, or once per note."
+    },
+    "SynthRecipe": {
+      "type": "object",
+      "properties": {
+        "duration": {
+          "type": "number",
+          "description": "Seconds the gate stays open; envelopes release after it."
+        },
+        "gain": {
+          "type": "number",
+          "description": "dB. Default 0."
+        },
+        "note": {
+          "type": "number",
+          "description": "MIDI note at which the frequencies are written. Notes transpose from it. Default 69 (A4)."
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SynthLayer"
+          }
+        },
+        "repeat": {
+          "$ref": "#/definitions/RepeatSpec"
+        }
+      },
+      "required": [
+        "duration",
+        "layers"
+      ],
+      "additionalProperties": false
+    },
+    "SynthLayer": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "$ref": "#/definitions/LayerSource"
+        },
+        "filter": {
+          "$ref": "#/definitions/FilterSpec"
+        },
+        "env": {
+          "$ref": "#/definitions/EnvelopeSpec",
+          "description": "Default: open for the gate with 2 ms attack and 10 ms release."
+        },
+        "gain": {
+          "type": "number",
+          "description": "dB. Default 0."
+        },
+        "pan": {
+          "type": "number",
+          "description": "-1 (left) to 1 (right), constant power with 0 dB at the center. Default 0."
+        },
+        "delay": {
+          "type": "number",
+          "description": "Seconds after the trigger before this layer starts. Default 0."
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "LayerSource": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/OscSource"
+        },
+        {
+          "$ref": "#/definitions/NoiseSource"
+        },
+        {
+          "$ref": "#/definitions/FmSource"
+        }
+      ]
+    },
+    "OscSource": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "osc"
+        },
+        "wave": {
+          "$ref": "#/definitions/Wave"
+        },
+        "freq": {
+          "$ref": "#/definitions/CurveSpec"
+        },
+        "width": {
+          "type": "number",
+          "description": "Pulse width 0..1 for \"pulse\". Default 0.5."
+        },
+        "detune": {
+          "type": "number",
+          "description": "Cents added to the frequency."
+        },
+        "phase": {
+          "type": "number",
+          "description": "Start phase 0..1. Default 0."
+        }
+      },
+      "required": [
+        "type",
+        "wave",
+        "freq"
+      ],
+      "additionalProperties": false,
+      "description": "A band-limited oscillator. `freq` is Hz at the recipe's base note (a value or a curve from the trigger)."
+    },
+    "Wave": {
+      "type": "string",
+      "enum": [
+        "sine",
+        "triangle",
+        "saw",
+        "square",
+        "pulse"
+      ]
+    },
+    "CurveSpec": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "points": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "shape": {
+              "$ref": "#/definitions/CurveShape"
+            }
+          },
+          "required": [
+            "points"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "description": "A value, or breakpoints [[seconds, value], ...] from the trigger, linear or exponential between points."
+    },
+    "CurveShape": {
+      "type": "string",
+      "enum": [
+        "linear",
+        "exponential"
+      ]
+    },
+    "NoiseSource": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "noise"
+        },
+        "color": {
+          "$ref": "#/definitions/NoiseColor"
+        }
+      },
+      "required": [
+        "type",
+        "color"
+      ],
+      "additionalProperties": false,
+      "description": "Seeded noise."
+    },
+    "NoiseColor": {
+      "type": "string",
+      "enum": [
+        "white",
+        "pink",
+        "brown"
+      ]
+    },
+    "FmSource": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "fm"
+        },
+        "freq": {
+          "$ref": "#/definitions/CurveSpec"
+        },
+        "ratio": {
+          "type": "number"
+        },
+        "index": {
+          "$ref": "#/definitions/CurveSpec"
+        }
+      },
+      "required": [
+        "type",
+        "freq",
+        "ratio",
+        "index"
+      ],
+      "additionalProperties": false,
+      "description": "Two-operator FM: a sine carrier at `freq` whose phase is modulated by a sine at freq * ratio, with depth `index`."
+    },
+    "FilterSpec": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/definitions/SvfType"
+        },
+        "cutoff": {
+          "$ref": "#/definitions/CurveSpec"
+        },
+        "q": {
+          "type": "number",
+          "description": "Resonance. Default 0.707."
+        },
+        "keytrack": {
+          "type": "number",
+          "description": "How much the cutoff follows the played note: 0 (fixed) to 1 (moves with pitch). Default 0."
+        }
+      },
+      "required": [
+        "type",
+        "cutoff"
+      ],
+      "additionalProperties": false,
+      "description": "A resonant filter on a layer. `cutoff` is Hz (a value or a curve from the trigger, for sweeps)."
+    },
+    "SvfType": {
+      "type": "string",
+      "enum": [
+        "lowpass",
+        "highpass",
+        "bandpass",
+        "notch"
+      ]
+    },
+    "EnvelopeSpec": {
+      "type": "object",
+      "properties": {
+        "attack": {
+          "type": "number",
+          "description": "Seconds from 0 to 1. Default 0.005."
+        },
+        "decay": {
+          "type": "number",
+          "description": "Seconds from 1 to the sustain level. Default 0.1."
+        },
+        "sustain": {
+          "type": "number",
+          "description": "Level held while the gate is open, 0..1. Default 0 (a one-shot)."
+        },
+        "release": {
+          "type": "number",
+          "description": "Seconds from the level at gate close to 0. Default 0.05."
+        },
+        "curve": {
+          "$ref": "#/definitions/EnvelopeCurve",
+          "description": "Shape of decay and release: exponential curves fall fast, then slow. Default \"exponential\"."
+        }
+      },
+      "additionalProperties": false
+    },
+    "EnvelopeCurve": {
+      "type": "string",
+      "enum": [
+        "linear",
+        "exponential"
+      ]
+    },
+    "RepeatSpec": {
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "number"
+        },
+        "interval": {
+          "type": "number",
+          "description": "Seconds between repeats."
+        },
+        "jitter": {
+          "type": "number",
+          "description": "Up to this many seconds of random offset per repeat. Default 0."
+        },
+        "decay": {
+          "type": "number",
+          "description": "dB added per repeat (negative fades out). Default 0."
+        },
+        "pitchJitter": {
+          "type": "number",
+          "description": "Up to this many semitones of random pitch change per repeat. Default 0."
+        }
+      },
+      "required": [
+        "count",
+        "interval"
+      ],
+      "additionalProperties": false,
+      "description": "Play the layers several times, for sounds such as typing. Jitter and pitch jitter are seeded."
+    },
+    "SynthNote": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "$ref": "#/definitions/TimeRef"
+        },
+        "note": {
+          "type": "number",
+          "description": "MIDI note number (60 is middle C). Default: the recipe's own note."
+        },
+        "duration": {
+          "type": "number",
+          "description": "Seconds the gate stays open. Default: the recipe's duration."
+        },
+        "velocity": {
+          "type": "number",
+          "description": "0..1 linear amplitude. Default 1."
+        }
+      },
+      "required": [
+        "at"
+      ],
+      "additionalProperties": false,
+      "description": "One note for a synth node: when, which pitch, how long and how hard."
+    },
+    "BusNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "bus"
+        },
+        "gain": {
+          "$ref": "#/definitions/Param"
+        },
+        "pan": {
+          "$ref": "#/definitions/Param"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AudioNodeId"
+          },
+          "description": "Nodes whose outputs are summed into this one."
+        },
+        "id": {
+          "$ref": "#/definitions/AudioNodeId"
+        },
+        "meta": {
+          "$ref": "#/definitions/JsonObject",
+          "description": "Free-form data for tools. Never read by the mixer."
+        }
+      },
+      "required": [
+        "id",
+        "inputs",
+        "kind"
+      ],
+      "description": "Sums its inputs, with an optional gain and pan."
+    },
+    "GainNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "gain"
+        },
+        "gain": {
+          "$ref": "#/definitions/Param"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AudioNodeId"
+          },
+          "description": "Nodes whose outputs are summed into this one."
+        },
+        "id": {
+          "$ref": "#/definitions/AudioNodeId"
+        },
+        "meta": {
+          "$ref": "#/definitions/JsonObject",
+          "description": "Free-form data for tools. Never read by the mixer."
+        }
+      },
+      "required": [
+        "gain",
+        "id",
+        "inputs",
+        "kind"
+      ],
+      "description": "Gain in dB."
+    },
+    "PanNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "pan"
+        },
+        "pan": {
+          "$ref": "#/definitions/Param"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AudioNodeId"
+          },
+          "description": "Nodes whose outputs are summed into this one."
+        },
+        "id": {
+          "$ref": "#/definitions/AudioNodeId"
+        },
+        "meta": {
+          "$ref": "#/definitions/JsonObject",
+          "description": "Free-form data for tools. Never read by the mixer."
+        }
+      },
+      "required": [
+        "id",
+        "inputs",
+        "kind",
+        "pan"
+      ],
+      "description": "Constant-power pan or balance, -1..1, 0 dB at the center."
+    },
+    "EqNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "eq"
+        },
+        "bands": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/EqBand"
+          }
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AudioNodeId"
+          },
+          "description": "Nodes whose outputs are summed into this one."
+        },
+        "id": {
+          "$ref": "#/definitions/AudioNodeId"
+        },
+        "meta": {
+          "$ref": "#/definitions/JsonObject",
+          "description": "Free-form data for tools. Never read by the mixer."
+        }
+      },
+      "required": [
+        "bands",
+        "id",
+        "inputs",
+        "kind"
+      ],
+      "description": "A chain of biquad filters."
+    },
+    "EqBand": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/definitions/EqBandType"
+        },
+        "frequency": {
+          "$ref": "#/definitions/Param",
+          "description": "Hz."
+        },
+        "q": {
+          "$ref": "#/definitions/Param",
+          "description": "Default 0.707 for pass and shelf filters, 1 otherwise."
+        },
+        "gain": {
+          "$ref": "#/definitions/Param",
+          "description": "dB, for peaking and shelf bands. Default 0."
+        }
+      },
+      "required": [
+        "type",
+        "frequency"
+      ],
+      "additionalProperties": false,
+      "description": "One biquad band (RBJ cookbook)."
+    },
+    "EqBandType": {
+      "type": "string",
+      "enum": [
+        "lowpass",
+        "highpass",
+        "bandpass",
+        "notch",
+        "peaking",
+        "lowshelf",
+        "highshelf"
+      ]
+    },
+    "CompressorNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "compressor"
+        },
+        "threshold": {
+          "type": "number",
+          "description": "dBFS. Default -18."
+        },
+        "ratio": {
+          "type": "number",
+          "description": "Default 4."
+        },
+        "attack": {
+          "type": "number",
+          "description": "Seconds. Default 0.01."
+        },
+        "release": {
+          "type": "number",
+          "description": "Seconds. Default 0.15."
+        },
+        "knee": {
+          "type": "number",
+          "description": "Soft knee width in dB. Default 6."
+        },
+        "makeup": {
+          "type": "number",
+          "description": "dB added after compression. Default 0."
+        },
+        "sidechain": {
+          "$ref": "#/definitions/AudioNodeId"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AudioNodeId"
+          },
+          "description": "Nodes whose outputs are summed into this one."
+        },
+        "id": {
+          "$ref": "#/definitions/AudioNodeId"
+        },
+        "meta": {
+          "$ref": "#/definitions/JsonObject",
+          "description": "Free-form data for tools. Never read by the mixer."
+        }
+      },
+      "required": [
+        "id",
+        "inputs",
+        "kind"
+      ],
+      "description": "A feed-forward compressor; `sidechain` makes another node drive it."
+    },
+    "LimiterNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "limiter"
+        },
+        "ceiling": {
+          "type": "number",
+          "description": "dBTP. Default -1."
+        },
+        "release": {
+          "type": "number",
+          "description": "Seconds. Default 0.1."
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AudioNodeId"
+          },
+          "description": "Nodes whose outputs are summed into this one."
+        },
+        "id": {
+          "$ref": "#/definitions/AudioNodeId"
+        },
+        "meta": {
+          "$ref": "#/definitions/JsonObject",
+          "description": "Free-form data for tools. Never read by the mixer."
+        }
+      },
+      "required": [
+        "id",
+        "inputs",
+        "kind"
+      ],
+      "description": "A true-peak limiter with 4x oversampled detection and lookahead."
+    },
+    "ReverbNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "reverb"
+        },
+        "decay": {
+          "type": "number",
+          "description": "RT60 in seconds. Default 1.6."
+        },
+        "preDelay": {
+          "type": "number",
+          "description": "Seconds before the reverb starts. Default 0.012."
+        },
+        "damping": {
+          "type": "number",
+          "description": "0..1: how much faster high frequencies die away. Default 0.5."
+        },
+        "mix": {
+          "type": "number",
+          "description": "0..1 wet share: output = dry * (1 - mix) + wet * mix. Default 0.3."
+        },
+        "seed": {
+          "type": "number",
+          "description": "Seed for the impulse response, mixed with the composition seed. Default 0."
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AudioNodeId"
+          },
+          "description": "Nodes whose outputs are summed into this one."
+        },
+        "id": {
+          "$ref": "#/definitions/AudioNodeId"
+        },
+        "meta": {
+          "$ref": "#/definitions/JsonObject",
+          "description": "Free-form data for tools. Never read by the mixer."
+        }
+      },
+      "required": [
+        "id",
+        "inputs",
+        "kind"
+      ],
+      "description": "Convolution reverb with an impulse response generated from a seed."
+    },
+    "DelayNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "delay"
+        },
+        "time": {
+          "$ref": "#/definitions/Param",
+          "description": "Seconds, up to 4."
+        },
+        "feedback": {
+          "type": "number",
+          "description": "0..0.95. Default 0.35."
+        },
+        "mix": {
+          "type": "number",
+          "description": "0..1 wet share. Default 0.3."
+        },
+        "damping": {
+          "type": "number",
+          "description": "Low-pass in the feedback path, Hz. Default 8000."
+        },
+        "pingPong": {
+          "type": "boolean",
+          "description": "Echoes alternate between the channels. Default false."
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AudioNodeId"
+          },
+          "description": "Nodes whose outputs are summed into this one."
+        },
+        "id": {
+          "$ref": "#/definitions/AudioNodeId"
+        },
+        "meta": {
+          "$ref": "#/definitions/JsonObject",
+          "description": "Free-form data for tools. Never read by the mixer."
+        }
+      },
+      "required": [
+        "id",
+        "inputs",
+        "kind",
+        "time"
+      ],
+      "description": "A feedback delay."
+    },
+    "DuckNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "duck"
+        },
+        "sidechain": {
+          "$ref": "#/definitions/AudioNodeId"
+        },
+        "amount": {
+          "type": "number",
+          "description": "dB of reduction while ducked. Default 10."
+        },
+        "threshold": {
+          "type": "number",
+          "description": "Sidechain level in dBFS above which ducking starts. Default -40."
+        },
+        "attack": {
+          "type": "number",
+          "description": "Seconds to duck. Default 0.08."
+        },
+        "release": {
+          "type": "number",
+          "description": "Seconds to recover. Default 0.4."
+        },
+        "hold": {
+          "type": "number",
+          "description": "Seconds to stay ducked after the sidechain falls below the threshold. Default 0.15."
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AudioNodeId"
+          },
+          "description": "Nodes whose outputs are summed into this one."
+        },
+        "id": {
+          "$ref": "#/definitions/AudioNodeId"
+        },
+        "meta": {
+          "$ref": "#/definitions/JsonObject",
+          "description": "Free-form data for tools. Never read by the mixer."
+        }
+      },
+      "required": [
+        "id",
+        "inputs",
+        "kind",
+        "sidechain"
+      ],
+      "description": "Lowers its inputs while the sidechain is active: an envelope follower on the sidechain drives a gain between -amount dB and 0 dB, so ducking never raises the signal above its base level."
+    },
+    "FadeNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "fade"
+        },
+        "in": {
+          "$ref": "#/definitions/FadeSpec"
+        },
+        "out": {
+          "$ref": "#/definitions/FadeSpec"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AudioNodeId"
+          },
+          "description": "Nodes whose outputs are summed into this one."
+        },
+        "id": {
+          "$ref": "#/definitions/AudioNodeId"
+        },
+        "meta": {
+          "$ref": "#/definitions/JsonObject",
+          "description": "Free-form data for tools. Never read by the mixer."
+        }
+      },
+      "required": [
+        "id",
+        "inputs",
+        "kind"
+      ],
+      "description": "Fades its inputs in and out. Before a fade-in and after a fade-out the output is silent."
+    },
+    "FadeSpec": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "$ref": "#/definitions/TimeRef"
+        },
+        "duration": {
+          "type": "number"
+        },
+        "curve": {
+          "$ref": "#/definitions/FadeCurve"
+        }
+      },
+      "required": [
+        "start",
+        "duration"
+      ],
+      "additionalProperties": false,
+      "description": "A fade from silence (in) or to silence (out)."
+    },
+    "FadeCurve": {
+      "type": "string",
+      "enum": [
+        "linear",
+        "equal-power",
+        "exponential",
+        "s-curve"
+      ]
+    },
+    "MasterSpec": {
+      "type": "object",
+      "properties": {
+        "gain": {
+          "type": "number",
+          "description": "dB applied to the output node before normalization. Default 0."
+        },
+        "normalize": {
+          "$ref": "#/definitions/NormalizeSpec",
+          "description": "Default: none."
+        },
+        "limiter": {
+          "anyOf": [
+            {
+              "type": "boolean",
+              "const": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "ceiling": {
+                  "type": "number"
+                },
+                "release": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": false
+            }
+          ],
+          "description": "Default: on, with a ceiling of -1 dBTP. false turns it off."
+        }
+      },
+      "additionalProperties": false
+    },
+    "NormalizeSpec": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "target": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "target"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "platform": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "platform"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "description": "Loudness normalization of the whole mix: a target in LUFS, or a platform id from LOUDNESS_TARGETS."
+    }
+  }
+}

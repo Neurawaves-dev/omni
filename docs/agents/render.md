@@ -56,7 +56,7 @@ A module for the CLI default-exports a composition, or a function `(params) => c
 - Frames go to ffmpeg's stdin as raw RGBA (`-f rawvideo -pix_fmt rgba`) through a pool of 3 buffers. YUV outputs convert with BT.709 limited range and are tagged BT.709.
 - Hardware: an NVENC encoder is used only when `ffmpeg -encoders` lists it and a one-frame trial at the real size and settings succeeds; otherwise the next encoder runs and `result.encoder.fallback` says why. Tests simulate a failing GPU with the `trial` option.
 - `quality: { crf }` or `--crf`; `quality: { lossless: true }` or `--lossless` (RGB H.264 at qp 0 decodes to the exact frames; also hevc, vp9, png).
-- Audio: `audio: { path, offset? }` muxes a WAV, cut to the video and started at the first rendered frame.
+- Audio: `audio: { path, offset? }` muxes a WAV, cut to the video and started at the first rendered frame. `omni render` mixes a composition's audio graph with `@omni/audio` and passes the mix here ([audio.md](audio.md)).
 - ffmpeg is found through the `ffmpeg` option, then `OMNI_FFMPEG`, then `PATH`. x264 runs with `rc-lookahead=20` and at most 8 threads (CPUs / (workers + 1) per chunk in parallel renders), which keeps a 1080p encode under 500 MB (ffmpeg's defaults used 800 to 900 MB); fewer threads cost no speed because drawing is slower than encoding.
 
 ## Parallel rendering
