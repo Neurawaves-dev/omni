@@ -44,6 +44,16 @@
           }
         }
       }
+    },
+    {
+      "includes": ["packages/render/src/draw/**", "packages/render/src/cache/**", "!packages/render/src/**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noNodejsModules": "error"
+          }
+        }
+      }
     }
   ]
 }

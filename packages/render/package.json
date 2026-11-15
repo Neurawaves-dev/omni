@@ -1,0 +1,34 @@
+{
+  "name": "@omni/render",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Omni render: CanvasKit backends, draw(frame), frame hashes, layer caching, ffmpeg encoders and parallel rendering",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@omni/core": "workspace:*",
+    "canvaskit-wasm": "0.42.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "fast-check": "4.10.2",
+    "typescript": "7.0.2",
+    "vitest": "5.1.0"
+  }
+}

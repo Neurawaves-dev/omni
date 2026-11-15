@@ -9,18 +9,20 @@ Platform-specific binary packages are listed once, with `<platform>` in the name
 
 - 0BSD: 1
 - Apache-2.0: 4
-- BSD-3-Clause: 2
+- BSD-3-Clause: 4
 - BlueOak-1.0.0: 5
 - ISC: 1
 - MIT OR Apache-2.0: 2
 - MIT: 46
 - MPL-2.0: 2
 
-## Runtime dependencies (1)
+## Runtime dependencies (3)
 
 | Package | Version | License | Homepage |
 |---|---|---|---|
 | @noble/hashes | 2.4.0 | MIT | https://paulmillr.com/noble/ |
+| @webgpu/types | 0.1.21 | BSD-3-Clause | https://github.com/gpuweb/types |
+| canvaskit-wasm | 0.42.0 | BSD-3-Clause | https://github.com/google/skia/tree/main/modules/canvaskit |
 
 ## Development dependencies (62)
 
