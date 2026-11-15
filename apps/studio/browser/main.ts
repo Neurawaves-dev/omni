@@ -67,7 +67,11 @@ async function start(): Promise<void> {
     if (lesson !== null) return;
     say('Starting a hosted lesson…');
     try {
-      lesson = await startHostedLesson({ csrf, log });
+      lesson = await startHostedLesson({
+        csrf,
+        log,
+        language: new URLSearchParams(location.search).get('lang') ?? 'en',
+      });
       $('hosted-start').hidden = true;
       $('hosted-stop').hidden = false;
       say('Speak, or interrupt at any time.');
