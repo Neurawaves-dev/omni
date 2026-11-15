@@ -13,7 +13,7 @@ workspaceConcurrency: 1
 # does not use that binding, so the binaries are never installed (tech.md
 # allows no GPL-family license).
 ignoredOptionalDependencies:
-  - '@img/*'
+  - "@img/*"
 
 # esbuild and workerd find their platform binaries without their install
 # scripts, so the scripts never run.

@@ -1,0 +1,51 @@
+// The studio Worker. Nothing here is created in a Cloudflare account until the
+// owner follows RUNBOOK.md. Secrets are set with `wrangler secret put` and are
+// never written in this file:
+//   NEURAWAVES_API_KEY  the Neurawaves developer key (voice proxy)
+//   AGENT_ENGINE_URL    the hosted agent engine's API base URL (T21b)
+//   AGENT_ENGINE_KEY    the hosted agent engine's key (T21b)
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "omni-studio",
+  "main": "dist/worker.js",
+  // scripts/build.ts bundles src/ (with the browser bundle inlined) before wrangler runs.
+  "build": { "command": "node scripts/build.ts" },
+  "no_bundle": true,
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "omni-studio",
+      // RUNBOOK step 2 replaces this with the id `wrangler d1 create omni-studio` prints.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [{ "binding": "RENDERS", "bucket_name": "omni-studio-renders" }],
+  "durable_objects": { "bindings": [{ "name": "LIVE", "class_name": "LiveSession" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LiveSession"] }],
+  "ai": { "binding": "AI" },
+  "vars": {
+    "AI_GATEWAY_ID": "omni",
+    "STUDIO_MODELS": "meta/muse-ember-1.0",
+    "STUDIO_CAP_USD": "50",
+    "STUDIO_USER_CAP_USD": "10",
+    "STUDIO_SESSION_CAP_USD": "2",
+    "STUDIO_DEFAULT_OUTPUT_TOKENS": "1024",
+    "STUDIO_MAX_OUTPUT_TOKENS": "2048",
+    "STUDIO_SESSION_HOURS": "12",
+    "STUDIO_LIVE_MINUTES": "60",
+    "STUDIO_LOGIN_MAX_FAILURES": "5",
+    "STUDIO_LOGIN_MAX_FAILURES_PER_IP": "20",
+    "STUDIO_LOGIN_WINDOW_MINUTES": "15",
+    "STUDIO_TRANSCRIBE_MAX_BYTES": "2000000",
+    "STUDIO_TRANSCRIBE_PER_MINUTE": "20",
+    "STUDIO_SPEECH_USD_PER_MBYTE_STANDARD": "15",
+    "STUDIO_SPEECH_USD_PER_MBYTE_EXPRESSIVE": "65",
+    "STUDIO_TRANSCRIBE_USD_PER_SECOND": "0.0001",
+    "NEURAWAVES_BASE_URL": "https://neurawaves.dev",
+    "STUDIO_SPEECH_FORMAT": "wav",
+    "STUDIO_RENDER_MAX_MB": "95"
+  }
+}

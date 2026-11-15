@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // DOM is here because @omni/live's entry also holds its page code; the Worker's own globals come from
+    // workers-types, and Biome keeps Node modules out of src/.
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["@cloudflare/workers-types"]
+  },
+  "include": ["src", "test/fixtures/worker.ts", "test/fixtures/fake-ai.ts"]
+}

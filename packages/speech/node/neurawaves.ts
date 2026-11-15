@@ -102,7 +102,7 @@ const EXTENSIONS: Record<string, string> = {
 /** A multipart/form-data body with a boundary that does not occur in it. */
 export function multipartBody(
   fields: { name: string; value: string | { bytes: Uint8Array; filename: string; type: string } }[],
-): { body: Uint8Array; type: string } {
+): { body: Uint8Array<ArrayBuffer>; type: string } {
   const files = fields.flatMap((f) => (typeof f.value === 'string' ? [] : [f.value.bytes]));
   const hash = sha256.create();
   for (const bytes of files) hash.update(bytes);
@@ -167,7 +167,7 @@ export function neurawaves(options: NeurawavesOptions = {}): SpeechProvider {
   const timeoutMs = options.timeoutMs ?? 200_000;
 
   /** POST with the key; retries rate_limited; returns a 200 response or throws OMNI_SPEECH_REFUSED. */
-  async function post(path: string, body: Uint8Array, type: string, accept: string, signal?: AbortSignal) {
+  async function post(path: string, body: Uint8Array<ArrayBuffer>, type: string, accept: string, signal?: AbortSignal) {
     const route = `POST ${path}`;
     for (let attempt = 0; ; attempt++) {
       const timeout = AbortSignal.timeout(timeoutMs);
