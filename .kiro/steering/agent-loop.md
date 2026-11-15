@@ -8,9 +8,10 @@ description: How build agents work on Omni, what done means, and how the conduct
 
 ## Your task
 - Work only on the task ID you were given. Read its cited requirements and design sections, not the whole spec.
-- Deliver complete work, with no stubs, placeholders or TODOs for anything in scope. If something in scope cannot be finished, mark it BLOCKED in `docs/progress/STATUS.md` with the reason, and finish everything else.
-- Make routine judgment calls yourself and record them in your log entry. Do not stop to ask.
-- If you notice useful work outside the task, list it under "Follow-ups" in your log entry instead of doing it.
+- Deliver complete work, with no stubs, placeholders or TODOs for anything in scope. If something in scope cannot be finished, mark it BLOCKED in your entry with the reason, and finish everything else.
+- Make routine judgment calls yourself and record them in your entry. Do not stop to ask, and do not stop to confirm a plan.
+- Don't add features, files, docs or refactors the task did not ask for. If you notice useful work outside the task, list it under "Follow-ups" in your entry instead of doing it.
+- When the task is done and its checks pass, stop and report. Don't start extra rounds of review or hardening on your own, and don't launch reviewer sub-agents. The conductor runs independent reviews.
 
 ## Method
 1. Write the tests first, including a property test for every correctness property your task lists.

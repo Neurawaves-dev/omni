@@ -1,6 +1,6 @@
 # Tasks: Omni
 
-**Routing:** `OPUS` means Claude Opus 5.5 and `SONNET` means Claude Sonnet 5.5, each at the effort shown (xhigh or max). Critical or complex work goes to OPUS (decision D8).
+**Routing:** `OPUS` means Claude Opus 5.5 and `SONNET` means Claude Sonnet 5.5, each at the effort shown (xhigh or max). Critical or complex work goes to OPUS (decision D8). **From 2026-11-15 (owner):** every building task runs on Sonnet 5.5. A `max` tag means max effort and an `xhigh` tag means xhigh effort, whatever the model named in the tag. The tags stay as a record of each task's difficulty.
 
 **Format:** each task lists its dependencies, the requirements and correctness properties it covers, its deliverables, and "Done when" lines that must all be true. The conductor fills in the full details of each task after M1 just before dispatching it, based on what has been built by then. How to work: `.kiro/steering/agent-loop.md`.
 

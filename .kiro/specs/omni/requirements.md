@@ -15,7 +15,7 @@ Omni is an open-source (Apache-2.0) engine and kit for programmatic motion, vide
 | D5 | Repos: `Neurawaves-dev/omni` (this one) and `Neurawaves-dev/omni-crew` (the Kiro Crew app). Both stay private until submission week, are licensed Apache-2.0, and commit their `.kiro/` folder. |
 | D6 | Platforms: the engine and renderer run on Linux, macOS and Windows with Node 22+. The live player runs in current Chromium, Firefox and Safari. The desktop module targets Linux with Wayland portals first, and reaches macOS and Windows through Kiro Crew's computer use. |
 | D7 | The hosted studio's total spend cap during judging is USD 50. |
-| D8 | Build routing: critical or complex tasks run on Claude Opus 5.5 at xhigh or max effort, and all other tasks on Claude Sonnet 5.5 at xhigh or max. |
+| D8 | Build routing: critical or complex tasks run on Claude Opus 5.5 at xhigh or max effort, and all other tasks on Claude Sonnet 5.5 at xhigh or max. **Changed by the owner on 2026-11-15:** every building task dispatched from then on runs on Claude Sonnet 5.5, at max effort for tasks tagged `max` and xhigh for tasks tagged `xhigh`, whatever their OPUS or SONNET tag. |
 | D9 | "Omni", ALIVE and SALT are working names. |
 | D10 | Fonts are OFL. Themes never use third-party trademarks or logos. The warm editorial theme in the spirit of Claude's look is named "clay". |
 
