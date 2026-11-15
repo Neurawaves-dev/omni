@@ -80,6 +80,16 @@
           }
         }
       }
+    },
+    {
+      "includes": ["packages/speech/src/**", "!packages/speech/src/**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noNodejsModules": "error"
+          }
+        }
+      }
     }
   ]
 }

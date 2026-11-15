@@ -1,0 +1,41 @@
+{
+  "name": "@omni/speech",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Omni speech: cue scripts, word anchors, voice and transcription providers (Neurawaves and a fake), captions, re-voicing and the spoken-text guard",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": [
+    "./src/index.ts"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./node/index.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "node",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.4.0",
+    "@omni/audio": "workspace:*",
+    "@omni/core": "workspace:*",
+    "@omni/render": "workspace:*",
+    "@omni/text": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "fast-check": "4.10.2",
+    "typescript": "7.0.2",
+    "vitest": "5.1.0"
+  }
+}
