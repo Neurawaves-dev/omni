@@ -111,6 +111,31 @@ describe('scope effects in evaluate', () => {
     expect(ops[0]).toMatchObject({ opacity: 1, blend: 'normal', clip: null });
   });
 
+  it('keeps scopes nested when a below-mode node is a direct child of a split scope', () => {
+    const registry = toy();
+    const ir = composition({
+      id: 'bs',
+      width: 200,
+      height: 100,
+      fps: 10,
+      duration: 1,
+      registry,
+      children: [node('toy.split', { id: 'pair', children: [shape('a'), node('toy.below', { id: 'adj' })] })],
+    });
+    const { ops } = prepare(ir, { registry }).evaluate(0);
+    expect(summary(ops)).toEqual([
+      'begin pair:toy-split+split',
+      'begin a',
+      'rect a',
+      'end a',
+      'begin adj',
+      'begin adj:toy-below',
+      'end adj',
+      'end adj',
+      'end pair',
+    ]);
+  });
+
   it('leaves plain scenes exactly as they were: no fx field on any begin op', () => {
     const ir = composition({
       id: 'p',

@@ -8,6 +8,9 @@
  * - settled: its ops at f + 1 are identical to its ops at f;
  * - isolated: no blend mode in it reaches the backdrop (layers are isolated);
  * - worth it: the estimated cost of drawing the ops beats blitting the image.
+ * Nothing inside an fx scope (masks, transitions, effects, adjustment layers,
+ * draw nodes) is a candidate: the scope draws its inputs into images itself.
+ * Candidates that contain fx scopes are fine.
  * The cache key is a BLAKE3 hash of the ops, the device transform and the
  * canvas size, so equal content shares one image however it was produced.
  */
@@ -282,7 +285,9 @@ export function selectLayers(
       uses.push(chosen);
       i = chosen.end;
     } else {
-      i++;
+      // An fx scope draws its inputs itself, without layer images: nothing inside it is a candidate.
+      const op = cur.ops[i] as DrawOp;
+      i = op.op === 'begin' && op.fx !== undefined ? (ends[i] as number) + 1 : i + 1;
     }
   }
   return uses;

@@ -56,7 +56,7 @@ export type DrawContext = {
 
 export type PaintFn = (canvas: Canvas, ctx: DrawContext) => void;
 
-export type DrawInput = Omit<NodeInput, 'id'> &
+export type DrawInput = Omit<NodeInput, 'id' | 'children'> &
   CommonProps & {
     /** Required: paints are found again by id. */
     id: string;
@@ -94,9 +94,14 @@ type DrawData = {
 };
 
 const BUDGET_BYTES = 48 * 1024 * 1024;
+/** Per image store (one per backend): the ids of cached draw images in least-recently-used order, with their sizes. */
 const caches = new WeakMap<object, { order: Map<string, number>; bytes: number }>();
 
-/** Render the node into an image, or fetch it by its key: the image covers `box` at the node's device transform. */
+/**
+ * The draw image for `key`, rendered on a miss. Images live in the backend's image store, bounded to
+ * BUDGET_BYTES (the image just made always stays). Hits and misses give the same pixels: every frame draws
+ * through the image.
+ */
 function imageFor(env: DrawEnv, key: string, render: () => Image): Image {
   let cache = caches.get(env.images);
   if (cache === undefined) {
@@ -104,21 +109,23 @@ function imageFor(env: DrawEnv, key: string, render: () => Image): Image {
     caches.set(env.images, cache);
   }
   const id = `vector:draw:${key}`;
-  if (cache.order.has(id) && env.images.has(id)) {
-    const bytes = cache.order.get(id) as number;
+  const known = cache.order.get(id);
+  if (known !== undefined) {
     cache.order.delete(id);
-    cache.order.set(id, bytes);
-    return env.images.get(id, id).image;
+    if (env.images.has(id)) {
+      cache.order.set(id, known);
+      return env.images.get(id, id).image;
+    }
+    cache.bytes -= known;
   }
   const loaded = env.images.adopt(id, id, render());
   const bytes = loaded.width * loaded.height * 4;
   cache.order.set(id, bytes);
   cache.bytes += bytes;
-  while (cache.bytes > BUDGET_BYTES && cache.order.size > 1) {
-    const oldest = cache.order.keys().next().value as string;
-    if (oldest === id) break;
-    cache.bytes -= cache.order.get(oldest) as number;
+  for (const [oldest, size] of cache.order) {
+    if (cache.bytes <= BUDGET_BYTES || oldest === id) break;
     cache.order.delete(oldest);
+    cache.bytes -= size;
     env.images.forget(oldest);
   }
   return loaded.image;

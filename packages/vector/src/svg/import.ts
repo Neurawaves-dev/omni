@@ -10,7 +10,7 @@
  */
 import { type ColorInput, type Json, type NodeSpec, node, type PaintInput, parseColor } from '@omni/core';
 import { vectorError } from '../errors.ts';
-import { type Affine, contourBounds, parsePath, transformContours } from '../path/data.ts';
+import { type Affine, contourBounds, parsePath } from '../path/data.ts';
 import { applyCss, parseCss, type Rule } from './css.ts';
 import { parseTransform } from './transform.ts';
 import { parseXml, type XmlNode } from './xml.ts';
@@ -110,7 +110,6 @@ const multiply = (m: Affine, n: Affine): Affine => [
   m[1] * n[4] + m[3] * n[5] + m[5],
 ];
 
-const IDENTITY: Affine = [1, 0, 0, 1, 0, 0];
 const translation = (x: number, y: number): Affine => [1, 0, 0, 1, x, y];
 
 class Importer {

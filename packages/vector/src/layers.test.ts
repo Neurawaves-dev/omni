@@ -148,6 +148,18 @@ describe('transitions', () => {
     expect(pixel(bigger, 5, 5)[2]).toBe(255);
   });
 
+  it('shape reveal shows only the second scene inside the shape, even when it is translucent', async () => {
+    const r = await renderFrame(
+      scene([transition(from(), panel('to', '#0000ff80'), { kind: 'shape', progress: 0.5, shape: 'circle' })]),
+    );
+    const inside = pixel(r, W / 2, H / 2);
+    expect(inside[0]).toBe(0);
+    expect(inside[2]).toBe(255);
+    expect(inside[3]).toBeGreaterThan(120);
+    expect(inside[3]).toBeLessThan(135);
+    expect(pixel(r, 2, 2)).toEqual([255, 0, 0, 255]);
+  });
+
   it('plays between two real scenes over time', async () => {
     const ir = composition({
       id: 'play',

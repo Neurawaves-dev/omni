@@ -36,7 +36,8 @@ export type ScopeContext = EmitContext & {
  * - "wrap" (default): the node's content (itself and its children) is the one input.
  * - "split": each direct child is its own input, always in order, even when a child is hidden (then its input is empty).
  * - "below": the node's earlier siblings, and its parent's own drawing, are the input; the node's own children are not drawn.
- *   The begin op carries no opacity, blend or clip (read them from the context and put them in `data`).
+ *   The begin op carries no opacity, blend or clip (read them from the context and put them in `data`). As a direct
+ *   child of a "split" scope the node has nothing below it (each child of a split scope is its own input).
  */
 export type ScopeSpec = { kind: string; data: Json; mode?: 'wrap' | 'split' | 'below' };
 

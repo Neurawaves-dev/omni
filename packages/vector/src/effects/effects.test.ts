@@ -140,6 +140,24 @@ describe('adjustment layers', () => {
     expect(maxDiff(off, base)).toBeLessThanOrEqual(2);
   });
 
+  it('a region over translucent content keeps what lies under the parent', async () => {
+    const veil = rect({ id: 'veil', x: W / 2, y: H / 2, width: W, height: H, fill: '#ff000080' });
+    const r = await renderFrame(
+      scene([
+        panel('under', '#00ff00'),
+        group({
+          id: 'top',
+          children: [
+            veil,
+            adjust('blur', { radius: 0, region: { shape: 'rect', x: 0, y: 0, width: W / 2, height: H } }),
+          ],
+        }),
+      ]),
+    );
+    expect(pixel(r, W * 0.25, H / 2)).toEqual(pixel(r, W * 0.75, H / 2));
+    expect(pixel(r, W * 0.25, H / 2)[1]).toBeGreaterThan(100);
+  });
+
   it('grain as the last layer of a scene grains the whole picture', async () => {
     const r = await renderFrame(scene([art(), adjust('grain', { amount: 0.25, phase: 3 })]));
     const colors = new Set<string>();

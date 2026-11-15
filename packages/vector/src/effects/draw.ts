@@ -4,10 +4,8 @@
  * shader effect draws it through its SkSL program over the scope's box, a
  * native effect (blur, glow) draws it with Skia filters.
  */
-import type { Json, ScopeFx } from '@omni/core';
 import type { Box, DrawEnv, ScopeDrawer, ScopeInputs } from '@omni/render';
 import type { Image, Shader } from 'canvaskit-wasm';
-import { vectorError } from '../errors.ts';
 import { lutStrip, parseCube } from '../lut.ts';
 import { assetText } from '../resources.ts';
 import {
@@ -101,16 +99,20 @@ function regionPath(env: DrawEnv, region: NonNullable<AdjustData['region']>, id:
       );
     } else builder.addRect(r, false);
   }
-  const m = region.matrix;
-  const base = env.base;
+  const [m0, m1, m2, m3, m4, m5] = region.matrix as [number, number, number, number, number, number];
+  const [b0, b1, b2, b3, b4, b5] = env.base;
   // base · matrix as a 3x3 row-major matrix (a c e / b d f / 0 0 1).
-  const a = base[0] * m[0]! + base[2] * m[1]!;
-  const b = base[1] * m[0]! + base[3] * m[1]!;
-  const c = base[0] * m[2]! + base[2] * m[3]!;
-  const d = base[1] * m[2]! + base[3] * m[3]!;
-  const e = base[0] * m[4]! + base[2] * m[5]! + base[4];
-  const f = base[1] * m[4]! + base[3] * m[5]! + base[5];
-  builder.transform([a, c, e, b, d, f, 0, 0, 1]);
+  builder.transform([
+    b0 * m0 + b2 * m1,
+    b0 * m2 + b2 * m3,
+    b0 * m4 + b2 * m5 + b4,
+    b1 * m0 + b3 * m1,
+    b1 * m2 + b3 * m3,
+    b1 * m4 + b3 * m5 + b5,
+    0,
+    0,
+    1,
+  ]);
   return builder.detachAndDelete();
 }
 
@@ -130,30 +132,34 @@ export const adjustDrawer: ScopeDrawer = {
     const { ck, canvas } = env;
     const { box } = inputs;
     const content = inputs.images[0] as Image;
-    // The picture as it was, then the graded picture over the region.
-    canvas.drawImage(content, box.l, box.t, null);
-    if (data.mix <= 0) return;
+    if (data.mix <= 0) {
+      canvas.drawImage(content, box.l, box.t, null);
+      return;
+    }
     const graded = renderToImage(env, box, (inner, local) => drawEffect(inner, data.fx, content, local));
+    const from = imageShader(ck, content);
+    const to = imageShader(ck, graded);
+    const program = runtimeEffect(ck, CROSSFADE);
+    const shader = program.makeShaderWithChildren(packUniforms(program, { progress: data.mix }), [from, to]);
     try {
-      const from = imageShader(ck, content);
-      const to = imageShader(ck, graded);
-      const program = runtimeEffect(ck, CROSSFADE);
-      const shader = program.makeShaderWithChildren(packUniforms(program, { progress: data.mix }), [from, to]);
-      canvas.save();
-      if (data.region !== null) {
-        const path = regionPath(env, data.region, 'adjust');
-        canvas.clipPath(path, ck.ClipOp.Intersect, true);
-        path.delete();
+      if (data.region === null) {
+        drawShaderOver(env, shader, box);
+        return;
       }
+      // The picture as it was, with the graded mix replacing it inside the region. Both go into one layer,
+      // so the replacement never reaches what lies under the adjusted content.
+      canvas.saveLayer(undefined, Float32Array.of(box.l, box.t, box.r, box.b));
+      canvas.drawImage(content, box.l, box.t, null);
+      const path = regionPath(env, data.region, 'adjust');
+      canvas.clipPath(path, ck.ClipOp.Intersect, true);
+      path.delete();
       drawShaderOver(env, shader, box, 'src');
       canvas.restore();
+    } finally {
       shader.delete();
       from.delete();
       to.delete();
-    } finally {
       graded.delete();
     }
   },
 };
-
-export type { Json, ScopeFx };

@@ -254,14 +254,15 @@ export const BUILTIN_EFFECTS: readonly EffectDef[] = [
       const bright = ck.ColorFilter.MakeMatrix(matrix);
       const pass = ck.ImageFilter.MakeColorFilter(bright, null);
       const blur = ck.ImageFilter.MakeBlur(sigma, sigma, ck.TileMode.Decal, pass);
-      const base = new ck.Paint();
-      canvas.drawImage(image, box.l, box.t, base);
+      // The light is added to the content only, in a layer of its own, so it never depends on the backdrop.
+      canvas.saveLayer(undefined, Float32Array.of(box.l, box.t, box.r, box.b));
+      canvas.drawImage(image, box.l, box.t, null);
       const add = new ck.Paint();
       add.setImageFilter(blur);
       add.setBlendMode(ck.BlendMode.Plus);
       canvas.drawImage(image, box.l, box.t, add);
+      canvas.restore();
       add.delete();
-      base.delete();
       blur.delete();
       pass.delete();
       bright.delete();

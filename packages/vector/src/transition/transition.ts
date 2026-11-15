@@ -112,7 +112,6 @@ function drawShapeReveal(env: DrawEnv, data: TransitionData, from: Image, to: Im
   );
   const shape = shapeFor(data);
   const scale = (data.progress * reach) / shape.radius;
-  canvas.drawImage(from, box.l, box.t, null);
   const path = ck.Path.MakeFromSVGString(shape.d);
   if (path === null) throw vectorError('OMNI_VECTOR_BAD_PATH', 'A shape reveal path did not parse.');
   const builder = new ck.PathBuilder(path);
@@ -120,10 +119,15 @@ function drawShapeReveal(env: DrawEnv, data: TransitionData, from: Image, to: Im
   builder.transform([scale, 0, ox - shape.center[0] * scale, 0, scale, oy - shape.center[1] * scale, 0, 0, 1]);
   const clip = builder.detachAndDelete();
   path.delete();
-  canvas.save();
+  // Inside the shape the second scene replaces the first (Src), in a layer so the backdrop is never touched.
+  const replace = new ck.Paint();
+  replace.setBlendMode(ck.BlendMode.Src);
+  canvas.saveLayer(undefined, Float32Array.of(box.l, box.t, box.r, box.b));
+  canvas.drawImage(from, box.l, box.t, null);
   canvas.clipPath(clip, ck.ClipOp.Intersect, true);
-  canvas.drawImage(to, box.l, box.t, null);
+  canvas.drawImage(to, box.l, box.t, replace);
   canvas.restore();
+  replace.delete();
   clip.delete();
 }
 

@@ -335,13 +335,17 @@ class FrameEval {
     const children = this.#ordered(node.children);
     const scopeDef = node.type.def.scope;
     const assets = this.#plan.ir.assets;
+    let props: Readonly<Record<string, unknown>> | undefined;
     const context = (opacityOf: number, blendOf: BlendMode): EmitContext => {
-      const props: Record<string, unknown> = {};
-      for (const key of node.all.keys()) props[key] = this.prop(node, key);
+      if (props === undefined) {
+        const all: Record<string, unknown> = {};
+        for (const key of node.all.keys()) all[key] = this.prop(node, key);
+        props = Object.freeze(all);
+      }
       return {
         id: node.id,
         type: node.type.type,
-        props: Object.freeze(props),
+        props,
         matrix,
         opacity: opacityOf,
         blend: blendOf,
@@ -385,9 +389,14 @@ class FrameEval {
     }
     const split = fx?.split === true;
     for (const child of children) {
-      if (split) out.push({ op: 'begin', id: child.id, opacity: 1, blend: 'normal', clip: null });
-      this.visit(child, matrix, out, start);
-      if (split) out.push({ op: 'end', id: child.id });
+      if (!split) {
+        this.visit(child, matrix, out, start);
+        continue;
+      }
+      // Each child is its own input unit; a "below" child sees only its own (empty) unit, so scopes stay nested.
+      out.push({ op: 'begin', id: child.id, opacity: 1, blend: 'normal', clip: null });
+      this.visit(child, matrix, out, out.length);
+      out.push({ op: 'end', id: child.id });
     }
     if (scoped) out.push({ op: 'end', id: node.id });
   }
