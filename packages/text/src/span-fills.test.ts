@@ -6,7 +6,7 @@
 import { composition, evaluate } from '@omni/core';
 import { createFrameRenderer } from '@omni/render';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { resolveStyle, type TextEngine, text, textReady } from './index.ts';
+import { resolveStyle, resolveToken, type TextEngine, text, textReady } from './index.ts';
 
 let engine: TextEngine;
 
@@ -16,7 +16,7 @@ beforeAll(async () => {
 
 describe('span fills', () => {
   it('gives every span its own runs, in Latin and Arabic', () => {
-    const style = resolveStyle(['body'], 'test');
+    const style = resolveStyle([resolveToken('body', 'test')], 'test');
     for (const words of [
       ['One ', 'two ', 'three'],
       ['كل ', 'شكل ', 'يبدأ'],
