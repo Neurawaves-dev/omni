@@ -18,7 +18,10 @@ Updated by the conductor after each wave. Build agents update their own task's r
 | T7b Real-voice verification | OPUS xhigh | waits on the owner's key file; then `node scripts/real-check.ts` in the bridge (about $0.003) | |
 | T1b Static evaluation caching | OPUS xhigh | ready | |
 | T9 Vector and effects | OPUS xhigh | ready | |
-| T7, T8, T10 to T27 | see tasks.md | T7 in progress; T8 ready; the rest not started | |
+| T18 Declarative scenes and expressions | OPUS max | done (conductor verified) | Merged into `build` with no conflicts. Full gates on merged `build`: typecheck, 721 tests across 11 packages, lint, licenses, vendor scan. JSON versions of the shapes and layout scenes match the TS golden hashes on every frame. On a scene I broke on purpose, `omni scene check` returned 2 problems at once, each with its JSON path, code and fix hint, including "Did you mean opacity?". Fuzzing caught one sandbox hole (`prop('constructor')`), since fixed. Entry: `docs/progress/entries/T18.md` |
+| T9 Vector, effects, masks, raw draw node | SONNET xhigh (owner D8) | in progress (worktree `omni-worktrees/t9-vector`) | |
+| T20 Model adapters | SONNET xhigh | in progress (worktree `omni-worktrees/t20-llm`) | |
+| T7, T8, T10 to T27 | see tasks.md | T8 ready; the rest not started | |
 | T28 Neurawaves developer keys | OPUS xhigh | done (conductor verified) | Neurawaves repo, branch `dev-keys`, commit `b821704`: `npm test` 760 of 760, `npm run check` ok, owner's untracked files untouched. ADR-0030, `docs/contracts/developer-api.md`. Not deployed. |
 | T28b Bill early-closed speech streams | OPUS xhigh | done (conductor verified) | Commit `7741b88` on `dev-keys`: `npm test` 767 of 767, `npm run check` ok. A call the provider accepted is charged in full even if the client closes early (ADR-0031). Not deployed. |
 | T29 to T35 | see tasks.md | not started | |

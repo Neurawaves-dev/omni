@@ -145,3 +145,10 @@ Follow-ups:
 - Conductor's checks: typecheck, speech 110, agent 17 and examples 25 tests, and lint on `build`. The contract suite against the bridge in mock mode passes 5 of 5. My first attempt passed a bare path instead of a `module:` spec and failed, which was my mistake and not a defect. The bridge's own 21 node:test tests pass.
 - The real-voice check is blocked: `~/.config/omni/voice-bridge.env` does not exist. Once it does, `node scripts/real-check.ts` in the bridge runs English and Arabic lines (about $0.003) and reports cue error.
 - The bridge's rate for the expressive model with word timings ($65 per million bytes) is the agent's unverified estimate; the vendor page lists $50 after 2026-12-01. T7b should confirm it against the spend log once real calls run.
+
+## Conductor, 2026-11-15: accepted and merged T18
+- Merged `task/t18-scene` into `build` with no conflicts. `@omni/scene` adds JSON scenes driven by the node-type registry, a generated schema, a compiler that collects every error with its JSON path, code, fix hint and nearest-name suggestion, a printer, and the safe expression language (Pratt parser, closure interpreter, whitelisted functions only). Core gained `registerExprLanguage`, since T1 had left no hook.
+- Full gates on the merged branch: typecheck, 721 tests across 11 packages (1 skipped without a provider module), lint, licenses and the vendor scan pass.
+- The conductor broke a copy of `examples/json/shapes.json` (an invalid color and the typo `opacty`). `omni scene check` reported both in one run, with JSON paths and hints, and suggested `opacity`.
+- T19 gains `omni scene print` and an MCP scene tool. T1b gains constant hashing for Omni-language expressions and image asset validation.
+- First Sonnet wave (owner decision D8): T9 (vector, effects, masks and the raw draw node) and T20 (model adapters, including the chat-completions handler that T21b's hosted agent engine needs), both on Sonnet 5.5 at xhigh.
