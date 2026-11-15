@@ -7,6 +7,7 @@ import { didYouMean, OmniError } from '../errors.ts';
 import { type ExprFn, exprFunction } from '../expr.ts';
 import type { TimeRef } from '../ir/types.ts';
 import { normalizeValue, type PropDef } from '../props/kinds.ts';
+import type { ExprLanguage } from '../registry.ts';
 
 export type CompiledProp =
   | { k: 'const'; value: unknown }
@@ -20,6 +21,8 @@ export type Compiler = {
   table: AnchorTable;
   /** Allow TS expressions without a function (parsed IR); evaluating them throws later. */
   allowUnbound: boolean;
+  /** Expression languages other than TS, from the registry. */
+  languages: (lang: string) => ExprLanguage | undefined;
 };
 
 const ANIMATION_KINDS = ['const', 'keyframes', 'tween', 'spring', 'expr', 'driver'];
@@ -145,7 +148,11 @@ export function compileProp(c: Compiler, def: PropDef, value: unknown, map: Time
         throw new OmniError('OMNI_CORE_BAD_VALUE', 'An expression needs string lang and src.', { path });
       }
       if (lang !== 'ts') {
-        throw new OmniError('OMNI_CORE_EXPR_LANG', `No expression language "${lang}" is installed.`, { path });
+        const language = c.languages(lang);
+        if (language === undefined) {
+          throw new OmniError('OMNI_CORE_EXPR_LANG', `No expression language "${lang}" is installed.`, { path });
+        }
+        return { k: 'expr', fn: atPath(path, () => language.compile(src, path)), lang, src };
       }
       const fn = exprFunction(value as never);
       if (fn === undefined && !c.allowUnbound) {

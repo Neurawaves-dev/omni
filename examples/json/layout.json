@@ -1,0 +1,219 @@
+{
+  "$schema": "https://omni.neurawaves.dev/schema/scene.schema.json",
+  "id": "spine-layout",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 6,
+  "seed": 0,
+  "children": [
+    {
+      "type": "group",
+      "id": "backdrop",
+      "children": [
+        {
+          "type": "rect",
+          "id": "sky",
+          "x": 960,
+          "y": 540,
+          "width": 1920,
+          "height": 1080,
+          "fill": {
+            "type": "linear",
+            "from": [0, -540],
+            "to": [0, 540],
+            "stops": [{ "offset": 0, "color": "#0b1220" }, { "offset": 1, "color": "#141a34" }]
+          }
+        },
+        {
+          "type": "rect",
+          "id": "safe-guide",
+          "stroke": "rgba(148, 163, 184, 0.22)",
+          "strokeWidth": 2,
+          "dash": [10, 14],
+          "radius": 12,
+          "layout": { "alignX": { "to": "safe", "edge": "stretch" }, "alignY": { "to": "safe", "edge": "stretch" } }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "text": "Layout by relation",
+      "style": "display",
+      "size": 96,
+      "fill": "#f8fafc",
+      "kinetic": {
+        "by": "word",
+        "from": { "opacity": 0, "y": 48 },
+        "stagger": 0.4,
+        "easing": "cubic-out",
+        "origin": "baseline"
+      },
+      "progress": { "kind": "tween", "from": 0, "to": 1, "start": 0.2, "duration": 1.2, "easing": "linear" },
+      "layout": {
+        "alignX": { "to": "safe", "edge": "left", "margin": 24 },
+        "alignY": { "to": "safe", "edge": "top", "margin": 24 },
+        "safe": true,
+        "avoid": 24
+      }
+    },
+    {
+      "type": "text",
+      "id": "body",
+      "text": "Every box on this screen is placed by a relation or a container, never by a pixel. Change the format and the same scene re-flows to fit the safe zone.",
+      "style": "body",
+      "size": 34,
+      "fill": "#cbd5e1",
+      "kinetic": { "by": "line", "from": { "opacity": 0, "y": 24 }, "stagger": 0.5, "easing": "cubic-out" },
+      "progress": { "kind": "tween", "from": 0, "to": 1, "start": 0.9, "duration": 1, "easing": "linear" },
+      "layout": {
+        "below": { "to": "title", "margin": 32 },
+        "alignX": { "to": "title", "edge": "left" },
+        "leftOf": { "to": "chart", "margin": 72 },
+        "safe": true,
+        "avoid": 24
+      }
+    },
+    {
+      "type": "stack",
+      "id": "chart",
+      "padding": 32,
+      "fill": "rgba(15, 23, 42, 0.92)",
+      "stroke": "rgba(148, 163, 184, 0.35)",
+      "strokeWidth": 2,
+      "radius": 28,
+      "opacity": { "kind": "tween", "from": 0, "to": 1, "start": 1.2, "duration": 0.5, "easing": "cubic-in-out" },
+      "scale": { "kind": "tween", "from": 0.96, "to": 1, "start": 1.2, "duration": 0.8, "easing": "cubic-out" },
+      "width": 760,
+      "layout": {
+        "alignX": { "to": "safe", "edge": "right", "margin": 24 },
+        "alignY": { "to": "body", "edge": "top" },
+        "aspect": 1.3333333333333333,
+        "safe": true,
+        "avoid": 24
+      },
+      "children": [
+        {
+          "type": "column",
+          "id": "chart-body",
+          "gap": 20,
+          "children": [
+            {
+              "type": "text",
+              "id": "chart-label",
+              "text": "SCENES BUILT PER WEEK",
+              "style": "label",
+              "fill": "#94a3b8"
+            },
+            {
+              "type": "row",
+              "id": "bars",
+              "gap": 18,
+              "align": "end",
+              "layout": { "grow": 1 },
+              "children": [
+                {
+                  "type": "rect",
+                  "id": "bar-0",
+                  "radius": [10, 10, 4, 4],
+                  "fill": "rgba(99, 102, 241, 0.85)",
+                  "height": { "kind": "keyframes", "frames": [[1.5, 0], [2.5, 138.6, "cubic-out"]] },
+                  "layout": { "grow": 1 }
+                },
+                {
+                  "type": "rect",
+                  "id": "bar-1",
+                  "radius": [10, 10, 4, 4],
+                  "fill": "rgba(99, 102, 241, 0.85)",
+                  "height": { "kind": "keyframes", "frames": [[1.66, 0], [2.66, 191.39999999999998, "cubic-out"]] },
+                  "layout": { "grow": 1 }
+                },
+                {
+                  "type": "rect",
+                  "id": "bar-2",
+                  "radius": [10, 10, 4, 4],
+                  "fill": "rgba(99, 102, 241, 0.85)",
+                  "height": { "kind": "keyframes", "frames": [[1.82, 0], [2.82, 165, "cubic-out"]] },
+                  "layout": { "grow": 1 }
+                },
+                {
+                  "type": "rect",
+                  "id": "bar-3",
+                  "radius": [10, 10, 4, 4],
+                  "fill": "rgba(99, 102, 241, 0.85)",
+                  "height": { "kind": "keyframes", "frames": [[1.98, 0], [2.98, 244.2, "cubic-out"]] },
+                  "layout": { "grow": 1 }
+                },
+                {
+                  "type": "rect",
+                  "id": "bar-4",
+                  "radius": [10, 10, 4, 4],
+                  "fill": "#f59e0b",
+                  "height": { "kind": "keyframes", "frames": [[2.14, 0], [3.14, 330, "cubic-out"]] },
+                  "layout": { "grow": 1 }
+                },
+                {
+                  "type": "rect",
+                  "id": "bar-5",
+                  "radius": [10, 10, 4, 4],
+                  "fill": "rgba(99, 102, 241, 0.85)",
+                  "height": { "kind": "keyframes", "frames": [[2.3, 0], [3.3, 283.8, "cubic-out"]] },
+                  "layout": { "grow": 1 }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "peak",
+      "text": "+38%",
+      "style": "title",
+      "size": 36,
+      "fill": "#fde68a",
+      "opacity": { "kind": "tween", "from": 0, "to": 1, "start": 2.6, "duration": 0.4, "easing": "cubic-in-out" },
+      "layout": { "above": { "to": "bar-4", "margin": 12 }, "alignX": "bar-4" }
+    },
+    {
+      "type": "stack",
+      "id": "caption",
+      "padding": [18, 32, 18, 32],
+      "fill": "rgba(2, 6, 23, 0.82)",
+      "stroke": "rgba(245, 158, 11, 0.55)",
+      "strokeWidth": 2,
+      "radius": 20,
+      "opacity": { "kind": "tween", "from": 0, "to": 1, "start": 0.4, "duration": 0.4, "easing": "cubic-in-out" },
+      "layout": {
+        "alignX": "safe",
+        "alignY": { "to": "safe", "edge": "bottom", "margin": 24 },
+        "safe": true,
+        "avoid": 24
+      },
+      "children": [
+        {
+          "type": "text",
+          "id": "caption-0",
+          "text": "Say where things go, not how far.",
+          "style": "caption",
+          "size": 32,
+          "align": "center",
+          "fill": "#f1f5f9",
+          "window": [0, 3]
+        },
+        {
+          "type": "text",
+          "id": "caption-1",
+          "text": "Every block stays clear of the others.",
+          "style": "caption",
+          "size": 32,
+          "align": "center",
+          "fill": "#f1f5f9",
+          "window": [3, 6]
+        }
+      ]
+    }
+  ]
+}

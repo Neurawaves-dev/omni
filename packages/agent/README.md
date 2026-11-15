@@ -1,6 +1,6 @@
 # @omni/agent
 
-The `omni` command line. T2 shipped `omni render` and `omni presets`, T6 added sound, and T7 added `omni voice` and `omni captions`; the rest of the agent surface (init, check, the MCP server, the docs index, briefs and scaffolds) comes with T19.
+The `omni` command line. T2 shipped `omni render` and `omni presets`, T6 added sound, and T7 added `omni voice` and `omni captions`, and T18 added JSON scenes (`omni render scene.json`, `omni scene check`); the rest of the agent surface (init, check, the MCP server, the docs index, briefs and scaffolds) comes with T19.
 
 ```sh
 pnpm omni render examples/spine/shapes.ts -o out/shapes.mp4
@@ -15,6 +15,8 @@ pnpm omni voice script.txt -o assets/voice.wav --voice <id>       # Neurawaves; 
 pnpm omni voice script.txt -o out/voice.wav --provider fake       # offline, deterministic
 pnpm omni voice script.txt -o out/voice.wav --provider module:/abs/path/provider.ts   # a provider module
 pnpm omni captions assets/voice.json -o out/voice.srt             # or .vtt / .ass, --karaoke, --format 9:16
+pnpm omni render examples/json/shapes.json -o out/shapes.mp4  # a JSON scene (.json); workers load it too
+pnpm omni scene check scene.json                            # every problem with path, code and hint, or ok: N nodes, M anchors
 pnpm omni presets
 ```
 
@@ -27,5 +29,7 @@ Speech ([speech.md](../../docs/agents/speech.md)): `omni voice` reads a cue scri
 The `bin` entry is `bin/omni.ts`, which Node 22.18+ runs directly. Exit codes: 0 on success, 1 on a render or speech error (printed with its code, hint and doc anchor), 2 on a usage error.
 
 API: `main(argv, io)`, `parseRenderArgs(args)`, `parseSpeechArgs(command, args)`, `summary(result, cwd, audio?)`.
+
+JSON scenes ([scene.md](../../docs/agents/scene.md)): a render source ending in `.json` is compiled by `@omni/scene`; if it has problems, all of them are printed and the exit code is 1. `omni scene check --json` prints the result as JSON.
 
 Docs: [docs/agents/render.md](../../docs/agents/render.md), [docs/agents/audio.md](../../docs/agents/audio.md) and [docs/agents/speech.md](../../docs/agents/speech.md).

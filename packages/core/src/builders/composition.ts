@@ -39,6 +39,11 @@ export type CompositionInput = {
   children?: readonly NodeSpec[];
   /** Registry used to check node types and props. Default: the default registry. */
   registry?: NodeTypeRegistry;
+  /**
+   * Validate the result (default true). With false the IR is returned unchecked, for tools such as
+   * @omni/scene that collect every problem themselves with validateComposition().
+   */
+  check?: boolean;
 };
 
 function toFps(fps: number | Fps): Fps {
@@ -186,6 +191,7 @@ export function composition(input: CompositionInput): Composition {
     audio: input.audio ?? {},
     assets: out.assets,
   };
+  if (input.check === false) return deepFreeze(ir);
   const issues: OmniError[] = [];
   compile(ir, input.registry === undefined ? {} : { registry: input.registry }, issues);
   if (issues.length > 0) throwIssues(issues);

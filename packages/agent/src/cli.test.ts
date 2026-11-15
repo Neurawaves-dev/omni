@@ -119,7 +119,8 @@ describe('omni CLI', () => {
   it('prints usage, and exits 2 on unknown commands', async () => {
     const io = memoryIo();
     expect(await main(['help'], io)).toBe(0);
-    expect(io.out).toContain('omni render <module.ts> -o <file>');
+    expect(io.out).toContain('omni render <module.ts|scene.json> -o <file>');
+    expect(io.out).toContain('omni scene check <scene.json>');
     expect(await main(['launch'], io)).toBe(2);
     expect(io.err).toContain('Unknown command "launch"');
   });

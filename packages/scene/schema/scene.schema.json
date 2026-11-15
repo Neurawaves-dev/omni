@@ -1,0 +1,1168 @@
+{
+  "$id": "https://omni.neurawaves.dev/schema/scene.schema.json",
+  "title": "Omni JSON scene",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/Scene",
+  "definitions": {
+    "AssetRef": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "description": "\"image\", \"video\", \"audio\", \"font\", or a kind a package defines."
+        },
+        "src": {
+          "type": "string"
+        },
+        "width": {
+          "type": "number",
+          "description": "Intrinsic size in pixels, for images and video."
+        },
+        "height": {
+          "type": "number"
+        },
+        "duration": {
+          "type": "number",
+          "description": "Seconds, for audio and video."
+        },
+        "sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "src"
+      ],
+      "additionalProperties": false
+    },
+    "BackEasing": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": [
+            "back-in",
+            "back-out",
+            "back-in-out"
+          ]
+        },
+        "overshoot": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "overshoot"
+      ],
+      "additionalProperties": false
+    },
+    "CubicBezierEasing": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "const": "cubic-bezier"
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4,
+          "description": "[x1, y1, x2, y2], with x1 and x2 in 0..1."
+        }
+      },
+      "required": [
+        "name",
+        "points"
+      ],
+      "additionalProperties": false
+    },
+    "Easing": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/EasingName"
+        },
+        {
+          "$ref": "#/definitions/CubicBezierEasing"
+        },
+        {
+          "$ref": "#/definitions/StepsEasing"
+        },
+        {
+          "$ref": "#/definitions/BackEasing"
+        },
+        {
+          "$ref": "#/definitions/ElasticEasing"
+        }
+      ]
+    },
+    "EasingName": {
+      "type": "string",
+      "enum": [
+        "linear",
+        "hold",
+        "ease",
+        "ease-in",
+        "ease-out",
+        "ease-in-out",
+        "sine-in",
+        "sine-out",
+        "sine-in-out",
+        "quad-in",
+        "quad-out",
+        "quad-in-out",
+        "cubic-in",
+        "cubic-out",
+        "cubic-in-out",
+        "quart-in",
+        "quart-out",
+        "quart-in-out",
+        "quint-in",
+        "quint-out",
+        "quint-in-out",
+        "expo-in",
+        "expo-out",
+        "expo-in-out",
+        "circ-in",
+        "circ-out",
+        "circ-in-out",
+        "back-in",
+        "back-out",
+        "back-in-out",
+        "elastic-in",
+        "elastic-out",
+        "elastic-in-out",
+        "bounce-in",
+        "bounce-out",
+        "bounce-in-out"
+      ]
+    },
+    "ElasticEasing": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": [
+            "elastic-in",
+            "elastic-out",
+            "elastic-in-out"
+          ]
+        },
+        "amplitude": {
+          "type": "number"
+        },
+        "period": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "Fps": {
+      "type": "object",
+      "properties": {
+        "num": {
+          "type": "number"
+        },
+        "den": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "description": "Frames per second as a rational number num/den, for example 30000/1001 for 29.97."
+    },
+    "Json": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Json"
+          }
+        },
+        {
+          "$ref": "#/definitions/JsonObject"
+        }
+      ],
+      "description": "A JSON value."
+    },
+    "JsonObject": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/Json"
+      }
+    },
+    "Scene": {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "type": "string",
+          "description": "Ignored by the compiler; editors use it to find the schema."
+        },
+        "id": {
+          "type": "string"
+        },
+        "width": {
+          "type": "number",
+          "description": "Canvas size in pixels. The origin is the top-left corner and y points down."
+        },
+        "height": {
+          "type": "number"
+        },
+        "fps": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "$ref": "#/definitions/Fps"
+            }
+          ],
+          "description": "Frames per second: a whole number, or { num, den } such as { num: 30000, den: 1001 }."
+        },
+        "duration": {
+          "type": "number",
+          "description": "Seconds, rounded to whole frames. Give this or durationFrames."
+        },
+        "durationFrames": {
+          "type": "number"
+        },
+        "seed": {
+          "type": "number",
+          "description": "Unsigned 32-bit seed for rng(), noise() and wiggle(). Default 0."
+        },
+        "theme": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        "anchors": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/SceneAnchor"
+          }
+        },
+        "assets": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/AssetRef"
+          }
+        },
+        "audio": {
+          "$ref": "#/definitions/SceneAudio"
+        },
+        "narrations": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/SceneNarration"
+          },
+          "description": "Narrations made with omni voice, by name: their word and cue anchors join the scene."
+        },
+        "root": {
+          "$ref": "#/definitions/SceneNode",
+          "description": "The root node. Default: a group with id \"root\" holding `children`."
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SceneChild"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "width",
+        "height",
+        "fps"
+      ],
+      "additionalProperties": false
+    },
+    "SceneAnchor": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "word",
+            "beat",
+            "marker",
+            "event"
+          ]
+        },
+        "ref": {
+          "type": "string"
+        },
+        "time": {
+          "type": "number",
+          "description": "Start in seconds, once known."
+        },
+        "end": {
+          "type": "number"
+        },
+        "scope": {
+          "type": "string",
+          "description": "The node whose local timeline `time` is measured in."
+        },
+        "id": {
+          "type": "string",
+          "description": "Optional; must equal the key."
+        }
+      },
+      "required": [
+        "kind",
+        "ref"
+      ],
+      "additionalProperties": false
+    },
+    "SceneAudio": {
+      "type": "object",
+      "properties": {
+        "nodes": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/SceneAudioNode"
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/definitions/SceneAudioNode"
+              }
+            }
+          ]
+        },
+        "output": {
+          "type": "string"
+        },
+        "master": {
+          "$ref": "#/definitions/JsonObject"
+        }
+      },
+      "required": [
+        "nodes",
+        "output"
+      ],
+      "additionalProperties": false
+    },
+    "SceneAudioNode": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ],
+          "additionalProperties": {}
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "sfx"
+            },
+            "id": {
+              "type": "string"
+            },
+            "role": {
+              "type": "string"
+            },
+            "start": {
+              "$ref": "#/definitions/SceneTime"
+            },
+            "gain": {
+              "type": "number"
+            },
+            "pitch": {
+              "type": "number"
+            },
+            "seed": {
+              "type": "number"
+            },
+            "pan": {
+              "type": "number"
+            },
+            "meta": {
+              "$ref": "#/definitions/JsonObject"
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "role"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "narration"
+            },
+            "id": {
+              "type": "string"
+            },
+            "narration": {
+              "type": "string"
+            },
+            "asset": {
+              "type": "string"
+            },
+            "start": {
+              "$ref": "#/definitions/SceneTime"
+            },
+            "gain": {
+              "type": "number"
+            },
+            "pan": {
+              "type": "number"
+            },
+            "fadeIn": {
+              "type": "number"
+            },
+            "fadeOut": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "narration",
+            "asset"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "description": "An audio node: an"
+    },
+    "SceneChild": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/SceneNode"
+        },
+        {
+          "$ref": "#/definitions/SceneStagger"
+        },
+        {
+          "$ref": "#/definitions/SceneSequence"
+        },
+        {
+          "$ref": "#/definitions/SceneNest"
+        }
+      ]
+    },
+    "SceneConst": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "const"
+        },
+        "value": {
+          "$ref": "#/definitions/Json"
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "SceneDriver": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "driver"
+        },
+        "source": {
+          "type": "string"
+        },
+        "default": {
+          "$ref": "#/definitions/Json"
+        }
+      },
+      "required": [
+        "kind",
+        "source",
+        "default"
+      ],
+      "additionalProperties": false
+    },
+    "SceneExpr": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "expr"
+        },
+        "src": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "src"
+      ],
+      "additionalProperties": false,
+      "description": "An expression in the Omni expression language, for example \"320 + sin(time * 2.2) * 10\"."
+    },
+    "SceneKeyframe": {
+      "anyOf": [
+        {
+          "type": "array",
+          "minItems": 2,
+          "items": [
+            {
+              "$ref": "#/definitions/SceneTime"
+            },
+            {
+              "$ref": "#/definitions/Json"
+            }
+          ],
+          "maxItems": 2
+        },
+        {
+          "type": "array",
+          "minItems": 3,
+          "items": [
+            {
+              "$ref": "#/definitions/SceneTime"
+            },
+            {
+              "$ref": "#/definitions/Json"
+            },
+            {
+              "$ref": "#/definitions/Easing"
+            }
+          ],
+          "maxItems": 3
+        },
+        {
+          "type": "object",
+          "properties": {
+            "at": {
+              "$ref": "#/definitions/SceneTime"
+            },
+            "value": {
+              "$ref": "#/definitions/Json"
+            },
+            "easing": {
+              "$ref": "#/definitions/Easing"
+            }
+          },
+          "required": [
+            "at",
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "SceneKeyframes": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "keyframes"
+        },
+        "frames": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SceneKeyframe"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "frames"
+      ],
+      "additionalProperties": false
+    },
+    "SceneNarration": {
+      "type": "object",
+      "properties": {
+        "src": {
+          "type": "string",
+          "description": "The narration JSON that omni voice wrote next to its WAV, relative to the scene file."
+        },
+        "start": {
+          "type": "number",
+          "description": "Scene time where the voice starts. Default 0."
+        },
+        "prefix": {
+          "type": "string",
+          "description": "Prepended to the narration's anchor ids. Default \"\"."
+        }
+      },
+      "required": [
+        "src"
+      ],
+      "additionalProperties": false
+    },
+    "SceneNest": {
+      "type": "object",
+      "properties": {
+        "nest": {
+          "$ref": "#/definitions/Scene"
+        },
+        "id": {
+          "type": "string"
+        },
+        "start": {
+          "$ref": "#/definitions/SceneTime"
+        },
+        "rate": {
+          "type": "number"
+        },
+        "time": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SceneTimeOp"
+          }
+        },
+        "window": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SceneTime"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "clip": {
+          "type": "boolean"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "scale": {
+          "type": "number"
+        },
+        "rotation": {
+          "type": "number"
+        },
+        "opacity": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "nest",
+        "id"
+      ],
+      "additionalProperties": false,
+      "description": "nest(scene, { id, start, rate, ... }): a whole scene embedded as a group."
+    },
+    "SceneNode": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string",
+          "description": "One segment: letters, digits, \"_\", \"-\", \".\" and \":\". Leave it out for an id derived from the node path."
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SceneChild"
+          }
+        },
+        "window": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SceneTime"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Visible while local time is in [start, end)."
+        },
+        "time": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SceneTimeOp"
+          }
+        },
+        "layout": {
+          "$ref": "#/definitions/JsonObject",
+          "description": "Layout relations and flex item settings (docs/agents/layout.md)."
+        },
+        "meta": {
+          "$ref": "#/definitions/JsonObject"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": {},
+      "description": "A node: a registered type and its props, side by side, as in the TS builders."
+    },
+    "SceneProp": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Json"
+        },
+        {
+          "$ref": "#/definitions/SceneTween"
+        },
+        {
+          "$ref": "#/definitions/SceneSpring"
+        },
+        {
+          "$ref": "#/definitions/SceneKeyframes"
+        },
+        {
+          "$ref": "#/definitions/SceneExpr"
+        },
+        {
+          "$ref": "#/definitions/SceneDriver"
+        },
+        {
+          "$ref": "#/definitions/SceneConst"
+        }
+      ]
+    },
+    "SceneSequence": {
+      "type": "object",
+      "properties": {
+        "sequence": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "node": {
+                    "$ref": "#/definitions/SceneNode"
+                  },
+                  "duration": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "node",
+                  "duration"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "array",
+                "minItems": 2,
+                "items": [
+                  {
+                    "$ref": "#/definitions/SceneNode"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "maxItems": 2
+              }
+            ]
+          }
+        },
+        "start": {
+          "type": "number"
+        },
+        "gap": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "sequence"
+      ],
+      "additionalProperties": false,
+      "description": "sequence(items, { start, gap }): each item plays for its duration, one after another."
+    },
+    "SceneSpring": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "spring"
+        },
+        "from": {
+          "$ref": "#/definitions/Json"
+        },
+        "to": {
+          "$ref": "#/definitions/Json"
+        },
+        "start": {
+          "$ref": "#/definitions/SceneTime"
+        },
+        "stiffness": {
+          "type": "number"
+        },
+        "damping": {
+          "type": "number"
+        },
+        "mass": {
+          "type": "number"
+        },
+        "duration": {
+          "type": "number"
+        },
+        "bounce": {
+          "type": "number"
+        },
+        "velocity": {
+          "type": "number"
+        },
+        "precision": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind",
+        "from",
+        "to"
+      ],
+      "additionalProperties": false,
+      "description": "A spring: physical (stiffness 170, damping 26, mass 1 by default) or perceptual (duration and bounce)."
+    },
+    "SceneStagger": {
+      "type": "object",
+      "properties": {
+        "stagger": {
+          "type": "number"
+        },
+        "from": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "start"
+            },
+            {
+              "type": "string",
+              "const": "end"
+            },
+            {
+              "type": "string",
+              "const": "center"
+            },
+            {
+              "type": "string",
+              "const": "edges"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "start": {
+          "type": "number"
+        },
+        "easing": {
+          "$ref": "#/definitions/Easing"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SceneChild"
+          }
+        }
+      },
+      "required": [
+        "stagger",
+        "children"
+      ],
+      "additionalProperties": false,
+      "description": "stagger(children, each, { from, start, easing })."
+    },
+    "SceneTime": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "anchor": {
+              "type": "string"
+            },
+            "offset": {
+              "type": "number"
+            },
+            "edge": {
+              "type": "string",
+              "enum": [
+                "start",
+                "end"
+              ]
+            }
+          },
+          "required": [
+            "anchor"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cue": {
+              "type": "string"
+            },
+            "narration": {
+              "type": "string"
+            },
+            "occurrence": {
+              "type": "number"
+            },
+            "offset": {
+              "type": "number"
+            },
+            "edge": {
+              "type": "string",
+              "enum": [
+                "start",
+                "end"
+              ]
+            }
+          },
+          "required": [
+            "cue"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "description": "A time: seconds, an anchor, or a cue of a narration (\"verb target\", as in the cue script)."
+    },
+    "SceneTimeOp": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "shift"
+            },
+            "by": {
+              "$ref": "#/definitions/SceneTime"
+            }
+          },
+          "required": [
+            "op",
+            "by"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "rate"
+            },
+            "rate": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "op",
+            "rate"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "ramp"
+            },
+            "points": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "type": "number"
+                  },
+                  "speed": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "at",
+                  "speed"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "op",
+            "points"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "loop"
+            },
+            "period": {
+              "type": "number"
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "repeat",
+                "pingpong"
+              ]
+            },
+            "count": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "op",
+            "period"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "hold"
+            },
+            "at": {
+              "type": "number"
+            },
+            "duration": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "op",
+            "at",
+            "duration"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "remap"
+            },
+            "frames": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/SceneKeyframe"
+              }
+            }
+          },
+          "required": [
+            "op",
+            "frames"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "SceneTween": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "tween"
+        },
+        "from": {
+          "$ref": "#/definitions/Json"
+        },
+        "to": {
+          "$ref": "#/definitions/Json"
+        },
+        "duration": {
+          "type": "number",
+          "description": "Seconds, at least 0."
+        },
+        "start": {
+          "$ref": "#/definitions/SceneTime",
+          "description": "Default 0."
+        },
+        "easing": {
+          "$ref": "#/definitions/Easing",
+          "description": "Default \"cubic-in-out\"."
+        }
+      },
+      "required": [
+        "kind",
+        "from",
+        "to",
+        "duration"
+      ],
+      "additionalProperties": false
+    },
+    "StepsEasing": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "const": "steps"
+        },
+        "count": {
+          "type": "number"
+        },
+        "position": {
+          "type": "string",
+          "enum": [
+            "start",
+            "end"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "count"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
