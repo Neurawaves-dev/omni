@@ -170,7 +170,7 @@
     - The docs are written.
 
 ## M3 Packs and themes
-- [ ] T10 [OPUS max] Math pack. Covers R8. Depends on T3, T4 and T9.
+- [x] T10 [OPUS max] Math pack. Covers R8. Depends on T3, T4 and T9.
   - Deliverables:
     - `packages/math` (`@omni/math`), registered as a worker module (T2b):
       - a `tex` node: MathJax 4 (Apache-2.0) renders TeX to SVG in Node and in browsers, the glyph paths become CanvasKit paths cached by TeX hash, and terms are named through `\cssId{...}` or an `{{id: ...}}` shorthand;
