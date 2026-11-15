@@ -90,6 +90,6 @@ Three make a {show tri ~}triangle, {glow tri @end +0.2s}then {mark proof}four ma
 - The fake voice synthesizes at about 125x realtime (24 kHz); a 1 MB cue script parses in about 70 ms; aligning a 400-word request takes 13 ms for natural text and about 120 ms when every word is distinct.
 
 ## Limits
-- `@omni/speech` imports `@omni/text`'s Node entry, so it is Node-only until a browser entry lands (T5, T21); its modules themselves are browser-safe.
+- `@omni/speech` registers the `captions` node and loads `@omni/text`. `@omni/speech/core` is the browser-safe half without them: cue scripts, tokens, normalization, alignment, cue resolution, the guard, the provider types and event-stream helpers, and the fake provider (live mode uses it).
 - Words are split at whitespace: scripts without spaces (Chinese, Japanese, Thai) make one long word per run of text.
 - A captions node fades its box and its text separately when its opacity is below 1.
