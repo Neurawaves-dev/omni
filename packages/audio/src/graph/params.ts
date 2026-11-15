@@ -11,7 +11,7 @@ import {
   type EasingFn,
   locate,
   makeSpring,
-  type OmniError,
+  OmniError,
   resolveTimeRef,
   sortedOrder,
   type TimeRef,
@@ -57,7 +57,16 @@ export function resolveTime(ref: unknown, ctx: ParamContext, path: string): numb
   try {
     return resolveTimeRef(ref as TimeRef, ctx.table, compositionTime, path);
   } catch (error) {
-    ctx.issues.push(error as OmniError);
+    const e = error as OmniError;
+    ctx.issues.push(
+      e.path === undefined
+        ? new OmniError(e.code, e.message, {
+            path,
+            hint: e.hint,
+            ...(e.details === undefined ? {} : { details: e.details }),
+          })
+        : e,
+    );
     return Number.NaN;
   }
 }

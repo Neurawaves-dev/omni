@@ -136,7 +136,6 @@ class LayerVoice {
       l[i] = (l[i] as number) + x * gl;
       r[i] = (r[i] as number) + x * gr;
     }
-    filter?.settle();
   }
 }
 

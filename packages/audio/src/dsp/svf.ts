@@ -1,9 +1,9 @@
 /**
  * A state variable filter in the topology-preserving (trapezoidal) form
  * described by Zavalishin and Simper. It stays stable while its cutoff moves
- * every few samples, which the synth's filter sweeps need.
+ * every few samples, which the synth's filter sweeps need. Synth voices end
+ * with their envelopes, so its state never idles on denormals.
  */
-import { flush } from '../constants.ts';
 
 export const SVF_TYPES = ['lowpass', 'highpass', 'bandpass', 'notch'] as const;
 export type SvfType = (typeof SVF_TYPES)[number];
@@ -48,11 +48,5 @@ export class Svf {
       case 'notch':
         return v0 - this.#k * v1;
     }
-  }
-
-  /** Flush tiny state values to zero (call once per block). */
-  settle(): void {
-    this.#ic1 = flush(this.#ic1);
-    this.#ic2 = flush(this.#ic2);
   }
 }

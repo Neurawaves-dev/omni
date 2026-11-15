@@ -1,11 +1,13 @@
 /**
- * Onsets, tempo and beats. The onset envelope is the spectral flux of a
- * log-magnitude STFT (Hann, 2048-sample frames, 512-sample hop, frames
- * centered on their time). Onsets are its peaks above an adaptive threshold
- * (a moving median plus a share of the moving mean). Tempo is the lag that
- * maximizes the envelope's autocorrelation weighted by a log-normal prior
- * around 120 BPM. Beats come from dynamic programming that trades onset
- * strength against deviation from that period (Ellis 2007).
+ * Onsets, tempo and beats. The onset envelope is the spectral flux of an
+ * STFT (Hann, 2048-sample frames, 512-sample hop, frames centered on their
+ * time), taken over log magnitudes of sixth-octave bands from 30 Hz to
+ * 16 kHz so a kick weighs as much as a hi-hat. Onsets are its peaks above an
+ * adaptive threshold (a moving median plus a share of the moving mean).
+ * Tempo is the lag that maximizes the envelope's autocorrelation weighted by
+ * a log-normal prior around 120 BPM. Beats come from dynamic programming
+ * that trades onset strength against deviation from that period (Ellis
+ * 2007), then each beat moves to the envelope peak next to it.
  */
 import type { AudioData } from '../buffer.ts';
 import { SAMPLE_RATE } from '../constants.ts';
@@ -50,7 +52,7 @@ function mono(data: AudioData): Float32Array {
   return out;
 }
 
-/** Spectral flux of the log-magnitude spectrum, one value per hop, frames centered on i * HOP. */
+/** Spectral flux over log-spaced bands, one value per hop, frames centered on i * HOP. */
 export function onsetEnvelope(data: AudioData): Float32Array {
   if (data.sampleRate !== SAMPLE_RATE) {
     throw audioError('OMNI_AUDIO_SAMPLE_RATE', `Beat analysis runs at ${SAMPLE_RATE} Hz, got ${data.sampleRate} Hz.`);
@@ -61,9 +63,9 @@ export function onsetEnvelope(data: AudioData): Float32Array {
   const fft = Fft.of(FRAME);
   const re = new Float64Array(FRAME);
   const im = new Float64Array(FRAME);
-  const bins = FRAME / 2 + 1;
-  let prev = new Float64Array(bins);
-  let cur = new Float64Array(bins);
+  const bands = bandEdges();
+  let prev = new Float64Array(bands.length - 1);
+  let cur = new Float64Array(bands.length - 1);
   const env = new Float32Array(frames);
   for (let f = 0; f < frames; f++) {
     const start = f * HOP - FRAME / 2;
@@ -74,12 +76,15 @@ export function onsetEnvelope(data: AudioData): Float32Array {
     }
     fft.forward(re, im);
     let flux = 0;
-    for (let k = 0; k < bins; k++) {
-      const mag = Math.sqrt((re[k] as number) ** 2 + (im[k] as number) ** 2);
-      const v = Math.log1p(1000 * mag);
-      cur[k] = v;
-      const d = v - (prev[k] as number);
-      if (d > 0 && f > 0) flux += d;
+    for (let b = 0; b < bands.length - 1; b++) {
+      let mag = 0;
+      for (let k = bands[b] as number; k < (bands[b + 1] as number); k++) {
+        mag += Math.sqrt((re[k] as number) ** 2 + (im[k] as number) ** 2);
+      }
+      const v = Math.log1p(100 * mag);
+      cur[b] = v;
+      const d = v - (prev[b] as number);
+      if (d > 0) flux += d;
     }
     env[f] = flux;
     const t = prev;
@@ -88,6 +93,40 @@ export function onsetEnvelope(data: AudioData): Float32Array {
   }
   return env;
 }
+
+/** Bin edges of sixth-octave bands from 30 Hz to 16 kHz, each at least one bin wide. */
+function bandEdges(): number[] {
+  const binHz = SAMPLE_RATE / FRAME;
+  const edges: number[] = [Math.max(1, Math.round(30 / binHz))];
+  for (let k = 1; ; k++) {
+    const hz = 30 * 2 ** (k / 6);
+    if (hz > 16_000) break;
+    const bin = Math.round(hz / binHz);
+    if (bin > (edges[edges.length - 1] as number)) edges.push(bin);
+  }
+  return edges;
+}
+
+/** The fractional frame of the envelope's peak near frame f (parabolic interpolation over the highest of f's neighbors). */
+function refine(env: ArrayLike<number>, f: number, reach: number): number {
+  let best = f;
+  for (let i = Math.max(1, f - reach); i <= Math.min(env.length - 2, f + reach); i++) {
+    if ((env[i] as number) > (env[best] as number)) best = i;
+  }
+  if (best < 1 || best > env.length - 2) return best;
+  const a = env[best - 1] as number;
+  const b = env[best] as number;
+  const c = env[best + 1] as number;
+  const denom = a - 2 * b + c;
+  return denom < 0 ? best + Math.max(-0.5, Math.min(0.5, (0.5 * (a - c)) / denom)) : best;
+}
+
+/**
+ * Seconds the envelope's peaks lead the onsets that cause them: the centered
+ * 2048-sample window starts rising before the attack reaches its center.
+ * Measured on click tracks at 92 to 140 BPM and added to every reported time.
+ */
+export const ONSET_LAG = 0.0125;
 
 function movingStat(x: Float32Array, radius: number, stat: 'mean' | 'median'): Float32Array {
   const out = new Float32Array(x.length);
@@ -219,15 +258,21 @@ export function detectBeats(data: AudioData, options: BeatOptions = {}): BeatAna
   const o = normalizedEnvelope(envelope);
   const period = tempoPeriod(o, options);
   const onsetFrames = pickOnsets(envelope);
-  // Beats the tracker extends into silence before the first onset are dropped.
+  // Beats the tracker extends into silence before the first or after the last onset are dropped.
   const first = (onsetFrames[0] ?? 0) - period / 2;
-  const beatFrames = trackBeats(o, period, options.tightness ?? 100).filter((f) => f >= first);
-  const toSeconds = (f: number): number => Math.round(((f * HOP) / SAMPLE_RATE) * 1e6) / 1e6;
+  const last = (onsetFrames[onsetFrames.length - 1] ?? envelope.length) + period / 2;
+  const reach = Math.max(1, Math.round(period / 8));
+  const beatFrames = trackBeats(o, period, options.tightness ?? 100)
+    .filter((f) => f >= first && f <= last)
+    .map((f) => refine(envelope, f, reach));
+  const duration = frames / SAMPLE_RATE;
+  const toSeconds = (f: number): number =>
+    Math.min(duration, Math.round(((f * HOP) / SAMPLE_RATE + ONSET_LAG) * 1e6) / 1e6);
   return {
     tempo: (60 * ENVELOPE_RATE) / period,
     period: period / ENVELOPE_RATE,
     beats: beatFrames.map(toSeconds),
-    onsets: onsetFrames.map(toSeconds),
+    onsets: onsetFrames.map((f) => toSeconds(refine(envelope, f, 0))),
     envelope,
   };
 }

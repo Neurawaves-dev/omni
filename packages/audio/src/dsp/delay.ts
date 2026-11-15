@@ -28,12 +28,16 @@ export class StereoDelay {
   }
 
   #read(buffer: Float32Array, delay: number): number {
+    const size = this.#size;
     let pos = this.#write - delay;
-    while (pos < 0) pos += this.#size;
-    const i = Math.floor(pos);
+    if (pos < 0) pos += size;
+    let i = Math.floor(pos);
     const frac = pos - i;
+    // Adding the size can round up to exactly `size` when the delay is a hair above the write index.
+    if (i >= size) i -= size;
+    const j = i + 1 === size ? 0 : i + 1;
     const a = buffer[i] as number;
-    const b = buffer[i + 1 === this.#size ? 0 : i + 1] as number;
+    const b = buffer[j] as number;
     return a + (b - a) * frac;
   }
 
