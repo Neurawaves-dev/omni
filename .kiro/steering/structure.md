@@ -38,7 +38,7 @@ docs/       agents/ (index and topic pages), progress/, decisions/, research/
 ## Dependency direction
 - Lower layers never import higher ones, and there are no cycles. The layers, from the bottom: `core`; `render`, `text`, `layout`, `vector`; `math`, `physics`, `media`, `audio`, `themes`, `packs/*`; `speech`, `scene`, `qa`, `llm`; `live`, `agent`; `desktop`, `social`, `apps/studio`, `bench`, `evals`.
 - Packs never import each other.
-- Only `agent`, `desktop`, `social`, `llm`, `apps/studio`, `bench` and `evals` touch the network or spawn processes, apart from ffmpeg and font loading.
+- Only `agent`, `desktop`, `social`, `llm`, `apps/studio`, `bench`, `evals` and the Node-only entry of `speech` (its Neurawaves adapter) touch the network or spawn processes, apart from ffmpeg and font loading.
 
 ## Conventions
 - Each package's public API is its `src/index.ts`; everything else is internal.

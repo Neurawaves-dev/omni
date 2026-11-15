@@ -102,7 +102,7 @@
     - On three test signals, integrated loudness agrees with ffmpeg's `ebur128` filter within 0.5 LU.
     - The reference scene renders to MP4 with a 48 kHz stereo audio stream that ffprobe confirms.
     - DSP speed (times realtime) is logged.
-- [ ] T7 [OPUS max] Speech, anchors and captions
+- [x] T7 [OPUS max] Speech, anchors and captions
   - Depends on: T3, T6. Covers: R14, R26.3. Properties: P3, P4, P5, P8, P15.
   - Deliverables:
     - `packages/speech` (`@omni/speech`): the cue-script grammar from design section 14, as a hand-written parser. It produces an AST, prints it back without loss, and reports positioned errors.
@@ -120,6 +120,14 @@
     - P3, P4, P5, P8 and P15 pass at 200+ runs.
     - Both renders have audio that ffprobe confirms, and cue error against the fake provider's word starts is 0 ms.
     - Golden hashes are committed, and the docs are written.
+- [ ] T7b [OPUS xhigh] Real-voice verification, blocked until the owner deploys the Neurawaves keys (T28)
+  - Depends on: T7, T28 deployed. Covers: R14.2, R14.3.
+  - Deliverables:
+    - Run the narration scene through the real Neurawaves API.
+    - Record how its word timings spell numbers, measure the MP3 decoder delay, and confirm that voice directions are honored.
+    - Commit recorded fixtures with no secrets.
+    - Adjust normalization and alignment where the real output differs.
+  - Done when: cue error against real word timings is measured and logged (target at most 50 ms at p95), and the fixtures replay in tests.
 - [ ] T8 [OPUS xhigh] Media decoding and editing operations. Covers R12. Depends on T2 and T6.
 - [ ] T9 [OPUS xhigh] Vector graphics, morphing, SVG, Lottie, the effect registry and masks. Covers R7. Depends on T2.
 

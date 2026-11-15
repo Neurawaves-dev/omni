@@ -142,8 +142,9 @@ type Anchor = { id: AnchorId; kind: 'word' | 'beat' | 'marker' | 'event'; ref: s
 - `{verb target args...}` is a cue. `{mark name}` sets a marker, and `{pause 0.4}` adds a pause.
 - `[direction]` is a voice direction. It is passed to the provider when supported, and stripped otherwise.
 - `@speaker:` starts a dialogue turn.
-- Modifiers: `{... @end}` fires at the end of the previous word, `{... +0.2s}` adds an offset, and `{... ~}` spans until the next cue.
-- `\{` escapes a brace.
+- Modifiers: `{... @end}` fires at the end of the previous word, `{... +0.2s}` or `{... +200ms}` adds an offset, and `{... ~}` spans until the next cue. Offsets always need a unit, so a negative number argument is quoted: `{move x "-20"}`.
+- Arguments may be quoted. `\{`, `\}`, `\[`, `\]` and `\\` are escapes.
+- `@speaker:` starts a turn only at the start of a line (as built in T7).
 
 **Alignment:**
 - Narration tokens and provider words are normalized: case and punctuation, numbers to their spoken form per language, and Arabic diacritics, tatweel and alef variants.

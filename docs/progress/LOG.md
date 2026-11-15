@@ -119,3 +119,12 @@ Follow-ups:
 - T5 found that P9's true-peak property fails for one seed in T6's limiter. The conductor reproduced it on `build` (`OMNI_FC_SEED=1703477594`), so it is a real limiter overshoot and not a flaky test. New task T6b fixes it, and also makes the worklet test's fake scope match a real AudioWorkletGlobalScope (T5 had to add a UTF-8 helper because the real one lacks `TextEncoder`).
 - Known limit: browser MP4 export on Linux uses Opus audio, since Chromium there has no AAC encoder. Node renders use AAC.
 - T21 now also carries player audio output and a fetch-based audio asset loader.
+
+## Conductor, 2026-11-15: accepted and merged T7
+- Merged `task/t7-speech` into `build` as `5abf652`. One conflict, in `examples/package.json` (scripts and dependencies from T5 and T7); both sides kept. The full entry is in `docs/progress/entries/T7.md`.
+- Full gates on the merged branch: typecheck, 598 tests across 9 packages, lint, licenses and a frozen-lockfile install all pass.
+- Conductor's renders of the narration scene in English and Arabic: H.264 1080p30 plus AAC 48 kHz stereo, 12.0 s each, about 73 fps with 1 worker, normalized to -14.0 LUFS. Frames 150 and 300 of each look right: shapes appear on their cue words, the caption highlights the word being spoken, the cue timeline marks each fired cue, and the Arabic version mirrors the layout and timeline and runs its caption right to left.
+- This is the first end-to-end proof of the core claim: visuals pinned to spoken words, re-timed automatically when the narration is re-voiced in another language.
+- Spec updates: the cue syntax T7 built (quoted arguments, `ms` offsets, more escapes, turns only at line starts) is now in design section 14, and `structure.md` allows network calls from speech's Node-only Neurawaves adapter.
+- New task T7b: verify against the real Neurawaves voices once the owner deploys the keys. New owner item: review the default spoken-text guard word lists.
+- Next wave: T6b (limiter fix, Opus xhigh) and T4 (layout, Opus xhigh).
