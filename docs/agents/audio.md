@@ -75,4 +75,4 @@ Builders share the kind names, except `feedbackDelay()` (core already exports `d
 - `mixHash(audio)` is BLAKE3 of the interleaved float32 samples; `examples/test/golden/spine-sound.json` holds the reference scene's.
 
 ## Measurements (i7-10750H, Node 26.8)
-The 10 s reference scene (`examples/spine/sound.ts`: 24 synth nodes, a voice, a reverb, ducking, normalization) mixes in about 1.0 s offline (10x realtime with two master passes and measurement); the graph streams at 14x realtime: 0.14 ms per 2.67 ms quantum at the median, 1.0 ms at p99.
+The 10 s reference scene (`examples/spine/sound.ts`: 24 nodes with 16 synths, a voice, a reverb, ducking and normalization) mixes in about 1.0 s offline (10x realtime with two master passes and measurement); the graph streams at 13x realtime: 0.15 ms per 2.67 ms quantum at the median, 1.0 ms at p99.
