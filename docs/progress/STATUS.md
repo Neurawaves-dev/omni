@@ -6,7 +6,7 @@ Updated by the conductor after each wave. Build agents update their own task's r
 |---|---|---|---|
 | T0 Spec, steering, guide | conductor | done | `.kiro/specs/omni/`, `.kiro/steering/`, `AGENTS.md` |
 | T1 Tooling and core time model | OPUS max | done | `pnpm install`, `pnpm -r typecheck` (TypeScript 7.0.2), `pnpm -r test` (18 files, 151 tests; P1, P2, P6 and P11 at 200+ runs each), `pnpm lint` and `pnpm check:licenses` (63 packages) all pass. `packages/core`, `docs/agents/core.md`, LOG entry T1 |
-| T2 Node renderer and encoder | OPUS max | in progress | |
+| T2 Node renderer and encoder | OPUS max | done | `pnpm -r typecheck`, `pnpm -r test` (core 151, render 103 including P1 at byte level with 200+ cases, examples 3, agent 9), `pnpm lint` and `pnpm check:licenses` (65 packages) pass. Reference scene `examples/spine/shapes.ts` rendered to MP4 with libx264 and with h264_nvenc (trial passed, no fallback needed; the fallback path is tested with a failing trial and with an unlisted encoder). Golden hashes for frames 0, 75, 150, 299 in `examples/test/golden/spine-shapes.json`, rendered twice byte-identically. `scripts/verify-chunks.ts` on the scene: 1-worker and 2-worker lossless renders decode to the renderer's 300 frames exactly, timestamps within 0.001 ms. `packages/render`, `packages/agent`, `docs/agents/render.md`, LOG entry T2 |
 | T3 Text and fonts | OPUS max | waiting on T2 | |
 | T4 Layout | OPUS xhigh | waiting on T3 | |
 | T5 Browser backend and player | OPUS xhigh | waiting on T2 | |
@@ -25,3 +25,14 @@ Updated by the conductor after each wave. Build agents update their own task's r
 ## Measurements
 (Render speed, memory, parity SSIM, cue error and eval pass rates go here as they are measured.)
 - T1 evaluate: a 201-node scene with expressions, springs and gradients takes 3.0 ms per frame after a 4.7 ms prepare (Node 26.8, i7-10750H, 164 draw ops per frame).
+- T2 render of the reference scene `examples/spine/shapes.ts` (300 frames, 1920x1080, 30 fps; Node 26.8.1, CanvasKit 0.42.0 full, ffmpeg n9.0.1, i7-10750H), wall time including startup, encoding and joining, ranges over 2 to 3 runs:
+
+  | encoder | workers | ms per frame | fps | draw p50 / p95 ms | peak RSS node | peak RSS ffmpeg (sum) |
+  |---|---|---|---|---|---|---|
+  | libx264 | 1 | 31.6 to 34.4 | 29.0 to 31.7 | 25.7 to 27.6 / 45 | 289 to 300 MB | 468 to 484 MB |
+  | libx264 | 2 | 23.7 to 25.4 | 39.4 to 42.2 | 32.8 to 34.0 / 56 to 58 | 505 to 529 MB | 768 to 865 MB |
+  | h264_nvenc | 1 | 32.9 | 30.4 | 25.3 / 28.4 | 316 MB | 361 MB |
+  | h264_nvenc | 2 | 22.8 | 43.8 | 29.1 / 38.2 | 529 MB | 716 MB |
+
+- T2 CanvasKit full build: 8,242,911-byte WASM, 38 ms to load in the main thread, about 55 ms per worker when two load at once.
+- T2 per-frame cost at frame 200 of the scene: evaluate 5.9 to 7.1 ms (357 ops; 1.1 ms without the static 312-dot field), the resampled 560x560 image 20.7 ms; the backdrop (gradient 73 ms, glow 33 ms, dots) is drawn once and then copied from an opaque cached layer in 1.0 ms (a translucent 1080p blit takes 6.4 ms).

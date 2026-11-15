@@ -243,7 +243,7 @@ function drawLayer(env: DrawEnv, ops: readonly DrawOp[], use: LayerUse, options:
 /**
  * Render ops [use.start, use.end) into a transparent image covering use.box.
  * A layer whose pixels are all opaque (a background, say) is typed opaque, so
- * it draws as a plain copy: the same pixels, about 100 times faster.
+ * it draws as a plain copy: the same pixels, about 6 times faster at 1080p.
  */
 export function renderLayerImage(env: DrawEnv, ops: readonly DrawOp[], use: LayerUse): Image {
   const width = use.box.r - use.box.l;

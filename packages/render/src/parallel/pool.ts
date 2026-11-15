@@ -94,7 +94,8 @@ export async function renderInWorkers(job: PoolJob): Promise<PoolResult> {
   const workDir = job.workDir ?? (await mkdtemp(join(dirname(job.output), '.omni-chunks-')));
   await mkdir(workDir, { recursive: true });
   try {
-    const threads = job.threads ?? Math.max(1, Math.floor(cpus().length / chunks.length));
+    // Fewer x264 threads per chunk save memory at no cost in speed: drawing is the bottleneck (measured in T2).
+    const threads = job.threads ?? Math.max(2, Math.min(8, Math.floor(cpus().length / (chunks.length + 1))));
     const files = chunks.map((_, i) =>
       join(workDir, `chunk-${String(i).padStart(3, '0')}${chunkExtension(job.spec, job.output)}`),
     );

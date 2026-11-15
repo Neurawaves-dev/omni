@@ -26,7 +26,7 @@
     - The license script passes.
     - Committed on `build`.
 
-- [ ] T2 [OPUS max] Node renderer and encoder
+- [x] T2 [OPUS max] Node renderer and encoder
   - Depends on: T1. Covers: R3.1, R3.3, R3.4, R4.1, R4.2, R4.4. Properties: P1 (byte level).
   - Deliverables:
     - `packages/render`:

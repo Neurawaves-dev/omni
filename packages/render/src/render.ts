@@ -45,7 +45,7 @@ export type RenderOptions = {
   source?: CompositionSource;
   /** Compute the SHA-256 of every frame (costs about 15 ms per 1080p frame). */
   hashes?: boolean;
-  /** Encoder threads per ffmpeg. Default: ffmpeg's choice alone, CPUs / workers in parallel. */
+  /** Encoder threads per ffmpeg. Default: at most 8 in one thread; CPUs / (workers + 1) per chunk in parallel. */
   threads?: number;
   /** ffmpeg binary. Default: OMNI_FFMPEG, then `ffmpeg` on PATH. */
   ffmpeg?: string;
