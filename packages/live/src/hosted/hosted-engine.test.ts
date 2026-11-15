@@ -140,7 +140,7 @@ function platform(env: Env) {
       });
     },
     tool(at: number, id: string, name: string, args: Record<string, unknown> = {}) {
-      add(at, () => env.room.sendAgentEvent({ type: 'client_tool_call', tool_call_id: id, name, arguments: args }));
+      add(at, () => env.room.sendAgentEvent({ type: 'client_tool.call', callId: id, toolName: name, params: args }));
     },
     async run() {
       timeline.sort((a, b) => a.at - b.at || a.seq - b.seq);
@@ -216,7 +216,7 @@ describe('hostedEngine', () => {
     // Turn 1, typed: a reply, a scene_state tool call, then a second reply after the tool.
     const turn1 = engine.sendText('How do I find the area of a triangle?');
     expect(env.room.published[0]?.message).toEqual({
-      type: 'user_message',
+      type: 'user.message',
       text: 'How do I find the area of a triangle?',
     });
     sim.state(t0 + 0.05, 'thinking');
@@ -240,9 +240,10 @@ describe('hostedEngine', () => {
     expect(m1.words).toBe(23);
     expect(scene.valueAt('tri', 'opacity', engine.time)).toBeCloseTo(1, 3);
     // The tool result went back on client-event with the call id, and the scene state lists the nodes.
-    const result1 = env.room.published.find((p) => p.message.tool_call_id === 'call-1');
+    const result1 = env.room.published.find((p) => p.message.callId === 'call-1');
     expect(result1?.topic).toBe('client-event');
-    expect(JSON.parse(String(result1?.message.result)).nodes.map((n: { id: string }) => n.id)).toEqual([
+    expect(result1?.message.type).toBe('client_tool.result');
+    expect(((result1?.message.result ?? { nodes: [] }) as { nodes: { id: string }[] }).nodes.map((n) => n.id)).toEqual([
       'bg',
       'dot',
       'tri',
@@ -315,17 +316,24 @@ describe('hostedEngine', () => {
       ['call-7', 'huge', true, false],
     ]);
     for (const p of env.room.published) expect(p.bytes).toBeLessThanOrEqual(MAX_CLIENT_MESSAGE_BYTES);
-    const byId = (id: string) => env.room.published.find((p) => p.message.tool_call_id === id)?.message ?? {};
+    const byId = (id: string) => env.room.published.find((p) => p.message.callId === id)?.message ?? {};
     expect(shots).toEqual(['canvas']);
     expect(env.channel.sent).toContainEqual({ type: 'snapshot', id: 'snap-1', mime: 'image/jpeg', data: 'AAAA' });
-    expect(JSON.parse(String(byId('call-2').result))).toMatchObject({ snapshot: 'snap-1', width: 640 });
-    expect(JSON.parse(String(byId('call-3').result))).toEqual({ step: 2, title: 'Step 2' });
-    expect(JSON.parse(String(byId('call-4').result))).toEqual({ cleared: 0 });
-    expect(byId('call-5')).toMatchObject({ is_error: true });
-    const big = JSON.parse(String(byId('call-6').result));
+    expect(byId('call-2').result).toMatchObject({ snapshot: 'snap-1', width: 640 });
+    expect(byId('call-3').result).toEqual({ step: 2, title: 'Step 2' });
+    expect(byId('call-4').result).toEqual({ cleared: 0 });
+    expect(byId('call-5')).toMatchObject({
+      type: 'client_tool.result',
+      isError: true,
+      result: { error: expect.any(String) },
+    });
+    const big = byId('call-6').result as { truncated: boolean; totalNodes: number; nodes: unknown[] };
     expect(big).toMatchObject({ truncated: true, totalNodes: 4000 });
     expect(big.nodes.length).toBeGreaterThan(100);
-    expect(byId('call-7')).toMatchObject({ is_error: true, result: 'null' });
+    expect(byId('call-7')).toMatchObject({
+      isError: true,
+      result: { error: expect.stringContaining('message limit') },
+    });
     expect(errors.filter((e) => e === 'OMNI_LIVE_TOOL')).toHaveLength(3);
     expect(errors.filter((e) => e !== 'OMNI_LIVE_TOOL')).toEqual([]);
 

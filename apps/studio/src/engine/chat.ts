@@ -145,12 +145,14 @@ export async function engineChat(ctx: Context): Promise<Response> {
   return refusal === undefined ? response : errorResponse(refusal);
 }
 
-/** `extra_body` (or the platform's own top-level fields, where an SDK merged it). */
+/** `extra_body`, a platform's own `<name>_extra_body`, or the top-level fields where an SDK merged it. */
 function extraOf(body: Uint8Array): Record<string, unknown> {
   try {
     const parsed: unknown = JSON.parse(new TextDecoder().decode(body));
     if (!isObject(parsed)) return {};
-    return isObject(parsed.extra_body) ? parsed.extra_body : parsed;
+    if (isObject(parsed.extra_body)) return parsed.extra_body;
+    const named = Object.keys(parsed).find((k) => k.endsWith('_extra_body') && isObject(parsed[k]));
+    return named === undefined ? parsed : (parsed[named] as Record<string, unknown>);
   } catch {
     return {};
   }

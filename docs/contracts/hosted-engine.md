@@ -82,13 +82,14 @@ The page joins with the generic LiveKit client (`livekit-client`, Apache-2.0): `
 
 | channel | direction | content |
 |---|---|---|
-| participant attribute `lk.agent.state` | agent to page | `initializing`, `listening`, `thinking` or `speaking` (Omni's `thinking`, `idle`, `thinking`, `speaking`) |
+| participant attribute `lk.agent.state` | agent to page | `initializing`, `idle`, `listening`, `thinking` or `speaking` (Omni's `thinking`, `idle`, `idle`, `thinking`, `speaking`) |
 | text streams on topic `lk.transcription` | agent to page | the agent's transcript, paced to playback: one stream per segment (attribute `lk.segment_id`), each chunk a delta. An interrupted segment closes with only the words spoken. The viewer's transcript uses the same topic with the viewer's identity; `lk.transcription_final: "false"` marks an interim stream. |
-| data topic `agent-event`, JSON | agent to page | `{ "type": "client_tool_call", "tool_call_id", "name", "arguments" }` (arguments an object or JSON text; `tool_call`, `id` and `parameters` are read too); `{ "type": "interrupted" }` |
-| data topic `client-event`, JSON | page to agent | `{ "type": "client_tool_result", "tool_call_id", "name", "result": "<JSON text>", "is_error"?, "error"? }`; `{ "type": "user_message", "text" }` for typed input; `{ "type": "interrupt" }` |
+| data topic `agent-event`, JSON | agent to page | `{ "type": "client_tool.call", "callId", "toolName", "params", "expectsResponse" }` (the older `client_tool_call` with `tool_call_id`, `name` and `arguments` as an object or JSON text is read too); other types (`tool.*`, `error`, `session.ended`) are ignored |
+| data topic `client-event`, JSON | page to agent | `{ "type": "client_tool.result", "callId", "result": <JSON> }`, or `{ ..., "result": { "error" }, "isError": true }`; `{ "type": "user.message", "text" }` for typed input; `{ "type": "user.interrupt" }` |
 
 - A client-event message is at most 64 KB: a result with a `nodes` list is cut (with `truncated: true` and `totalNodes`), anything else too large becomes an error result.
-- Status: the `lk.*` names are LiveKit's own agent conventions. The `agent-event` and `client-event` message shapes above are Omni's defaults and were not checked against the platform's documentation in T21b. T21c confirms them; where they differ, the page passes `protocol` overrides (`hostedProtocol({ decodeAgentEvent, encodeClientEvent, ... })`), and nothing else changes.
+- Status: the `lk.*` names are LiveKit's own agent conventions. The `agent-event` and `client-event` shapes above were checked against the platform's documentation in T21c (2026-11-15) and are now the defaults. A platform with other shapes passes `protocol` overrides (`hostedProtocol({ decodeAgentEvent, encodeClientEvent, ... })`), and nothing else changes.
+- The model request may carry the session's extra body as `extra_body` or as a platform-named `<name>_extra_body` field; the chat route reads either.
 
 ## 5. Client tools
 

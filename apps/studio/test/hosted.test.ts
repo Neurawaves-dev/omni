@@ -204,6 +204,10 @@ describe('hosted agent engine', () => {
       401,
       'OMNI_STUDIO_UNAUTHENTICATED',
     ]);
+    // A platform-named extra body field is read the same way.
+    expect(await code(await chat(one.id, keyOne, { ...ask(), platform_extra_body: { omni_session: two.id } }))).toEqual(
+      [401, 'OMNI_STUDIO_UNAUTHENTICATED'],
+    );
     const runs = studio.ai.runs.length;
     const ok = await chat(one.id, keyOne, ask());
     expect(ok.status).toBe(200);

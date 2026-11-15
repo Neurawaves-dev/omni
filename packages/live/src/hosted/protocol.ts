@@ -79,11 +79,12 @@ export const DEFAULT_PROTOCOL: HostedProtocol = {
     if (!isObject(message)) return null;
     const type = str(message.type, message.event);
     if (type === undefined) return null;
-    if (type === 'tool_call' || type === 'client_tool_call') {
-      const id = str(message.tool_call_id, message.id, message.call_id);
-      const name = str(message.name, message.tool_name, (message.function as Record<string, unknown>)?.name);
+    if (type === 'client_tool.call' || type === 'tool_call' || type === 'client_tool_call') {
+      const fn = isObject(message.function) ? message.function : {};
+      const id = str(message.callId, message.tool_call_id, message.id, message.call_id);
+      const name = str(message.toolName, message.name, message.tool_name, fn.name);
       if (id === undefined || name === undefined) return null;
-      const raw = message.arguments ?? message.parameters ?? (message.function as Record<string, unknown>)?.arguments;
+      const raw = message.params ?? message.arguments ?? message.parameters ?? fn.arguments;
       return { kind: 'tool_call', id, name, arguments: toolArguments(raw) };
     }
     if (type === 'interrupted' || type === 'interruption' || type === 'agent_interrupted')
@@ -93,17 +94,14 @@ export const DEFAULT_PROTOCOL: HostedProtocol = {
   encodeClientEvent(event) {
     switch (event.kind) {
       case 'tool_result':
-        return {
-          type: 'client_tool_result',
-          tool_call_id: event.id,
-          name: event.name,
-          result: JSON.stringify(event.result),
-          ...(event.error === undefined ? {} : { is_error: true, error: event.error }),
-        };
+        // The result travels as JSON, not as JSON text; an error is a failed result carrying its message.
+        return event.error === undefined
+          ? { type: 'client_tool.result', callId: event.id, result: event.result }
+          : { type: 'client_tool.result', callId: event.id, result: { error: event.error }, isError: true };
       case 'user_text':
-        return { type: 'user_message', text: event.text };
+        return { type: 'user.message', text: event.text };
       default:
-        return { type: 'interrupt' };
+        return { type: 'user.interrupt' };
     }
   },
   agentState: (value) => STATES[value] ?? null,

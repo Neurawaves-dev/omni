@@ -84,7 +84,17 @@ export class ToolRunner {
       );
     }
     await o.publish(fit.message);
-    const errorText = typeof fit.message.error === 'string' ? fit.message.error : error;
+    const sent = fit.message.result;
+    const sentError =
+      typeof sent === 'object' && sent !== null && !Array.isArray(sent)
+        ? (sent as { error?: unknown }).error
+        : undefined;
+    const errorText =
+      typeof fit.message.error === 'string'
+        ? fit.message.error
+        : fit.message.isError === true && typeof sentError === 'string'
+          ? sentError
+          : error;
     o.emit({
       turn,
       id: call.id,
