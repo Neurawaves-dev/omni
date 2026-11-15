@@ -64,6 +64,17 @@ export type {
 export { VECTOR_ERRORS, type VectorErrorCode, vectorError } from './errors.ts';
 export { type LottieInfo, lottieAsset, lottieInfo, lottiePlayback } from './lottie.ts';
 export { type Lut3D, lutAsset, parseCube, writeCube } from './lut.ts';
+export {
+  type Affine,
+  type Contour,
+  contourBounds,
+  cubicAt,
+  flattenContour,
+  formatContours,
+  parsePath,
+  type Seg,
+  transformContours,
+} from './path/data.ts';
 export { type Morph, type MorphOptions, morph, morphPaths } from './path/morph.ts';
 export { PATH_OPS, type PathOpName, pathOp } from './path/ops.ts';
 export { dataAsset, provideAsset } from './resources.ts';

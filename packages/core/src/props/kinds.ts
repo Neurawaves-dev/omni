@@ -14,7 +14,7 @@ export type PropKind =
   | { kind: 'numbers' }
   | { kind: 'radius' }
   | { kind: 'clip' }
-  | { kind: 'json' };
+  | { kind: 'json'; interpolate?: (a: Json, b: Json, u: number) => Json };
 
 export type PropDef = {
   type: PropKind;
@@ -290,6 +290,8 @@ export function interpolateValue(def: PropDef, a: unknown, b: unknown, u: number
       return mixClip(a as ClipShape, b as ClipShape, u);
     case 'string':
       return def.type.interpolate === undefined ? (u >= 1 ? b : a) : def.type.interpolate(a as string, b as string, u);
+    case 'json':
+      return def.type.interpolate === undefined ? (u >= 1 ? b : a) : def.type.interpolate(a as Json, b as Json, u);
     default:
       return u >= 1 ? b : a;
   }
