@@ -158,6 +158,14 @@ export class ImageStore {
     return entry;
   }
 
+  /** Delete one image and forget it (for drawers that keep generated images here and bound their own cache). */
+  forget(assetId: string): void {
+    const entry = this.#images.get(assetId);
+    if (entry === undefined) return;
+    entry.image.delete();
+    this.#images.delete(assetId);
+  }
+
   get(assetId: string, nodeId: string): LoadedImage {
     const found = this.#images.get(assetId);
     if (found === undefined) {

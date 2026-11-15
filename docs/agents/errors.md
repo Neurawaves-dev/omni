@@ -339,6 +339,52 @@ Reported: two nodes flagged `avoid` and shown at the frame still overlap after t
 ### OMNI_LAYOUT_UNSTABLE
 Reported: text or container sizes changed in each of 4 rounds of re-measuring, so the last round is used. Fix: look for relations that make a wrapping text's width depend on its own height.
 
+## Vector (`@omni/vector`)
+
+Thrown while a composition is built, evaluated or drawn, with `path` naming the node when one is at fault. See [vector.md](vector.md).
+
+### OMNI_VECTOR_BAD_PATH
+SVG path data does not parse: a missing number, a command SVG does not define, a path that does not start with a moveto, an arc flag that is not 0 or 1. `details.position` is the character offset. Fix: correct the path at that position.
+
+### OMNI_VECTOR_BAD_SVG
+`importSvg` got text that is not an SVG document: malformed XML (a tag left open, a closing tag that matches nothing, an unterminated comment), or a root element other than `<svg>`. Fix: pass the text of an SVG file.
+
+### OMNI_VECTOR_NO_CANVASKIT
+`pathOp` or a `path.bool` node ran before CanvasKit was loaded; booleans are computed by CanvasKit while the composition is evaluated. Fix: `await loadCanvasKit()` from `@omni/render` first (renderers and `omni render` already do).
+
+### OMNI_VECTOR_BAD_LUT
+A `.cube` file is malformed: no `LUT_3D_SIZE` (2 to 65), a 1D LUT, an unknown keyword, a line that is not three numbers, or the wrong number of value lines. The message gives the line. Fix: export a 3D LUT with red changing fastest.
+
+### OMNI_VECTOR_BAD_LOTTIE
+A Lottie file is not JSON, lacks a numeric `v`-header field (`fr`, `ip`, `op`, `w`, `h`), has a zero size or length, or Skottie refused it. Fix: export it again from Bodymovin; Skottie draws shapes, gradients, masks, mattes and trim paths, and cannot draw text or images.
+
+### OMNI_VECTOR_ASSET_MISSING
+A `lottie` node or an effect with a `lut` prop names no asset, or uses an asset whose bytes are not in this process: its `src` is a file path that was never loaded. Fix: build the asset with `lottieAsset()`, `lutAsset()` or `dataAsset()` (a `data:` URI that travels with the composition), or call `await loadVectorAssets(ir, { baseDir })` from `@omni/vector/node`, or `provideAsset(src, bytes)`.
+
+### OMNI_VECTOR_BAD_SHADER
+An SkSL runtime effect did not compile, or a surface for it could not be made. The message includes the compiler output. Fix: correct the SkSL: `half4 main(float2 xy)`, children declared as `uniform shader`.
+
+### OMNI_VECTOR_UNKNOWN_EFFECT
+An effect scope names an effect that is not registered. Fix: use `grain`, `vignette`, `blur`, `glow`, `lut` or `chroma-key`, or register yours with `registerEffect` before building the composition.
+
+### OMNI_VECTOR_DUPLICATE_EFFECT
+`registerEffect` got a second, different definition for a name. Fix: choose a unique name.
+
+### OMNI_VECTOR_BAD_EFFECT
+An effect definition is invalid: a name that is not lower case with hyphens, a uniform or asset name that is a common prop (`x`, `scale`, `opacity`, `clip`, `region`, ...), invalid or starting with `u_`, or SkSL without `uniform shader src;`. Fix: rename it.
+
+### OMNI_VECTOR_DRAW_UNBOUND
+A `draw` node's paint function is not registered in this process, which happens when the composition came from `parse()` in another process or thread. Functions do not travel in the IR. Fix: build the composition with `draw()` in the module that renders it (the CLI and parallel workers load the module in each thread).
+
+### OMNI_VECTOR_DRAW_FAILED
+A `draw` node's paint function threw. The message has the original message and `cause` the error. Fix: paint with only the canvas, `ctx` and `ctx.deps`. If the cause is `OMNI_CORE_IMPURE`, the function read the clock, `Math.random` or a timer.
+
+### OMNI_VECTOR_BAD_OP
+A path boolean failed: CanvasKit returned no result (degenerate or self-intersecting input). Fix: give both paths closed, non-degenerate shapes.
+
+### OMNI_VECTOR_BAD_TRANSITION
+A `transition` or a `mask` does not have exactly two children. A transition takes the scene that leaves and the scene that arrives; a mask takes the content and the matte. Fix: pass two nodes; wrap several in a `group`.
+
 ## Scene (`@omni/scene`)
 
 `compileScene(scene)` and `omni scene check` return every problem at once. Each has a scene code, a fix hint and `path`, the JSON path of the value at fault (`children[2].fill`, `audio.nodes[0].kind`, `(scene)` for the top level, `(text):3:16` for JSON syntax). Problems another package finds keep their own code in `details.source`. Expression errors give the column and an excerpt with a caret. See [scene.md](scene.md).
