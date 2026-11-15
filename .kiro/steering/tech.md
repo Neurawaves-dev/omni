@@ -18,7 +18,7 @@ description: Stack, licenses, determinism rules, secrets and machine limits for 
 - Studio: Cloudflare Workers, D1 and R2, and the Workers AI binding for models.
 
 ## Licenses
-- Allowed: MIT, BSD, ISC, Apache-2.0, OFL for fonts, and MPL-2.0 used unmodified.
+- Allowed: MIT, BSD, ISC, Apache-2.0, BlueOak-1.0.0, OFL for fonts, and MPL-2.0 used unmodified.
 - Not allowed: GPL, AGPL, SSPL, BUSL, non-commercial licenses, or no license.
 - Add every new dependency to `THIRD_PARTY_LICENSES.md` in the same commit.
 

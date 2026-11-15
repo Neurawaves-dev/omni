@@ -43,12 +43,15 @@ type Composition = {
 };
 type Node = {
   id: NodeId; type: string; parent?: NodeId; children: NodeId[];
-  props: Record<string, Prop>; window?: [TimeRef, TimeRef]; layout?: LayoutSpec; meta?: Record<string, unknown>;
+  props: Record<string, Prop>; window?: [TimeRef, TimeRef]; time?: TimeOp[]; layout?: LayoutSpec; meta?: Record<string, unknown>;
 };
 type Prop = Const | Keyframes | Tween | Spring | Expr | Driver;
 type TimeRef = number | { anchor: AnchorId; offset?: number; edge?: 'start' | 'end' };
-type Anchor = { id: AnchorId; kind: 'word' | 'beat' | 'marker' | 'event'; ref: string; time?: number };
+type Anchor = { id: AnchorId; kind: 'word' | 'beat' | 'marker' | 'event'; ref: string; time?: number; end?: number; scope?: string };
 ```
+
+- `Node.time` holds time operations (shift, rate, speed ramp, loop, hold, remap) applied to the node's local clock. Visibility windows are in the node's local time (added in T1).
+- `Anchor.end` is the end of a word or span, and `Anchor.scope` limits an anchor to a nested composition (added in T1).
 
 - The frame index is the canonical time key, with t = frame × den / num. The API accepts seconds.
 - Node types come from a registry, so packages and packs add types without touching the core.

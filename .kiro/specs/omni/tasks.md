@@ -102,7 +102,8 @@
 - [ ] T27 [OPUS xhigh] Publisher, OAuth, approval queue and audit log. Covers R21.5 and R21.6; property P13. Depends on T26.
 
 ## M7 Integrations
-- [ ] T28 [OPUS xhigh] Neurawaves developer keys, in `/home/hassenhamdi/Neurawaves-project` on branch `dev-keys`, with no deploy. Keys are hashed and scoped (tts, stt, voice-design, voices), with a spend cap per key, header auth on those routes, an admin script that mints keys, and tests. Covers R14.6 and R26.1. Has no dependencies.
+- [x] T28 [OPUS xhigh] Neurawaves developer keys, in `/home/hassenhamdi/Neurawaves-project` on branch `dev-keys`, with no deploy. Keys are hashed and scoped (tts, stt, voice-design, voices), with a spend cap per key, header auth on those routes, an admin script that mints keys, and tests. Covers R14.6 and R26.1. Has no dependencies.
+- [ ] T28b [OPUS xhigh] Bill early-closed speech streams for the audio already sent. Today a client abort settles as failed at 0 credits, while the provider has already been paid. Same repo and branch, with no deploy. Must land before any key leaves the owner's own servers. Depends on T28.
 - [ ] T29 [SONNET xhigh] Kiro Crew app in a new local repo `omni-crew`. Covers R23. Depends on T19 and T27.
 - [ ] T30 [SONNET xhigh] Kiro power and Kiro hooks, with their formats verified against Kiro's docs. Covers R29. Depends on T19.
 

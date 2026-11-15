@@ -42,3 +42,11 @@ Follow-ups:
 - T6: a nested composition's audio graph is kept in the nest group's `meta.nested.audio`.
 - T2: do not persist caches across runs for subtrees with TS expressions (`subtreeHasExpressions`).
 - Later: a compile-to-dist step and `publishConfig.exports` before publishing; export `checkProperty` and the IR arbitraries for other packages (needs fast-check as a dependency of the test-utils entry); per-frame `rng.fork` hashing and prop maps are the next evaluate hot spots.
+
+## Conductor, 2026-11-15: accepted T1 and T28
+- T1 re-verified on the conductor's own run: `pnpm install --frozen-lockfile`, `pnpm -r typecheck`, `pnpm -r test` (18 files, 151 tests), `pnpm lint` and `pnpm check:licenses` all pass. Core source has no wall-clock or random calls outside test utilities. The spring solver is closed form, and the P1 test compares fresh, cloned and prepared evaluations under the purity guard.
+- BlueOak-1.0.0 (permissive; glob, minimatch and related dev tools) added to the allowed licenses in `tech.md`.
+- T1's IR additions (`Node.time`, `Anchor.end`, `Anchor.scope`) recorded in design section 3.
+- T28 re-verified in the Neurawaves repo on `dev-keys` (`b821704`): `npm test` 760 of 760, `npm run check` ok, owner's untracked `.kiro/` and `scripts/set-google-oauth.sh` untouched. Read `api-keys.js` and `api-key-auth.js`: keys are stored as HMAC under a secret pepper, unknown and revoked keys get one identical 401, the cap is checked and incremented in one statement, and browser headers are refused.
+- New task T28b: a client that closes a speech stream early is billed 0 credits while the provider has already charged. This matters for live mode, which closes streams on every interruption.
+- Next wave: T2 (Opus max) and T28b (Opus xhigh), in different repos.
