@@ -10,13 +10,16 @@
     "test": "vitest run",
     "make:tile": "node spine/make-tile.ts",
     "make:voice": "node spine/make-voice.ts",
+    "make:narration": "node spine/make-narration.ts",
     "golden:update": "node test/update-golden.ts",
-    "golden:sound": "node test/update-sound-golden.ts"
+    "golden:sound": "node test/update-sound-golden.ts",
+    "golden:narration": "node test/update-narration-golden.ts"
   },
   "dependencies": {
     "@omni/audio": "workspace:*",
     "@omni/core": "workspace:*",
     "@omni/render": "workspace:*",
+    "@omni/speech": "workspace:*",
     "@omni/text": "workspace:*"
   },
   "devDependencies": {
