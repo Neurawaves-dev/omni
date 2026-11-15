@@ -84,7 +84,7 @@ describe('speech', () => {
   it('blocks text the guard refuses before the voice API or the ledger sees it', async () => {
     const { client, id } = await signedIn(studio, 'v2');
     const before = studio.voice.requests.length;
-    const blocked = await speak(client, { text: ['f', 'u', 'c', 'k'].join('') + ' this' });
+    const blocked = await speak(client, { text: `${['f', 'u', 'c', 'k'].join('')} this` });
     expect(blocked.status).toBe(400);
     expect(studio.voice.requests.length).toBe(before);
     expect(await rows(id)).toEqual([]);

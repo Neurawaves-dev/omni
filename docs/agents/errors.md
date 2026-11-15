@@ -493,3 +493,49 @@ Voice detection could not start or run: no AudioWorklet in this browser, the tap
 
 ### OMNI_LIVE_RECORDING
 `compileRecording` cannot make a valid composition: the recording is empty, or the scene's IR fails the checker (`details.problems`). Fix: record at least one turn; a scene that played live compiles unless its node types were not registered where you compile it (import `@omni/text` for text nodes).
+
+## Studio (`@omni/studio`)
+
+Every studio error answers `{ error: { code, message, hint, type, status, details? } }` with the HTTP status below. See [studio.md](studio.md).
+
+### OMNI_STUDIO_UNAUTHENTICATED
+401. The request has no valid session: no `__Host-omni_session` cookie, an unknown token, an expired session (it is deleted), or a disabled account. Fix: sign in with `POST /api/auth/login` and send the cookie with every request.
+
+### OMNI_STUDIO_BAD_LOGIN
+401. The username or the password is wrong; the message is the same for both, and the time taken does not depend on whether the user exists. Fix: check both. Five failures for a username in 15 minutes (or 20 from one address) lock it for the rest of the window (`OMNI_STUDIO_RATE_LIMITED`).
+
+### OMNI_STUDIO_CSRF
+403. A state-changing request (POST, PUT, PATCH, DELETE) lacks the session's CSRF token in `x-csrf-token`, carries a wrong one, or the browser marks it as cross-site (an `Origin` that is not the studio's, or `Sec-Fetch-Site` other than `same-origin`). A WebSocket upgrade must carry the studio's `Origin`. Fix: send the `csrf` value from login or `GET /api/auth/me`, from the studio's own pages.
+
+### OMNI_STUDIO_RATE_LIMITED
+429 with `Retry-After`. Too many failed logins for a username or an address, or too many uploads to `/api/voice/transcribe` in a minute (`STUDIO_TRANSCRIBE_PER_MINUTE`, default 20). `details.retryAfterSeconds` says how long to wait. Fix: wait, then retry.
+
+### OMNI_STUDIO_BUDGET
+402. The call's estimate would take the studio total, the user's total or the live session's total past its cap. `details`: `scope` (`studio`, `user` or `session`), `neededUsd`, `spentUsd`, `capUsd`, `remainingUsd`. Nothing was sent to the provider. Fix: a session can be replaced by a new one; the user and studio caps are the owner's (`STUDIO_CAP_USD`, `STUDIO_USER_CAP_USD`, `STUDIO_SESSION_CAP_USD`, or `--cap-usd` per user when seeding).
+
+### OMNI_STUDIO_BAD_REQUEST
+400. The body is not JSON, a field is missing or invalid (`details.issues`), a render's content type or length does not match its metadata, or a model request has audio or video parts, which the ledger cannot price. Fix: send the body [studio.md](studio.md) lists for the route.
+
+### OMNI_STUDIO_TOO_LARGE
+413. An upload is over its cap: `/api/voice/transcribe` (`STUDIO_TRANSCRIBE_MAX_BYTES`, default 2 MB), a chat body (4 MB) or a render (`STUDIO_RENDER_MAX_MB`, default 95). `details.limitBytes`. Fix: send less.
+
+### OMNI_STUDIO_NOT_FOUND
+404. No such route, or the render or live session does not exist for this user (another user's are reported as missing). Fix: check the path and the id.
+
+### OMNI_STUDIO_METHOD
+405 with `Allow`. The route exists for another method. Fix: use the method in `Allow`.
+
+### OMNI_STUDIO_SESSION_ENDED
+410. The live session named in `x-omni-live-session` has expired (`STUDIO_LIVE_MINUTES`, default 60). Fix: create a new one with `POST /api/live/sessions`.
+
+### OMNI_STUDIO_MODEL_NOT_ALLOWED
+400. The requested model is not in `STUDIO_MODELS`, or it has no price row in `@omni/llm`'s table, so its calls cannot be estimated. `details.allowed` lists the served models. Fix: use one of them, or omit `model` for the first.
+
+### OMNI_STUDIO_NOT_CONFIGURED
+503. A binding or secret the route needs is missing: the Workers AI binding `AI`, or `NEURAWAVES_API_KEY` for the voice proxy (`details.missing`). Fix: follow `apps/studio/RUNBOOK.md`.
+
+### OMNI_STUDIO_CONFIG
+500. A studio variable has an invalid value (`details.name`): amounts must be positive decimal dollars, counts positive integers, `STUDIO_SPEECH_FORMAT` one of `wav`, `mp3`, `opus`, `pcm`. Fix: correct it in `wrangler.jsonc` `vars`.
+
+### OMNI_STUDIO_INTERNAL
+500. Something unexpected failed inside the Worker; its message is not echoed. Fix: retry; the owner reads the logs with `wrangler tail`.
