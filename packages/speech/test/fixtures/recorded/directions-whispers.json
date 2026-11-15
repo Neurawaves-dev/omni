@@ -1,136 +1,136 @@
 {
- "about": "Recorded on 2026-11-15 from a Neurawaves house voice for T7b: speech with word timings (MP3, 44.1 kHz, 64 kb/s) and a transcription of each request's audio. Replayed offline by node/recorded.test.ts.",
- "recorded": "2026-11-15",
- "lang": "en",
- "speed": 1,
- "script": "[whispers] Every shape starts from a point. Two dots draw a line.",
- "requests": [
-  {
-   "text": "[whispers] Every shape starts from a point. Two dots draw a line.",
-   "model": "standard",
-   "format": "mp3",
-   "mime": "audio/mpeg",
-   "sampleRate": 44100,
-   "audio": "directions-whispers-0.mp3",
-   "audioSha256": "410333bcd71a2bac276793b811f2868953c842b0b0945a3b8fa0a7a79ab23848",
-   "durationMs": 3065,
-   "words": [
+  "about": "Recorded on 2026-11-15 from a Neurawaves house voice for T7b: speech with word timings (MP3, 44.1 kHz, 64 kb/s) and a transcription of each request's audio. Replayed offline by node/recorded.test.ts.",
+  "recorded": "2026-11-15",
+  "lang": "en",
+  "speed": 1,
+  "script": "[whispers] Every shape starts from a point. Two dots draw a line.",
+  "requests": [
     {
-     "text": "Every",
-     "start": 0.16,
-     "end": 0.4
-    },
-    {
-     "text": "shape",
-     "start": 0.4,
-     "end": 0.72
-    },
-    {
-     "text": "starts",
-     "start": 0.72,
-     "end": 1.04
-    },
-    {
-     "text": "from",
-     "start": 1.04,
-     "end": 1.2
-    },
-    {
-     "text": "a",
-     "start": 1.2,
-     "end": 1.28
-    },
-    {
-     "text": "point",
-     "start": 1.28,
-     "end": 1.6
-    },
-    {
-     "text": "Two",
-     "start": 1.92,
-     "end": 2.08
-    },
-    {
-     "text": "dots",
-     "start": 2.08,
-     "end": 2.32
-    },
-    {
-     "text": "draw",
-     "start": 2.32,
-     "end": 2.56
-    },
-    {
-     "text": "a",
-     "start": 2.56,
-     "end": 2.56
-    },
-    {
-     "text": "line",
-     "start": 2.56,
-     "end": 2.96
+      "text": "[whispers] Every shape starts from a point. Two dots draw a line.",
+      "model": "standard",
+      "format": "mp3",
+      "mime": "audio/mpeg",
+      "sampleRate": 44100,
+      "audio": "directions-whispers-0.mp3",
+      "audioSha256": "410333bcd71a2bac276793b811f2868953c842b0b0945a3b8fa0a7a79ab23848",
+      "durationMs": 3065,
+      "words": [
+        {
+          "text": "Every",
+          "start": 0.16,
+          "end": 0.4
+        },
+        {
+          "text": "shape",
+          "start": 0.4,
+          "end": 0.72
+        },
+        {
+          "text": "starts",
+          "start": 0.72,
+          "end": 1.04
+        },
+        {
+          "text": "from",
+          "start": 1.04,
+          "end": 1.2
+        },
+        {
+          "text": "a",
+          "start": 1.2,
+          "end": 1.28
+        },
+        {
+          "text": "point",
+          "start": 1.28,
+          "end": 1.6
+        },
+        {
+          "text": "Two",
+          "start": 1.92,
+          "end": 2.08
+        },
+        {
+          "text": "dots",
+          "start": 2.08,
+          "end": 2.32
+        },
+        {
+          "text": "draw",
+          "start": 2.32,
+          "end": 2.56
+        },
+        {
+          "text": "a",
+          "start": 2.56,
+          "end": 2.56
+        },
+        {
+          "text": "line",
+          "start": 2.56,
+          "end": 2.96
+        }
+      ],
+      "transcript": {
+        "text": "Every shape starts from a point. Two dots draw a line.",
+        "words": [
+          {
+            "text": "Every",
+            "start": 0.16,
+            "end": 0.48
+          },
+          {
+            "text": "shape",
+            "start": 0.48,
+            "end": 0.8
+          },
+          {
+            "text": "starts",
+            "start": 0.8,
+            "end": 1.04
+          },
+          {
+            "text": "from",
+            "start": 1.04,
+            "end": 1.28
+          },
+          {
+            "text": "a",
+            "start": 1.28,
+            "end": 1.28
+          },
+          {
+            "text": "point.",
+            "start": 1.28,
+            "end": 1.68
+          },
+          {
+            "text": "Two",
+            "start": 2,
+            "end": 2.08
+          },
+          {
+            "text": "dots",
+            "start": 2.08,
+            "end": 2.4
+          },
+          {
+            "text": "draw",
+            "start": 2.4,
+            "end": 2.64
+          },
+          {
+            "text": "a",
+            "start": 2.64,
+            "end": 2.64
+          },
+          {
+            "text": "line.",
+            "start": 2.64,
+            "end": 3.04
+          }
+        ]
+      }
     }
-   ],
-   "transcript": {
-    "text": "Every shape starts from a point. Two dots draw a line.",
-    "words": [
-     {
-      "text": "Every",
-      "start": 0.16,
-      "end": 0.48
-     },
-     {
-      "text": "shape",
-      "start": 0.48,
-      "end": 0.8
-     },
-     {
-      "text": "starts",
-      "start": 0.8,
-      "end": 1.04
-     },
-     {
-      "text": "from",
-      "start": 1.04,
-      "end": 1.28
-     },
-     {
-      "text": "a",
-      "start": 1.28,
-      "end": 1.28
-     },
-     {
-      "text": "point.",
-      "start": 1.28,
-      "end": 1.68
-     },
-     {
-      "text": "Two",
-      "start": 2,
-      "end": 2.08
-     },
-     {
-      "text": "dots",
-      "start": 2.08,
-      "end": 2.4
-     },
-     {
-      "text": "draw",
-      "start": 2.4,
-      "end": 2.64
-     },
-     {
-      "text": "a",
-      "start": 2.64,
-      "end": 2.64
-     },
-     {
-      "text": "line.",
-      "start": 2.64,
-      "end": 3.04
-     }
-    ]
-   }
-  }
- ]
+  ]
 }

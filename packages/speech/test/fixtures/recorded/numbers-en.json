@@ -1,681 +1,681 @@
 {
- "about": "Recorded on 2026-11-15 from a Neurawaves house voice for T7b: speech with word timings (MP3, 44.1 kHz, 64 kb/s) and a transcription of each request's audio. Replayed offline by node/recorded.test.ts.",
- "recorded": "2026-11-15",
- "lang": "en",
- "speed": 1,
- "script": "In 1999 the price rose 3.5% and ran 2x faster. By 2024 it was 50 % higher. Meet me at 10:30 on 15/11/2026, or on November 15th. It costs $5.99, about 1,250 euros, and 3/4 of the team came 1st. The low was -2°C, the score 7-3, the plan 2.0 & more, item #4 of 100+.",
- "requests": [
-  {
-   "text": "In 1999 the price rose 3.5% and ran 2x faster. By 2024 it was 50 % higher. Meet me at 10:30 on 15/11/2026, or on November 15th. It costs $5.99, about 1,250 euros, and 3/4 of the team came 1st. The low was -2°C, the score 7-3, the plan 2.0 & more, item #4 of 100+.",
-   "model": "standard",
-   "format": "mp3",
-   "mime": "audio/mpeg",
-   "sampleRate": 44100,
-   "audio": "numbers-en-0.mp3",
-   "audioSha256": "467c9489f3af17818444342ce5888b8c468580366206506c7608836d546a5b65",
-   "durationMs": 25217,
-   "words": [
-    {
-     "text": "In",
-     "start": 0.16,
-     "end": 0.24
-    },
-    {
-     "text": "1999",
-     "start": 0.24,
-     "end": 0.24
-    },
-    {
-     "text": "the",
-     "start": 1.12,
-     "end": 1.12
-    },
-    {
-     "text": "price",
-     "start": 1.12,
-     "end": 1.44
-    },
-    {
-     "text": "rose",
-     "start": 1.44,
-     "end": 1.68
-    },
-    {
-     "text": "3",
-     "start": 1.68,
-     "end": 1.84
-    },
-    {
-     "text": "5",
-     "start": 1.84,
-     "end": 2.08
-    },
-    {
-     "text": "and",
-     "start": 2.08,
-     "end": 2.08
-    },
-    {
-     "text": "ran",
-     "start": 3.04,
-     "end": 3.28
-    },
-    {
-     "text": "2x",
-     "start": 3.28,
-     "end": 3.6
-    },
-    {
-     "text": "faster",
-     "start": 3.6,
-     "end": 4.08
-    },
-    {
-     "text": "By",
-     "start": 4.4,
-     "end": 4.48
-    },
-    {
-     "text": "2024",
-     "start": 4.48,
-     "end": 5.6
-    },
-    {
-     "text": "it",
-     "start": 5.6,
-     "end": 5.6
-    },
-    {
-     "text": "was",
-     "start": 5.6,
-     "end": 5.76
-    },
-    {
-     "text": "50",
-     "start": 5.76,
-     "end": 6.32
-    },
-    {
-     "text": "higher",
-     "start": 6.32,
-     "end": 6.64
-    },
-    {
-     "text": "Meet",
-     "start": 7.2,
-     "end": 7.2
-    },
-    {
-     "text": "me",
-     "start": 7.44,
-     "end": 7.6
-    },
-    {
-     "text": "at",
-     "start": 7.6,
-     "end": 7.68
-    },
-    {
-     "text": "10",
-     "start": 7.68,
-     "end": 7.84
-    },
-    {
-     "text": "30",
-     "start": 7.84,
-     "end": 8.24
-    },
-    {
-     "text": "on",
-     "start": 8.24,
-     "end": 8.4
-    },
-    {
-     "text": "15",
-     "start": 8.4,
-     "end": 8.8
-    },
-    {
-     "text": "11",
-     "start": 8.8,
-     "end": 8.8
-    },
-    {
-     "text": "2026",
-     "start": 8.8,
-     "end": 8.8
-    },
-    {
-     "text": "or",
-     "start": 10.32,
-     "end": 10.56
-    },
-    {
-     "text": "on",
-     "start": 10.56,
-     "end": 10.72
-    },
-    {
-     "text": "November",
-     "start": 10.72,
-     "end": 11.04
-    },
-    {
-     "text": "15th",
-     "start": 11.04,
-     "end": 11.52
-    },
-    {
-     "text": "It",
-     "start": 12,
-     "end": 12.16
-    },
-    {
-     "text": "costs",
-     "start": 12.16,
-     "end": 12.4
-    },
-    {
-     "text": "5",
-     "start": 12.48,
-     "end": 12.72
-    },
-    {
-     "text": "99",
-     "start": 12.72,
-     "end": 13.2
-    },
-    {
-     "text": "about",
-     "start": 14,
-     "end": 14.32
-    },
-    {
-     "text": "1",
-     "start": 14.32,
-     "end": 14.48
-    },
-    {
-     "text": "250",
-     "start": 14.48,
-     "end": 14.88
-    },
-    {
-     "text": "euros",
-     "start": 14.88,
-     "end": 16.08
-    },
-    {
-     "text": "and",
-     "start": 16.32,
-     "end": 16.48
-    },
-    {
-     "text": "3",
-     "start": 16.48,
-     "end": 16.64
-    },
-    {
-     "text": "4",
-     "start": 16.64,
-     "end": 16.96
-    },
-    {
-     "text": "of",
-     "start": 16.96,
-     "end": 16.96
-    },
-    {
-     "text": "the",
-     "start": 17.04,
-     "end": 17.12
-    },
-    {
-     "text": "team",
-     "start": 17.12,
-     "end": 17.36
-    },
-    {
-     "text": "came",
-     "start": 17.36,
-     "end": 17.52
-    },
-    {
-     "text": "1st",
-     "start": 17.52,
-     "end": 17.92
-    },
-    {
-     "text": "The",
-     "start": 18.4,
-     "end": 18.56
-    },
-    {
-     "text": "low",
-     "start": 18.56,
-     "end": 18.8
-    },
-    {
-     "text": "was",
-     "start": 18.8,
-     "end": 18.96
-    },
-    {
-     "text": "2",
-     "start": 18.96,
-     "end": 19.04
-    },
-    {
-     "text": "C",
-     "start": 19.04,
-     "end": 19.36
-    },
-    {
-     "text": "the",
-     "start": 19.36,
-     "end": 19.36
-    },
-    {
-     "text": "score",
-     "start": 20,
-     "end": 20
-    },
-    {
-     "text": "7",
-     "start": 20,
-     "end": 20
-    },
-    {
-     "text": "3",
-     "start": 20,
-     "end": 20
-    },
-    {
-     "text": "the",
-     "start": 20.32,
-     "end": 20.48
-    },
-    {
-     "text": "plan",
-     "start": 21.76,
-     "end": 21.76
-    },
-    {
-     "text": "2",
-     "start": 22,
-     "end": 22.08
-    },
-    {
-     "text": "0",
-     "start": 22.08,
-     "end": 22.16
-    },
-    {
-     "text": "more",
-     "start": 22.8,
-     "end": 23.12
-    },
-    {
-     "text": "item",
-     "start": 23.28,
-     "end": 23.6
-    },
-    {
-     "text": "4",
-     "start": 23.6,
-     "end": 23.84
-    },
-    {
-     "text": "of",
-     "start": 24.16,
-     "end": 24.24
-    },
-    {
-     "text": "100",
-     "start": 24.24,
-     "end": 24.8
+  "about": "Recorded on 2026-11-15 from a Neurawaves house voice for T7b: speech with word timings (MP3, 44.1 kHz, 64 kb/s) and a transcription of each request's audio. Replayed offline by node/recorded.test.ts.",
+  "recorded": "2026-11-15",
+  "lang": "en",
+  "speed": 1,
+  "script": "In 1999 the price rose 3.5% and ran 2x faster. By 2024 it was 50 % higher. Meet me at 10:30 on 15/11/2026, or on November 15th. It costs $5.99, about 1,250 euros, and 3/4 of the team came 1st. The low was -2°C, the score 7-3, the plan 2.0 & more, item #4 of 100+.",
+  "requests": [
+    {
+      "text": "In 1999 the price rose 3.5% and ran 2x faster. By 2024 it was 50 % higher. Meet me at 10:30 on 15/11/2026, or on November 15th. It costs $5.99, about 1,250 euros, and 3/4 of the team came 1st. The low was -2°C, the score 7-3, the plan 2.0 & more, item #4 of 100+.",
+      "model": "standard",
+      "format": "mp3",
+      "mime": "audio/mpeg",
+      "sampleRate": 44100,
+      "audio": "numbers-en-0.mp3",
+      "audioSha256": "467c9489f3af17818444342ce5888b8c468580366206506c7608836d546a5b65",
+      "durationMs": 25217,
+      "words": [
+        {
+          "text": "In",
+          "start": 0.16,
+          "end": 0.24
+        },
+        {
+          "text": "1999",
+          "start": 0.24,
+          "end": 0.24
+        },
+        {
+          "text": "the",
+          "start": 1.12,
+          "end": 1.12
+        },
+        {
+          "text": "price",
+          "start": 1.12,
+          "end": 1.44
+        },
+        {
+          "text": "rose",
+          "start": 1.44,
+          "end": 1.68
+        },
+        {
+          "text": "3",
+          "start": 1.68,
+          "end": 1.84
+        },
+        {
+          "text": "5",
+          "start": 1.84,
+          "end": 2.08
+        },
+        {
+          "text": "and",
+          "start": 2.08,
+          "end": 2.08
+        },
+        {
+          "text": "ran",
+          "start": 3.04,
+          "end": 3.28
+        },
+        {
+          "text": "2x",
+          "start": 3.28,
+          "end": 3.6
+        },
+        {
+          "text": "faster",
+          "start": 3.6,
+          "end": 4.08
+        },
+        {
+          "text": "By",
+          "start": 4.4,
+          "end": 4.48
+        },
+        {
+          "text": "2024",
+          "start": 4.48,
+          "end": 5.6
+        },
+        {
+          "text": "it",
+          "start": 5.6,
+          "end": 5.6
+        },
+        {
+          "text": "was",
+          "start": 5.6,
+          "end": 5.76
+        },
+        {
+          "text": "50",
+          "start": 5.76,
+          "end": 6.32
+        },
+        {
+          "text": "higher",
+          "start": 6.32,
+          "end": 6.64
+        },
+        {
+          "text": "Meet",
+          "start": 7.2,
+          "end": 7.2
+        },
+        {
+          "text": "me",
+          "start": 7.44,
+          "end": 7.6
+        },
+        {
+          "text": "at",
+          "start": 7.6,
+          "end": 7.68
+        },
+        {
+          "text": "10",
+          "start": 7.68,
+          "end": 7.84
+        },
+        {
+          "text": "30",
+          "start": 7.84,
+          "end": 8.24
+        },
+        {
+          "text": "on",
+          "start": 8.24,
+          "end": 8.4
+        },
+        {
+          "text": "15",
+          "start": 8.4,
+          "end": 8.8
+        },
+        {
+          "text": "11",
+          "start": 8.8,
+          "end": 8.8
+        },
+        {
+          "text": "2026",
+          "start": 8.8,
+          "end": 8.8
+        },
+        {
+          "text": "or",
+          "start": 10.32,
+          "end": 10.56
+        },
+        {
+          "text": "on",
+          "start": 10.56,
+          "end": 10.72
+        },
+        {
+          "text": "November",
+          "start": 10.72,
+          "end": 11.04
+        },
+        {
+          "text": "15th",
+          "start": 11.04,
+          "end": 11.52
+        },
+        {
+          "text": "It",
+          "start": 12,
+          "end": 12.16
+        },
+        {
+          "text": "costs",
+          "start": 12.16,
+          "end": 12.4
+        },
+        {
+          "text": "5",
+          "start": 12.48,
+          "end": 12.72
+        },
+        {
+          "text": "99",
+          "start": 12.72,
+          "end": 13.2
+        },
+        {
+          "text": "about",
+          "start": 14,
+          "end": 14.32
+        },
+        {
+          "text": "1",
+          "start": 14.32,
+          "end": 14.48
+        },
+        {
+          "text": "250",
+          "start": 14.48,
+          "end": 14.88
+        },
+        {
+          "text": "euros",
+          "start": 14.88,
+          "end": 16.08
+        },
+        {
+          "text": "and",
+          "start": 16.32,
+          "end": 16.48
+        },
+        {
+          "text": "3",
+          "start": 16.48,
+          "end": 16.64
+        },
+        {
+          "text": "4",
+          "start": 16.64,
+          "end": 16.96
+        },
+        {
+          "text": "of",
+          "start": 16.96,
+          "end": 16.96
+        },
+        {
+          "text": "the",
+          "start": 17.04,
+          "end": 17.12
+        },
+        {
+          "text": "team",
+          "start": 17.12,
+          "end": 17.36
+        },
+        {
+          "text": "came",
+          "start": 17.36,
+          "end": 17.52
+        },
+        {
+          "text": "1st",
+          "start": 17.52,
+          "end": 17.92
+        },
+        {
+          "text": "The",
+          "start": 18.4,
+          "end": 18.56
+        },
+        {
+          "text": "low",
+          "start": 18.56,
+          "end": 18.8
+        },
+        {
+          "text": "was",
+          "start": 18.8,
+          "end": 18.96
+        },
+        {
+          "text": "2",
+          "start": 18.96,
+          "end": 19.04
+        },
+        {
+          "text": "C",
+          "start": 19.04,
+          "end": 19.36
+        },
+        {
+          "text": "the",
+          "start": 19.36,
+          "end": 19.36
+        },
+        {
+          "text": "score",
+          "start": 20,
+          "end": 20
+        },
+        {
+          "text": "7",
+          "start": 20,
+          "end": 20
+        },
+        {
+          "text": "3",
+          "start": 20,
+          "end": 20
+        },
+        {
+          "text": "the",
+          "start": 20.32,
+          "end": 20.48
+        },
+        {
+          "text": "plan",
+          "start": 21.76,
+          "end": 21.76
+        },
+        {
+          "text": "2",
+          "start": 22,
+          "end": 22.08
+        },
+        {
+          "text": "0",
+          "start": 22.08,
+          "end": 22.16
+        },
+        {
+          "text": "more",
+          "start": 22.8,
+          "end": 23.12
+        },
+        {
+          "text": "item",
+          "start": 23.28,
+          "end": 23.6
+        },
+        {
+          "text": "4",
+          "start": 23.6,
+          "end": 23.84
+        },
+        {
+          "text": "of",
+          "start": 24.16,
+          "end": 24.24
+        },
+        {
+          "text": "100",
+          "start": 24.24,
+          "end": 24.8
+        }
+      ],
+      "transcript": {
+        "text": "In 1999, the price rose 3.5% and ran 2x faster. By 2024, it was 50% higher. Meet me at 10:30 on the 15th of November 2026 or on November 15th. It costs $5.99, about 1250 euros, and three quarters of the team came first. The low was minus two degrees Celsius, the score seven to three, the plan 2.0 and more, item number four of 100 plus.",
+        "words": [
+          {
+            "text": "In",
+            "start": 0.16,
+            "end": 0.32
+          },
+          {
+            "text": "1999,",
+            "start": 0.32,
+            "end": 1.2
+          },
+          {
+            "text": "the",
+            "start": 1.2,
+            "end": 1.2
+          },
+          {
+            "text": "price",
+            "start": 1.2,
+            "end": 1.52
+          },
+          {
+            "text": "rose",
+            "start": 1.52,
+            "end": 1.68
+          },
+          {
+            "text": "3.5%",
+            "start": 1.68,
+            "end": 2.56
+          },
+          {
+            "text": "and",
+            "start": 2.56,
+            "end": 2.72
+          },
+          {
+            "text": "ran",
+            "start": 3.12,
+            "end": 3.36
+          },
+          {
+            "text": "2x",
+            "start": 3.36,
+            "end": 3.68
+          },
+          {
+            "text": "faster.",
+            "start": 3.68,
+            "end": 4.16
+          },
+          {
+            "text": "By",
+            "start": 4.4,
+            "end": 4.56
+          },
+          {
+            "text": "2024,",
+            "start": 4.56,
+            "end": 5.52
+          },
+          {
+            "text": "it",
+            "start": 5.52,
+            "end": 5.68
+          },
+          {
+            "text": "was",
+            "start": 5.68,
+            "end": 5.76
+          },
+          {
+            "text": "50%",
+            "start": 5.76,
+            "end": 6.08
+          },
+          {
+            "text": "higher.",
+            "start": 6.4,
+            "end": 6.72
+          },
+          {
+            "text": "Meet",
+            "start": 7.28,
+            "end": 7.28
+          },
+          {
+            "text": "me",
+            "start": 7.28,
+            "end": 7.6
+          },
+          {
+            "text": "at",
+            "start": 7.6,
+            "end": 7.76
+          },
+          {
+            "text": "10:30",
+            "start": 7.76,
+            "end": 8.32
+          },
+          {
+            "text": "on",
+            "start": 8.32,
+            "end": 8.48
+          },
+          {
+            "text": "the",
+            "start": 8.48,
+            "end": 8.48
+          },
+          {
+            "text": "15th",
+            "start": 8.48,
+            "end": 8.88
+          },
+          {
+            "text": "of",
+            "start": 8.88,
+            "end": 8.88
+          },
+          {
+            "text": "November",
+            "start": 8.96,
+            "end": 9.36
+          },
+          {
+            "text": "2026",
+            "start": 9.36,
+            "end": 10.32
+          },
+          {
+            "text": "or",
+            "start": 10.4,
+            "end": 10.56
+          },
+          {
+            "text": "on",
+            "start": 10.56,
+            "end": 10.72
+          },
+          {
+            "text": "November",
+            "start": 10.72,
+            "end": 11.12
+          },
+          {
+            "text": "15th.",
+            "start": 11.12,
+            "end": 11.6
+          },
+          {
+            "text": "It",
+            "start": 12,
+            "end": 12.16
+          },
+          {
+            "text": "costs",
+            "start": 12.16,
+            "end": 12.48
+          },
+          {
+            "text": "$5.99,",
+            "start": 12.48,
+            "end": 14.08
+          },
+          {
+            "text": "about",
+            "start": 14.08,
+            "end": 14.4
+          },
+          {
+            "text": "1250",
+            "start": 14.4,
+            "end": 14.4
+          },
+          {
+            "text": "euros,",
+            "start": 15.68,
+            "end": 16.08
+          },
+          {
+            "text": "and",
+            "start": 16.32,
+            "end": 16.32
+          },
+          {
+            "text": "three",
+            "start": 16.48,
+            "end": 16.64
+          },
+          {
+            "text": "quarters",
+            "start": 16.64,
+            "end": 16.96
+          },
+          {
+            "text": "of",
+            "start": 16.96,
+            "end": 17.12
+          },
+          {
+            "text": "the",
+            "start": 17.12,
+            "end": 17.12
+          },
+          {
+            "text": "team",
+            "start": 17.12,
+            "end": 17.36
+          },
+          {
+            "text": "came",
+            "start": 17.36,
+            "end": 17.6
+          },
+          {
+            "text": "first.",
+            "start": 17.6,
+            "end": 18
+          },
+          {
+            "text": "The",
+            "start": 18.48,
+            "end": 18.64
+          },
+          {
+            "text": "low",
+            "start": 18.64,
+            "end": 18.8
+          },
+          {
+            "text": "was",
+            "start": 18.8,
+            "end": 18.96
+          },
+          {
+            "text": "minus",
+            "start": 18.96,
+            "end": 19.28
+          },
+          {
+            "text": "two",
+            "start": 19.28,
+            "end": 19.44
+          },
+          {
+            "text": "degrees",
+            "start": 19.44,
+            "end": 19.76
+          },
+          {
+            "text": "Celsius,",
+            "start": 19.76,
+            "end": 20.32
+          },
+          {
+            "text": "the",
+            "start": 20.4,
+            "end": 20.48
+          },
+          {
+            "text": "score",
+            "start": 20.48,
+            "end": 20.8
+          },
+          {
+            "text": "seven",
+            "start": 20.8,
+            "end": 21.04
+          },
+          {
+            "text": "to",
+            "start": 21.12,
+            "end": 21.12
+          },
+          {
+            "text": "three,",
+            "start": 21.12,
+            "end": 21.44
+          },
+          {
+            "text": "the",
+            "start": 21.68,
+            "end": 21.76
+          },
+          {
+            "text": "plan",
+            "start": 21.76,
+            "end": 22.08
+          },
+          {
+            "text": "2.0",
+            "start": 22.08,
+            "end": 22.72
+          },
+          {
+            "text": "and",
+            "start": 22.72,
+            "end": 22.88
+          },
+          {
+            "text": "more,",
+            "start": 22.88,
+            "end": 23.2
+          },
+          {
+            "text": "item",
+            "start": 23.36,
+            "end": 23.68
+          },
+          {
+            "text": "number",
+            "start": 23.68,
+            "end": 23.84
+          },
+          {
+            "text": "four",
+            "start": 23.84,
+            "end": 24.16
+          },
+          {
+            "text": "of",
+            "start": 24.16,
+            "end": 24.32
+          },
+          {
+            "text": "100",
+            "start": 24.32,
+            "end": 24.8
+          },
+          {
+            "text": "plus.",
+            "start": 24.8,
+            "end": 25.12
+          }
+        ]
+      }
     }
-   ],
-   "transcript": {
-    "text": "In 1999, the price rose 3.5% and ran 2x faster. By 2024, it was 50% higher. Meet me at 10:30 on the 15th of November 2026 or on November 15th. It costs $5.99, about 1250 euros, and three quarters of the team came first. The low was minus two degrees Celsius, the score seven to three, the plan 2.0 and more, item number four of 100 plus.",
-    "words": [
-     {
-      "text": "In",
-      "start": 0.16,
-      "end": 0.32
-     },
-     {
-      "text": "1999,",
-      "start": 0.32,
-      "end": 1.2
-     },
-     {
-      "text": "the",
-      "start": 1.2,
-      "end": 1.2
-     },
-     {
-      "text": "price",
-      "start": 1.2,
-      "end": 1.52
-     },
-     {
-      "text": "rose",
-      "start": 1.52,
-      "end": 1.68
-     },
-     {
-      "text": "3.5%",
-      "start": 1.68,
-      "end": 2.56
-     },
-     {
-      "text": "and",
-      "start": 2.56,
-      "end": 2.72
-     },
-     {
-      "text": "ran",
-      "start": 3.12,
-      "end": 3.36
-     },
-     {
-      "text": "2x",
-      "start": 3.36,
-      "end": 3.68
-     },
-     {
-      "text": "faster.",
-      "start": 3.68,
-      "end": 4.16
-     },
-     {
-      "text": "By",
-      "start": 4.4,
-      "end": 4.56
-     },
-     {
-      "text": "2024,",
-      "start": 4.56,
-      "end": 5.52
-     },
-     {
-      "text": "it",
-      "start": 5.52,
-      "end": 5.68
-     },
-     {
-      "text": "was",
-      "start": 5.68,
-      "end": 5.76
-     },
-     {
-      "text": "50%",
-      "start": 5.76,
-      "end": 6.08
-     },
-     {
-      "text": "higher.",
-      "start": 6.4,
-      "end": 6.72
-     },
-     {
-      "text": "Meet",
-      "start": 7.28,
-      "end": 7.28
-     },
-     {
-      "text": "me",
-      "start": 7.28,
-      "end": 7.6
-     },
-     {
-      "text": "at",
-      "start": 7.6,
-      "end": 7.76
-     },
-     {
-      "text": "10:30",
-      "start": 7.76,
-      "end": 8.32
-     },
-     {
-      "text": "on",
-      "start": 8.32,
-      "end": 8.48
-     },
-     {
-      "text": "the",
-      "start": 8.48,
-      "end": 8.48
-     },
-     {
-      "text": "15th",
-      "start": 8.48,
-      "end": 8.88
-     },
-     {
-      "text": "of",
-      "start": 8.88,
-      "end": 8.88
-     },
-     {
-      "text": "November",
-      "start": 8.96,
-      "end": 9.36
-     },
-     {
-      "text": "2026",
-      "start": 9.36,
-      "end": 10.32
-     },
-     {
-      "text": "or",
-      "start": 10.4,
-      "end": 10.56
-     },
-     {
-      "text": "on",
-      "start": 10.56,
-      "end": 10.72
-     },
-     {
-      "text": "November",
-      "start": 10.72,
-      "end": 11.12
-     },
-     {
-      "text": "15th.",
-      "start": 11.12,
-      "end": 11.6
-     },
-     {
-      "text": "It",
-      "start": 12,
-      "end": 12.16
-     },
-     {
-      "text": "costs",
-      "start": 12.16,
-      "end": 12.48
-     },
-     {
-      "text": "$5.99,",
-      "start": 12.48,
-      "end": 14.08
-     },
-     {
-      "text": "about",
-      "start": 14.08,
-      "end": 14.4
-     },
-     {
-      "text": "1250",
-      "start": 14.4,
-      "end": 14.4
-     },
-     {
-      "text": "euros,",
-      "start": 15.68,
-      "end": 16.08
-     },
-     {
-      "text": "and",
-      "start": 16.32,
-      "end": 16.32
-     },
-     {
-      "text": "three",
-      "start": 16.48,
-      "end": 16.64
-     },
-     {
-      "text": "quarters",
-      "start": 16.64,
-      "end": 16.96
-     },
-     {
-      "text": "of",
-      "start": 16.96,
-      "end": 17.12
-     },
-     {
-      "text": "the",
-      "start": 17.12,
-      "end": 17.12
-     },
-     {
-      "text": "team",
-      "start": 17.12,
-      "end": 17.36
-     },
-     {
-      "text": "came",
-      "start": 17.36,
-      "end": 17.6
-     },
-     {
-      "text": "first.",
-      "start": 17.6,
-      "end": 18
-     },
-     {
-      "text": "The",
-      "start": 18.48,
-      "end": 18.64
-     },
-     {
-      "text": "low",
-      "start": 18.64,
-      "end": 18.8
-     },
-     {
-      "text": "was",
-      "start": 18.8,
-      "end": 18.96
-     },
-     {
-      "text": "minus",
-      "start": 18.96,
-      "end": 19.28
-     },
-     {
-      "text": "two",
-      "start": 19.28,
-      "end": 19.44
-     },
-     {
-      "text": "degrees",
-      "start": 19.44,
-      "end": 19.76
-     },
-     {
-      "text": "Celsius,",
-      "start": 19.76,
-      "end": 20.32
-     },
-     {
-      "text": "the",
-      "start": 20.4,
-      "end": 20.48
-     },
-     {
-      "text": "score",
-      "start": 20.48,
-      "end": 20.8
-     },
-     {
-      "text": "seven",
-      "start": 20.8,
-      "end": 21.04
-     },
-     {
-      "text": "to",
-      "start": 21.12,
-      "end": 21.12
-     },
-     {
-      "text": "three,",
-      "start": 21.12,
-      "end": 21.44
-     },
-     {
-      "text": "the",
-      "start": 21.68,
-      "end": 21.76
-     },
-     {
-      "text": "plan",
-      "start": 21.76,
-      "end": 22.08
-     },
-     {
-      "text": "2.0",
-      "start": 22.08,
-      "end": 22.72
-     },
-     {
-      "text": "and",
-      "start": 22.72,
-      "end": 22.88
-     },
-     {
-      "text": "more,",
-      "start": 22.88,
-      "end": 23.2
-     },
-     {
-      "text": "item",
-      "start": 23.36,
-      "end": 23.68
-     },
-     {
-      "text": "number",
-      "start": 23.68,
-      "end": 23.84
-     },
-     {
-      "text": "four",
-      "start": 23.84,
-      "end": 24.16
-     },
-     {
-      "text": "of",
-      "start": 24.16,
-      "end": 24.32
-     },
-     {
-      "text": "100",
-      "start": 24.32,
-      "end": 24.8
-     },
-     {
-      "text": "plus.",
-      "start": 24.8,
-      "end": 25.12
-     }
-    ]
-   }
-  }
- ]
+  ]
 }

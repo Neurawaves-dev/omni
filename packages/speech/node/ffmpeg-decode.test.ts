@@ -16,7 +16,8 @@ function signal(): Float32Array {
     [17_640, 1500],
     [26_460, 700],
   ] as const) {
-    for (let i = 0; i < 1500; i++) x[at + i] = 0.5 * Math.sin((2 * Math.PI * f * i) / RATE) * Math.min(1, (1500 - i) / 300);
+    for (let i = 0; i < 1500; i++)
+      x[at + i] = 0.5 * Math.sin((2 * Math.PI * f * i) / RATE) * Math.min(1, (1500 - i) / 300);
   }
   return x;
 }
@@ -117,7 +118,9 @@ describe('MP3 priming', () => {
   });
 
   it('finds the reserved empty frame in recorded Neurawaves speech', () => {
-    const bytes = new Uint8Array(readFileSync(new URL('../test/fixtures/recorded/narration-en-0.mp3', import.meta.url)));
+    const bytes = new Uint8Array(
+      readFileSync(new URL('../test/fixtures/recorded/narration-en-0.mp3', import.meta.url)),
+    );
     expect(mp3Priming(bytes)).toEqual({ kind: 'empty-frame', samples: 2257, sampleRate: RATE });
   });
 });

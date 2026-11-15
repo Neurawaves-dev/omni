@@ -6,9 +6,9 @@
  * a transcription of the same audio.
  */
 import { readFileSync } from 'node:fs';
-import { endsClause, endsSentence } from '../src/text/tokens.ts';
 import type { NarrationResult } from '../src/narrate/result.ts';
 import type { MetaEvent, SpeechProvider, SpokenWord, Synthesis, Transcript } from '../src/provider/types.ts';
+import { endsClause, endsSentence } from '../src/text/tokens.ts';
 import { pairEdges, speechEdges } from './onsets.ts';
 
 export type RecordedRequest = {
@@ -70,7 +70,9 @@ export function replayProvider(fixture: RecordedFixture): SpeechProvider & { cal
   const synthesize = async (request: { text: string; wordTiming?: boolean }): Promise<Synthesis> => {
     const r = fixture.requests[next++];
     if (r === undefined || r.text !== request.text) {
-      throw new Error(`replay: request ${next - 1} is ${JSON.stringify(request.text)}, recorded ${JSON.stringify(r?.text)}`);
+      throw new Error(
+        `replay: request ${next - 1} is ${JSON.stringify(request.text)}, recorded ${JSON.stringify(r?.text)}`,
+      );
     }
     calls.push(request.text);
     last = r;
@@ -95,7 +97,7 @@ export function replayProvider(fixture: RecordedFixture): SpeechProvider & { cal
     capabilities: { directions: true, maxTextBytes: 2000, speed: { min: 0.5, max: 2 } },
     calls,
     synthesize,
-    async *stream() {
+    stream: () => {
       throw new Error('replay: use synthesize');
     },
     async transcribe(): Promise<Transcript> {
@@ -118,7 +120,11 @@ export function onsetClock(n: NarrationResult): ClockRow[] {
   const firsts = new Set(n.requests.map((r) => r.firstWord));
   const candidates = n.words
     .map((w, i) => ({ w, i }))
-    .filter(({ i }) => firsts.has(i) || (i > 0 && (endsSentence(n.words[i - 1]?.text ?? '') || endsClause(n.words[i - 1]?.text ?? ''))));
+    .filter(
+      ({ i }) =>
+        firsts.has(i) ||
+        (i > 0 && (endsSentence(n.words[i - 1]?.text ?? '') || endsClause(n.words[i - 1]?.text ?? ''))),
+    );
   const paired = pairEdges(
     candidates.map((c) => c.w.start),
     edges.onsets,
@@ -144,7 +150,13 @@ export function cueClock(n: NarrationResult): (ClockRow & { cue: string })[] {
 }
 
 /** p50, p95 and max of |errors| and the mean signed error, in ms. */
-export function errorStats(errors: readonly number[]): { n: number; meanMs: number; p50Ms: number; p95Ms: number; maxMs: number } {
+export function errorStats(errors: readonly number[]): {
+  n: number;
+  meanMs: number;
+  p50Ms: number;
+  p95Ms: number;
+  maxMs: number;
+} {
   const abs = errors.map((e) => Math.abs(e)).sort((a, b) => a - b);
   const at = (q: number) => abs[Math.min(abs.length - 1, Math.max(0, Math.ceil(q * abs.length) - 1))] ?? Number.NaN;
   const ms = (s: number) => Math.round(s * 1000);

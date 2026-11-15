@@ -1,736 +1,736 @@
 {
- "about": "Recorded on 2026-11-15 from a Neurawaves house voice for T7b: speech with word timings (MP3, 44.1 kHz, 64 kb/s) and a transcription of each request's audio. Replayed offline by node/recorded.test.ts.",
- "recorded": "2026-11-15",
- "lang": "en",
- "speed": 1,
- "script": "{show a}Points come first. {show b}Lines join two points. {show c}Circles keep one distance. {show d}Squares have four equal sides. {show e}Triangles need three corners. {show f}Angles measure a turn. {show g}Parallel lines never meet. {show h}Radius runs from the center. {show i}Diameters cross the whole circle. {show j}Area fills the inside. {show k}Perimeter walks the edge. {show l}Volume fills a solid. {show m}Spheres are round in every direction. {show n}Cubes stack without gaps. {show o}Symmetry folds a shape onto itself. {show p}Proofs show why it works.",
- "requests": [
-  {
-   "text": "Points come first. Lines join two points. Circles keep one distance. Squares have four equal sides. Triangles need three corners. Angles measure a turn. Parallel lines never meet. Radius runs from the center. Diameters cross the whole circle. Area fills the inside. Perimeter walks the edge. Volume fills a solid. Spheres are round in every direction. Cubes stack without gaps. Symmetry folds a shape onto itself. Proofs show why it works.",
-   "model": "standard",
-   "format": "mp3",
-   "mime": "audio/mpeg",
-   "sampleRate": 44100,
-   "audio": "corpus-en-0.mp3",
-   "audioSha256": "57a0bb42137e7d1144724c8a29a406527ddc518b2bcbccea055fd925d14af3c7",
-   "durationMs": 24077,
-   "words": [
-    {
-     "text": "Points",
-     "start": 0,
-     "end": 0.32
-    },
-    {
-     "text": "come",
-     "start": 0.32,
-     "end": 0.48
-    },
-    {
-     "text": "first",
-     "start": 0.48,
-     "end": 0.88
-    },
-    {
-     "text": "Lines",
-     "start": 1.28,
-     "end": 1.6
-    },
-    {
-     "text": "join",
-     "start": 1.6,
-     "end": 1.84
-    },
-    {
-     "text": "two",
-     "start": 1.84,
-     "end": 2
-    },
-    {
-     "text": "points",
-     "start": 2,
-     "end": 2.4
-    },
-    {
-     "text": "Circles",
-     "start": 2.64,
-     "end": 3.04
-    },
-    {
-     "text": "keep",
-     "start": 3.04,
-     "end": 3.28
-    },
-    {
-     "text": "one",
-     "start": 3.28,
-     "end": 3.52
-    },
-    {
-     "text": "distance",
-     "start": 3.52,
-     "end": 4
-    },
-    {
-     "text": "Squares",
-     "start": 4.16,
-     "end": 4.56
-    },
-    {
-     "text": "have",
-     "start": 4.56,
-     "end": 4.8
-    },
-    {
-     "text": "four",
-     "start": 4.8,
-     "end": 4.96
-    },
-    {
-     "text": "equal",
-     "start": 4.96,
-     "end": 5.28
-    },
-    {
-     "text": "sides",
-     "start": 5.28,
-     "end": 5.68
-    },
-    {
-     "text": "Triangles",
-     "start": 6,
-     "end": 6.4
-    },
-    {
-     "text": "need",
-     "start": 6.4,
-     "end": 6.64
-    },
-    {
-     "text": "three",
-     "start": 6.64,
-     "end": 6.8
-    },
-    {
-     "text": "corners",
-     "start": 6.8,
-     "end": 7.2
-    },
-    {
-     "text": "Angles",
-     "start": 7.52,
-     "end": 7.84
-    },
-    {
-     "text": "measure",
-     "start": 7.84,
-     "end": 8.08
-    },
-    {
-     "text": "a",
-     "start": 8.08,
-     "end": 8.16
-    },
-    {
-     "text": "turn",
-     "start": 8.16,
-     "end": 8.56
-    },
-    {
-     "text": "Parallel",
-     "start": 8.8,
-     "end": 9.12
-    },
-    {
-     "text": "lines",
-     "start": 9.12,
-     "end": 9.44
-    },
-    {
-     "text": "never",
-     "start": 9.44,
-     "end": 9.68
-    },
-    {
-     "text": "meet",
-     "start": 9.68,
-     "end": 10
-    },
-    {
-     "text": "Radius",
-     "start": 10.24,
-     "end": 10.88
-    },
-    {
-     "text": "runs",
-     "start": 10.88,
-     "end": 10.88
-    },
-    {
-     "text": "from",
-     "start": 10.88,
-     "end": 11.12
-    },
-    {
-     "text": "the",
-     "start": 11.12,
-     "end": 11.12
-    },
-    {
-     "text": "center",
-     "start": 11.12,
-     "end": 11.6
-    },
-    {
-     "text": "Diameters",
-     "start": 11.76,
-     "end": 12.24
-    },
-    {
-     "text": "cross",
-     "start": 12.24,
-     "end": 12.48
-    },
-    {
-     "text": "the",
-     "start": 12.48,
-     "end": 12.64
-    },
-    {
-     "text": "whole",
-     "start": 12.64,
-     "end": 12.8
-    },
-    {
-     "text": "circle",
-     "start": 12.8,
-     "end": 13.12
-    },
-    {
-     "text": "Area",
-     "start": 13.44,
-     "end": 13.76
-    },
-    {
-     "text": "fills",
-     "start": 13.76,
-     "end": 14
-    },
-    {
-     "text": "the",
-     "start": 14,
-     "end": 14.16
-    },
-    {
-     "text": "inside",
-     "start": 14.16,
-     "end": 14.56
-    },
-    {
-     "text": "Perimeter",
-     "start": 14.72,
-     "end": 15.12
-    },
-    {
-     "text": "walks",
-     "start": 15.12,
-     "end": 15.44
-    },
-    {
-     "text": "the",
-     "start": 15.44,
-     "end": 15.6
-    },
-    {
-     "text": "edge",
-     "start": 15.6,
-     "end": 15.84
-    },
-    {
-     "text": "Volume",
-     "start": 16.295,
-     "end": 16.615
-    },
-    {
-     "text": "fills",
-     "start": 16.615,
-     "end": 16.855
-    },
-    {
-     "text": "a",
-     "start": 16.855,
-     "end": 16.935
-    },
-    {
-     "text": "solid",
-     "start": 16.935,
-     "end": 17.335
-    },
-    {
-     "text": "Spheres",
-     "start": 17.415,
-     "end": 17.815
-    },
-    {
-     "text": "are",
-     "start": 17.815,
-     "end": 17.895
-    },
-    {
-     "text": "round",
-     "start": 17.895,
-     "end": 18.135
-    },
-    {
-     "text": "in",
-     "start": 18.135,
-     "end": 18.215
-    },
-    {
-     "text": "every",
-     "start": 18.215,
-     "end": 18.455
-    },
-    {
-     "text": "direction",
-     "start": 18.455,
-     "end": 19.015
-    },
-    {
-     "text": "Cubes",
-     "start": 19.255,
-     "end": 19.575
-    },
-    {
-     "text": "stack",
-     "start": 19.575,
-     "end": 19.815
-    },
-    {
-     "text": "without",
-     "start": 19.815,
-     "end": 20.135
-    },
-    {
-     "text": "gaps",
-     "start": 20.135,
-     "end": 20.535
-    },
-    {
-     "text": "Symmetry",
-     "start": 20.695,
-     "end": 21.095
-    },
-    {
-     "text": "folds",
-     "start": 21.095,
-     "end": 21.415
-    },
-    {
-     "text": "a",
-     "start": 21.415,
-     "end": 21.415
-    },
-    {
-     "text": "shape",
-     "start": 21.415,
-     "end": 21.735
-    },
-    {
-     "text": "onto",
-     "start": 21.735,
-     "end": 21.975
-    },
-    {
-     "text": "itself",
-     "start": 21.975,
-     "end": 22.455
-    },
-    {
-     "text": "Proofs",
-     "start": 22.775,
-     "end": 23.015
-    },
-    {
-     "text": "show",
-     "start": 23.015,
-     "end": 23.255
-    },
-    {
-     "text": "why",
-     "start": 23.255,
-     "end": 23.495
-    },
-    {
-     "text": "it",
-     "start": 23.495,
-     "end": 23.575
-    },
-    {
-     "text": "works",
-     "start": 23.575,
-     "end": 23.895
+  "about": "Recorded on 2026-11-15 from a Neurawaves house voice for T7b: speech with word timings (MP3, 44.1 kHz, 64 kb/s) and a transcription of each request's audio. Replayed offline by node/recorded.test.ts.",
+  "recorded": "2026-11-15",
+  "lang": "en",
+  "speed": 1,
+  "script": "{show a}Points come first. {show b}Lines join two points. {show c}Circles keep one distance. {show d}Squares have four equal sides. {show e}Triangles need three corners. {show f}Angles measure a turn. {show g}Parallel lines never meet. {show h}Radius runs from the center. {show i}Diameters cross the whole circle. {show j}Area fills the inside. {show k}Perimeter walks the edge. {show l}Volume fills a solid. {show m}Spheres are round in every direction. {show n}Cubes stack without gaps. {show o}Symmetry folds a shape onto itself. {show p}Proofs show why it works.",
+  "requests": [
+    {
+      "text": "Points come first. Lines join two points. Circles keep one distance. Squares have four equal sides. Triangles need three corners. Angles measure a turn. Parallel lines never meet. Radius runs from the center. Diameters cross the whole circle. Area fills the inside. Perimeter walks the edge. Volume fills a solid. Spheres are round in every direction. Cubes stack without gaps. Symmetry folds a shape onto itself. Proofs show why it works.",
+      "model": "standard",
+      "format": "mp3",
+      "mime": "audio/mpeg",
+      "sampleRate": 44100,
+      "audio": "corpus-en-0.mp3",
+      "audioSha256": "57a0bb42137e7d1144724c8a29a406527ddc518b2bcbccea055fd925d14af3c7",
+      "durationMs": 24077,
+      "words": [
+        {
+          "text": "Points",
+          "start": 0,
+          "end": 0.32
+        },
+        {
+          "text": "come",
+          "start": 0.32,
+          "end": 0.48
+        },
+        {
+          "text": "first",
+          "start": 0.48,
+          "end": 0.88
+        },
+        {
+          "text": "Lines",
+          "start": 1.28,
+          "end": 1.6
+        },
+        {
+          "text": "join",
+          "start": 1.6,
+          "end": 1.84
+        },
+        {
+          "text": "two",
+          "start": 1.84,
+          "end": 2
+        },
+        {
+          "text": "points",
+          "start": 2,
+          "end": 2.4
+        },
+        {
+          "text": "Circles",
+          "start": 2.64,
+          "end": 3.04
+        },
+        {
+          "text": "keep",
+          "start": 3.04,
+          "end": 3.28
+        },
+        {
+          "text": "one",
+          "start": 3.28,
+          "end": 3.52
+        },
+        {
+          "text": "distance",
+          "start": 3.52,
+          "end": 4
+        },
+        {
+          "text": "Squares",
+          "start": 4.16,
+          "end": 4.56
+        },
+        {
+          "text": "have",
+          "start": 4.56,
+          "end": 4.8
+        },
+        {
+          "text": "four",
+          "start": 4.8,
+          "end": 4.96
+        },
+        {
+          "text": "equal",
+          "start": 4.96,
+          "end": 5.28
+        },
+        {
+          "text": "sides",
+          "start": 5.28,
+          "end": 5.68
+        },
+        {
+          "text": "Triangles",
+          "start": 6,
+          "end": 6.4
+        },
+        {
+          "text": "need",
+          "start": 6.4,
+          "end": 6.64
+        },
+        {
+          "text": "three",
+          "start": 6.64,
+          "end": 6.8
+        },
+        {
+          "text": "corners",
+          "start": 6.8,
+          "end": 7.2
+        },
+        {
+          "text": "Angles",
+          "start": 7.52,
+          "end": 7.84
+        },
+        {
+          "text": "measure",
+          "start": 7.84,
+          "end": 8.08
+        },
+        {
+          "text": "a",
+          "start": 8.08,
+          "end": 8.16
+        },
+        {
+          "text": "turn",
+          "start": 8.16,
+          "end": 8.56
+        },
+        {
+          "text": "Parallel",
+          "start": 8.8,
+          "end": 9.12
+        },
+        {
+          "text": "lines",
+          "start": 9.12,
+          "end": 9.44
+        },
+        {
+          "text": "never",
+          "start": 9.44,
+          "end": 9.68
+        },
+        {
+          "text": "meet",
+          "start": 9.68,
+          "end": 10
+        },
+        {
+          "text": "Radius",
+          "start": 10.24,
+          "end": 10.88
+        },
+        {
+          "text": "runs",
+          "start": 10.88,
+          "end": 10.88
+        },
+        {
+          "text": "from",
+          "start": 10.88,
+          "end": 11.12
+        },
+        {
+          "text": "the",
+          "start": 11.12,
+          "end": 11.12
+        },
+        {
+          "text": "center",
+          "start": 11.12,
+          "end": 11.6
+        },
+        {
+          "text": "Diameters",
+          "start": 11.76,
+          "end": 12.24
+        },
+        {
+          "text": "cross",
+          "start": 12.24,
+          "end": 12.48
+        },
+        {
+          "text": "the",
+          "start": 12.48,
+          "end": 12.64
+        },
+        {
+          "text": "whole",
+          "start": 12.64,
+          "end": 12.8
+        },
+        {
+          "text": "circle",
+          "start": 12.8,
+          "end": 13.12
+        },
+        {
+          "text": "Area",
+          "start": 13.44,
+          "end": 13.76
+        },
+        {
+          "text": "fills",
+          "start": 13.76,
+          "end": 14
+        },
+        {
+          "text": "the",
+          "start": 14,
+          "end": 14.16
+        },
+        {
+          "text": "inside",
+          "start": 14.16,
+          "end": 14.56
+        },
+        {
+          "text": "Perimeter",
+          "start": 14.72,
+          "end": 15.12
+        },
+        {
+          "text": "walks",
+          "start": 15.12,
+          "end": 15.44
+        },
+        {
+          "text": "the",
+          "start": 15.44,
+          "end": 15.6
+        },
+        {
+          "text": "edge",
+          "start": 15.6,
+          "end": 15.84
+        },
+        {
+          "text": "Volume",
+          "start": 16.295,
+          "end": 16.615
+        },
+        {
+          "text": "fills",
+          "start": 16.615,
+          "end": 16.855
+        },
+        {
+          "text": "a",
+          "start": 16.855,
+          "end": 16.935
+        },
+        {
+          "text": "solid",
+          "start": 16.935,
+          "end": 17.335
+        },
+        {
+          "text": "Spheres",
+          "start": 17.415,
+          "end": 17.815
+        },
+        {
+          "text": "are",
+          "start": 17.815,
+          "end": 17.895
+        },
+        {
+          "text": "round",
+          "start": 17.895,
+          "end": 18.135
+        },
+        {
+          "text": "in",
+          "start": 18.135,
+          "end": 18.215
+        },
+        {
+          "text": "every",
+          "start": 18.215,
+          "end": 18.455
+        },
+        {
+          "text": "direction",
+          "start": 18.455,
+          "end": 19.015
+        },
+        {
+          "text": "Cubes",
+          "start": 19.255,
+          "end": 19.575
+        },
+        {
+          "text": "stack",
+          "start": 19.575,
+          "end": 19.815
+        },
+        {
+          "text": "without",
+          "start": 19.815,
+          "end": 20.135
+        },
+        {
+          "text": "gaps",
+          "start": 20.135,
+          "end": 20.535
+        },
+        {
+          "text": "Symmetry",
+          "start": 20.695,
+          "end": 21.095
+        },
+        {
+          "text": "folds",
+          "start": 21.095,
+          "end": 21.415
+        },
+        {
+          "text": "a",
+          "start": 21.415,
+          "end": 21.415
+        },
+        {
+          "text": "shape",
+          "start": 21.415,
+          "end": 21.735
+        },
+        {
+          "text": "onto",
+          "start": 21.735,
+          "end": 21.975
+        },
+        {
+          "text": "itself",
+          "start": 21.975,
+          "end": 22.455
+        },
+        {
+          "text": "Proofs",
+          "start": 22.775,
+          "end": 23.015
+        },
+        {
+          "text": "show",
+          "start": 23.015,
+          "end": 23.255
+        },
+        {
+          "text": "why",
+          "start": 23.255,
+          "end": 23.495
+        },
+        {
+          "text": "it",
+          "start": 23.495,
+          "end": 23.575
+        },
+        {
+          "text": "works",
+          "start": 23.575,
+          "end": 23.895
+        }
+      ],
+      "transcript": {
+        "text": "Points come first. Lines join two points. Circles keep one distance. Squares have four equal sides. Triangles need three corners. Angles measure a turn. Parallel lines never meet. Radius runs from the center. Diameter cross the whole circle. Area fills the inside. Perimeter walks the edge. Volume fills a solid. Spheres are round in every direction. Cubes stack without gaps. Symmetry folds a shape onto itself. Proofs show why it works.",
+        "words": [
+          {
+            "text": "Points",
+            "start": 0.08,
+            "end": 0.32
+          },
+          {
+            "text": "come",
+            "start": 0.32,
+            "end": 0.56
+          },
+          {
+            "text": "first.",
+            "start": 0.56,
+            "end": 0.88
+          },
+          {
+            "text": "Lines",
+            "start": 1.28,
+            "end": 1.6
+          },
+          {
+            "text": "join",
+            "start": 1.6,
+            "end": 1.92
+          },
+          {
+            "text": "two",
+            "start": 1.92,
+            "end": 2.08
+          },
+          {
+            "text": "points.",
+            "start": 2.08,
+            "end": 2.48
+          },
+          {
+            "text": "Circles",
+            "start": 2.72,
+            "end": 3.12
+          },
+          {
+            "text": "keep",
+            "start": 3.12,
+            "end": 3.36
+          },
+          {
+            "text": "one",
+            "start": 3.36,
+            "end": 3.52
+          },
+          {
+            "text": "distance.",
+            "start": 3.52,
+            "end": 4.08
+          },
+          {
+            "text": "Squares",
+            "start": 4.16,
+            "end": 4.64
+          },
+          {
+            "text": "have",
+            "start": 4.64,
+            "end": 4.8
+          },
+          {
+            "text": "four",
+            "start": 4.8,
+            "end": 5.04
+          },
+          {
+            "text": "equal",
+            "start": 5.04,
+            "end": 5.28
+          },
+          {
+            "text": "sides.",
+            "start": 5.28,
+            "end": 5.76
+          },
+          {
+            "text": "Triangles",
+            "start": 6.08,
+            "end": 6.48
+          },
+          {
+            "text": "need",
+            "start": 6.48,
+            "end": 6.72
+          },
+          {
+            "text": "three",
+            "start": 6.72,
+            "end": 6.8
+          },
+          {
+            "text": "corners.",
+            "start": 6.8,
+            "end": 7.28
+          },
+          {
+            "text": "Angles",
+            "start": 7.52,
+            "end": 7.92
+          },
+          {
+            "text": "measure",
+            "start": 7.92,
+            "end": 8.16
+          },
+          {
+            "text": "a",
+            "start": 8.16,
+            "end": 8.24
+          },
+          {
+            "text": "turn.",
+            "start": 8.24,
+            "end": 8.56
+          },
+          {
+            "text": "Parallel",
+            "start": 8.8,
+            "end": 9.2
+          },
+          {
+            "text": "lines",
+            "start": 9.2,
+            "end": 9.52
+          },
+          {
+            "text": "never",
+            "start": 9.52,
+            "end": 9.76
+          },
+          {
+            "text": "meet.",
+            "start": 9.76,
+            "end": 10.08
+          },
+          {
+            "text": "Radius",
+            "start": 10.32,
+            "end": 10.72
+          },
+          {
+            "text": "runs",
+            "start": 10.72,
+            "end": 10.96
+          },
+          {
+            "text": "from",
+            "start": 10.96,
+            "end": 11.12
+          },
+          {
+            "text": "the",
+            "start": 11.12,
+            "end": 11.2
+          },
+          {
+            "text": "center.",
+            "start": 11.2,
+            "end": 11.68
+          },
+          {
+            "text": "Diameter",
+            "start": 11.76,
+            "end": 12.24
+          },
+          {
+            "text": "cross",
+            "start": 12.24,
+            "end": 12.56
+          },
+          {
+            "text": "the",
+            "start": 12.56,
+            "end": 12.64
+          },
+          {
+            "text": "whole",
+            "start": 12.64,
+            "end": 12.8
+          },
+          {
+            "text": "circle.",
+            "start": 12.8,
+            "end": 13.28
+          },
+          {
+            "text": "Area",
+            "start": 13.52,
+            "end": 13.76
+          },
+          {
+            "text": "fills",
+            "start": 13.76,
+            "end": 14.08
+          },
+          {
+            "text": "the",
+            "start": 14.08,
+            "end": 14.16
+          },
+          {
+            "text": "inside.",
+            "start": 14.16,
+            "end": 14.64
+          },
+          {
+            "text": "Perimeter",
+            "start": 14.8,
+            "end": 15.2
+          },
+          {
+            "text": "walks",
+            "start": 15.2,
+            "end": 15.44
+          },
+          {
+            "text": "the",
+            "start": 15.44,
+            "end": 15.6
+          },
+          {
+            "text": "edge.",
+            "start": 15.6,
+            "end": 15.84
+          },
+          {
+            "text": "Volume",
+            "start": 16.32,
+            "end": 16.72
+          },
+          {
+            "text": "fills",
+            "start": 16.72,
+            "end": 16.96
+          },
+          {
+            "text": "a",
+            "start": 16.96,
+            "end": 16.96
+          },
+          {
+            "text": "solid.",
+            "start": 16.96,
+            "end": 17.36
+          },
+          {
+            "text": "Spheres",
+            "start": 17.44,
+            "end": 17.84
+          },
+          {
+            "text": "are",
+            "start": 17.84,
+            "end": 17.92
+          },
+          {
+            "text": "round",
+            "start": 17.92,
+            "end": 18.24
+          },
+          {
+            "text": "in",
+            "start": 18.24,
+            "end": 18.32
+          },
+          {
+            "text": "every",
+            "start": 18.32,
+            "end": 18.56
+          },
+          {
+            "text": "direction.",
+            "start": 18.56,
+            "end": 19.04
+          },
+          {
+            "text": "Cubes",
+            "start": 19.28,
+            "end": 19.6
+          },
+          {
+            "text": "stack",
+            "start": 19.6,
+            "end": 19.92
+          },
+          {
+            "text": "without",
+            "start": 19.92,
+            "end": 20.24
+          },
+          {
+            "text": "gaps.",
+            "start": 20.24,
+            "end": 20.64
+          },
+          {
+            "text": "Symmetry",
+            "start": 20.8,
+            "end": 21.2
+          },
+          {
+            "text": "folds",
+            "start": 21.2,
+            "end": 21.44
+          },
+          {
+            "text": "a",
+            "start": 21.44,
+            "end": 21.52
+          },
+          {
+            "text": "shape",
+            "start": 21.52,
+            "end": 21.76
+          },
+          {
+            "text": "onto",
+            "start": 21.76,
+            "end": 22
+          },
+          {
+            "text": "itself.",
+            "start": 22,
+            "end": 22.48
+          },
+          {
+            "text": "Proofs",
+            "start": 22.8,
+            "end": 23.04
+          },
+          {
+            "text": "show",
+            "start": 23.04,
+            "end": 23.28
+          },
+          {
+            "text": "why",
+            "start": 23.28,
+            "end": 23.52
+          },
+          {
+            "text": "it",
+            "start": 23.52,
+            "end": 23.6
+          },
+          {
+            "text": "works.",
+            "start": 23.6,
+            "end": 24
+          }
+        ]
+      }
     }
-   ],
-   "transcript": {
-    "text": "Points come first. Lines join two points. Circles keep one distance. Squares have four equal sides. Triangles need three corners. Angles measure a turn. Parallel lines never meet. Radius runs from the center. Diameter cross the whole circle. Area fills the inside. Perimeter walks the edge. Volume fills a solid. Spheres are round in every direction. Cubes stack without gaps. Symmetry folds a shape onto itself. Proofs show why it works.",
-    "words": [
-     {
-      "text": "Points",
-      "start": 0.08,
-      "end": 0.32
-     },
-     {
-      "text": "come",
-      "start": 0.32,
-      "end": 0.56
-     },
-     {
-      "text": "first.",
-      "start": 0.56,
-      "end": 0.88
-     },
-     {
-      "text": "Lines",
-      "start": 1.28,
-      "end": 1.6
-     },
-     {
-      "text": "join",
-      "start": 1.6,
-      "end": 1.92
-     },
-     {
-      "text": "two",
-      "start": 1.92,
-      "end": 2.08
-     },
-     {
-      "text": "points.",
-      "start": 2.08,
-      "end": 2.48
-     },
-     {
-      "text": "Circles",
-      "start": 2.72,
-      "end": 3.12
-     },
-     {
-      "text": "keep",
-      "start": 3.12,
-      "end": 3.36
-     },
-     {
-      "text": "one",
-      "start": 3.36,
-      "end": 3.52
-     },
-     {
-      "text": "distance.",
-      "start": 3.52,
-      "end": 4.08
-     },
-     {
-      "text": "Squares",
-      "start": 4.16,
-      "end": 4.64
-     },
-     {
-      "text": "have",
-      "start": 4.64,
-      "end": 4.8
-     },
-     {
-      "text": "four",
-      "start": 4.8,
-      "end": 5.04
-     },
-     {
-      "text": "equal",
-      "start": 5.04,
-      "end": 5.28
-     },
-     {
-      "text": "sides.",
-      "start": 5.28,
-      "end": 5.76
-     },
-     {
-      "text": "Triangles",
-      "start": 6.08,
-      "end": 6.48
-     },
-     {
-      "text": "need",
-      "start": 6.48,
-      "end": 6.72
-     },
-     {
-      "text": "three",
-      "start": 6.72,
-      "end": 6.8
-     },
-     {
-      "text": "corners.",
-      "start": 6.8,
-      "end": 7.28
-     },
-     {
-      "text": "Angles",
-      "start": 7.52,
-      "end": 7.92
-     },
-     {
-      "text": "measure",
-      "start": 7.92,
-      "end": 8.16
-     },
-     {
-      "text": "a",
-      "start": 8.16,
-      "end": 8.24
-     },
-     {
-      "text": "turn.",
-      "start": 8.24,
-      "end": 8.56
-     },
-     {
-      "text": "Parallel",
-      "start": 8.8,
-      "end": 9.2
-     },
-     {
-      "text": "lines",
-      "start": 9.2,
-      "end": 9.52
-     },
-     {
-      "text": "never",
-      "start": 9.52,
-      "end": 9.76
-     },
-     {
-      "text": "meet.",
-      "start": 9.76,
-      "end": 10.08
-     },
-     {
-      "text": "Radius",
-      "start": 10.32,
-      "end": 10.72
-     },
-     {
-      "text": "runs",
-      "start": 10.72,
-      "end": 10.96
-     },
-     {
-      "text": "from",
-      "start": 10.96,
-      "end": 11.12
-     },
-     {
-      "text": "the",
-      "start": 11.12,
-      "end": 11.2
-     },
-     {
-      "text": "center.",
-      "start": 11.2,
-      "end": 11.68
-     },
-     {
-      "text": "Diameter",
-      "start": 11.76,
-      "end": 12.24
-     },
-     {
-      "text": "cross",
-      "start": 12.24,
-      "end": 12.56
-     },
-     {
-      "text": "the",
-      "start": 12.56,
-      "end": 12.64
-     },
-     {
-      "text": "whole",
-      "start": 12.64,
-      "end": 12.8
-     },
-     {
-      "text": "circle.",
-      "start": 12.8,
-      "end": 13.28
-     },
-     {
-      "text": "Area",
-      "start": 13.52,
-      "end": 13.76
-     },
-     {
-      "text": "fills",
-      "start": 13.76,
-      "end": 14.08
-     },
-     {
-      "text": "the",
-      "start": 14.08,
-      "end": 14.16
-     },
-     {
-      "text": "inside.",
-      "start": 14.16,
-      "end": 14.64
-     },
-     {
-      "text": "Perimeter",
-      "start": 14.8,
-      "end": 15.2
-     },
-     {
-      "text": "walks",
-      "start": 15.2,
-      "end": 15.44
-     },
-     {
-      "text": "the",
-      "start": 15.44,
-      "end": 15.6
-     },
-     {
-      "text": "edge.",
-      "start": 15.6,
-      "end": 15.84
-     },
-     {
-      "text": "Volume",
-      "start": 16.32,
-      "end": 16.72
-     },
-     {
-      "text": "fills",
-      "start": 16.72,
-      "end": 16.96
-     },
-     {
-      "text": "a",
-      "start": 16.96,
-      "end": 16.96
-     },
-     {
-      "text": "solid.",
-      "start": 16.96,
-      "end": 17.36
-     },
-     {
-      "text": "Spheres",
-      "start": 17.44,
-      "end": 17.84
-     },
-     {
-      "text": "are",
-      "start": 17.84,
-      "end": 17.92
-     },
-     {
-      "text": "round",
-      "start": 17.92,
-      "end": 18.24
-     },
-     {
-      "text": "in",
-      "start": 18.24,
-      "end": 18.32
-     },
-     {
-      "text": "every",
-      "start": 18.32,
-      "end": 18.56
-     },
-     {
-      "text": "direction.",
-      "start": 18.56,
-      "end": 19.04
-     },
-     {
-      "text": "Cubes",
-      "start": 19.28,
-      "end": 19.6
-     },
-     {
-      "text": "stack",
-      "start": 19.6,
-      "end": 19.92
-     },
-     {
-      "text": "without",
-      "start": 19.92,
-      "end": 20.24
-     },
-     {
-      "text": "gaps.",
-      "start": 20.24,
-      "end": 20.64
-     },
-     {
-      "text": "Symmetry",
-      "start": 20.8,
-      "end": 21.2
-     },
-     {
-      "text": "folds",
-      "start": 21.2,
-      "end": 21.44
-     },
-     {
-      "text": "a",
-      "start": 21.44,
-      "end": 21.52
-     },
-     {
-      "text": "shape",
-      "start": 21.52,
-      "end": 21.76
-     },
-     {
-      "text": "onto",
-      "start": 21.76,
-      "end": 22
-     },
-     {
-      "text": "itself.",
-      "start": 22,
-      "end": 22.48
-     },
-     {
-      "text": "Proofs",
-      "start": 22.8,
-      "end": 23.04
-     },
-     {
-      "text": "show",
-      "start": 23.04,
-      "end": 23.28
-     },
-     {
-      "text": "why",
-      "start": 23.28,
-      "end": 23.52
-     },
-     {
-      "text": "it",
-      "start": 23.52,
-      "end": 23.6
-     },
-     {
-      "text": "works.",
-      "start": 23.6,
-      "end": 24
-     }
-    ]
-   }
-  }
- ]
+  ]
 }

@@ -126,7 +126,19 @@ describe('recorded real speech', () => {
       expect(providerWords(f)).toEqual(plain);
       expect(f.requests[0]?.transcript?.text).toBe('Every shape starts from a point. Two dots draw a line.');
       const n = await replay(name);
-      expect(n.words.map((w) => w.text)).toEqual(['Every', 'shape', 'starts', 'from', 'a', 'point.', 'Two', 'dots', 'draw', 'a', 'line.']);
+      expect(n.words.map((w) => w.text)).toEqual([
+        'Every',
+        'shape',
+        'starts',
+        'from',
+        'a',
+        'point.',
+        'Two',
+        'dots',
+        'draw',
+        'a',
+        'line.',
+      ]);
     }
     // "[laughing]" is performed: the transcription hears a laugh where the direction was.
     const excited = loadRecorded('directions-excited');
