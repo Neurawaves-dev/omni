@@ -1,5 +1,5 @@
 /** JSON paths, issue collection, and turning other packages' errors into OMNI_SCENE_* errors. */
-import { didYouMean, isOmniError, OmniError } from '@omni/core';
+import { closest, isOmniError, OmniError } from '@omni/core';
 import { SCENE_ERRORS, type SceneErrorCode, sceneError } from '../errors.ts';
 
 const IDENT = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
@@ -95,6 +95,28 @@ export function sceneCode(code: string): SceneErrorCode {
   if (code.startsWith('OMNI_TEXT_')) return 'OMNI_SCENE_BAD_VALUE';
   if (code.startsWith('OMNI_SPEECH_')) return 'OMNI_SCENE_NARRATION';
   return 'OMNI_SCENE_INVALID';
+}
+
+/**
+ * The nearest candidate: by edit distance (core's closest), else one the word
+ * starts with, ends with or contains, ignoring case ("rectangle" gives "rect",
+ * "fillColor" gives "fill").
+ */
+export function nearest(word: string, candidates: Iterable<string>): string | undefined {
+  const list = [...candidates];
+  const near = closest(word, list);
+  if (near !== undefined) return near;
+  const w = word.toLowerCase();
+  const inside = list.filter((c) => c.length >= 3 && (w.startsWith(c.toLowerCase()) || w.includes(c.toLowerCase())));
+  inside.sort((a, b) => b.length - a.length);
+  const wider = list.filter((c) => w.length >= 3 && c.toLowerCase().startsWith(w));
+  return inside[0] ?? wider[0];
+}
+
+/** " Did you mean "x"?" for the nearest candidate, or "". */
+export function didYouMean(word: string, candidates: Iterable<string>): string {
+  const match = nearest(word, candidates);
+  return match === undefined ? '' : ` Did you mean "${match}"?`;
 }
 
 /** Report keys of an object that are not allowed, suggesting the nearest allowed one. */

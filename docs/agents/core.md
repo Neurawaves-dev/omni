@@ -72,6 +72,7 @@ Stroke props: `stroke` (paint, null), `strokeWidth` (1), `strokeCap`, `strokeJoi
 - Expressions must be pure. `ctx.rng` is `rng(seed, nodeId, prop)` restarted on every call, so values are stable over time; use `ctx.rng.fork(ctx.frame)` for per-frame values. Cycles throw `OMNI_CORE_EXPR_CYCLE`.
 - Inside a nested composition, `ctx.prop` and `ctx.anchors` accept the inner names.
 - Serialization keeps `{ kind: 'expr', lang: 'ts', src }` and drops the function; evaluating parsed TS expressions throws `OMNI_CORE_EXPR_UNBOUND`.
+- Other expression languages plug in with `registry.registerExprLanguage({ lang, compile(src, path) })`; `prepare` compiles each `{ kind: 'expr', lang, src }` through it once. `@omni/scene` installs `lang: 'omni'`, the JSON expression language ([scene.md](scene.md)). `composition({ ..., check: false })` skips validation, for tools that collect every problem with `validateComposition`.
 - `driver(source, fallback)` binds a prop to a live stream: `evaluate(ir, t, { drivers: { [source]: { times, values } } })` holds the latest sample at or before t (composition time).
 
 ## Randomness

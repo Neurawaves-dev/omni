@@ -335,3 +335,79 @@ Reported: two nodes flagged `avoid` and shown at the frame still overlap after t
 
 ### OMNI_LAYOUT_UNSTABLE
 Reported: text or container sizes changed in each of 4 rounds of re-measuring, so the last round is used. Fix: look for relations that make a wrapping text's width depend on its own height.
+
+## Scene (`@omni/scene`)
+
+`compileScene(scene)` and `omni scene check` return every problem at once. Each has a scene code, a fix hint and `path`, the JSON path of the value at fault (`children[2].fill`, `audio.nodes[0].kind`, `(scene)` for the top level, `(text):3:16` for JSON syntax). Problems another package finds keep their own code in `details.source`. Expression errors give the column and an excerpt with a caret. See [scene.md](scene.md).
+
+### OMNI_SCENE_NOT_JSON
+The scene file is missing or its text is not JSON. The message and `path` give the line and column. Fix: check commas, quotes and brackets there; JSON has no comments and no trailing commas.
+
+### OMNI_SCENE_BAD_FIELD
+A scene, node, anchor, asset or narration field has the wrong kind of value, for example `width: "1920"` or `children: {}`. Fix: give it the kind [scene.md](scene.md) lists.
+
+### OMNI_SCENE_MISSING_FIELD
+A required field is missing: `id`, `width`, `height`, `fps` and `duration` on a scene, `type` on a node, `from`, `to` and `duration` on a tween, `src` on an expression. Fix: add it.
+
+### OMNI_SCENE_UNKNOWN_FIELD
+A key is not part of the format at that place, such as `durration` at the top level. The message suggests the nearest valid key. Fix: use it, or move free-form data into `meta`.
+
+### OMNI_SCENE_UNKNOWN_TYPE
+No node type has this name in the registry. The message suggests the closest type (`rectangle` gives `rect`); `details.types` lists them all. Fix: use a listed type, or import the package that registers it.
+
+### OMNI_SCENE_UNKNOWN_PROP
+A node has a key that is neither a prop of its type nor a node field. The message suggests the nearest name (`fil` gives `fill`); `details.props` lists the type's props. Fix: use the suggested name, or put free-form data in `meta`.
+
+### OMNI_SCENE_BAD_VALUE
+A constant (or a tween's `from` or `to`, or a keyframe value) does not fit the prop's kind: a color that does not parse, text where a number goes, a list of the wrong length, a text style token that does not exist. Fix: give a value of the kind the prop expects.
+
+### OMNI_SCENE_BAD_ANIMATION
+An animation object is malformed: an unknown `kind` (`twen` gives `tween`), an unknown key, a bad easing, a negative duration, or a spring with both duration and stiffness. Fix: follow the forms in [scene.md](scene.md#animation).
+
+### OMNI_SCENE_BAD_TIME
+A time is not seconds, `{ "anchor": "id" }` or `{ "cue": "verb target" }`; a `window` is not `[start, end]`; or a time op is unknown or invalid (`shfit` gives `shift`, a loop period of 0). Fix: correct the value at `path`.
+
+### OMNI_SCENE_BAD_ID
+A node id has a character other than letters, digits, `_`, `-`, `.` and `:`. The `/` is reserved for ids the compiler derives. Fix: rename it, or leave `id` out.
+
+### OMNI_SCENE_DUPLICATE_ID
+Two nodes share an id; the message names where the first one is. Fix: rename one.
+
+### OMNI_SCENE_UNKNOWN_ANCHOR
+A time or an `anchor('...')` call names an anchor that `anchors` (and the narrations) do not declare. The message suggests the closest id. Fix: declare it or correct the spelling.
+
+### OMNI_SCENE_UNRESOLVED_ANCHOR
+An anchor is used but has no `time`. Fix: give it a time, or declare it through a narration or beat analysis that sets one.
+
+### OMNI_SCENE_UNKNOWN_NODE
+A reference such as `prop('card', 'x')` names a node the scene does not have. Fix: give the node that `id`, or correct the name.
+
+### OMNI_SCENE_UNKNOWN_ASSET
+A node or clip names an asset that `assets` does not define, or an asset's size is invalid. Fix: add `{ "kind": "image", "src": "file.png" }` under `assets`.
+
+### OMNI_SCENE_BAD_LAYOUT
+A node's `layout` is invalid: an unknown key or relation target, a relation inside a container, an unknown safe zone. `details.source` holds the `OMNI_LAYOUT_*` code. Fix: see [layout.md](layout.md).
+
+### OMNI_SCENE_BAD_AUDIO
+The `audio` graph is invalid: an unknown node kind or sound role, a missing id or output, an input that names no node, a parameter out of range. `details.source` holds the `OMNI_AUDIO_*` code. Fix: see [audio.md](audio.md).
+
+### OMNI_SCENE_NARRATION
+A narration under `narrations` could not be loaded or checked, a cue time names no cue (the message suggests the closest `{verb target}`), or narrations are used without `@omni/scene/speech`. Fix: write the narration with `omni voice script.txt -o vo.wav` (it saves `vo.json`) and point `src` at the JSON; name cues as written in the script.
+
+### OMNI_SCENE_INVALID
+Another package rejected the compiled composition for a reason without a closer scene code; `details.source` has its code. Fix: correct the value at `path`.
+
+### OMNI_SCENE_UNPRINTABLE
+`printScene(ir)` met something JSON cannot hold: a TS function expression, an id the compiler would not derive and cannot be written, or a nested composition changed after `nest()`. Every such part is in `details.issues`. Fix: replace TS functions with `{ "kind": "expr", "src": "..." }`.
+
+### OMNI_SCENE_EXPR_SYNTAX
+An expression does not parse. The message gives the column and an excerpt with a caret, and says what was expected: a closing `)`, a value after an operator, `if(c, a, b)` instead of `c ? a : b`, `==` instead of `=`. There is no member access (`a.b`) and no units (`0.5s`). Fix: correct the expression at that column.
+
+### OMNI_SCENE_EXPR_UNKNOWN
+An expression uses a name that is not a variable (`t`, `time`, `frame`, `fps`, `duration`, `width`, `height`, `PI`, `TAU`) or a whitelisted function. Host names (`Math`, `constructor`, `eval`, ...) are always unknown. The message suggests the closest name. Fix: use one from [scene.md](scene.md#expressions).
+
+### OMNI_SCENE_EXPR_ARITY
+A function got too few or too many arguments; the message shows its signature, for example `lerp(a, b, u)`. Fix: pass those arguments.
+
+### OMNI_SCENE_EXPR_TYPE
+While evaluating, an operator or function got the wrong kind of value: text in arithmetic, a number where `if` needs true or false, lists of different lengths, a theme token or prop that does not exist. The message names the column. Fix: convert with `fixed(x, digits)`, compare with `>` or `==`, or give `theme('token', fallback)` a fallback.

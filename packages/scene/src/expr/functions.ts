@@ -407,7 +407,7 @@ export const FUNCTIONS: ReadonlyMap<string, FnDef> = new Map<string, FnDef>([
         if (args.length === 1) {
           const name = text(args[0] as Value, 'prop(name)');
           const props = env.ctx.props;
-          if (!(name in props)) fault(`This node has no prop "${name}"`);
+          if (!Object.hasOwn(props, name)) fault(`This node has no prop "${name}"`);
           return fromHost(props[name]);
         }
         return fromHost(

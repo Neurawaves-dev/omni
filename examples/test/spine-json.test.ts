@@ -57,9 +57,10 @@ describe.each(scenes)('JSON scene %s', (file, _ts, ts, golden, frames) => {
     const hashes = await hashFrames(ir, frames, JSON_DIR);
     const env = JSON.stringify(environment());
     for (const frame of frames) {
-      expect(hashes[String(frame)], `frame ${frame} (recorded with ${JSON.stringify(recorded.recordedWith)}, now ${env})`).toBe(
-        recorded.frames[String(frame)],
-      );
+      expect(
+        hashes[String(frame)],
+        `frame ${frame} (recorded with ${JSON.stringify(recorded.recordedWith)}, now ${env})`,
+      ).toBe(recorded.frames[String(frame)]);
     }
   });
 });

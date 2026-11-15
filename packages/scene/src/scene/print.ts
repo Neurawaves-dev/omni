@@ -36,9 +36,48 @@ function problem(p: Printer, message: string, path: string): void {
   p.problems.push(sceneError('OMNI_SCENE_UNPRINTABLE', message, { path }));
 }
 
+/** Keys written first in objects, in this order; the rest follow in alphabetical order. */
+const FIRST = ['type', 'kind', 'shape', 'name', 'op', 'id', 'role', 'src', 'from', 'to', 'at', 'value', 'start'];
+
+/** Order every object's keys the same way whatever order the IR holds them in, so printing is canonical. */
+export function tidy(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(tidy);
+  if (!isObject(value)) return value;
+  const keys = Object.keys(value).sort((a, b) => {
+    const ia = FIRST.indexOf(a);
+    const ib = FIRST.indexOf(b);
+    if (ia >= 0 || ib >= 0) return (ia < 0 ? FIRST.length : ia) - (ib < 0 ? FIRST.length : ib);
+    return a < b ? -1 : a > b ? 1 : 0;
+  });
+  return Object.fromEntries(keys.map((k) => [k, tidy(value[k])]));
+}
+
+/** Natural order for ids: word-2 before word-10. */
+export function naturalCompare(a: string, b: string): number {
+  const pa = a.split(/(\d+)/);
+  const pb = b.split(/(\d+)/);
+  for (let i = 0; i < Math.min(pa.length, pb.length); i++) {
+    const x = pa[i] as string;
+    const y = pb[i] as string;
+    if (x === y) continue;
+    if (i % 2 === 1 && x.length <= 15 && y.length <= 15) return Number(x) - Number(y) || (x < y ? -1 : 1);
+    return x < y ? -1 : 1;
+  }
+  return pa.length - pb.length;
+}
+
+/** Fields in a fixed order, then any others in alphabetical order, leaving out the absent ones. */
+function ordered(value: Record<string, unknown>, order: readonly string[]): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const key of order) if (value[key] !== undefined) out[key] = tidy(value[key]);
+  for (const key of Object.keys(value).sort())
+    if (!(key in out) && value[key] !== undefined) out[key] = tidy(value[key]);
+  return out;
+}
+
 /** A prop as the scene writes it. Tweens always carry their easing, since the scene default is not linear. */
 function printProp(p: Printer, prop: Prop, path: string): unknown {
-  if (!isObject(prop)) return prop;
+  if (!isObject(prop)) return tidy(prop);
   const v = prop as Record<string, unknown>;
   switch (v.kind) {
     case 'expr':
@@ -48,23 +87,20 @@ function printProp(p: Printer, prop: Prop, path: string): unknown {
       }
       return { kind: 'expr', src: v.src };
     case 'tween':
-      return {
-        kind: 'tween',
-        from: v.from,
-        to: v.to,
-        start: v.start,
-        duration: v.duration,
-        easing: v.easing ?? 'linear',
-      };
+      return ordered({ ...v, easing: v.easing ?? 'linear' }, ['kind', 'from', 'to', 'start', 'duration', 'easing']);
     case 'keyframes':
       return {
         kind: 'keyframes',
         frames: (v.frames as { at: TimeRef; value: Json; easing?: Json }[]).map((f) =>
-          f.easing === undefined ? [f.at, f.value] : [f.at, f.value, f.easing],
+          tidy(f.easing === undefined ? [f.at, f.value] : [f.at, f.value, f.easing]),
         ),
       };
+    case 'spring':
+      return ordered(v, ['kind', 'from', 'to', 'start', 'stiffness', 'damping', 'mass', 'velocity', 'precision']);
+    case 'driver':
+      return ordered(v, ['kind', 'source', 'default']);
     default:
-      return prop;
+      return tidy(prop);
   }
 }
 
@@ -85,7 +121,17 @@ function printNode(p: Printer, ir: Composition, id: string, explicitId: boolean,
     out.id = id;
   }
   const type = p.registry.get(node.type);
-  for (const [name, prop] of Object.entries(node.props)) {
+  // Props in the type's order (common transform props first), then any others alphabetically.
+  const order = type === undefined ? [] : Object.keys(type.props);
+  const names = Object.keys(node.props).sort((a, b) => {
+    const ia = order.indexOf(a);
+    const ib = order.indexOf(b);
+    if (ia >= 0 && ib >= 0) return ia - ib;
+    if (ia >= 0 || ib >= 0) return ia >= 0 ? -1 : 1;
+    return a < b ? -1 : 1;
+  });
+  for (const name of names) {
+    const prop = node.props[name] as Prop;
     if ((STRUCTURAL_KEYS as readonly string[]).includes(name)) {
       problem(p, `Prop "${name}" of type "${node.type}" has the name of a node field.`, at(path, name));
       continue;
@@ -95,10 +141,10 @@ function printNode(p: Printer, ir: Composition, id: string, explicitId: boolean,
     }
     out[name] = printProp(p, prop, at(path, name));
   }
-  if (node.window !== undefined) out.window = node.window;
-  if (node.time !== undefined) out.time = node.time;
-  if (node.layout !== undefined) out.layout = node.layout;
-  if (node.meta !== undefined) out.meta = node.meta;
+  if (node.window !== undefined) out.window = tidy(node.window) as NonNullable<SceneNode['window']>;
+  if (node.time !== undefined) out.time = tidy(node.time) as NonNullable<SceneNode['time']>;
+  if (node.layout !== undefined) out.layout = tidy(node.layout) as JsonObject;
+  if (node.meta !== undefined) out.meta = tidy(node.meta) as JsonObject;
   if (node.children.length > 0) out.children = printChildren(p, ir, id, node.children, at(path, 'children'));
   return out;
 }
@@ -207,17 +253,17 @@ function printNest(p: Printer, ir: Composition, id: string, path: string): Scene
     problem(p, `The nest group "${id}" does not start with the shift nest() adds.`, at(path, 'time'));
     return out as SceneChild;
   }
-  if (first.by !== 0) out.start = first.by;
+  if (first.by !== 0) out.start = tidy(first.by);
   let rest = ops.slice(1);
   const second = rest[0];
   if (second?.op === 'rate' && second.rate !== 1) {
     out.rate = second.rate;
     rest = rest.slice(1);
   }
-  if (rest.length > 0) out.time = rest;
+  if (rest.length > 0) out.time = tidy(rest);
   const duration = (inner.durationFrames * inner.fps.den) / inner.fps.num;
   const window = group.window;
-  if (window !== undefined && !(window[0] === 0 && window[1] === duration)) out.window = window;
+  if (window !== undefined && !(window[0] === 0 && window[1] === duration)) out.window = tidy(window);
   if (group.props.clip === null) out.clip = false;
   for (const name of ['x', 'y'] as const)
     if (group.props[name] !== undefined && group.props[name] !== 0) out[name] = group.props[name];
@@ -260,14 +306,23 @@ function printComposition(p: Printer, ir: Composition, path: string, nested: boo
     .map(([nid]) => `${nid}/`);
   const anchors = Object.entries(ir.anchors).filter(([aid]) => !nests.some((prefix) => aid.startsWith(prefix)));
   if (anchors.length > 0) {
+    anchors.sort(([a], [b]) => naturalCompare(a, b));
     scene.anchors = Object.fromEntries(
       anchors.map(([aid, anchor]) => {
         const { id: _id, ...rest } = anchor;
-        return [aid, rest];
+        return [aid, ordered(rest, ['kind', 'ref', 'time', 'end', 'scope'])];
       }),
-    );
+    ) as NonNullable<Scene['anchors']>;
   }
-  if (Object.keys(ir.assets).length > 0) scene.assets = ir.assets;
+  const assets = Object.keys(ir.assets).sort(naturalCompare);
+  if (assets.length > 0) {
+    scene.assets = Object.fromEntries(
+      assets.map((id) => [
+        id,
+        ordered(ir.assets[id] as never, ['kind', 'src', 'width', 'height', 'duration', 'sha256']),
+      ]),
+    ) as NonNullable<Scene['assets']>;
+  }
   const audio = ir.audio as Record<string, unknown>;
   if (Object.keys(audio).length > 0) {
     const extra = Object.keys(audio).filter((k) => !['version', 'nodes', 'output', 'master'].includes(k));
@@ -275,9 +330,11 @@ function printComposition(p: Printer, ir: Composition, path: string, nested: boo
       problem(p, 'The audio graph is not a version 1 graph of { nodes, output, master }.', at(path, 'audio'));
     } else {
       scene.audio = {
-        nodes: Object.values(audio.nodes) as SceneAudio['nodes'],
+        nodes: Object.keys(audio.nodes)
+          .sort(naturalCompare)
+          .map((id) => tidy((audio.nodes as Record<string, unknown>)[id])) as SceneAudio['nodes'],
         output: audio.output as string,
-        ...(audio.master === undefined ? {} : { master: audio.master as JsonObject }),
+        ...(audio.master === undefined ? {} : { master: tidy(audio.master) as JsonObject }),
       };
     }
   }

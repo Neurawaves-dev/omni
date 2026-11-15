@@ -5,8 +5,8 @@
  * @omni/audio, and its problems come back at their JSON paths.
  */
 import { NODE_KINDS, SOUND_ROLES, type SoundRole, sfx } from '@omni/audio';
-import { didYouMean, type Json, type JsonObject, type TimeRef } from '@omni/core';
-import { at, checkKeys, type Issues, isObject, show } from './issues.ts';
+import type { Json, JsonObject, TimeRef } from '@omni/core';
+import { at, checkKeys, didYouMean, type Issues, isObject, show } from './issues.ts';
 import type { NarrationKit } from './kit.ts';
 import { convertProp, convertTime, type PropContext } from './props.ts';
 

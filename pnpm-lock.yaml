@@ -78,6 +78,9 @@ importers:
       '@omni/render':
         specifier: workspace:*
         version: link:../render
+      '@omni/scene':
+        specifier: workspace:*
+        version: link:../scene
       '@omni/speech':
         specifier: workspace:*
         version: link:../speech

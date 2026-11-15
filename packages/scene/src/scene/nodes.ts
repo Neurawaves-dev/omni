@@ -7,7 +7,6 @@
  */
 import {
   type Composition,
-  didYouMean,
   type Easing,
   isOmniError,
   type KeyframeInput,
@@ -22,7 +21,7 @@ import {
   type TimeOp,
   type TimeRef,
 } from '@omni/core';
-import { at, checkKeys, isObject, show } from './issues.ts';
+import { at, checkKeys, didYouMean, isObject, show } from './issues.ts';
 import { type BuilderContext, nodeBuilder } from './kit.ts';
 import { checkEasing, convertFrames, convertProp, convertTime, type PropContext } from './props.ts';
 
@@ -43,11 +42,14 @@ type Walk = TreeState & {
   specPaths: WeakMap<NodeSpec, string>;
   nestedPaths: WeakMap<NodeSpec, Map<string, string>>;
   ids: Map<string, string>;
+  /** Ids of nodes left out because they could not be built; problems that only name them are not reported. */
+  dropped: Set<string>;
   ok: boolean;
 };
 
-function fail(w: Walk): undefined {
+function fail(w: Walk, raw?: Record<string, unknown>): undefined {
   w.ok = false;
+  if (typeof raw?.id === 'string') w.dropped.add(raw.id);
   return undefined;
 }
 
@@ -145,7 +147,7 @@ function convertNode(w: Walk, raw: Record<string, unknown>, path: string): NodeS
       `type must be a node type name such as "rect", got ${show(type)}.`,
       at(path, 'type'),
     );
-    return fail(w);
+    return fail(w, raw);
   }
   const nodeType = registry.get(type);
   const children = raw.children === undefined ? [] : convertChildren(w, raw.children, at(path, 'children'));
@@ -158,12 +160,12 @@ function convertNode(w: Walk, raw: Record<string, unknown>, path: string): NodeS
         details: { types: registry.types() },
       },
     );
-    return fail(w);
+    return fail(w, raw);
   }
   const builder = nodeBuilder(type);
   const extra = builder?.keys ?? [];
-  const input: Record<string, unknown> = { children: children ?? [] };
-  let ok = children !== undefined;
+  const input: Record<string, unknown> = { children };
+  let ok = true;
   for (const [key, value] of Object.entries(raw)) {
     const p = at(path, key);
     switch (key) {
@@ -216,7 +218,8 @@ function convertNode(w: Walk, raw: Record<string, unknown>, path: string): NodeS
       ok = false;
     }
   }
-  if (!ok) return fail(w);
+  // Build the node from what converted, so the rest of the scene is still checked.
+  if (!ok) w.ok = false;
   let spec: NodeSpec;
   try {
     spec = builder === undefined ? node(type, input as never) : builder.build(input, w.builderContext);
@@ -229,17 +232,17 @@ function convertNode(w: Walk, raw: Record<string, unknown>, path: string): NodeS
         `The ${type} builder failed: ${(error as Error)?.message ?? String(error)}`,
         path,
       );
-    return fail(w);
+    return fail(w, raw);
   }
   w.specPaths.set(spec, path);
   return spec;
 }
 
-function convertStagger(w: Walk, raw: Record<string, unknown>, path: string): NodeSpec[] | undefined {
+function convertStagger(w: Walk, raw: Record<string, unknown>, path: string): NodeSpec[] {
   const { ctx } = w;
   checkKeys(ctx.issues, raw, ['stagger', 'from', 'start', 'easing', 'children'], path, 'A stagger');
   const specs = convertChildren(w, raw.children, at(path, 'children'));
-  let ok = specs !== undefined;
+  let ok = true;
   if (typeof raw.stagger !== 'number' || !Number.isFinite(raw.stagger)) {
     ctx.issues.add(
       'OMNI_SCENE_BAD_FIELD',
@@ -262,7 +265,10 @@ function convertStagger(w: Walk, raw: Record<string, unknown>, path: string): No
     ok = false;
   }
   if (raw.easing !== undefined && !checkEasing(ctx, raw.easing, at(path, 'easing'))) ok = false;
-  if (!ok || specs === undefined) return fail(w);
+  if (!ok) {
+    fail(w);
+    return specs;
+  }
   const out = stagger(specs, raw.stagger as number, {
     ...(from === undefined ? {} : { from: from as 'start' }),
     ...(raw.start === undefined ? {} : { start: raw.start as number }),
@@ -276,7 +282,7 @@ function convertStagger(w: Walk, raw: Record<string, unknown>, path: string): No
   return out;
 }
 
-function convertSequence(w: Walk, raw: Record<string, unknown>, path: string): NodeSpec[] | undefined {
+function convertSequence(w: Walk, raw: Record<string, unknown>, path: string): NodeSpec[] {
   const { ctx } = w;
   checkKeys(ctx.issues, raw, ['sequence', 'start', 'gap'], path, 'A sequence');
   if (!Array.isArray(raw.sequence)) {
@@ -285,7 +291,8 @@ function convertSequence(w: Walk, raw: Record<string, unknown>, path: string): N
       'sequence is a list of { "node": {...}, "duration": 2 }.',
       at(path, 'sequence'),
     );
-    return fail(w);
+    fail(w);
+    return [];
   }
   const items: SequenceItem[] = [];
   const itemPaths: string[] = [];
@@ -308,7 +315,8 @@ function convertSequence(w: Walk, raw: Record<string, unknown>, path: string): N
       ok = false;
       return;
     }
-    if (typeof duration !== 'number' || !Number.isFinite(duration) || duration < 0) {
+    const goodDuration = typeof duration === 'number' && Number.isFinite(duration) && duration >= 0;
+    if (!goodDuration) {
       ctx.issues.add(
         'OMNI_SCENE_BAD_TIME',
         `A sequence item needs a duration in seconds >= 0, got ${show(duration)}.`,
@@ -330,7 +338,7 @@ function convertSequence(w: Walk, raw: Record<string, unknown>, path: string): N
       ok = false;
       return;
     }
-    items.push([spec, duration as number]);
+    items.push([spec, goodDuration ? (duration as number) : 0]);
     itemPaths.push(nodePath);
   });
   for (const key of ['start', 'gap'] as const) {
@@ -339,11 +347,10 @@ function convertSequence(w: Walk, raw: Record<string, unknown>, path: string): N
       ok = false;
     }
   }
-  if (!ok) return fail(w);
-  const out = sequence(items, {
-    ...(raw.start === undefined ? {} : { start: raw.start as number }),
-    ...(raw.gap === undefined ? {} : { gap: raw.gap as number }),
-  });
+  if (!ok) fail(w);
+  const timing = (key: 'start' | 'gap'): { [k: string]: number } =>
+    typeof raw[key] === 'number' && Number.isFinite(raw[key]) ? { [key]: raw[key] as number } : {};
+  const out = sequence(items, { ...timing('start'), ...timing('gap') });
   out.forEach((spec, i) => {
     w.specPaths.set(spec, itemPaths[i] as string);
   });
@@ -370,7 +377,7 @@ function convertNest(w: Walk, raw: Record<string, unknown>, path: string): NodeS
     ctx.issues.add('OMNI_SCENE_BAD_FIELD', `clip must be true or false, got ${show(raw.clip)}.`, at(path, 'clip'));
     ok = false;
   }
-  if (!ok || inner === undefined || id === undefined || start === undefined || time === undefined) return fail(w);
+  if (!ok || inner === undefined || id === undefined || start === undefined || time === undefined) return fail(w, raw);
   const num = (key: string): { [k: string]: number } => (raw[key] === undefined ? {} : { [key]: raw[key] as number });
   const spec = nest(inner.ir, {
     id,
@@ -390,10 +397,11 @@ function convertNest(w: Walk, raw: Record<string, unknown>, path: string): NodeS
   return spec;
 }
 
-function convertChildren(w: Walk, raw: unknown, path: string): NodeSpec[] | undefined {
+function convertChildren(w: Walk, raw: unknown, path: string): NodeSpec[] {
   if (!Array.isArray(raw)) {
     w.ctx.issues.add('OMNI_SCENE_BAD_FIELD', `children must be a list of nodes, got ${show(raw)}.`, path);
-    return fail(w);
+    fail(w);
+    return [];
   }
   const out: NodeSpec[] = [];
   let ok = true;
@@ -426,7 +434,8 @@ function convertChildren(w: Walk, raw: unknown, path: string): NodeSpec[] | unde
     if (specs === undefined) ok = false;
     else out.push(...specs);
   });
-  return ok ? out : fail(w);
+  if (!ok) fail(w);
+  return out;
 }
 
 export type NodeTree = {
@@ -434,26 +443,31 @@ export type NodeTree = {
   children?: NodeSpec[];
   /** JSON path of every node id once composition() has named them. */
   paths: (ir: Composition) => Map<string, string>;
+  /** False when some part failed to convert (and was left out). */
+  ok: boolean;
+  /** Ids of nodes that were left out. */
+  dropped: ReadonlySet<string>;
 };
 
-/** Convert the scene's root or children. */
-export function convertNodeTree(
-  state: TreeState,
-  root: unknown,
-  children: unknown,
-  path: string,
-): NodeTree | undefined {
-  const w: Walk = { ...state, specPaths: new WeakMap(), nestedPaths: new WeakMap(), ids: new Map(), ok: true };
+/** Convert the scene's root or children. What fails is left out and reported; the rest is still converted. */
+export function convertNodeTree(state: TreeState, root: unknown, children: unknown, path: string): NodeTree {
+  const w: Walk = {
+    ...state,
+    specPaths: new WeakMap(),
+    nestedPaths: new WeakMap(),
+    ids: new Map(),
+    dropped: new Set(),
+    ok: true,
+  };
   let rootSpec: NodeSpec | undefined;
   let childSpecs: NodeSpec[] | undefined;
   if (root !== undefined) {
     if (!isObject(root)) {
       state.ctx.issues.add('OMNI_SCENE_BAD_FIELD', `root must be a node object, got ${show(root)}.`, at(path, 'root'));
-      return undefined;
-    }
-    rootSpec = convertNode(w, root, at(path, 'root'));
+      w.ok = false;
+    } else rootSpec = convertNode(w, root, at(path, 'root'));
+    if (rootSpec === undefined) childSpecs = [];
   } else childSpecs = children === undefined ? [] : convertChildren(w, children, at(path, 'children'));
-  if (!w.ok) return undefined;
   const paths = (ir: Composition): Map<string, string> => {
     const out = new Map<string, string>();
     const visit = (spec: NodeSpec, id: string, fallback: string): void => {
@@ -477,5 +491,10 @@ export function convertNodeTree(
     if (!(ir.root in ir.nodes)) out.clear();
     return out;
   };
-  return { ...(rootSpec === undefined ? { children: childSpecs ?? [] } : { root: rootSpec }), paths };
+  return {
+    ...(rootSpec === undefined ? { children: childSpecs ?? [] } : { root: rootSpec }),
+    paths,
+    ok: w.ok,
+    dropped: w.dropped,
+  };
 }

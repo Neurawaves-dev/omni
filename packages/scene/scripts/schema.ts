@@ -18,7 +18,12 @@ export function generateSceneSchema(): Record<string, unknown> {
     additionalProperties: false,
     sortProps: true,
   });
-  const schema = generator.createSchema('Scene') as Record<string, unknown>;
+  const schema = generator.createSchema('Scene') as Record<string, unknown> & { definitions: Record<string, unknown> };
+  // Prop values are not referenced from Scene (a node's props are an open record), so add their definitions for sceneSchema().
+  const props = generator.createSchema('SceneProp') as { definitions: Record<string, unknown> };
+  schema.definitions = Object.fromEntries(
+    Object.entries({ ...schema.definitions, ...props.definitions }).sort(([a], [b]) => (a < b ? -1 : 1)),
+  );
   return {
     $id: 'https://omni.neurawaves.dev/schema/scene.schema.json',
     title: 'Omni JSON scene',

@@ -2,7 +2,7 @@
   "name": "@omni/agent",
   "version": "0.0.0",
   "private": true,
-  "description": "Omni agent surface: the omni CLI (render, voice and captions today; MCP server, docs index, briefs and scaffolds come with T19)",
+  "description": "Omni agent surface: the omni CLI (render, scene check, voice and captions today; MCP server, docs index, briefs and scaffolds come with T19)",
   "license": "Apache-2.0",
   "type": "module",
   "sideEffects": false,
@@ -29,6 +29,7 @@
     "@omni/audio": "workspace:*",
     "@omni/core": "workspace:*",
     "@omni/render": "workspace:*",
+    "@omni/scene": "workspace:*",
     "@omni/speech": "workspace:*"
   },
   "devDependencies": {

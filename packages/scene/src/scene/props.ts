@@ -10,7 +10,6 @@ import {
   type AnchorRef,
   compileEasing,
   constant,
-  didYouMean,
   driver,
   type Easing,
   type Json,
@@ -25,13 +24,15 @@ import {
 } from '@omni/core';
 import { walk } from '../expr/ast.ts';
 import { analyzeExpr, OMNI_LANG } from '../expr/language.ts';
-import { at, checkKeys, type Issues, isObject, show } from './issues.ts';
+import { at, checkKeys, didYouMean, type Issues, isObject, show } from './issues.ts';
 
 export const ANIMATION_KINDS = ['tween', 'spring', 'keyframes', 'expr', 'driver', 'const'] as const;
 
 /** What prop conversion needs from the compiler. */
 export type PropContext = {
   issues: Issues;
+  /** Anchor ids the scene declares (with its narrations). */
+  anchorIds: ReadonlySet<string>;
   /** Resolve a { cue } time to an anchor reference, or record why not. */
   cue(value: Record<string, unknown>, path: string): AnchorRef | undefined;
   /** Literal names in expressions, checked once every node and anchor is known. */
@@ -58,6 +59,14 @@ export function convertTime(ctx: PropContext, value: unknown, path: string): Tim
           'OMNI_SCENE_BAD_TIME',
           `edge must be "start" or "end", got ${show(value.edge)}.`,
           at(path, 'edge'),
+        );
+        ok = false;
+      }
+      if (!ctx.anchorIds.has(value.anchor)) {
+        ctx.issues.add(
+          'OMNI_SCENE_UNKNOWN_ANCHOR',
+          `No anchor "${value.anchor}" is declared.${didYouMean(value.anchor, ctx.anchorIds)}`,
+          at(path, 'anchor'),
         );
         ok = false;
       }

@@ -37,6 +37,7 @@ import {
   render,
   renderError,
 } from '@omni/render';
+import { formatSceneErrors, SCENE_USAGE, sceneCommand, sceneForRender } from './scene-commands.ts';
 import { captionsCommand, SPEECH_USAGE, SpeechUsageError, voiceCommand } from './speech-commands.ts';
 
 export type Io = {
@@ -47,7 +48,8 @@ export type Io = {
 };
 
 export const USAGE = `Usage:
-  omni render <module.ts> -o <file> [options]
+  omni render <module.ts|scene.json> -o <file> [options]
+  omni scene check <scene.json> [--json]
   omni voice <script.txt> -o <file.wav> [voice options]
   omni captions <script.txt|narration.json> -o <file.srt|.vtt|.ass>
   omni presets
@@ -75,6 +77,8 @@ Render options:
       --export <name>    use a named export instead of the default
       --hashes           print the SHA-256 of every frame (with --json)
       --json             print the result as JSON
+
+${SCENE_USAGE}
 
 ${SPEECH_USAGE}`;
 
@@ -151,7 +155,7 @@ export function parseRenderArgs(args: readonly string[]): RenderArgs {
   const { values, positionals } = parsed;
   const v = values as Record<string, string | boolean | undefined>;
   if (positionals.length !== 1)
-    throw new UsageError('Give exactly one module, for example: omni render scene.ts -o out.mp4');
+    throw new UsageError('Give exactly one module or scene, for example: omni render scene.ts -o out.mp4');
   if (typeof v.output !== 'string') throw new UsageError('Missing -o <file>.');
   const codec = v.codec as string | undefined;
   if (codec !== undefined && !(CODEC_IDS as readonly string[]).includes(codec)) {
@@ -296,8 +300,19 @@ async function renderCommand(args: readonly string[], io: Io): Promise<number> {
     preset === undefined
       ? {}
       : { preset: preset.id, aspect: preset.aspect, width: preset.width, height: preset.height, fps: preset.fps };
-  const source = moduleSource(modulePath, params, a.exportName);
-  const ir = withLoudness(await loadComposition(source), a.loudness);
+  let source = moduleSource(modulePath, params, a.exportName);
+  let loaded: Composition;
+  if (extname(modulePath).toLowerCase() === '.json') {
+    // A JSON scene: compiled here, and by each render worker through the scene module.
+    const scene = await sceneForRender(modulePath);
+    if (!scene.ok) {
+      io.stderr(formatSceneErrors(scene.errors));
+      return 1;
+    }
+    loaded = scene.ir;
+    source = scene.source;
+  } else loaded = await loadComposition(source);
+  const ir = withLoudness(loaded, a.loudness);
   const output = resolve(io.cwd, a.output);
   const baseDir = dirname(modulePath);
   if (extname(output).toLowerCase() === '.wav') {
@@ -395,6 +410,8 @@ export async function main(argv: readonly string[], io: Io): Promise<number> {
         return await voiceCommand(rest, io);
       case 'captions':
         return await captionsCommand(rest, io);
+      case 'scene':
+        return await sceneCommand(rest, io);
       case 'presets':
         return presetsCommand(io);
       case 'help':

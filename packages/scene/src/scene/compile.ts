@@ -16,14 +16,13 @@ import {
   type CompositionInput,
   composition,
   defaultRegistry,
-  didYouMean,
   type JsonObject,
   type NodeTypeRegistry,
   OmniError,
   validateComposition,
 } from '@omni/core';
 import { convertAudio } from './audio.ts';
-import { at, checkKeys, Issues, isObject, show } from './issues.ts';
+import { at, checkKeys, didYouMean, Issues, isObject, show } from './issues.ts';
 import { type BuilderContext, getNarrationKit } from './kit.ts';
 import { convertNodeTree, type TreeState } from './nodes.ts';
 import type { PropContext } from './props.ts';
@@ -79,6 +78,10 @@ type Converted = {
   paths: (ir: Composition) => Map<string, string>;
   audioPaths: Map<string, string>;
   narrationAnchors: Map<string, string>;
+  /** False when a problem was found; the input then holds what converted, with placeholders. */
+  ok: boolean;
+  /** Ids of nodes and anchors left out because they had problems. */
+  dropped: ReadonlySet<string>;
 };
 
 type Shared = {
@@ -144,6 +147,7 @@ export function convertScene(shared: Shared, raw: unknown, path: string): Conver
   const narrationData = new Map<string, { data: unknown; start: number; prefix: string }>();
   const anchors: Record<string, Anchor> = {};
   const narrationAnchors = new Map<string, string>();
+  const droppedAnchors = new Set<string>();
   if (raw.narrations !== undefined) {
     if (!isObject(raw.narrations)) bad('narrations', 'narrations must map names to { "src": "vo.json" }.');
     else {
@@ -240,6 +244,7 @@ export function convertScene(shared: Shared, raw: unknown, path: string): Conver
             p,
           );
           ok = false;
+          droppedAnchors.add(id);
           continue;
         }
         checkKeys(issues, a, ANCHOR_KEYS, p, 'An anchor');
@@ -255,6 +260,7 @@ export function convertScene(shared: Shared, raw: unknown, path: string): Conver
         if (problems.length > 0) {
           issues.add('OMNI_SCENE_BAD_FIELD', `Anchor "${id}": ${problems.join('; ')}.`, p);
           ok = false;
+          droppedAnchors.add(id);
           continue;
         }
         const { id: _id, ...rest } = a;
@@ -282,6 +288,7 @@ export function convertScene(shared: Shared, raw: unknown, path: string): Conver
 
   const ctx: PropContext = {
     issues,
+    anchorIds: new Set([...Object.keys(anchors), ...droppedAnchors]),
     exprAnchors: shared.exprAnchors,
     exprNodes: shared.exprNodes,
     cue: (value, p): AnchorRef | undefined => {
@@ -353,6 +360,7 @@ export function convertScene(shared: Shared, raw: unknown, path: string): Conver
     convertNested: (nested, p) => {
       const inner = convertScene(shared, nested, p);
       if (inner === undefined) return undefined;
+      if (!inner.ok) ok = false;
       try {
         const ir = composition({ ...inner.input, check: false });
         return { ir, paths: inner.paths(ir) };
@@ -364,7 +372,7 @@ export function convertScene(shared: Shared, raw: unknown, path: string): Conver
   };
   if (raw.root !== undefined && raw.children !== undefined) bad('children', 'Give "root" or "children", not both.');
   const nodes = convertNodeTree(tree, raw.root, raw.children, path);
-  if (nodes === undefined) ok = false;
+  if (!nodes.ok) ok = false;
 
   let audio: JsonObject | undefined;
   let audioPaths = new Map<string, string>();
@@ -385,25 +393,41 @@ export function convertScene(shared: Shared, raw: unknown, path: string): Conver
       audioPaths = converted.paths;
     }
   }
-  if (!ok || nodes === undefined || issues.count > 0) return undefined;
-  const fpsValue = raw.fps as number | { num: number; den: number };
+  // Even with problems, build what converted (header placeholders where needed) so core can check the rest.
+  const rate =
+    positiveInt(fps) || (isObject(fps) && positiveInt(fps.num) && positiveInt(fps.den))
+      ? (fps as number | { num: number; den: number })
+      : 30;
+  const duration =
+    finite(raw.duration) && raw.duration > 0
+      ? { duration: raw.duration }
+      : positiveInt(raw.durationFrames)
+        ? { durationFrames: raw.durationFrames }
+        : { duration: 1 };
   const input: CompositionInput = {
-    id: raw.id as string,
-    width: raw.width as number,
-    height: raw.height as number,
-    fps: typeof fpsValue === 'number' ? fpsValue : { num: fpsValue.num, den: fpsValue.den },
-    ...(raw.duration === undefined
-      ? { durationFrames: raw.durationFrames as number }
-      : { duration: raw.duration as number }),
-    ...(raw.seed === undefined ? {} : { seed: raw.seed as number }),
-    ...(raw.theme === undefined ? {} : { theme: { id: (raw.theme as { id: string }).id } }),
+    id: typeof raw.id === 'string' && raw.id !== '' ? raw.id : 'scene',
+    width: positiveInt(raw.width) ? raw.width : 1920,
+    height: positiveInt(raw.height) ? raw.height : 1080,
+    fps: typeof rate === 'number' ? rate : { num: rate.num, den: rate.den },
+    ...duration,
+    ...(Number.isInteger(raw.seed) && (raw.seed as number) >= 0 && (raw.seed as number) <= 0xffffffff
+      ? { seed: raw.seed as number }
+      : {}),
+    ...(isObject(raw.theme) && typeof raw.theme.id === 'string' ? { theme: { id: raw.theme.id } } : {}),
     anchors,
     assets,
     ...(audio === undefined ? {} : { audio }),
     ...(nodes.root === undefined ? { children: nodes.children ?? [] } : { root: nodes.root }),
     registry: shared.registry,
   };
-  return { input, paths: nodes.paths, audioPaths, narrationAnchors };
+  return {
+    input,
+    paths: nodes.paths,
+    audioPaths,
+    narrationAnchors,
+    ok: ok && issues.count === 0,
+    dropped: new Set([...nodes.dropped, ...droppedAnchors]),
+  };
 }
 
 /** Map an IR path (nodes.<id>.props.x) to a JSON path (children[2].x). */
@@ -443,6 +467,10 @@ export function compileScene(scene: unknown, options: CompileOptions = {}): Comp
   const shared: Shared = { issues, registry, options, exprAnchors: [], exprNodes: [] };
   const converted = convertScene(shared, scene, '');
   if (converted === undefined) return { ok: false, errors: issues.list };
+  // Problems that only name a node or anchor left out for its own problem would mislead; skip them.
+  const dropped = [...converted.dropped];
+  const echoes = (e: OmniError): boolean =>
+    !converted.ok && dropped.some((id) => e.message.includes(`"${id}"`) || e.details?.anchor === id);
   let ir: Composition;
   try {
     ir = composition({ ...converted.input, check: false });
@@ -463,7 +491,7 @@ export function compileScene(scene: unknown, options: CompileOptions = {}): Comp
     if (fresh.length === 0) break;
     for (const error of fresh) {
       seen.add(`${error.code}|${error.path}|${error.message}`);
-      issues.foreign(error, where(error.path));
+      if (!echoes(error)) issues.foreign(error, where(error.path));
     }
     current = pruneIssues(current, fresh);
   }
