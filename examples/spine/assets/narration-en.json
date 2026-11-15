@@ -180,7 +180,9 @@
       "index": 0,
       "order": 1,
       "verb": "show",
-      "args": ["dot"],
+      "args": [
+        "dot"
+      ],
       "edge": "start",
       "offset": 0,
       "span": false,
@@ -195,7 +197,9 @@
       "index": 1,
       "order": 2,
       "verb": "show",
-      "args": ["line"],
+      "args": [
+        "line"
+      ],
       "edge": "start",
       "offset": 0,
       "span": false,
@@ -210,7 +214,9 @@
       "index": 2,
       "order": 3,
       "verb": "show",
-      "args": ["tri"],
+      "args": [
+        "tri"
+      ],
       "edge": "start",
       "offset": 0,
       "span": true,
@@ -225,7 +231,9 @@
       "index": 3,
       "order": 4,
       "verb": "show",
-      "args": ["square"],
+      "args": [
+        "square"
+      ],
       "edge": "start",
       "offset": 0,
       "span": false,
@@ -240,7 +248,9 @@
       "index": 4,
       "order": 5,
       "verb": "show",
-      "args": ["title"],
+      "args": [
+        "title"
+      ],
       "edge": "end",
       "offset": 0.2,
       "span": false,
@@ -257,7 +267,9 @@
       "index": 0,
       "order": 0,
       "verb": "mark",
-      "args": ["intro"],
+      "args": [
+        "intro"
+      ],
       "edge": "start",
       "offset": 0,
       "span": false,
