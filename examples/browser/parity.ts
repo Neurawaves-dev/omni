@@ -98,7 +98,13 @@ function sample(name: SceneName): number[] {
   const n = compositions[name].durationFrames;
   const set = new Set<number>([
     n - 1,
-    ...(name === 'type' ? TYPE_FRAMES : name === 'vector' ? VECTOR_FRAMES : name === 'math' ? MATH_FRAMES : GOLDEN_FRAMES),
+    ...(name === 'type'
+      ? TYPE_FRAMES
+      : name === 'vector'
+        ? VECTOR_FRAMES
+        : name === 'math'
+          ? MATH_FRAMES
+          : GOLDEN_FRAMES),
   ]);
   for (let f = 0; f < n; f += EVERY) set.add(f);
   return [...set].filter((f) => f < n).sort((a, b) => a - b);
