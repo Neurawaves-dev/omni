@@ -7,7 +7,7 @@
  *
  * Bundled: what math needs (symbols, arrows, shapes, accents, calligraphic,
  * script, fraktur, double-struck, sans-serif, monospace, Latin with
- * accents), about 1.9 MB of glyph data. Left out (about 8.5 MB): Greek,
+ * accents), about 1.8 MB of glyph data. Left out (about 8.5 MB): Greek,
  * Cyrillic, Hebrew, Arabic, Devanagari, Cherokee, Braille, phonetics, the
  * private-use area and the bold, italic and extended forms of Latin, sans
  * and monospace. A character from those reports OMNI_MATH_UNSUPPORTED.
