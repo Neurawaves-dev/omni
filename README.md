@@ -23,6 +23,7 @@ pnpm -r typecheck   # TypeScript 7 (tsc --noEmit) in every package
 pnpm -r test        # Vitest with fast-check, at most 2 workers, one package at a time
 pnpm lint           # Biome
 pnpm check:licenses # writes THIRD_PARTY_LICENSES.md and fails on a disallowed license
+pnpm omni render examples/spine/shapes.ts -o out/shapes.mp4   # render the reference scene (needs ffmpeg)
 ```
 
 There is no build step. Every package exports its TypeScript source (`"exports": { ".": "./src/index.ts" }`), and Node runs it directly with its built-in type stripping, so source files use `.ts` in relative imports, `import type` for types, and only erasable syntax (no `enum` or `namespace`). See `docs/agents/core.md` for the details. Commit with `sh scripts/commit.sh -m "T<id>: ..."`.

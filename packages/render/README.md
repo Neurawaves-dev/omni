@@ -1,0 +1,34 @@
+# @omni/render
+
+Paints FrameStates with CanvasKit and turns them into files. It loads CanvasKit in Node (the "full" canvaskit-wasm build, with Paragraph and Skottie for later packages), draws the flat draw list from `evaluate()`, hashes frames, draws settled subtrees from cached layer images, encodes with ffmpeg as an external process, and splits long renders across worker threads.
+
+```ts
+import { createFrameRenderer, render, moduleSource } from '@omni/render';
+
+// One frame at a time: unpremultiplied RGBA bytes, a SHA-256, stats.
+const renderer = await createFrameRenderer(ir, { background: '#000', assets: { baseDir: 'scenes' } });
+const rgba = renderer.render(42);
+const hash = renderer.hash(42);
+renderer.dispose();
+
+// Whole files: codec from the extension, hardware with fallback, chunked workers.
+const result = await render(ir, { output: 'out/intro.mp4' });
+await render(moduleSource('scenes/intro.ts'), { output: 'out/intro.mp4', codec: 'h264-nvenc', workers: 2 });
+await render(ir, { output: 'out/intro.webm', audio: { path: 'voice.wav' } });   // VP9 with alpha
+result.msPerFrame; result.framesPerSecond; result.peakRssBytes; result.encoder.fallback;
+```
+
+Main exports:
+- Rendering: `render`, `createFrameRenderer` / `FrameRenderer`, `outputGeometry`, `renderLoop`.
+- Backends: `createNodeBackend` / `NodeRasterBackend` (the `Backend` interface: `createSurface`, `draw`, `readPixels`, `dispose`), `loadCanvasKit`, `canvasKitInfo`.
+- Drawing: `execute`, `OP_HANDLERS`, `DRAWN_OP_TYPES`, `registerCustomDrawer` / `CustomDrawerRegistry` for `custom` op kinds.
+- Caching: `LayerCache`, `planLayers`, `selectLayers`, `LAYER_COSTS`.
+- Encoding: `openEncoder` / `PipeEncoder`, `chooseEncoder`, `trialEncode`, `findFfmpeg`, `CODECS`, `joinChunks`, `paletteGif`.
+- Formats and ranges: `PRESETS`, `getPreset`, `splitRange`, `parseFrameRange`.
+- `frameHash` (SHA-256 of RGBA), `unpremultiply`, `RENDER_ERRORS`.
+
+`src/draw` and `src/cache` never import Node modules (Biome enforces it), so the browser backends in T5 reuse them.
+
+Scripts: `node packages/render/scripts/verify-chunks.ts <module.ts> [workers] [a-b]` renders losslessly with 1 and N workers and checks every decoded frame against the renderer's hashes.
+
+Docs: [docs/agents/render.md](../../docs/agents/render.md) and [docs/agents/errors.md](../../docs/agents/errors.md#render-omnirender).

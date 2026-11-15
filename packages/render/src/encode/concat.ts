@@ -7,7 +7,7 @@
 import { writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { renderError } from '../errors.ts';
-import { type CodecSpec, containerArgs } from './codecs.ts';
+import { audioCodecArgs, type CodecSpec, containerArgs } from './codecs.ts';
 import type { AudioInput } from './encoder.ts';
 import { type FfmpegInfo, ffmpegMessages, parseMaxRss, run } from './ffmpeg.ts';
 import { paletteGif } from './gif.ts';
@@ -40,7 +40,8 @@ export async function joinChunks(options: JoinOptions): Promise<number | null> {
   const audio: string[] = [];
   const maps = ['-map', '0:v:0'];
   if (options.audio !== undefined) {
-    if (spec.audio === null) throw renderError('OMNI_RENDER_AUDIO', `${spec.id} output cannot carry audio.`);
+    const codec = audioCodecArgs(spec, options.output, ffmpeg.encoders);
+    if (codec === null) throw renderError('OMNI_RENDER_AUDIO', `${spec.id} output cannot carry audio.`);
     const offset = options.audio.offset ?? 0;
     audio.push(
       ...(offset > 0 ? ['-ss', String(offset)] : []),
@@ -49,7 +50,7 @@ export async function joinChunks(options: JoinOptions): Promise<number | null> {
       '-i',
       resolve(options.audio.path),
     );
-    maps.push('-map', '1:a:0', ...spec.audio(ffmpeg.encoders));
+    maps.push('-map', '1:a:0', ...codec);
   }
   const args = [
     '-hide_banner',
@@ -63,7 +64,7 @@ export async function joinChunks(options: JoinOptions): Promise<number | null> {
     ...maps,
     '-c:v',
     'copy',
-    ...containerArgs(spec.container, false),
+    ...containerArgs(options.output, false),
     options.output,
   ];
   const result = await run(ffmpeg.path, args);

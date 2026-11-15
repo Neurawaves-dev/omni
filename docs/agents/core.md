@@ -48,7 +48,7 @@ const frame = evaluate(ir, 2.6); // FrameState: a flat draw list
 | path | `d` (''), `fillRule` ('nonzero'), `fill`, stroke props |
 | image | `asset` (id in `assets`), `width, height` (null = asset size), `fit` (fill, contain, cover, none), `sampling` (linear) |
 
-Stroke props: `stroke` (paint, null), `strokeWidth` (1), `strokeCap`, `strokeJoin`, `strokeMiter` (4), `dash` ([]), `dashOffset`, `trimStart` (0), `trimEnd` (1), `trimOffset`. Paints: a color (`#rgb[a]`, `#rrggbb[aa]`, `rgb()`, `hsl()`, `oklch()`, CSS names, `[r,g,b,a]` in 0..1) or `{type:'linear', from, to, stops}`, `{type:'radial', center, radius, stops}`, `{type:'conic', center, angle, stops}` in local coordinates.
+Stroke props: `stroke` (paint, null), `strokeWidth` (1), `strokeCap`, `strokeJoin`, `strokeMiter` (4), `dash` ([]), `dashOffset`, `trimStart` (0), `trimEnd` (1), `trimOffset`. Paints: a color (`#rgb[a]`, `#rrggbb[aa]`, `rgb()`, `hsl()`, `oklch()`, CSS names, `[r,g,b,a]` in 0..1) or `{type:'linear', from, to, stops}`, `{type:'radial', center, radius, stops}`, `{type:'conic', center, angle, stops}` in local coordinates. A conic `angle` is degrees, 0 pointing up and turning clockwise, as in CSS; gradients interpolate in premultiplied sRGB (drawing rules: [render.md](render.md)).
 
 ## Animation
 - `keyframes([[t, v], [t, v, easing], ...])`: an easing shapes the segment that arrives at its keyframe; default linear. Values hold before the first and after the last keyframe.

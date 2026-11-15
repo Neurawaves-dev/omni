@@ -6,8 +6,10 @@ import { describe, expect, it } from 'vitest';
 import { checkProperty } from '../../core/test/property.ts';
 import {
   canvasKitInfo,
+  checkOutput,
   checkRange,
   codecForOutput,
+  codecSpec,
   concatList,
   fitsPreset,
   frameHash,
@@ -187,6 +189,13 @@ describe('ffmpeg plumbing', () => {
     expect(pngPattern('out/frames/')).toBe('out/frames/frame-%05d.png');
     expect(pngPattern('out/shot.png')).toBe('out/shot-%05d.png');
     expect(pngPattern('out/f-%04d.png')).toBe('out/f-%04d.png');
+    expect(() => checkOutput(codecSpec('png'), 'out/a.mp4')).toThrowError(
+      expect.objectContaining({ code: 'OMNI_RENDER_BAD_CODEC' }),
+    );
+    expect(() => checkOutput(codecSpec('vp9'), 'out/a.mp4')).toThrowError(
+      expect.objectContaining({ code: 'OMNI_RENDER_BAD_CODEC' }),
+    );
+    expect(() => checkOutput(codecSpec('h264'), 'out/a.mov')).not.toThrow();
   });
 
   it('quotes concat list entries', () => {

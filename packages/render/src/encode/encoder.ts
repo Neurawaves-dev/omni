@@ -9,7 +9,15 @@ import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { dirname, extname, join, resolve } from 'node:path';
 import type { Fps } from '@omni/core';
 import { renderError } from '../errors.ts';
-import { type CodecId, type CodecSpec, codecSpec, containerArgs, type Quality, videoArgs } from './codecs.ts';
+import {
+  audioCodecArgs,
+  type CodecId,
+  type CodecSpec,
+  codecSpec,
+  containerArgs,
+  type Quality,
+  videoArgs,
+} from './codecs.ts';
 import { type FfmpegInfo, ffmpegMessages, findFfmpeg, parseMaxRss } from './ffmpeg.ts';
 import { paletteGif } from './gif.ts';
 import { chooseEncoder, type EncoderChoice } from './hardware.ts';
@@ -73,14 +81,16 @@ function audioArgs(
   ffmpeg: FfmpegInfo,
   audio: AudioInput,
   duration: number,
+  output: string,
 ): { input: string[]; output: string[] } {
-  if (spec.audio === null) {
+  const codec = audioCodecArgs(spec, output, ffmpeg.encoders);
+  if (codec === null) {
     throw renderError('OMNI_RENDER_AUDIO', `${spec.id} output cannot carry audio.`, { details: { codec: spec.id } });
   }
   const offset = audio.offset ?? 0;
   return {
     input: [...(offset > 0 ? ['-ss', String(offset)] : []), '-t', String(duration), '-i', resolve(audio.path)],
-    output: ['-map', '0:v:0', '-map', '1:a:0', ...spec.audio(ffmpeg.encoders)],
+    output: ['-map', '0:v:0', '-map', '1:a:0', ...codec],
   };
 }
 
@@ -162,7 +172,7 @@ export class PipeEncoder {
       if (o.duration === undefined) {
         throw renderError('OMNI_RENDER_AUDIO', 'Muxing audio needs the video duration (options.duration).');
       }
-      audio = audioArgs(spec, this.#ffmpeg, o.audio, o.duration);
+      audio = audioArgs(spec, this.#ffmpeg, o.audio, o.duration, o.output);
     }
     const video = videoArgs(this.choice.encoder, o.quality ?? {}, o.threads);
     if (spec.container === 'png') {
@@ -183,7 +193,7 @@ export class PipeEncoder {
       ...audio.input,
       ...audio.output,
       ...video,
-      ...containerArgs(spec.container, o.chunk === true),
+      ...containerArgs(o.output, o.chunk === true),
       o.output,
     ];
   }

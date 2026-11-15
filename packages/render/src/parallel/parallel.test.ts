@@ -4,12 +4,12 @@
  * codec, 1-worker and 2-worker renders decode to the very frames the renderer
  * drew, in order, with none duplicated or missing at the chunk boundary.
  */
-import { readdirSync } from 'node:fs';
+import { readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import counter from '../../test/fixtures/counter.ts';
-import { decodedHashes, decodeFrames, frameTimes, probe, tempDir } from '../../test/media.ts';
+import { decodedHashes, decodeFrames, frameTimes, probe, sineWav, tempDir } from '../../test/media.ts';
 import { moduleSource, render } from '../index.ts';
 
 const FIXTURE = fileURLToPath(new URL('../../test/fixtures/counter.ts', import.meta.url));
@@ -74,6 +74,18 @@ describe('parallel rendering', () => {
     expect(readdirSync(dir).sort()).toEqual(
       Array.from({ length: 10 }, (_, i) => `frame-${String(i + 5).padStart(5, '0')}.png`),
     );
+  });
+
+  it('muxes audio while joining chunks', async () => {
+    const wav = join(work.dir, 'tone.wav');
+    writeFileSync(wav, sineWav(3));
+    const output = join(work.dir, 'two-audio.mp4');
+    await render(source, { output, workers: 2, audio: { path: wav } });
+    const info = await probe(output);
+    const audio = info.streams.find((s) => s.codec_type === 'audio');
+    expect(info.streams[0]).toMatchObject({ codec_name: 'h264', nb_read_frames: String(FRAMES) });
+    expect(audio?.codec_name).toBe('aac');
+    expect(Math.abs(Number(audio?.duration) - 2)).toBeLessThan(0.1);
   });
 
   it('cleans up its chunk directory', () => {

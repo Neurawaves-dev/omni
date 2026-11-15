@@ -135,8 +135,13 @@ export function codecSpec(id: string): CodecSpec {
 
 /** Throws OMNI_RENDER_BAD_CODEC when the output file cannot hold the codec. */
 export function checkOutput(spec: CodecSpec, output: string): void {
-  if (spec.container === 'png') return;
   const ext = extname(output).toLowerCase();
+  if (spec.container === 'png') {
+    if (output.endsWith('/') || ext === '' || ext === '.png') return;
+    throw renderError('OMNI_RENDER_BAD_CODEC', `PNG frames go to a directory or a name.png pattern, not "${output}".`, {
+      details: { codec: spec.id, output },
+    });
+  }
   if (!spec.extensions.includes(ext)) {
     throw renderError(
       'OMNI_RENDER_BAD_CODEC',
@@ -283,11 +288,22 @@ export function videoArgs(encoder: string, quality: Quality, threads: number | u
   }
 }
 
-/** Container arguments for a final file (not a chunk). */
-export function containerArgs(container: Container, chunk: boolean): string[] {
+const ISO_FILES = new Set(['.mp4', '.mov', '.m4v']);
+
+/** Container arguments for an output file: MP4 and MOV files get their index at the front, chunks do not. */
+export function containerArgs(output: string, chunk: boolean): string[] {
   if (chunk) return [];
-  if (container === 'mp4' || container === 'mov') return ['-movflags', '+faststart'];
-  return [];
+  return ISO_FILES.has(extname(output).toLowerCase()) ? ['-movflags', '+faststart'] : [];
+}
+
+/**
+ * The audio codec arguments for an output file, or null when the format has
+ * no audio: Opus in WebM, PCM next to ProRes, AAC otherwise (MP4, MOV, MKV).
+ */
+export function audioCodecArgs(spec: CodecSpec, output: string, encoders: ReadonlySet<string>): string[] | null {
+  if (spec.audio === null) return null;
+  if (extname(output).toLowerCase() === '.webm') return OPUS(encoders);
+  return spec.audio(encoders);
 }
 
 /** The file extension of closed-GOP chunks for a codec (joined with the concat demuxer). */

@@ -214,6 +214,13 @@ describe('audio', () => {
     expect((await probe(mov)).streams.find((s) => s.codec_type === 'audio')?.codec_name).toBe('pcm_s16le');
   });
 
+  it('picks the audio codec by container: AV1 in WebM gets Opus', async () => {
+    const output = join(work.dir, 'av1-audio.webm');
+    await render(scene(), { output, codec: 'av1', audio: { path: wav } });
+    const info = await probe(output);
+    expect(info.streams.map((s) => s.codec_name).sort()).toEqual(['av1', 'opus']);
+  });
+
   it('starts the audio at the first rendered frame', async () => {
     const output = join(work.dir, 'offset-audio.mp4');
     await render(scene(), { output, audio: { path: wav }, frames: [15, 29] });
@@ -237,8 +244,8 @@ describe('errors', () => {
   });
 
   it('reports ffmpeg failures with its message', async () => {
-    await expect(render(scene(), { output: '/proc/omni-cannot-write.mp4' })).rejects.toMatchObject({
-      code: expect.stringMatching(/OMNI_RENDER_(ENCODE_FAILED|ASSET_LOAD)|ENOENT|EACCES/),
-    });
+    const error = await render(scene(), { output: '/proc/omni-cannot-write.mp4' }).catch((e: unknown) => e);
+    expect(error).toMatchObject({ code: 'OMNI_RENDER_ENCODE_FAILED' });
+    expect((error as Error).message).toContain('/proc/omni-cannot-write.mp4');
   });
 });

@@ -1,8 +1,10 @@
 /** Test helpers for encoded media: generated WAV audio, ffprobe and frame decoding. */
+import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { frameHash, runProcess } from '../src/index.ts';
+import { runProcess } from '../src/index.ts';
 
 const SCRATCH_ROOT = fileURLToPath(new URL('../../../out/test-render/', import.meta.url));
 
@@ -104,7 +106,52 @@ export async function decodeFrames(
 }
 
 export async function decodedHashes(file: string, width: number, height: number): Promise<string[]> {
-  return (await decodeFrames(file, width, height)).map(frameHash);
+  return streamFrameHashes(file, width * height * 4);
+}
+
+/** SHA-256 of every decoded RGBA frame, streamed so long videos never sit in memory. */
+export function streamFrameHashes(file: string, frameBytes: number, decoder?: string): Promise<string[]> {
+  return new Promise((resolve, reject) => {
+    const child = spawn('ffmpeg', [
+      '-v',
+      'error',
+      ...(decoder === undefined ? [] : ['-c:v', decoder]),
+      '-i',
+      file,
+      '-f',
+      'rawvideo',
+      '-pix_fmt',
+      'rgba',
+      'pipe:1',
+    ]);
+    const hashes: string[] = [];
+    let hash = createHash('sha256');
+    let filled = 0;
+    let stderr = '';
+    child.stderr.on('data', (chunk: Buffer) => {
+      stderr += chunk.toString('utf8');
+    });
+    child.stdout.on('data', (chunk: Buffer) => {
+      let offset = 0;
+      while (offset < chunk.length) {
+        const take = Math.min(frameBytes - filled, chunk.length - offset);
+        hash.update(chunk.subarray(offset, offset + take));
+        filled += take;
+        offset += take;
+        if (filled === frameBytes) {
+          hashes.push(hash.digest('hex'));
+          hash = createHash('sha256');
+          filled = 0;
+        }
+      }
+    });
+    child.on('error', reject);
+    child.on('close', (code) => {
+      if (code !== 0) reject(new Error(`decode failed: ${stderr}`));
+      else if (filled !== 0) reject(new Error(`decoded ${filled} stray bytes after ${hashes.length} frames`));
+      else resolve(hashes);
+    });
+  });
 }
 
 /** Frame times (pts in seconds) of the first video stream. */
