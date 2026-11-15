@@ -6,11 +6,12 @@
  *
  * Importing this module registers its node types in @omni/core's default
  * registry (`registerVector(registry)` for another one), its drawers in
- * @omni/render's, and the morph as the interpolator for `path.d` keyframes.
+ * @omni/render's, the morph as the interpolator for `path.d` keyframes, and
+ * itself as a render worker module, so parallel renders have all of them.
  * Browser-safe; file loading helpers are in @omni/vector/node.
  */
 import { BUILTIN_NODE_TYPES, defaultRegistry, type NodeTypeRegistry, setPathInterpolator } from '@omni/core';
-import { registerCustomDrawer, registerScopeDrawer } from '@omni/render';
+import { registerCustomDrawer, registerScopeDrawer, registerWorkerModule } from '@omni/render';
 import { drawDrawer, drawNode } from './draw.ts';
 import { adjustDrawer, effectDrawer } from './effects/draw.ts';
 import { registerEffectNodes } from './effects/registry.ts';
@@ -37,6 +38,7 @@ registerScopeDrawer(drawDrawer);
 registerCustomDrawer(lottieDrawer);
 setPathInterpolator((a, b, u) => morphPaths(a, b, u));
 registerVector(defaultRegistry);
+registerWorkerModule(import.meta.url);
 
 export * from './api.ts';
 export { type DrawContext, type DrawInput, draw, type PaintFn } from './draw.ts';

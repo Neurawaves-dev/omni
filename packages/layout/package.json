@@ -25,6 +25,7 @@
   },
   "dependencies": {
     "@omni/core": "workspace:*",
+    "@omni/render": "workspace:*",
     "@omni/text": "workspace:*",
     "kiwi.js": "1.1.3",
     "yoga-layout": "3.2.1"

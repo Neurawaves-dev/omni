@@ -205,6 +205,9 @@ importers:
       '@omni/core':
         specifier: workspace:*
         version: link:../core
+      '@omni/render':
+        specifier: workspace:*
+        version: link:../render
       '@omni/text':
         specifier: workspace:*
         version: link:../text

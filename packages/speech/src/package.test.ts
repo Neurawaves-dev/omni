@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { builtinModules } from 'node:module';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { workerModules } from '@omni/render';
 import { describe, expect, it } from 'vitest';
 import { SPEECH_ERRORS, speechError } from './index.ts';
 
@@ -78,6 +79,12 @@ describe('@omni/speech', () => {
     expect([...external].filter((s) => s.startsWith('@omni/')).sort()).toEqual(['@omni/audio', '@omni/core']);
     expect([...seen].some((f) => f.includes('/captions/'))).toBe(false);
     expect(/registerNodeType\(/.test(readFileSync(join(SRC, 'core.ts'), 'utf8'))).toBe(false);
+  });
+
+  it('adds its entry and @omni/text to the render worker modules', () => {
+    const urls = workerModules();
+    expect(urls).toContain(new URL('./index.ts', import.meta.url).href);
+    expect(urls.some((u) => u.endsWith('/packages/text/src/index.ts'))).toBe(true);
   });
 
   it('loads its entry points in plain Node through the package exports', () => {
