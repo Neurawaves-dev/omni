@@ -1,0 +1,38 @@
+{
+  "name": "@omni/live",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Omni live mode (SALT): a voice tutor that draws as it speaks. The LiveEngine interface, the Omni engine (streamed cue scripts, speech per sentence with look-ahead, an audio-clock scheduler, readiness, barge-in, drivers, metrics and recording), a fetch-based speech client and handler, and voice activity detection",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@omni/audio": "workspace:*",
+    "@omni/core": "workspace:*",
+    "@omni/llm": "workspace:*",
+    "@omni/player": "workspace:*",
+    "@omni/render": "workspace:*",
+    "@omni/speech": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "fast-check": "4.10.2",
+    "typescript": "7.0.2",
+    "vitest": "5.1.0"
+  }
+}
