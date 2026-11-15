@@ -1,10 +1,11 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative as relativePath } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { type Io, main, parseSpeechArgs } from './index.ts';
 
 const OUT = fileURLToPath(new URL('../../../out/test-agent-speech/', import.meta.url));
+const MODULE = fileURLToPath(new URL('../test/fixtures/voice-module.ts', import.meta.url));
 mkdirSync(OUT, { recursive: true });
 afterAll(() => rmSync(OUT, { recursive: true, force: true }));
 
@@ -70,7 +71,9 @@ describe('omni voice and omni captions', () => {
 
   it('reports a missing Neurawaves key, script errors and usage errors with their exit codes', async () => {
     const saved = process.env.NEURAWAVES_API_KEY;
+    const savedProvider = process.env.OMNI_VOICE_PROVIDER;
     delete process.env.NEURAWAVES_API_KEY;
+    delete process.env.OMNI_VOICE_PROVIDER;
     try {
       writeFileSync(join(OUT, 'script.txt'), SCRIPT);
       const io = memoryIo();
@@ -85,6 +88,44 @@ describe('omni voice and omni captions', () => {
       expect(usage.err).toContain('Missing -o');
     } finally {
       if (saved !== undefined) process.env.NEURAWAVES_API_KEY = saved;
+      if (savedProvider !== undefined) process.env.OMNI_VOICE_PROVIDER = savedProvider;
+    }
+  });
+
+  it('narrates through a provider module from --provider module:<path> or OMNI_VOICE_PROVIDER', async () => {
+    const saved = process.env.OMNI_VOICE_PROVIDER;
+    try {
+      writeFileSync(join(OUT, 'script.txt'), SCRIPT);
+      const io = memoryIo();
+      const args = ['voice', 'script.txt', '-o', 'module.wav', '--json', '--voice', 'v7'];
+      expect(await main([...args, '--provider', `module:${MODULE}`], io)).toBe(0);
+      expect(JSON.parse(io.out)).toMatchObject({ provider: 'voice-module', cues: 2, words: 11, timing: 'exact' });
+      expect(io.err).toBe('voice-module: request 1, voice v7\nvoice-module: request 2, voice v7\n');
+      // A relative module path is resolved against the working directory.
+      const relative = memoryIo();
+      const rel = relativePath(OUT, MODULE);
+      expect(await main([...args, '--provider', `module:${rel}`], relative)).toBe(0);
+      expect(JSON.parse(relative.out).provider).toBe('voice-module');
+      process.env.OMNI_VOICE_PROVIDER = `module:${MODULE}`;
+      const fromEnv = memoryIo();
+      expect(await main(['captions', 'script.txt', '-o', 'module.srt'], fromEnv)).toBe(0);
+      expect(fromEnv.err).toContain('voice-module: request 1');
+      const overridden = memoryIo();
+      expect(await main(['voice', 'script.txt', '-o', 'f.wav', '--provider', 'fake', '--json'], overridden)).toBe(0);
+      expect(JSON.parse(overridden.out).provider).toBe('fake');
+      process.env.OMNI_VOICE_PROVIDER = 'nonsense';
+      const badEnv = memoryIo();
+      expect(await main(['voice', 'script.txt', '-o', 'x.wav'], badEnv)).toBe(1);
+      expect(badEnv.err).toContain('error OMNI_SPEECH_BAD_PROVIDER: OMNI_VOICE_PROVIDER: Unknown voice provider');
+      const missing = memoryIo();
+      expect(await main(['voice', 'script.txt', '-o', 'x.wav', '--provider', 'module:./nope.ts'], missing)).toBe(1);
+      expect(missing.err).toContain('OMNI_SPEECH_BAD_PROVIDER');
+      const usage = memoryIo();
+      expect(await main(['voice', 'script.txt', '-o', 'x.wav', '--provider', 'other'], usage)).toBe(2);
+      expect(usage.err).toContain('--provider: Unknown voice provider "other"');
+    } finally {
+      if (saved === undefined) delete process.env.OMNI_VOICE_PROVIDER;
+      else process.env.OMNI_VOICE_PROVIDER = saved;
     }
   });
 });

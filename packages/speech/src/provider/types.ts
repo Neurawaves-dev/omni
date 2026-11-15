@@ -95,6 +95,26 @@ export type ProviderCapabilities = {
   speed: { min: number; max: number };
 };
 
+/** A voice a provider offers. */
+export type VoiceInfo = {
+  id: string;
+  name: string;
+  /** ISO 639-1 codes the voice speaks. */
+  languages: string[];
+  tags?: string[];
+  /** The provider's default voice for these languages. */
+  default?: boolean;
+};
+
+export type VoiceQuery = {
+  /** Only voices that speak this language (BCP-47 tag or ISO 639-1 code). */
+  lang?: string;
+  /** Words to look for in the name or tags. */
+  search?: string;
+  /** At most this many voices. */
+  limit?: number;
+};
+
 export type SpeechProvider = {
   /** For example "neurawaves" or "fake". */
   readonly id: string;
@@ -102,6 +122,8 @@ export type SpeechProvider = {
   stream(request: SpeechRequest): AsyncIterable<SpeechEvent>;
   synthesize(request: SpeechRequest): Promise<Synthesis>;
   transcribe?(request: TranscribeRequest): Promise<Transcript>;
+  /** The voices this provider offers. */
+  voices?(query?: VoiceQuery): Promise<VoiceInfo[]>;
 };
 
 /** Decodes encoded speech audio to planar float samples. */

@@ -24,6 +24,8 @@ import type {
   Synthesis,
   TranscribeRequest,
   Transcript,
+  VoiceInfo,
+  VoiceQuery,
 } from '../provider/types.ts';
 import { spellNumber } from '../text/numbers.ts';
 import { endsClause, endsSentence, textWords } from '../text/tokens.ts';
@@ -251,6 +253,20 @@ export function fakeProvider(options: FakeProviderOptions = {}): SpeechProvider 
     stream,
     synthesize: (request: SpeechRequest): Promise<Synthesis> => collectStream(stream(request)),
     transcribe,
+    voices: async (query: VoiceQuery = {}): Promise<VoiceInfo[]> => {
+      // Every id is a voice (its shape comes from a hash); these are the named ones.
+      const ids = ['narrator', ...Object.keys(options.voices ?? {}).filter((id) => id !== 'narrator')];
+      const search = query.search?.toLowerCase();
+      const list = ids
+        .filter((id) => search === undefined || id.toLowerCase().includes(search))
+        .map((id) => ({
+          id,
+          name: id,
+          languages: ['en', 'fr', 'ar'],
+          ...(id === 'narrator' ? { default: true } : {}),
+        }));
+      return query.limit === undefined ? list : list.slice(0, Math.max(0, query.limit));
+    },
     plan: planOf,
   };
 }

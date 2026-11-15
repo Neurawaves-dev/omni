@@ -13,6 +13,7 @@ pnpm omni render scene.ts -o out/frames/ --frames 120-150        # PNG sequence
 pnpm omni render examples/spine/narration.ts --export arabic -o out/narration-ar.mp4
 pnpm omni voice script.txt -o assets/voice.wav --voice <id>       # Neurawaves; writes voice.wav and voice.json
 pnpm omni voice script.txt -o out/voice.wav --provider fake       # offline, deterministic
+pnpm omni voice script.txt -o out/voice.wav --provider module:/abs/path/provider.ts   # a provider module
 pnpm omni captions assets/voice.json -o out/voice.srt             # or .vtt / .ass, --karaoke, --format 9:16
 pnpm omni presets
 ```
@@ -21,7 +22,7 @@ The module default-exports a composition, or a function that returns one. With `
 
 Audio: when the composition has an audio graph (`Composition.audio`, see [audio.md](../../docs/agents/audio.md)), the render mixes it to a float WAV next to the output, muxes it (AAC in MP4, Opus in WebM, PCM with ProRes) and deletes the WAV. `--audio <file>` muxes a file instead, `--no-audio` leaves sound out, `--loudness` overrides the graph's normalization target, and GIF and PNG outputs have no audio. An output ending in `.wav` renders the mix alone (`--audio-format s16|s24|f32`, default s24).
 
-Speech ([speech.md](../../docs/agents/speech.md)): `omni voice` reads a cue script, narrates it (`--provider neurawaves`, the default, needs `NEURAWAVES_API_KEY` in the environment; `--provider fake` is offline), and writes the WAV plus a JSON of words, cues and markers for scenes to load with `loadNarration`. `omni captions` writes SRT, VTT or ASS from that JSON, or from a script it narrates in memory.
+Speech ([speech.md](../../docs/agents/speech.md)): `omni voice` reads a cue script, narrates it, and writes the WAV plus a JSON of words, cues and markers for scenes to load with `loadNarration`. `--provider` picks the voice: `neurawaves` (needs `NEURAWAVES_API_KEY` in the environment), `fake` (offline) or `module:<path>` (a provider module; a relative path resolves against the working directory; its status lines, such as costs, go to stderr). `OMNI_VOICE_PROVIDER` sets the default, else it is `neurawaves`. `omni captions` writes SRT, VTT or ASS from that JSON, or from a script it narrates in memory.
 
 The `bin` entry is `bin/omni.ts`, which Node 22.18+ runs directly. Exit codes: 0 on success, 1 on a render or speech error (printed with its code, hint and doc anchor), 2 on a usage error.
 

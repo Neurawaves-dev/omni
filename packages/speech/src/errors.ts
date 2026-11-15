@@ -55,6 +55,10 @@ export const SPEECH_ERRORS = {
     summary: 'The Neurawaves adapter was used from browser code.',
     hint: 'Call the Neurawaves API only from a server or the local CLI. In the browser, call your own server, which holds the key.',
   },
+  OMNI_SPEECH_BAD_PROVIDER: {
+    summary: 'A voice provider spec is unknown, or a provider module could not be loaded or did not return a provider.',
+    hint: 'Use `fake`, `neurawaves` or `module:<absolute path>` (in --provider or OMNI_VOICE_PROVIDER). A module default-exports `createProvider(options)`, which returns `{ id, capabilities, stream, synthesize }` and optionally `transcribe` and `voices`; check it with `runProviderContract` from @omni/speech/node.',
+  },
   OMNI_SPEECH_REFUSED: {
     summary: 'The voice provider refused the request before any audio was generated.',
     hint: 'Read `details.code`: `invalid_api_key` (check the key), `insufficient_scope` (the key needs the route scope), `key_cap_reached` or `credits_exhausted` (wait for `details.resetsAt`), `rate_limited` (retried after Retry-After), `text_too_long`, `voice_not_found`. Refused requests cost nothing.',

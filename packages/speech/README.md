@@ -4,7 +4,7 @@ Narration whose cues fire on spoken words. Write a cue script, synthesize it wit
 
 - Cue scripts: a hand-written parser (positioned `OMNI_SPEECH_*` errors, never a crash), a canonical printer (print then parse gives the same AST), and plans (words, segments between pauses and turns, cues placed between words).
 - Alignment: English, French and Arabic normalization (case, punctuation, accents, harakat, tatweel, alef variants, numbers as spoken words in either direction) and Needleman-Wunsch at fixed costs from narration words to the provider's timed words.
-- Providers: `stream` (meta, audio and words events), `synthesize`, `transcribe`. The Neurawaves adapter (server and CLI only) and a deterministic fake that speaks with formant synthesis and knows every word's exact time, or gives none so transcription has to find them.
+- Providers: `stream` (meta, audio and words events), `synthesize`, `transcribe`, and an optional voice list. The Neurawaves adapter (server and CLI only) and a deterministic fake that speaks with formant synthesis and knows every word's exact time, or gives none so transcription has to find them. `loadProvider` picks one by name, or loads a provider module from `module:<absolute path>`, and `runProviderContract` checks any provider against the interface.
 - Re-voicing through an injectable translator, with a validator that refuses any change to the cue tokens.
 - Captions: balanced lines (2 at most, 42 characters for 16:9, 32 for 9:16), 0.8 to 6 s each, right to left when the language is; SRT, VTT and ASS files (with karaoke timing), and a `captions` node drawn by `@omni/text` with a word-by-word highlight.
 - A spoken-text guard (`OMNI_SPEECH_BLOCKED_TEXT`): small word lists in English, French and Arabic. It is a floor, not a classifier.
@@ -33,6 +33,6 @@ export default composition({
 });
 ```
 
-Entry points: `@omni/speech` (browser-safe modules; importing it registers the `captions` node and, through `@omni/text`, the text node) and `@omni/speech/node` (`neurawaves`, `ffmpegDecoder`, `narrateToFile`, `writeNarration`, `loadNarration`). CLI: `omni voice <script> -o <wav>` and `omni captions <script|json> -o <srt|vtt|ass>`.
+Entry points: `@omni/speech` (browser-safe modules; importing it registers the `captions` node and, through `@omni/text`, the text node) and `@omni/speech/node` (`neurawaves`, `loadProvider`, `runProviderContract`, `ffmpegDecoder`, `narrateToFile`, `writeNarration`, `loadNarration`). CLI: `omni voice <script> -o <wav> [--provider fake|neurawaves|module:<path>]` (default from `OMNI_VOICE_PROVIDER`) and `omni captions <script|json> -o <srt|vtt|ass>`.
 
 Docs: [docs/agents/speech.md](../../docs/agents/speech.md) and [docs/agents/errors.md](../../docs/agents/errors.md#speech-omnispeech).
