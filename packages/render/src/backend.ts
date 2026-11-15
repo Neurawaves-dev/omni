@@ -1,13 +1,16 @@
 /**
  * The backend interface (design section 5): create a surface, draw a
- * FrameState on it, read its pixels back, and free everything. The Node raster
- * backend implements it here; the browser backends (WebGL2 and CPU raster)
- * come with T5 and share the drawing code in src/draw.
+ * FrameState on it, read its pixels back, and free everything. Every backend
+ * shares the drawing code in src/draw: the CPU raster backend (Node and
+ * browsers, raster-backend.ts) and the browser WebGL2 backend
+ * (browser/webgl-backend.ts).
  */
 import type { Color, FrameState, Mat2D } from '@omni/core';
-import type { Image } from 'canvaskit-wasm';
+import type { CanvasKit, Image } from 'canvaskit-wasm';
 import type { LayerCache } from './cache/layer-cache.ts';
+import type { DrawEnv } from './draw/env.ts';
 import type { DrawStats, LayerUse } from './draw/executor.ts';
+import type { ImageStore } from './draw/resources.ts';
 
 export type RenderSurface = { readonly width: number; readonly height: number };
 
@@ -33,4 +36,13 @@ export interface Backend<S extends RenderSurface = RenderSurface> {
    */
   readPixels(surface: S, out?: Uint8Array): Uint8Array;
   dispose(): void;
+}
+
+/** A backend built on CanvasKit, which a FrameRenderer can drive (layer selection needs its DrawEnv). */
+export interface CanvasKitBackend<S extends RenderSurface = RenderSurface> extends Backend<S> {
+  readonly ck: CanvasKit;
+  readonly images: ImageStore;
+  /** The drawing environment for a surface under a device transform. */
+  env(surface: S, base?: Readonly<Mat2D>): DrawEnv;
+  disposeSurface(surface: S): void;
 }

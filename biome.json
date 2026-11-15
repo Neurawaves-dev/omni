@@ -46,7 +46,22 @@
       }
     },
     {
-      "includes": ["packages/render/src/draw/**", "packages/render/src/cache/**", "!packages/render/src/**/*.test.ts"],
+      "includes": [
+        "packages/render/src/draw/**",
+        "packages/render/src/cache/**",
+        "packages/render/src/browser/**",
+        "packages/render/src/backend.ts",
+        "packages/render/src/digest.ts",
+        "packages/render/src/errors.ts",
+        "packages/render/src/frame-core.ts",
+        "packages/render/src/pixels.ts",
+        "packages/render/src/presets.ts",
+        "packages/render/src/raster-backend.ts",
+        "packages/render/src/parallel/chunks.ts",
+        "packages/player/src/**",
+        "!packages/render/src/**/*.test.ts",
+        "!packages/player/src/**/*.test.ts"
+      ],
       "linter": {
         "rules": {
           "correctness": {

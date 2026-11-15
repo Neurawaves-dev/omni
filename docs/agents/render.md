@@ -17,9 +17,9 @@ A module for the CLI default-exports a composition, or a function `(params) => c
 
 ## CanvasKit and backends
 - `loadCanvasKit()` loads `canvaskit-wasm/full` (0.42.0, BSD-3-Clause) once per thread: 8,242,911 bytes of WASM, 38 ms to load on the dev machine (about 55 ms each when two workers load at once). The full build has Paragraph (HarfBuzz, ICU) for T3 and Skottie for T9; the default build lacks Skottie. `canvasKitInfo()` reports version, size, load time and features. `loadedCanvasKit()` returns the instance synchronously once it has loaded (text shapes with it during evaluation).
-- Backend interface (design 5): `createSurface(w, h)`, `draw(frame, surface, options)`, `readPixels(surface) -> RGBA`, `dispose()`. `NodeRasterBackend` draws into premultiplied RGBA memory it owns. CanvasKit's own `MakeSurface` is unpremultiplied, which made a translucent fill 13 times slower and an image blit 30 times slower in T2's measurements, so it is not used.
+- Backend interface (design 5): `createSurface(w, h)`, `draw(frame, surface, options)`, `readPixels(surface) -> RGBA`, `dispose()`. `NodeRasterBackend` (the shared `RasterBackend`) draws into premultiplied RGBA memory it owns. CanvasKit's own `MakeSurface` is unpremultiplied, which made a translucent fill 13 times slower and an image blit 30 times slower in T2's measurements, so it is not used. Browsers: see [Browser](#browser).
 - `readPixels` returns unpremultiplied sRGB RGBA, rows top to bottom. Opaque frames (an opaque background) are copied as they are; frames with transparency are unpremultiplied in JS: `round(c * 255 / a)`.
-- `src/draw` and `src/cache` import no Node modules, so T5's browser backends reuse them.
+- `src/draw`, `src/cache`, `src/browser` and the shared frame loop (`frame-core.ts`, `raster-backend.ts`) import no Node modules; the browser backends reuse them.
 
 ## Drawing rules
 - Every op applies `base · matrix` itself (`base` scales the composition to the output size); the canvas matrix is the identity between ops. Clips are transformed to device space and applied with antialiasing.
@@ -66,3 +66,42 @@ A module for the CLI default-exports a composition, or a function `(params) => c
 - `PRESETS`: 16:9 at 720p, 1080p (24, 25, 30, 60 fps), 1440p and 4K; 9:16 at 720x1280 and 1080x1920 (30, 60); 1:1 at 720 and 1080; 4:5 at 1080x1350. In an id the number is the short side: `9:16-1080p30` is 1080x1920.
 - Output size and frame rate may differ from the composition's: the size must keep its aspect ratio (it is scaled as vectors), and any frame rate works because time is in seconds.
 - Every render reports `wallMs`, `msPerFrame`, `framesPerSecond`, per-frame draw times (`frameMs`: mean, p50, p95, max), `peakRssBytes` (this process, sampled), `ffmpegPeakRssBytes` and `ffmpegConcurrentRssBytes` (from `-benchmark`), the encoder choice and layer cache hits.
+
+## Browser
+`@omni/render/browser` (also what bundlers pick for `@omni/render` under the `browser` export condition) runs the same drawing code in pages and workers. It imports no Node module: `tsconfig.browser.json` checks it without Node types, and Biome checks it too. Playback is [`@omni/player`](player.md).
+```ts
+import { createBrowserRenderer, exportVideo, loadCanvasKit } from '@omni/render/browser';
+import { loadFonts } from '@omni/text/browser';
+await loadCanvasKit({ wasmUrl: '/canvaskit/canvaskit.wasm' });  // serve canvaskit-wasm/bin/full/canvaskit.wasm
+await loadFonts({ baseUrl: '/fonts/' });                         // a copy of packages/text/fonts, for text
+const r = await createBrowserRenderer(ir, { backend: 'webgl', canvas, assets: { baseUrl: '/scenes/' } });
+r.showFrame(42);                  // draw on the canvas; r.render(42) gives RGBA, await r.hash(42) a SHA-256
+r.showTime(1.234);                // any time, on or off the frame grid
+const mp4 = await exportVideo(r, { audio: mix.audio });   // { bytes, codec, codecString, frames, msPerFrame }
+```
+
+| backend | what draws | parity with Node |
+|---|---|---|
+| `webgl` (default) | `WebGLBackend`: Skia Ganesh on WebGL2, one context per surface, no MSAA (Skia antialiases), a preserved drawing buffer, layer images as GPU render targets | SSIM 0.9992 or more on every sampled frame, on three GPUs |
+| `raster` | `BrowserRasterBackend`: Node's raster backend (premultiplied RGBA in WASM memory), shown with `putImageData` | byte-identical |
+
+- Use `raster` when the bytes must equal an export or a golden hash; `webgl` for speed (a 1080p spine/type frame takes 6.8 ms to submit and 18.5 ms with readback on the GPU, against 29 ms on the CPU).
+- CanvasKit's stock `MakeSWCanvasSurface` is not used: its memory is unpremultiplied, and 90 to 95% of sampled frames differed from Node's by up to 3 levels (SSIM 0.99993 or more).
+- `canvas`: draw into a page's canvas (the output size defaults to its pixel size). WebGL draws on it; raster copies each frame in (`present()`, done by `showFrame` and `showTime`). Without a canvas, frames go to an OffscreenCanvas.
+- A WebGL context loss throws `OMNI_RENDER_WEBGL` on the next draw; make a new renderer. `hasWebGL2()` and `glRenderer(gl)` report what the page has.
+- Assets: relative sources resolve against `assets.baseUrl` (default the page) and are fetched; `data:` URIs decode in place; `file:` URLs and drive paths are refused. A declared `sha256` is checked with SubtleCrypto. `assets.load` replaces fetching.
+- Hashes: `frameDigest(rgba)` (SubtleCrypto, async; both entries) equals `frameHash`. `drawTime(t)` and `frameAt(t)` serve players.
+
+### Export (R4.3)
+WebCodecs `VideoEncoder` through Mediabunny 1.66 (MPL-2.0, unmodified), muxed to MP4 in memory with `fastStart`. Codecs are tried in order (`codecs`, default avc, vp9, av1); the bitrate defaults to 0.1 bit per pixel per frame (16.6 Mb/s at 1080p30); key frames every 2 s. Frames are converted in JS to BT.709 limited-range I420 and tagged so, as the Node encoder does, so colors never depend on the browser's RGB conversion. `audio` (planar float at 48 kHz) is encoded with AAC, or Opus where there is no AAC encoder (Chromium on Linux). Measured on the dev machine, WebGL on the GTX 1650 Ti: spine/shapes, 300 frames at 1080p30, 42 to 44 ms per frame (12.6 to 13.1 s over two runs), H.264 High (`avc1.640028`); ffprobe reads 300 frames at 30/1, BT.709, and decoded frame 150 has SSIM 0.9965 against Node's frame. spine/sound with its mix: 37 to 38 ms per frame, Opus 48 kHz stereo.
+
+### Parity (R3.2)
+`pnpm -F @omni/examples parity:browser` bundles `examples/browser/page.ts`, serves it from 127.0.0.1, and drives one headless Chromium per GPU setup through [`@omni/parity`](../../packages/parity/README.md). Every 15th frame plus the golden frames (60 frames) of each reference scene is compared with the Node frame. Results go to `out/browser/result.json`, with the worst frame, Node's and a difference image per run. Chromium 156 (Brave 1.98), canvaskit-wasm 0.42.0, minimum and mean SSIM:
+
+| scene | NVIDIA GTX 1650 Ti | Intel UHD (Mesa) | SwiftShader | raster |
+|---|---|---|---|---|
+| spine/shapes | 0.99945 / 0.99951 | 0.99971 / 0.99978 | 0.99968 / 0.99976 | identical (21/21) |
+| spine/type | 0.99963 / 0.99970 | 0.99983 / 0.99991 | 0.99989 / 0.99998 | identical (18/18) |
+| spine/sound | 0.99921 / 0.99926 | 0.99959 / 0.99964 | 0.99960 / 0.99965 | identical (21/21) |
+
+WebGL differs at antialiased edges (up to 89 levels on a few pixels) and by a level in gradients (3 to 33% of pixels). Headless Chromium on Linux gets WebGL2 with `--use-angle=gl-egl` (a GPU; `__EGL_VENDOR_LIBRARY_FILENAMES` picks NVIDIA's EGL) or `--use-angle=swiftshader --enable-unsafe-swiftshader`. On this machine `/usr/bin/brave` is a wrapper that appends desktop flags (X11, ANGLE on Vulkan) which leave headless Chromium without WebGL, so the harness runs `/usr/lib/brave-browser/brave`. Brave adds noise to canvas and Web Audio readback unless fingerprinting is allowed, so harness profiles allow it.

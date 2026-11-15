@@ -71,7 +71,7 @@ Builders share the kind names, except `feedbackDelay()` (core already exports `d
 
 ## Files, the worklet and hashes
 - `@omni/audio/node`: `readWav`, `writeWav` (s16 with seeded TPDF dither, s24, f32), `loadAudioAssets(ir, { baseDir })` (checks `sha256`; WAV only, resampled to 48 kHz by a windowed sinc), `mixToWav(ir, path, { baseDir, format })` (reports `mixMs` and `realtime`).
-- `@omni/audio/worklet` registers the `omni-mix` processor. Build its `processorOptions` with `workletOptions(ir, assets, mixReport)` so normalization matches the offline mix; the context must run at 48 kHz. A Node test feeds it 128-frame quanta and gets the offline mix bit for bit; `{ type: 'seek', frame }` rebuilds and runs to the block. The browser run waits for T5.
+- `@omni/audio/worklet` registers the `omni-mix` processor. Build its `processorOptions` with `workletOptions(ir, assets, mixReport)` so normalization matches the offline mix; the context must run at 48 kHz. A Node test feeds it 128-frame quanta and gets the offline mix bit for bit; `{ type: 'seek', frame }` rebuilds and runs to the block. In a real browser (T5's harness, `pnpm -F @omni/examples parity:browser`) the processor renders the reference scene in an OfflineAudioContext to the Node mix bit for bit (480,000 frames, 0 differing samples, same BLAKE3) at 10x realtime, and `mixComposition` run in the page matches Node too. Bundle the module into one file: worklet scopes cannot resolve package names, and they have no `TextEncoder`, `performance` or `crypto` (core encodes UTF-8 itself there).
 - `mixHash(audio)` is BLAKE3 of the interleaved float32 samples; `examples/test/golden/spine-sound.json` holds the reference scene's.
 
 ## Measurements (i7-10750H, Node 26.8)

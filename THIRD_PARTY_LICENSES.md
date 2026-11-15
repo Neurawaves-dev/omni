@@ -13,16 +13,19 @@ Platform-specific binary packages are listed once, with `<platform>` in the name
 - BlueOak-1.0.0: 5
 - ISC: 1
 - MIT OR Apache-2.0: 2
-- MIT: 46
-- MPL-2.0: 2
+- MIT: 48
+- MPL-2.0: 3
 
-## Runtime dependencies (3)
+## Runtime dependencies (6)
 
 | Package | Version | License | Homepage |
 |---|---|---|---|
 | @noble/hashes | 2.4.0 | MIT | https://paulmillr.com/noble/ |
+| @types/dom-mediacapture-transform | 0.1.12 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/dom-mediacapture-transform |
+| @types/dom-webcodecs | 0.1.13 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/dom-webcodecs |
 | @webgpu/types | 0.1.21 | BSD-3-Clause | https://github.com/gpuweb/types |
 | canvaskit-wasm | 0.42.0 | BSD-3-Clause | https://github.com/google/skia/tree/main/modules/canvaskit |
+| mediabunny | 1.66.0 | MPL-2.0 | https://mediabunny.dev/ |
 
 ## Development dependencies (62)
 

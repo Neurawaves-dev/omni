@@ -17,10 +17,19 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { type Composition, type CustomOp, composition, type Node } from '@omni/core';
+import {
+  type Browser,
+  bestAlignedSsim,
+  crop,
+  findChromium,
+  type Gray,
+  inkBounds,
+  launch,
+  NO_GPU_FLAGS,
+  toGray,
+} from '@omni/parity';
 import { createFrameRenderer, loadComposition, moduleSource } from '@omni/render';
 import { FONTS_DIR, fontLibrary, type TextOpData, text, textReady } from '../src/index.ts';
-import { bestAlignedSsim, crop, type Gray, inkBounds, toGray } from '../test/ssim.ts';
-import { type Browser, launch } from './cdp.ts';
 
 const args = process.argv.slice(2);
 const option = (name: string, fallback: string): string => {
@@ -28,7 +37,7 @@ const option = (name: string, fallback: string): string => {
   return i >= 0 ? (args[i + 1] ?? fallback) : fallback;
 };
 const ROOT = resolve(fileURLToPath(new URL('../../../', import.meta.url)));
-const BROWSER = option('--browser', '/usr/bin/brave');
+const BROWSER = findChromium(args.includes('--browser') ? option('--browser', '') : undefined);
 const THRESHOLD = Number(option('--threshold', '0.98'));
 const SCENE = resolve(ROOT, option('--scene', 'examples/spine/type.ts'));
 const FRAME = Number(option('--frame', '239'));
@@ -138,29 +147,11 @@ function compare(
   });
 }
 
-// Prefer Chromium's sandbox; without a usable one (no root-owned setuid helper, no user
-// namespaces), run unsandboxed: the pages are generated here and load nothing from the network.
-const flags = [
-  '--headless=new',
-  '--disable-gpu',
-  '--no-first-run',
-  '--no-default-browser-check',
-  '--disable-extensions',
-  '--disable-component-update',
-  '--password-store=basic',
-  '--font-render-hinting=none',
-  '--disable-lcd-text',
-  '--force-device-scale-factor=1',
-  '--hide-scrollbars',
-];
-let browser: Browser;
-let sandbox = 'default';
-try {
-  browser = await launch(BROWSER, PROFILE, flags);
-} catch {
-  sandbox = '--no-sandbox';
-  browser = await launch(BROWSER, PROFILE, [...flags, '--no-sandbox']);
-}
+// One headless browser with the CPU rasterizer (screenshots, not readback). The harness prefers
+// Chromium's sandbox and falls back to --no-sandbox when there is none: the pages are generated
+// here and load nothing from the network.
+const browser: Browser = await launch({ binary: BROWSER, profile: PROFILE, flags: NO_GPU_FLAGS });
+const { sandbox, flags } = browser;
 const fontStatus: string[] = [];
 async function capture(name: string, html: string, width: number, height: number): Promise<Gray> {
   const path = join(OUT, `${name}.html`);

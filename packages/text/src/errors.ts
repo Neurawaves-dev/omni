@@ -34,6 +34,10 @@ export const TEXT_ERRORS = {
     summary: 'Some characters have no glyph in any font of the fallback chain, so they would draw as empty boxes.',
     hint: "Pick a font that covers the script (listFonts() shows each family's scripts), add one to `fallback`, or registerFont() one that does.",
   },
+  OMNI_TEXT_FONT_NOT_FETCHED: {
+    summary: 'In a browser, a paragraph needs a font family whose files were not fetched yet.',
+    hint: 'Call `await loadFonts({ baseUrl })` before rendering; pass `families` to fetch fewer, but include every family a style or fallback chain names.',
+  },
 } as const satisfies Record<string, ErrorInfo>;
 
 export type TextErrorCode = keyof typeof TEXT_ERRORS;

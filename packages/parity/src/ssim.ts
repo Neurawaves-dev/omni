@@ -2,8 +2,8 @@
  * A small SSIM (structural similarity, Wang et al. 2004) for grayscale
  * images: an 11x11 Gaussian window with sigma 1.5, C1 = (0.01 L)^2 and
  * C2 = (0.03 L)^2 with L = 255, averaged over the pixels where the whole
- * window fits. Used by T3's Arabic parity check against headless Chromium.
- * T5's browser parity harness should move this to a shared test package.
+ * window fits. Written for T3's Arabic parity check against headless
+ * Chromium; T5's browser parity harness compares whole frames with it.
  */
 
 export type Gray = { data: Float64Array; width: number; height: number };
@@ -150,4 +150,44 @@ export function bestAlignedSsim(a: Gray, b: Gray, range = 4): Alignment {
     }
   }
   return best;
+}
+
+export type FrameComparison = {
+  /** Mean SSIM of the luminance (Rec. 709, over white), 1 for identical frames. */
+  ssim: number;
+  /** The two frames are byte-identical. */
+  identical: boolean;
+  /** Pixels where any channel differs. */
+  differingPixels: number;
+  /** Largest difference in any channel, 0 to 255. */
+  maxDiff: number;
+  /** Mean absolute difference over all channels, 0 to 255. */
+  meanAbsDiff: number;
+};
+
+/** Compare two RGBA frames of the same size: SSIM plus byte-level statistics. */
+export function compareRgba(a: Uint8Array, b: Uint8Array, width: number, height: number): FrameComparison {
+  if (a.length !== width * height * 4 || b.length !== a.length)
+    throw new Error('Frames must both be width*height*4 bytes.');
+  let differingPixels = 0;
+  let maxDiff = 0;
+  let sum = 0;
+  for (let p = 0; p < a.length; p += 4) {
+    let differs = false;
+    for (let c = 0; c < 4; c++) {
+      const d = Math.abs((a[p + c] as number) - (b[p + c] as number));
+      if (d > 0) differs = true;
+      if (d > maxDiff) maxDiff = d;
+      sum += d;
+    }
+    if (differs) differingPixels++;
+  }
+  const identical = differingPixels === 0;
+  return {
+    ssim: identical ? 1 : ssim(toGray(a, width, height), toGray(b, width, height)),
+    identical,
+    differingPixels,
+    maxDiff,
+    meanAbsDiff: sum / a.length,
+  };
 }
