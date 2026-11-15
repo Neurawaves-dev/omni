@@ -12,6 +12,7 @@
  *   POST /api/llm/chat/completions         model proxy (OpenAI-compatible)
  *   POST /api/voice/speech, POST /api/voice/transcribe, GET /api/voice/voices
  *   POST /api/live/sessions, GET /api/live/sessions/:id, GET /api/live/sessions/:id/ws
+ *   POST /api/engine/:id/chat/completions  the hosted engine's model endpoint (the platform calls it)
  *   POST /api/renders, GET /api/renders, GET /api/renders/:id,
  *   PUT  /api/renders/:id/content, GET /api/renders/:id/content
  */
@@ -19,6 +20,7 @@ import browserApp from 'virtual:browser-app';
 import { login, logout, me } from './auth/routes.ts';
 import { budget } from './budget/routes.ts';
 import { readConfig } from './config.ts';
+import { engineChat } from './engine/chat.ts';
 import type { Env } from './env.ts';
 import { errorResponse } from './errors.ts';
 import { json, SECURITY_HEADERS, withHeaders } from './http.ts';
@@ -26,14 +28,18 @@ import { createLive, liveSocket, readLive } from './live/routes.ts';
 import { modelProxy } from './proxy/model.ts';
 import { voiceProxy } from './proxy/voice.ts';
 import { createRender, downloadRender, listRenders, readRender, uploadRender } from './renders/routes.ts';
-import { Router } from './router.ts';
-import { PAGE_CSP, PAGE_CSS, PAGE_HTML } from './ui/page.ts';
+import { type Context, Router } from './router.ts';
+import { PAGE_CSS, PAGE_HTML, pageCsp } from './ui/page.ts';
 
 export { LiveSession } from './live/session.ts';
 
-const asset = (body: string, type: string) => () =>
+const asset = (body: string, type: string) => (ctx: Context) =>
   new Response(body, {
-    headers: { 'content-type': type, 'cache-control': 'no-cache', 'content-security-policy': PAGE_CSP },
+    headers: {
+      'content-type': type,
+      'cache-control': 'no-cache',
+      'content-security-policy': pageCsp(ctx.config.engineConnectSrc),
+    },
   });
 
 export const router = new Router()
@@ -52,6 +58,7 @@ export const router = new Router()
   .on('POST', '/api/live/sessions', createLive)
   .on('GET', '/api/live/sessions/:id', readLive)
   .on('GET', '/api/live/sessions/:id/ws', liveSocket)
+  .on('POST', '/api/engine/:id/chat/completions', engineChat)
   .on('POST', '/api/renders', createRender)
   .on('GET', '/api/renders', listRenders)
   .on('GET', '/api/renders/:id', readRender)

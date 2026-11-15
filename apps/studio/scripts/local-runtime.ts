@@ -18,6 +18,9 @@ import { buildAll, DIST, STUDIO } from './build.ts';
 export const ORIGIN = 'https://studio.test';
 export const VOICE_URL = 'https://voice.test';
 export const FAKE_VOICE_KEY = 'fake-voice-key-for-tests';
+/** The mock platform behind the hosted-engine minting contract. */
+export const ENGINE_URL = 'https://engine.test';
+export const FAKE_ENGINE_KEY = 'fake-engine-key-for-tests';
 
 /** wrangler.jsonc without its comments. */
 export function wranglerConfig(): {
@@ -143,6 +146,49 @@ export class FakeVoice {
   }
 }
 
+/** What the mock platform does with the next minting request. */
+export type EngineBehaviour = 'ok' | 'refuse' | 'bad-shape' | 'redirect';
+
+/** A mock platform: it implements the minting contract (docs/contracts/hosted-engine.md) and records requests. */
+export class FakeEngine {
+  readonly requests: { method: string; path: string; headers: Record<string, string>; body: unknown }[] = [];
+  next: EngineBehaviour[] = [];
+  #count = 0;
+
+  async handle(request: Request): Promise<Response> {
+    const url = new URL(request.url);
+    const headers: Record<string, string> = {};
+    request.headers.forEach((v, k) => {
+      headers[k] = v;
+    });
+    let body: unknown = null;
+    try {
+      body = await request.json();
+    } catch {
+      body = null;
+    }
+    this.requests.push({ method: request.method, path: url.pathname, headers, body });
+    if (headers.authorization !== `Bearer ${FAKE_ENGINE_KEY}`) {
+      return Response.json({ error: { code: 'unauthorized', message: 'bad key' } }, { status: 401 });
+    }
+    if (request.method !== 'POST' || url.pathname !== '/v1/sessions') {
+      return Response.json({ error: { code: 'not_found', message: 'no route' } }, { status: 404 });
+    }
+    const behaviour = this.next.shift() ?? 'ok';
+    if (behaviour === 'refuse') return Response.json({ error: { code: 'quota_exceeded' } }, { status: 429 });
+    if (behaviour === 'redirect')
+      return new Response(null, { status: 307, headers: { location: 'https://elsewhere.test/' } });
+    const n = ++this.#count;
+    if (behaviour === 'bad-shape') return Response.json({ id: `call-${n}`, url: 'http://insecure.test', token: 't' });
+    return Response.json({
+      id: `call-${n}`,
+      url: 'wss://room.engine.test',
+      token: `join-token-${n}-for-tests`,
+      expiresAt: new Date(Date.now() + 15 * 60_000).toISOString(),
+    });
+  }
+}
+
 export class FakeAiControl {
   readonly runs: { model: string; inputs: Record<string, unknown>; gateway: unknown }[] = [];
   readonly replies: FakeReply[] = [];
@@ -164,6 +210,7 @@ export type LocalStudio = {
   url: URL;
   ai: FakeAiControl;
   voice: FakeVoice;
+  engine: FakeEngine;
   db: Db;
   /** Request a studio path (the host is ignored). */
   fetch(path: string, init?: RequestInit): Promise<Response>;
@@ -190,6 +237,7 @@ export async function startLocalStudio(options: LocalOptions = {}): Promise<Loca
   const cfg = wranglerConfig();
   const ai = new FakeAiControl();
   const voice = new FakeVoice();
+  const engine = new FakeEngine();
   // Miniflare 5 takes a new options shape; the documented v4 shape converts to it.
   const mf = new Miniflare(
     convertV4MiniflareOptions({
@@ -211,10 +259,14 @@ export async function startLocalStudio(options: LocalOptions = {}): Promise<Loca
             STUDIO_ORIGIN: ORIGIN,
             STUDIO_VOICE: 'test-voice',
             NEURAWAVES_API_KEY: FAKE_VOICE_KEY,
+            AGENT_ENGINE_URL: ENGINE_URL,
+            AGENT_ENGINE_KEY: FAKE_ENGINE_KEY,
             ...options.vars,
           },
           serviceBindings: { FAKE_CONTROL: (request: Request) => ai.handle(request) },
-          outboundService: (request: Request) => voice.handle(request),
+          // Every outbound fetch goes to a fake: the mock platform, or the voice API (which refuses other hosts).
+          outboundService: (request: Request) =>
+            new URL(request.url).origin === ENGINE_URL ? engine.handle(request) : voice.handle(request),
         },
       ],
     }),
@@ -227,6 +279,7 @@ export async function startLocalStudio(options: LocalOptions = {}): Promise<Loca
     url,
     ai,
     voice,
+    engine,
     db,
     fetch: (path, init) =>
       mf.dispatchFetch(new URL(path, url).toString(), init as never) as unknown as Promise<Response>,

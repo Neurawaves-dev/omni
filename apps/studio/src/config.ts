@@ -3,6 +3,7 @@
  * is a string there; this turns them into checked numbers with defaults. Money
  * is kept in integer micro-dollars (1 USD = 1,000,000) so sums are exact.
  */
+import { EFFORTS, type Effort } from '@omni/llm';
 import { studioError } from './errors.ts';
 
 export const MICROS_PER_USD = 1_000_000;
@@ -47,6 +48,10 @@ export type StudioConfig = {
   renderMaxBytes: number;
   /** The origin pages are served from; default: the request's own origin. */
   origin: string | undefined;
+  /** The hosted engine's model effort (Muse Ember at `minimal` by default, for the first token). */
+  engineEffort: Effort;
+  /** Origins the page may connect to for the hosted engine's room, added to the CSP's connect-src. */
+  engineConnectSrc: string[];
 };
 
 export type StudioVars = Partial<Record<(typeof VAR_NAMES)[number], string>>;
@@ -74,6 +79,8 @@ export const VAR_NAMES = [
   'STUDIO_SPEECH_FORMAT',
   'STUDIO_RENDER_MAX_MB',
   'STUDIO_ORIGIN',
+  'STUDIO_ENGINE_EFFORT',
+  'STUDIO_ENGINE_CONNECT_SRC',
 ] as const;
 
 function number(vars: StudioVars, name: (typeof VAR_NAMES)[number], fallback: number, integer = false): number {
@@ -110,6 +117,26 @@ export function readConfig(vars: StudioVars): StudioConfig {
     });
   }
   const maxOutputTokens = number(vars, 'STUDIO_MAX_OUTPUT_TOKENS', 2048, true);
+  const effort = text(vars, 'STUDIO_ENGINE_EFFORT') ?? 'minimal';
+  if (!(EFFORTS as readonly string[]).includes(effort)) {
+    throw studioError(
+      'OMNI_STUDIO_CONFIG',
+      `STUDIO_ENGINE_EFFORT must be one of ${EFFORTS.join(', ')}, got "${effort}".`,
+      {
+        details: { name: 'STUDIO_ENGINE_EFFORT' },
+      },
+    );
+  }
+  const connect = (text(vars, 'STUDIO_ENGINE_CONNECT_SRC') ?? '').split(/[\s,]+/).filter((s) => s !== '');
+  for (const source of connect) {
+    if (!/^(?:wss|https):\/\/[A-Za-z0-9.*-]+(?::\d+)?$/.test(source)) {
+      throw studioError(
+        'OMNI_STUDIO_CONFIG',
+        `STUDIO_ENGINE_CONNECT_SRC takes wss:// or https:// origins, got "${source}".`,
+        { details: { name: 'STUDIO_ENGINE_CONNECT_SRC' } },
+      );
+    }
+  }
   return {
     capMicros: usdToMicros(number(vars, 'STUDIO_CAP_USD', 50)),
     userCapMicros: usdToMicros(number(vars, 'STUDIO_USER_CAP_USD', 10)),
@@ -135,5 +162,7 @@ export function readConfig(vars: StudioVars): StudioConfig {
     speechFormat: format,
     renderMaxBytes: Math.floor(number(vars, 'STUDIO_RENDER_MAX_MB', 95) * 1_000_000),
     origin: text(vars, 'STUDIO_ORIGIN'),
+    engineEffort: effort as Effort,
+    engineConnectSrc: connect,
   };
 }

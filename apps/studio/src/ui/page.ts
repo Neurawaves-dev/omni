@@ -27,6 +27,9 @@ export const PAGE_HTML = `<!doctype html>
 <p id="who"></p>
 <p id="budget"></p>
 <button id="logout" type="button">Sign out</button>
+<button id="hosted-start" type="button">Start a hosted lesson</button>
+<button id="hosted-stop" type="button" hidden>End the lesson</button>
+<pre id="lesson-log" aria-live="polite"></pre>
 </section>
 <p id="status" role="status" aria-live="polite"></p>
 </main>
@@ -39,8 +42,16 @@ main{max-width:28rem;margin:4rem auto;padding:0 1rem}
 form{display:grid;gap:.5rem}
 input,button{font:inherit;padding:.5rem .75rem}
 button{cursor:pointer}
+pre{white-space:pre-wrap;max-height:20rem;overflow:auto}
 :focus-visible{outline:3px solid currentColor;outline-offset:2px}
 `;
 
 export const PAGE_CSP =
   "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
+
+/** The page's CSP, with the hosted engine's room origins (`STUDIO_ENGINE_CONNECT_SRC`) added to connect-src. */
+export function pageCsp(connect: readonly string[] = []): string {
+  return connect.length === 0
+    ? PAGE_CSP
+    : PAGE_CSP.replace("connect-src 'self'", `connect-src 'self' ${connect.join(' ')}`);
+}

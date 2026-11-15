@@ -12,7 +12,9 @@
  * Server to page: `hello` { session, seq, expiresAt, budget }, `cue` and other
  * published events { seq, type, ... }, `budget` { spentUsd, capUsd,
  * remainingUsd }, `pong`, `error` { code, message }, `ended`.
- * Page to server: `ping`, `summary` { summary } (at most 64 KB).
+ * Page to server: `ping`, `summary` { summary } (at most 64 KB), `snapshot`
+ * { id, mime, data } (a canvas picture for the hosted engine's `snapshot`
+ * tool, base64, at most 120 KB; the last four are kept).
  */
 import { DurableObject } from 'cloudflare:workers';
 import type { Env } from '../env.ts';
@@ -27,6 +29,10 @@ export const KEEP_EVENTS = 256;
 export const MAX_EVENT_BYTES = 16_384;
 export const MAX_PUBLISH = 64;
 export const MAX_SUMMARY_BYTES = 65_536;
+/** A canvas snapshot from the page (base64 text), and how many are kept. */
+export const MAX_SNAPSHOT_CHARS = 120_000;
+export const KEEP_SNAPSHOTS = 4;
+const SNAPSHOT_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 
 const pad = (seq: number) => String(seq).padStart(12, '0');
 const usd = (micros: number) => Math.round(micros) / 1_000_000;
@@ -76,6 +82,12 @@ export class LiveSession extends DurableObject<Env> {
   /** The scene summary the page last sent, for the model's context (T21b), or null. */
   async summary(): Promise<unknown> {
     return (await this.ctx.storage.get('summary')) ?? null;
+  }
+
+  /** A canvas snapshot the page sent for the `snapshot` tool, or null. */
+  async snapshot(id: string): Promise<{ mime: string; data: string } | null> {
+    if (typeof id !== 'string' || !/^snap-\d{1,6}$/.test(id)) return null;
+    return (await this.ctx.storage.get<{ mime: string; data: string }>(`snapshot:${id}`)) ?? null;
   }
 
   /** Number events, keep the last KEEP_EVENTS for replay, and send them to every page. Returns their seqs. */
@@ -145,11 +157,15 @@ export class LiveSession extends DurableObject<Env> {
 
   override async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
     const reply = (body: unknown) => ws.send(JSON.stringify(body));
-    if (typeof message !== 'string' || message.length > MAX_SUMMARY_BYTES) {
-      reply({ type: 'error', code: 'OMNI_STUDIO_BAD_REQUEST', message: 'Send JSON text of at most 64 KB.' });
+    if (typeof message !== 'string' || message.length > MAX_SNAPSHOT_CHARS + 1024) {
+      reply({
+        type: 'error',
+        code: 'OMNI_STUDIO_BAD_REQUEST',
+        message: 'Send JSON text of at most 64 KB (snapshots: 120 KB).',
+      });
       return;
     }
-    let data: { type?: unknown; summary?: unknown };
+    let data: { type?: unknown; summary?: unknown; id?: unknown; mime?: unknown; data?: unknown };
     try {
       data = JSON.parse(message) as typeof data;
     } catch {
@@ -158,9 +174,34 @@ export class LiveSession extends DurableObject<Env> {
     }
     if (data?.type === 'ping') reply({ type: 'pong' });
     else if (data?.type === 'summary' && typeof data.summary === 'object' && data.summary !== null) {
+      if (message.length > MAX_SUMMARY_BYTES) {
+        reply({ type: 'error', code: 'OMNI_STUDIO_BAD_REQUEST', message: 'Send JSON text of at most 64 KB.' });
+        return;
+      }
       await this.ctx.storage.put('summary', data.summary);
       reply({ type: 'summary-saved' });
+    } else if (
+      data?.type === 'snapshot' &&
+      typeof data.id === 'string' &&
+      /^snap-\d{1,6}$/.test(data.id) &&
+      typeof data.mime === 'string' &&
+      SNAPSHOT_TYPES.has(data.mime) &&
+      typeof data.data === 'string' &&
+      data.data.length <= MAX_SNAPSHOT_CHARS &&
+      /^[A-Za-z0-9+/]*={0,2}$/.test(data.data)
+    ) {
+      await this.#saveSnapshot(data.id, data.mime, data.data);
+      reply({ type: 'snapshot-saved', id: data.id });
     } else reply({ type: 'error', code: 'OMNI_STUDIO_BAD_REQUEST', message: 'Unknown message type.' });
+  }
+
+  /** Keep the last KEEP_SNAPSHOTS snapshots: the endpoint attaches the one a tool result names. */
+  async #saveSnapshot(id: string, mime: string, data: string): Promise<void> {
+    const ids = ((await this.ctx.storage.get<string[]>('snapshots')) ?? []).filter((s) => s !== id);
+    ids.push(id);
+    const stale = ids.splice(0, Math.max(0, ids.length - KEEP_SNAPSHOTS));
+    await this.ctx.storage.put({ [`snapshot:${id}`]: { mime, data }, snapshots: ids });
+    if (stale.length > 0) await this.ctx.storage.delete(stale.map((s) => `snapshot:${s}`));
   }
 
   override async webSocketClose(ws: WebSocket, code: number, reason: string): Promise<void> {

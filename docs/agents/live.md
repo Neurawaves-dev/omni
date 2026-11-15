@@ -25,8 +25,8 @@ Keys never reach the page: the model and the voice sit behind routes (`createCha
 
 ## The engine interface (R15.7)
 `LiveEngine`: `kind`, `state`, `time` (session seconds on the audio clock; 0 is when `start()` resolved), `start()`, `sendText(text)` (interrupts a turn in progress; resolves with the turn's `TurnMetrics`), `interrupt()` (`InterruptInfo` or null), `dispose()`, `on(event, fn)`.
-- Events: `transcript` `{ turn, role, text, final }` (assistant text grows one sentence at a time as each starts playing; after a barge-in only the words heard), `cue` `{ turn, index, verb, args, time, at, error, word, status: fired | dropped | cancelled, reason }`, `state` (`idle`, `listening`, `thinking`, `speaking`, `holding`, `disposed`), `metrics`, `interrupt`, `error` `{ turn, error }`.
-- A hosted engine (T21b) implements the same interface and fires `cue` when the platform's playback-paced transcript reaches the cue's word, so pages, metrics and recording do not change.
+- Events: `transcript` `{ turn, role, text, final }` (assistant text grows one sentence at a time as each starts playing; after a barge-in only the words heard), `cue` `{ turn, index, verb, args, time, at, error, word, status: fired | dropped | cancelled, reason }`, `state` (`idle`, `listening`, `thinking`, `speaking`, `holding`, `disposed`), `metrics`, `interrupt`, `error` `{ turn, error }`, `tool` `{ turn, id, name, arguments, bytes, truncated, error? }` (hosted engine only).
+- `hostedEngine` (below) implements the same interface and fires `cue` when the platform's playback-paced transcript reaches the cue's word, so pages, metrics and recording do not change.
 
 ## omniEngine
 Options: `model` (`{ provider, model, effort, maxOutputTokens, temperature }`, any @omni/llm provider), `speech` (any @omni/speech provider: `speechClient`, or `fakeProvider()` offline), `audio` (an `AudioSink`: `createAudioOutput(ctx)`), `scene`, `voice`, `voices` (per `@speaker:`), `lang` (default `en`), `speed`, `speechModel`, `actions` (extra verbs), `loadAsset`, `decode` (default WAV/PCM), `lookahead` (2), `readyWait` (0.6 s), `holdTimeout` (10 s), `fade` (0.08 s), `timers`, `vad`, `instructions`, `maxHistory` (12), `maxSentenceChars` (280), `guard`.
@@ -36,6 +36,24 @@ Options: `model` (`{ provider, model, effort, maxOutputTokens, temperature }`, a
 4. **Scheduler**: units play back to back on the AudioContext (`start = max(previous end + pause, earliest())`). Cues queue at `unit start + cue time`; a timer wakes at the due time, re-checks the audio clock (it moves in device buffers), and applies the cue's mutations stamped with the cue's own time, so the animation starts exactly on the word even when the timer is late. `@omni/player` draws `evaluate(t)` with t from the same clock.
 5. **Readiness (R15.2)**: a cue's assets (images) start loading when the cue is parsed. A unit whose assets are still loading waits at its boundary up to `readyWait`, then holds (`state: holding`, `holds++`) until they are ready, so narration never runs ahead of a picture. After `holdTimeout` the cue is dropped (`OMNI_LIVE_ASSET`) and speech goes on.
 6. **Barge-in (R15.3)**: `interrupt()` (or VAD speech-start) ramps the turn's gain to 0 over `fade`, stops its sources at the ramp's end (sources not yet started never play), aborts the model and speech requests, cancels queued cues (`status: cancelled`), keeps the scene, and remembers `{ interruptedAt, heard, sceneSummary }` for the next turn's prompt. `interruptedAt` counts words over the turn's narration.
+
+## Hosted engine (R15.7 to R15.9)
+A hosted voice-agent platform runs the call (recognition, turn-taking, barge-in, speech, tools); Omni's chat-completions route supplies the model and cuts the cues out (design 15b). The wire is [docs/contracts/hosted-engine.md](../contracts/hosted-engine.md); the studio side is in [studio.md](studio.md#hosted-engine-design-15b).
+```ts
+import { hostedEngine, liveScene } from '@omni/live/hosted';     // no speech, audio output or CanvasKit
+import { livekitRoom } from '@omni/live/livekit';                // livekit-client, Apache-2.0; no vendor SDK
+const s = await (await fetch('/api/live/sessions', { method: 'POST', headers, body: JSON.stringify({ engine: 'hosted', language: 'en' }) })).json();
+const engine = hostedEngine({ room: livekitRoom(), connection: s.connection, channel: socketChannel(wsUrl(s.websocket)), scene,
+  clock: { now: () => performance.now() / 1000 }, snapshot: () => captureJpeg(canvas), gotoStep: (step) => showStep(step) });
+await engine.start();                                             // joins, publishes the microphone, plays the agent
+```
+Options: `room`, `connection` (`{ url, token }` from session creation), `channel` (`{ on(listener), send(message) }`: the session WebSocket; `apps/studio/browser/hosted.ts` has `socketChannel`), `scene`, `clock`, `timers`, `actions`, `tools` (extra client tools), `snapshot`, `gotoStep`, `loadAsset`, `lang`, `charSeconds` (0.068 until measured), `holdTimeout` (10 s), `microphone` (true), `attachAudio`, `protocol` (overrides of `DEFAULT_PROTOCOL`), `maxMessageBytes` (65,536).
+- **Cutting cues** (`CueStripper`, `stripCueScript`): model text in, speakable text out; each cue with its UTF-16 `offset` in that text, `edge`, `delay`, `span`. Directions, pauses, markers, speaker tags and malformed tokens go; escapes become characters; a token split across chunks is held, so any chunking gives the same output (200-run property test). Each word is held until it ends and checked with the guard on its sentence so far: a refused word drops the rest of its sentence and its cues (`blocked`).
+- **Alignment** (`PacedAlignment`): the heard transcript is aligned to the spoken text over normalized parts, with the spoken suffix free and the earliest end winning, so a repeated word never jumps ahead. A word's start is its chunk's arrival plus the characters before it at the measured rate (seconds per character from chunk arrivals, carried from reply to reply) plus 0.25 s per sentence end and 0.08 s per clause mark before it.
+- **Firing** (`cueTarget`): a start cue on the first word whose letters end after its offset, an `@end` cue at the estimated end of the word before; plus `delay`. A cue fires when the transcript reaches its word (late if a chunk came late), or on a timer when its word is later in a chunk. `time` is the estimated word start, so `error` is the lateness against that estimate. `~` spans end at the next cue's heard time, else at an estimate. A cue whose asset is loading waits (up to `holdTimeout`), since the platform's narration cannot be held.
+- **Replies and turns**: one chat call is one reply. A transcript segment binds to the first open reply of the turn whose next words match its first word (after 4 words without a match, to the first open one); replies passed over were never spoken and their cues drop. A segment that closes short of its reply's end is an interruption once the viewer speaks, the agent's state leaves `speaking` or an `interrupted` event arrives: the cues past it are `cancelled`, and `interrupt` gives `interruptedAt` (the last word heard, over the turn). A turn ends when the agent is `listening` again; typed text (`sendText`) and the viewer's final transcript start turns.
+- **Client tools**: `scene_state`, `snapshot` (the image goes to the channel; the route attaches it to the next model call), `goto_step`, `reset_board` (the `clear` verb), plus `tools`. An unknown or failing tool answers with an error result (`OMNI_LIVE_TOOL`); a result over 64 KB is cut (`nodes` halved, `truncated: true`) or replaced by an error. `HOSTED_TOOLS` and `toolDefinitions()` give the definitions the studio sends at minting.
+- Metrics: `firstAudio` (first transcript chunk), `firstText` (first `say`), `words`, `sentences`, `cues`, `interrupted`, `interruptedAt`, `modelUsd` (from the channel's `budget` events); the speech counters are 0. `recording()` has the scene log and no audio segments.
 
 ## Scene, verbs and drivers
 - `liveScene({ base, maxDuration = 3600, theme })` holds the IR. `apply(mutation)` takes `add`, `animate` (from the value on screen to `to`), `keyframes` (offsets from `at`), `asset`, `bind`; every mutation has a session time `at` and is checked against the node types (`OMNI_LIVE_SCENE`, the scene unchanged). `log` lists them; `valueAt(id, prop, t)`; `onChange`.
@@ -56,6 +74,7 @@ Options: `model` (`{ provider, model, effort, maxOutputTokens, temperature }`, a
 
 ## Tests and the demo
 - `fakeTime()` (clock and timers that move on `advance`), `fakeAudioSink(time)` (records plays and fades; `soundingAt(t)` gives the gain), `scriptedVad()`; with `fakeLlm` and `fakeProvider` a lesson runs offline and deterministically (`src/engine/omni-engine.test.ts`).
+- `fakeRoom()` (agent state, transcript streams, agent events; records what the page publishes) and `fakeChannel()` run the hosted engine offline: `src/hosted/hosted-engine.test.ts` scripts a platform whose transcript is paced to a scripted audio timeline, with a barge-in mid-segment and every client tool.
 - `pnpm -F @omni/examples live:serve` serves `examples/live` on 127.0.0.1:8787; `live:run` measures it headless (Brave on SwiftShader, autoplay allowed) and writes the recorded session.
 
 ## Measured (headless Brave 156, SwiftShader, AudioContext 48 kHz, output latency 40 ms)
@@ -69,8 +88,11 @@ Scripted model (first text after 250 ms, 12 characters per 20 ms), fake speech, 
 | late image | waited 0.6 s and held 0.55 s at the boundary; its cue fired on its word |
 Rendering the recorded 43.5 s session with `omni render --workers 1`: 1305 frames in 10.5 s, -15.7 LUFS.
 
+Hosted engine, fixture only (fake room and clock; transcript chunks 20 to 50 ms after their audio; 24 cues over 8 replies): cue error against the scripted audio, |fire − word start|, p50 34 ms, p95 49 ms, max 49 ms with a chunk per word; p50 36 ms, p95 116 ms, max 118 ms with chunks of one to three words (target p95 150 ms). Real numbers need the owner's key (T21c).
+
 ## Limits
 - Speech is requested per sentence and played when complete: the first audio waits for a whole first sentence. Streaming the first sentence's audio is a follow-up.
 - A cue `@end` at the start of a sentence fires at the sentence's start (the previous word is in another unit). `{mark}` markers are parsed but fire nothing live.
 - A live change on a prop the base scene animates with a tween, spring or expression is refused; use constants or keyframes there.
 - The Silero adapter is tested against a fake runtime only; its tensor names follow the v5 model and are unverified against real weights here.
+- Hosted engine: the `agent-event` and `client-event` message shapes are Omni's defaults, not yet checked against the platform's documentation (T21c); the pause model and the starting rate are estimates; a reply's words are timed only as finely as the platform paces its transcript; there is no voice track to record, so `compileRecording` gives the visuals only.

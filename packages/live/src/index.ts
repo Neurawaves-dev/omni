@@ -18,6 +18,41 @@ export { SILENT, type SpeakOptions, speakUnit, type UnitSpeech } from './engine/
 export type { Segment } from './engine/turn.ts';
 export type * from './engine/types.ts';
 export { LIVE_ERRORS, type LiveErrorCode, liveError } from './errors.ts';
+export { cueTarget, PacedAlignment, type PacedAlignmentOptions, type TextWord, wordsOf } from './hosted/align.ts';
+export { type FakeChannel, type FakeRoom, type FakeTranscript, fakeChannel, fakeRoom } from './hosted/fake-room.ts';
+export {
+  type HostedChannel,
+  type HostedChannelEvent,
+  type HostedConnection,
+  type HostedEngineOptions,
+  type HostedLiveEngine,
+  hostedEngine,
+  type Snapshot,
+} from './hosted/hosted-engine.ts';
+export {
+  type AgentEvent,
+  type ClientEvent,
+  DEFAULT_PROTOCOL,
+  encodeMessage,
+  type HostedProtocol,
+  hostedProtocol,
+  MAX_CLIENT_MESSAGE_BYTES,
+} from './hosted/protocol.ts';
+export type { HostedRoom, RoomAudioTrack, RoomParticipant, RoomTextReader } from './hosted/room.ts';
+export {
+  CueStripper,
+  type CueStripperOptions,
+  type StripOutput,
+  type StrippedCue,
+  stripCueScript,
+} from './hosted/strip.ts';
+export {
+  type ClientTool,
+  type ClientToolContext,
+  fitToolMessage,
+  HOSTED_TOOLS,
+  toolDefinitions,
+} from './hosted/tools.ts';
 export { type PromptCardOptions, promptCard } from './prompt.ts';
 export {
   type CompiledRecording,
