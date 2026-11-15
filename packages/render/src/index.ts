@@ -24,6 +24,7 @@ export {
   CustomDrawerRegistry,
   type CustomDrawStyle,
   defaultCustomDrawers,
+  type PrepareHook,
   registerCustomDrawer,
   registerScopeDrawer,
   type ScopeDrawer,

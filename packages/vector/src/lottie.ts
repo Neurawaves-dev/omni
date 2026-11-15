@@ -6,6 +6,7 @@
  */
 import {
   type AssetRef,
+  type Composition,
   type CustomOp,
   type ExprFn,
   type Json,
@@ -124,6 +125,22 @@ export const lottieDrawer: CustomDrawer = {
   bounds: (op: CustomOp) => {
     const d = op.data as unknown as LottieData;
     return { x: -d.width / 2, y: -d.height / 2, width: d.width, height: d.height };
+  },
+  // Skottie reads the clock while it parses an animation (for its load statistics), which frame code must not
+  // do, so every Lottie asset of the composition is parsed here, when the renderer is made. Assets whose bytes
+  // are not in this process are left to the frame that needs them, which reports OMNI_VECTOR_ASSET_MISSING.
+  prepare(env: DrawEnv, ir: Composition) {
+    for (const [id, asset] of Object.entries(ir.assets).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+      if (asset.kind !== 'lottie') continue;
+      let key: string;
+      try {
+        key = assetKey(asset.src, id);
+      } catch {
+        continue;
+      }
+      infoOf(key, id);
+      animationFor(env.ck, key, id);
+    }
   },
   draw(env: DrawEnv, op: CustomOp) {
     const d = op.data as unknown as LottieData;

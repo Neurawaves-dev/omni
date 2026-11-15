@@ -1,4 +1,6 @@
 import { composition, keyframes } from '@omni/core';
+import { withPurityGuard } from '@omni/core/test-utils';
+import { createFrameRenderer, frameHash } from '@omni/render';
 import { describe, expect, it } from 'vitest';
 import { SQUARE } from '../test/fixtures.ts';
 import { diffCount, pixel, renderFrame, scene } from '../test/helpers.ts';
@@ -10,6 +12,19 @@ const play = (frame: unknown, extra: object = {}) =>
   scene([lottie({ id: 'clip', asset: 'clip', x: 80, y: 45, frame: frame as number, ...extra })], { clip });
 
 describe('lottie', () => {
+  it('parses the animation when the renderer is made, so frames are pure (Skottie reads the clock while parsing)', async () => {
+    // A clip no other test has used: its first parse happens in this renderer.
+    const fresh = lottieAsset({ ...SQUARE, nm: 'fresh-under-guard' });
+    const ir = scene([lottie({ id: 'clip', asset: 'fresh', x: 80, y: 45, frame: 12 })], { fresh });
+    const renderer = await createFrameRenderer(ir, { background: null });
+    try {
+      const guarded = frameHash(withPurityGuard(() => renderer.render(0)));
+      expect(guarded).toBe((await renderFrame(ir)).hash);
+    } finally {
+      renderer.dispose();
+    }
+  });
+
   it('reads the header of a Lottie file and builds a data asset', () => {
     expect(lottieInfo(JSON.stringify(SQUARE))).toEqual({ width: 100, height: 100, fps: 30, frames: 60, duration: 2 });
     expect(clip).toMatchObject({ kind: 'lottie', width: 100, height: 100, duration: 2 });

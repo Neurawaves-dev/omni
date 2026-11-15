@@ -167,6 +167,9 @@ export class FrameRendererCore<S extends RenderSurface, B extends CanvasKitBacke
     }
     this.surface = surface ?? backend.createSurface(this.width, this.height);
     this.#out = new Uint8Array(this.width * this.height * 4);
+    // Drawers load what this composition needs now, outside frame code.
+    const env = backend.env(this.surface, this.#base);
+    env.custom.prepare(env, ir);
   }
 
   /** The output frame's composition time in seconds. */

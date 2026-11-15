@@ -4,7 +4,7 @@
  * (text, math, Lottie, ...). Drawers must be pure functions of the op and the
  * resources they were given: no clock, no randomness, no I/O.
  */
-import type { BlendMode, CustomOp, Rect, ScopeFx } from '@omni/core';
+import type { BlendMode, Composition, CustomOp, Rect, ScopeFx } from '@omni/core';
 import type { Image } from 'canvaskit-wasm';
 import type { DrawEnv } from './env.ts';
 import type { Box } from './geometry.ts';
@@ -25,7 +25,15 @@ export type CustomDrawer = {
   composite?: 'layer' | 'self';
   /** Local-space bounds, used to size layers and estimate cost. Null or absent means the whole canvas. */
   bounds?(op: CustomOp): Rect | null;
+  prepare?: PrepareHook;
 };
+
+/**
+ * Load what drawing `ir` needs, once per renderer and before any frame (outside frame code, so it may do work
+ * frame code must not: CanvasKit's Skottie reads the clock while it parses an animation, for example). Errors
+ * are the drawer's to report; a resource it cannot load here should fail later, when a frame needs it.
+ */
+export type PrepareHook = (env: DrawEnv, ir: Composition) => void;
 
 /** What a scope drawer composites: its inputs drawn into images, all covering `box` in device pixels. */
 export type ScopeInputs = {
@@ -53,6 +61,7 @@ export type ScopeDrawer = {
   extent?(env: DrawEnv, fx: ScopeFx, content: Box | null): Box | null;
   /** Composite the inputs onto env.canvas. The canvas matrix is the identity: draw in device pixels. */
   draw(env: DrawEnv, fx: ScopeFx, inputs: ScopeInputs): void;
+  prepare?: PrepareHook;
 };
 
 export class CustomDrawerRegistry {
@@ -89,6 +98,12 @@ export class CustomDrawerRegistry {
 
   kinds(): string[] {
     return [...this.#drawers.keys()].sort();
+  }
+
+  /** Run every drawer's `prepare` for `ir`, custom drawers then scope drawers, each by kind. */
+  prepare(env: DrawEnv, ir: Composition): void {
+    for (const kind of this.kinds()) this.#drawers.get(kind)?.prepare?.(env, ir);
+    for (const kind of this.scopeKinds()) this.#scopes.get(kind)?.prepare?.(env, ir);
   }
 }
 
