@@ -14,11 +14,13 @@
     "golden:update": "node test/update-golden.ts",
     "golden:sound": "node test/update-sound-golden.ts",
     "golden:narration": "node test/update-narration-golden.ts",
+    "timing:layout": "node test/layout-timing.ts",
     "parity:browser": "node browser/parity.ts"
   },
   "dependencies": {
     "@omni/audio": "workspace:*",
     "@omni/core": "workspace:*",
+    "@omni/layout": "workspace:*",
     "@omni/player": "workspace:*",
     "@omni/render": "workspace:*",
     "@omni/speech": "workspace:*",

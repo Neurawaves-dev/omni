@@ -304,3 +304,34 @@ Narration data (the JSON beside a narration WAV) is unreadable, not JSON, from a
 
 ### OMNI_SPEECH_BAD_CAPTIONS
 A `captions` node has caption data that is not `[{ dir, lines: [[[word, text, join], ...], ...] }]`, or a caption names a word the narration lacks. Fix: build the node with `captions({ narration, ... })`, which fills `captions`, `caption` and `word`.
+
+## Layout (`@omni/layout`)
+
+Spec mistakes are thrown when the composition is built or prepared, with `path` naming the key (`nodes.body.layout.below`). The other codes are not thrown: `layoutReport(ir, frame)` and `layoutIssues(ir, frames)` return them as issues (`code`, `severity`, `nodeId`, `otherId` for overlaps, `message`, `hint`, `docAnchor`, `path`) for checks. See [layout.md](layout.md).
+
+### OMNI_LAYOUT_BAD_SPEC
+A node's `layout` has an unknown key (the message suggests the closest one), a value of the wrong kind, an unknown strength or edge, an `edge` on a relation other than alignX and alignY, flex keys (`grow`, `shrink`, `basis`, `alignSelf`) on a node outside a container, `layout.width` or `layout.height` on a type that has its own size props, or `safeZone` on a node other than the root. Fix: use the keys in [layout.md](layout.md).
+
+### OMNI_LAYOUT_UNKNOWN_TARGET
+A relation names a node that does not exist (the message suggests the closest id), the node itself, or `"parent"` when the parent has no layout box. Fix: name another node, or use `"frame"`, `"safe"` or `"parent"` (give the parent `layout: { width, height }` or make it a container).
+
+### OMNI_LAYOUT_IN_FLOW
+A child of a row, column, stack or grid has relations, but its container places it. Fix: put the relation on the container, or take the child out of the flow (move it out of the container, or give it a raw `x` or `y`, which leaves the flow).
+
+### OMNI_LAYOUT_BAD_SAFE_ZONE
+The root's `layout.safeZone` names no preset (the message suggests the closest), a preset made for another aspect ratio, or a rectangle that leaves the canvas. Fix: use a preset from `SAFE_ZONES` that matches the canvas (tiktok, reels, shorts, vertical for 9:16; square; portrait; youtube, linkedin, x, landscape for 16:9), or `{ x, y, width, height }` in canvas pixels.
+
+### OMNI_LAYOUT_UNSATISFIABLE
+Reported: a required relation (or `aspect`) conflicts with relations added before it, with a size the node sets itself, or with a raw `x` or `y`. It is applied at strength strong instead, so it holds as nearly as the others allow. `details` in the report: `node`, `relation`, `target`, `path`. Fix: remove one of the conflicting relations, give it a weaker strength, or leave out the size so layout can change it.
+
+### OMNI_LAYOUT_UNSAFE
+Reported: a node flagged `safe` cannot fit inside the safe zone, because its fixed size is larger or a required relation holds it outside. It is pulled in as far as it can go. Fix: make it smaller, leave out its width so text wraps, or relax the relation.
+
+### OMNI_LAYOUT_CLAMPED
+Reported, severity info: a node flagged `safe` was moved or resized (`from`, `to`) to stay inside the safe zone. Fix: nothing if intended; otherwise place it inside the safe zone with relations.
+
+### OMNI_LAYOUT_OVERLAP
+Reported: two nodes flagged `avoid` and shown at the frame still overlap after the collision pass (8 passes along each pair's minimum translation vector), usually because required relations, raw positions or a shared container pin them. `area` is the overlap in square pixels. Fix: loosen a required relation or fixed size, or shrink one of them.
+
+### OMNI_LAYOUT_UNSTABLE
+Reported: text or container sizes changed in each of 4 rounds of re-measuring, so the last round is used. Fix: look for relations that make a wrapping text's width depend on its own height.

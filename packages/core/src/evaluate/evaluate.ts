@@ -15,6 +15,7 @@ import { IDENTITY, localMatrix, type Mat2D, multiply } from '../matrix.ts';
 import { finalizeValue, interpolateValue, normalizeValue, type PropDef } from '../props/kinds.ts';
 import type { Rng } from '../rng.ts';
 import { applyTimeOps } from '../time/ops.ts';
+import type { LayoutReader, LayoutSolution } from './layout-pass.ts';
 import {
   type CompiledProp,
   compile,
@@ -40,6 +41,8 @@ export type Prepared = {
   evaluate(t: number, inputs?: FrameInputs): FrameState;
   /** The FrameState at a frame index: t = frame * fps.den / fps.num. */
   evaluateFrame(frame: number, inputs?: FrameInputs): FrameState;
+  /** The layout pass's solution at time t (with any report it carries), or null when the composition has no layout. */
+  layoutAt(t: number, inputs?: FrameInputs): LayoutSolution | null;
 };
 
 const TRANSFORM = ['x', 'y', 'rotation', 'scale', 'scaleX', 'scaleY', 'skewX', 'skewY', 'originX', 'originY'] as const;
@@ -82,8 +85,12 @@ class FrameEval {
   readonly #drivers: Readonly<Record<string, DriverSamples>>;
   readonly #local = new Map<PlanNode, number>();
   readonly #values = new Map<PlanNode, Map<string, unknown>>();
+  /** Values before layout of props the layout pass owns. */
+  readonly #authored = new Map<PlanNode, Map<string, unknown>>();
   /** Expression props being evaluated, to detect cycles. */
   readonly #visiting: { node: PlanNode; name: string }[] = [];
+  #layout: LayoutSolution | undefined;
+  #solving = false;
 
   constructor(plan: Plan, t: number, frame: number, inputs: FrameInputs) {
     this.#plan = plan;
@@ -102,12 +109,77 @@ class FrameEval {
     return value;
   }
 
-  /** A prop of a node at this frame, resolved and clamped. */
+  #owned(node: PlanNode, name: string): boolean {
+    return this.#plan.layout?.owns.get(node.id)?.has(name) === true;
+  }
+
+  /** The layout pass's solution for this frame, solved on first use. */
+  layout(): LayoutSolution {
+    if (this.#layout !== undefined) return this.#layout;
+    const pass = this.#plan.layout;
+    if (pass === null) return { values: new Map() };
+    if (this.#solving) {
+      throw new OmniError(
+        'OMNI_CORE_EXPR_CYCLE',
+        'A position or size that layout sets was read while solving layout.',
+        {
+          hint: 'Layout reads the sizes, raw positions and text of its nodes; none of them may depend, through an expression, on a position or size that layout sets.',
+        },
+      );
+    }
+    this.#solving = true;
+    try {
+      const reader: LayoutReader = {
+        t: this.#t,
+        frame: this.#frame,
+        authored: (node, name) => this.authored(node, name),
+        localTime: (node) => this.localTime(node),
+        shown: (node) => this.#shown(node),
+      };
+      this.#layout = pass.solve(reader);
+    } finally {
+      this.#solving = false;
+    }
+    return this.#layout;
+  }
+
+  #shown(node: PlanNode): boolean {
+    for (let n: PlanNode | null = node; n !== null; n = n.parent) {
+      const local = this.localTime(n);
+      if (n.window !== null && !(local >= n.window[0] && local < n.window[1])) return false;
+      if (this.authored(n, 'visible') !== true) return false;
+    }
+    return true;
+  }
+
+  /** A prop's value before layout. Equal to prop() for props the layout pass does not own. */
+  authored(node: PlanNode, name: string): unknown {
+    if (!this.#owned(node, name)) return this.prop(node, name);
+    return this.#read(node, name, this.#authored);
+  }
+
+  /** A prop of a node at this frame, resolved and clamped; laid out when the layout pass owns it. */
   prop(node: PlanNode, name: string): unknown {
+    if (!this.#owned(node, name)) return this.#read(node, name, this.#values);
     let cache = this.#values.get(node);
     if (cache === undefined) {
       cache = new Map();
       this.#values.set(node, cache);
+    }
+    if (cache.has(name)) return cache.get(name);
+    const entry = node.all.get(name);
+    if (entry === undefined) return this.#read(node, name, this.#values);
+    const solved = this.layout().values.get(node.id)?.[name];
+    const value = solved === undefined ? this.authored(node, name) : finalizeValue(entry.def, solved);
+    cache.set(name, value);
+    return value;
+  }
+
+  #read(node: PlanNode, name: string, store: Map<PlanNode, Map<string, unknown>>): unknown {
+    let cache = store.get(node);
+    if (cache === undefined) {
+      cache = new Map();
+      store.set(node, cache);
     }
     const cached = cache.get(name);
     if (cached !== undefined || cache.has(name)) return cached;
@@ -343,6 +415,12 @@ export function prepare(ir: Composition, options: PrepareOptions = {}): Prepared
     evaluateFrame(frame, inputs = {}) {
       checkTime(frame);
       return frameState(plan, (frame * den) / num, frame, inputs);
+    },
+    layoutAt(t, inputs = {}) {
+      checkTime(t);
+      if (plan.layout === null) return null;
+      checkDrivers(inputs);
+      return new FrameEval(plan, t, (t * num) / den, inputs).layout();
     },
   };
 }

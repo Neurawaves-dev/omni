@@ -105,6 +105,16 @@
           }
         }
       }
+    },
+    {
+      "includes": ["packages/layout/src/**", "!packages/layout/src/**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noNodejsModules": "error"
+          }
+        }
+      }
     }
   ]
 }

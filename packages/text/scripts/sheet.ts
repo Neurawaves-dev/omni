@@ -3,23 +3,27 @@
  * labeled with its time. T17 builds the real frame sheets; this is the dev
  * tool T3 used to review its reference scene.
  *
- *   node packages/text/scripts/sheet.ts <module.ts> <out.png> [frame ...] [--full]
+ *   node packages/text/scripts/sheet.ts <module.ts> <out.png> [frame ...] [--full] [--export <name>]
  *
- * --full also writes each sampled frame at full size next to the sheet.
+ * --full also writes each sampled frame at full size next to the sheet;
+ * --export picks a named export instead of the default.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { createFrameRenderer, loadComposition, moduleSource } from '@omni/render';
 import { resolveStyle, textReady } from '../src/index.ts';
 
-const args = process.argv.slice(2);
+const argv = process.argv.slice(2);
+const exportAt = argv.indexOf('--export');
+const exportName = exportAt >= 0 ? argv[exportAt + 1] : undefined;
+const args = exportAt >= 0 ? [...argv.slice(0, exportAt), ...argv.slice(exportAt + 2)] : argv;
 const full = args.includes('--full');
 const [modulePath, outPath, ...frameArgs] = args.filter((a) => a !== '--full');
 if (modulePath === undefined || outPath === undefined) {
   process.stderr.write('Usage: node packages/text/scripts/sheet.ts <module.ts> <out.png> [frame ...]\n');
   process.exit(2);
 }
-const ir = await loadComposition(moduleSource(resolve(modulePath)));
+const ir = await loadComposition(moduleSource(resolve(modulePath), undefined, exportName));
 const engine = await textReady();
 const ck = engine.ck;
 const renderer = await createFrameRenderer(ir, {

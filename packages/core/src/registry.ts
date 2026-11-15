@@ -1,4 +1,5 @@
 import { didYouMean, OmniError } from './errors.ts';
+import type { LayoutPass } from './evaluate/layout-pass.ts';
 import type { BlendMode, LeafOp } from './frame-state.ts';
 import type { AssetRef } from './ir/types.ts';
 import type { Mat2D } from './matrix.ts';
@@ -40,9 +41,25 @@ export type NodeType = {
 
 const TYPE_NAME = /^[a-z][a-z0-9]*([.-][a-z0-9]+)*$/;
 
-/** The node-type registry: packages add node types here without touching core. */
+/** The node-type registry: packages add node types (and a layout pass) here without touching core. */
 export class NodeTypeRegistry {
   readonly #types = new Map<string, NodeType>();
+  #layout: LayoutPass | undefined;
+
+  /** Install the layout pass that sets laid-out positions and sizes. One per registry; the same pass again is a no-op. */
+  setLayoutPass(pass: LayoutPass): void {
+    if (this.#layout !== undefined && this.#layout !== pass) {
+      throw new OmniError('OMNI_CORE_BAD_VALUE', 'A different layout pass is already installed in this registry.', {
+        hint: 'Import one copy of @omni/layout, or use createRegistry() for an isolated registry.',
+      });
+    }
+    this.#layout = pass;
+  }
+
+  /** The installed layout pass, if any. */
+  get layoutPass(): LayoutPass | undefined {
+    return this.#layout;
+  }
 
   register(def: NodeTypeDef): void {
     if (!TYPE_NAME.test(def.type)) {

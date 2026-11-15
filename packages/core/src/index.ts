@@ -22,6 +22,13 @@ export {
   type Prepared,
   prepare,
 } from './evaluate/evaluate.ts';
+export type {
+  LayoutPass,
+  LayoutReader,
+  LayoutSolution,
+  LayoutValues,
+  PreparedLayout,
+} from './evaluate/layout-pass.ts';
 export { type Plan, type PlanNode, type PrepareOptions, validateComposition } from './evaluate/prepare.ts';
 export { isValidNodeId } from './evaluate/validate.ts';
 export * from './expr.ts';

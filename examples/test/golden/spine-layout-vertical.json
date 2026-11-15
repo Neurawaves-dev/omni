@@ -1,0 +1,15 @@
+{
+  "scene": "spine-layout-vertical",
+  "recordedWith": {
+    "node": "v26.8.1",
+    "v8": "14.6.202.34-node.28",
+    "canvaskit": "0.42.0"
+  },
+  "frames": {
+    "0": "b781368b45ee10623210fd23c986e5cddf8a1e7b5ee011a85b2cf291eb6cb152",
+    "30": "c21c29adf37842b04926f56067755f927a9fd1b2f33b57d71c06752a75fff532",
+    "60": "878c70cb8d0e67780442b9153ec385063c60634575063471cf575c24b260dc01",
+    "90": "24ad8e2984c32e1e7006bf8d9b7b583943f7e4e57c211a4cdce477177cde40af",
+    "179": "3c8034183f9d757c45a5bb53ab49c7f547bc982d9bf83e07aaf6034170f0906e"
+  }
+}

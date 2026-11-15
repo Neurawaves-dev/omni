@@ -19,7 +19,7 @@ const text = serialize(ir); // canonical JSON; parse(text) gives it back
 
 Main exports:
 - Builders: `composition`, `group`, `rect`, `ellipse`, `path`, `image`, `node`, `nest`; `keyframes`, `tween`, `spring`, `driver`, `constant`, `at`; `delay`, `speed`, `speedRamp`, `loop`, `hold`, `remap`, `stagger`, `sequence`.
-- Evaluation: `evaluate`, `evaluateFrame`, `prepare`, `validateComposition`.
+- Evaluation: `evaluate`, `evaluateFrame`, `prepare` (its result also has `layoutAt(t)`), `validateComposition`; the layout hook types `LayoutPass`, `PreparedLayout`, `LayoutReader` (`registry.setLayoutPass`, used by `@omni/layout`).
 - IR: `serialize`, `parse`, `hashIR`, `nodeHash`, `subtreeHash`, `canonicalJson`, `resolveAnchors`, `anchorTable`, `resolveTimeRef`.
 - Building blocks: `compileEasing`, `cubicBezier`, `makeSpring`, `springFromDuration`, `rng`, `parseColor`, `mixColor`, `registerNodeType`, `createRegistry`, `OmniError`.
 - `@omni/core/test-utils`: `withPurityGuard`.
