@@ -27,6 +27,12 @@ export const LAYOUT_FRAMES = [0, 30, 60, 90, 179];
  */
 export const VECTOR_FRAMES = [0, 30, 60, 114, 135, 213, 255, 299];
 
+/**
+ * Frames of spine/math: the empty start, the middle of each of the four term morphs (46, 115, 185, 253), the
+ * construction building with the tangent setting off (80), the apex sliding and the folium deforming (300), the end.
+ */
+export const MATH_FRAMES = [0, 46, 80, 115, 185, 253, 300, 359];
+
 export function goldenPath(name: string): string {
   return fileURLToPath(new URL(`./golden/${name}.json`, import.meta.url));
 }

@@ -26,6 +26,7 @@
     "@omni/layout": "workspace:*",
     "@omni/live": "workspace:*",
     "@omni/llm": "workspace:*",
+    "@omni/math": "workspace:*",
     "@omni/player": "workspace:*",
     "@omni/render": "workspace:*",
     "@omni/scene": "workspace:*",

@@ -17,7 +17,7 @@ import { BLENDED_JSON } from '../json-lerp.ts';
 import { FRAME_PROPS, type Frame, frameOf, polylinesPath, type Vec } from './frame.ts';
 import { marchingSquares } from './implicit.ts';
 import { arrowHead, dotOp, fillOp, strokeOp } from './ops.ts';
-import { type Sampled, sampleCurve } from './sample.ts';
+import { clipPolyline, type Sampled, sampleCurve } from './sample.ts';
 
 const VALUES: PropDef = {
   type: BLENDED_JSON,
@@ -133,7 +133,7 @@ export const functionNode = {
       type: NUMBER,
       default: null,
       nullable: true,
-      doc: 'x where a tangent line touches the curve; null for none.',
+      doc: 'x where a tangent line touches the curve; null for none. It fades in with `draw`.',
     },
     tangentLength: { type: NON_NEGATIVE, default: 260, doc: 'Tangent length in pixels.' },
     tangentStroke: { type: PAINT, default: null, doc: 'Tangent paint; null uses the curve paint.' },
@@ -151,7 +151,8 @@ export const functionNode = {
       }),
     ];
     const x0 = p.tangent as number | null;
-    if (x0 !== null && x0 >= s.frame.x0 && x0 <= s.frame.x1) {
+    const drawn = p.draw as number;
+    if (x0 !== null && drawn > 0 && x0 >= s.frame.x0 && x0 <= s.frame.x1) {
       const fr = s.frame;
       const f = bind(p.fn as string, ['x'], scopeOf(p.values, ctx.id), ctx.id, 'fn');
       const h = (fr.x1 - fr.x0) * 1e-5;
@@ -165,20 +166,15 @@ export const functionNode = {
         const u: Vec = [dx / l, dy / l];
         const half = (p.tangentLength as number) / 2;
         const tPaint = (p.tangentStroke as Paint | null) ?? paint;
-        ops.push(
-          strokeOp(
-            ctx,
-            polylinesPath([
-              [
-                [c[0] - u[0] * half, c[1] - u[1] * half],
-                [c[0] + u[0] * half, c[1] + u[1] * half],
-              ],
-            ]),
-            tPaint,
-            p.tangentWidth as number,
-          ),
+        const line = clipPolyline(
+          [
+            [c[0] - u[0] * half, c[1] - u[1] * half],
+            [c[0] + u[0] * half, c[1] + u[1] * half],
+          ],
+          clipBox(fr),
         );
-        ops.push(dotOp(ctx, c, p.tangentDot as number, tPaint));
+        ops.push(strokeOp(ctx, polylinesPath(line), tPaint, p.tangentWidth as number, { opacity: drawn }));
+        ops.push(dotOp(ctx, c, p.tangentDot as number, tPaint, drawn));
       }
     }
     const out = ops.filter((o): o is LeafOp => o !== null);

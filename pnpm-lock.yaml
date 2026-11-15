@@ -84,6 +84,9 @@ importers:
       '@omni/llm':
         specifier: workspace:*
         version: link:../packages/llm
+      '@omni/math':
+        specifier: workspace:*
+        version: link:../packages/math
       '@omni/player':
         specifier: workspace:*
         version: link:../packages/player
