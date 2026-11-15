@@ -27,6 +27,9 @@ export const PAGE_HTML = `<!doctype html>
 <p id="who"></p>
 <p id="budget"></p>
 <button id="logout" type="button">Sign out</button>
+<button id="hosted-start" type="button">Start a hosted lesson</button>
+<button id="hosted-stop" type="button" hidden>End the lesson</button>
+<pre id="lesson-log" aria-live="polite"></pre>
 </section>
 <p id="status" role="status" aria-live="polite"></p>
 </main>
@@ -39,6 +42,7 @@ main{max-width:28rem;margin:4rem auto;padding:0 1rem}
 form{display:grid;gap:.5rem}
 input,button{font:inherit;padding:.5rem .75rem}
 button{cursor:pointer}
+pre{white-space:pre-wrap;max-height:20rem;overflow:auto}
 :focus-visible{outline:3px solid currentColor;outline-offset:2px}
 `;
 
