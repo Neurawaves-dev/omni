@@ -205,13 +205,13 @@ const FINE_MARGIN_DB = 0.002;
  * the ceiling. Its gain never exceeds what a peak needs anywhere in that
  * peak's interpolation window, but where it moves inside a window the
  * interpolated output can land slightly above its aim (at most 0.0065 dB in
- * 20,000 adversarial cases with 1 ms releases, T6b). The second stage
- * measures the first stage's output the same way and removes any residual
- * that crosses its own aim, 0.002 dB under the ceiling. Its gain only moves
- * by the size of that residual, so its own error is a tiny fraction of it:
- * fed residuals up to 1 dB over the ceiling, its output stayed 0.0017 dB
- * under. When the first stage lands under 0.002 dB below the ceiling, the
- * second stage's gain is exactly 1 and it passes the samples through.
+ * 20,000 adversarial cases with releases down to 1 ms, T6b). The second
+ * stage measures the first stage's output the same way and removes any
+ * residual that crosses its own aim, 0.002 dB under the ceiling. Its gain
+ * only moves by the size of that residual, so its own error is a tiny
+ * fraction of it: fed residuals up to 1 dB over the ceiling, its output
+ * stayed 0.0017 dB under. While no peak of the first stage's output crosses
+ * the second stage's aim, that stage's gain is exactly 1.
  */
 export class TruePeakLimiter {
   /** Samples between an input sample and its output (about 3.9 ms). */
