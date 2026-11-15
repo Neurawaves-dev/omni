@@ -7,7 +7,7 @@ describe('registration origins', () => {
     const registry = createRegistry();
     registry.register({ type: 'origin-probe', props: {} });
     expect(registry.get('origin-probe')?.origin).toBe(import.meta.url);
-    expect(registry.get('rect')?.origin ?? '').not.toMatch(/registry\.ts$/);
+    expect(registry.get('rect')?.origin).toBeUndefined();
     expect(registry.layoutPassOrigin).toBeUndefined();
     registry.setLayoutPass({ prepare: () => null });
     expect(registry.layoutPassOrigin).toBe(import.meta.url);

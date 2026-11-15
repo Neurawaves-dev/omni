@@ -60,7 +60,7 @@ export type NodeType = {
   props: Readonly<Record<string, PropDef>>;
   emit: NonNullable<NodeTypeDef['emit']> | undefined;
   def: NodeTypeDef;
-  /** URL of the module that registered the type, read from the call stack (best effort, for error messages). */
+  /** URL of the module that registered the type, read from the call stack (best effort, for error messages); undefined for built-in types. */
   origin: string | undefined;
 };
 
@@ -158,7 +158,8 @@ export class NodeTypeRegistry {
       props: Object.freeze({ ...COMMON_PROPS, ...def.props }),
       emit: def.emit,
       def,
-      origin: callerModule(OWN_URL),
+      // Built-in types come from core itself; reading the stack for them would name whoever made the registry.
+      origin: BUILTIN_NODE_TYPES.includes(def) ? undefined : callerModule(OWN_URL),
     });
   }
 
