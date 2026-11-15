@@ -34,6 +34,7 @@ import {
   SIZE,
   Solver,
   STRENGTH,
+  TEXT_HEIGHT,
   variable,
 } from './constraints.ts';
 import { Flow, type FlowResult, NONE } from './flow.ts';
@@ -229,7 +230,8 @@ class Frame {
       const keepW = l.spec.aspect === null || !(st.fixedH && !st.fixedW);
       const keepH = l.spec.aspect === null || (st.fixedH && !st.fixedW);
       if (!st.fixedW && keepW) this.solver.add([eq(a.width, expr(st.prefW), SIZE)]);
-      if (!st.fixedH && keepH) this.solver.add([eq(a.height, expr(st.prefH), SIZE)]);
+      const textual = l.container === null && l.plan.type.type === 'text';
+      if (!st.fixedH && keepH) this.solver.add([eq(a.height, expr(st.prefH), textual ? TEXT_HEIGHT : SIZE)]);
       const parent = l.plan.parent;
       const lp = parent === null ? undefined : this.model.byId.get(parent.id);
       const ref = lp !== undefined && lp.role !== 'target' ? this.box(lp) : this.target(l, 'frame');

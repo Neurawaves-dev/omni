@@ -87,6 +87,8 @@ Stroke props: `stroke` (paint, null), `strokeWidth` (1), `strokeCap`, `strokeJoi
 ## Node-type registry
 `registerNodeType({ type: 'chart.bar', props: { value: { type: { kind: 'number' }, default: 0 } }, emit: (ctx) => ({ op: 'custom', kind: 'bar', ... }) })`, or `createRegistry()` for an isolated one passed as `{ registry }`. Prop kinds: `number (min, max)`, `bool`, `string`, `enum`, `color`, `paint`, `numbers`, `radius`, `clip`, `json`.
 
+A registry also holds one layout pass (`registry.setLayoutPass(pass)`; `@omni/layout` installs its own). `prepare` compiles it into `plan.layout`, which owns some props of some nodes; evaluation solves it once per frame, the first time an owned prop is read, and the pass reads inputs through `authored(node, prop)`. `prepared.layoutAt(t)` returns the solution with whatever report the pass adds ([layout.md](layout.md)).
+
 ## Tests
 - `withPurityGuard(fn)` from `@omni/core/test-utils` makes `Date.now`, `new Date()`, `performance.now`, `process.hrtime`, `Math.random`, `crypto` randomness and timers throw `OMNI_CORE_IMPURE` while `fn` runs, and fails even if `fn` swallowed the error. Use it around evaluate and draw in every package.
 - Property tests use `checkProperty` (`packages/core/test/property.ts`): at least 200 runs, and failures print the seed. Rerun with `OMNI_FC_SEED=<seed> OMNI_FC_PATH=<path>`.

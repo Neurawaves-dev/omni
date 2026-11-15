@@ -22,6 +22,8 @@ export const STRENGTH: Readonly<Record<Strength, number>> = Object.freeze({
 });
 /** Natural sizes yield only to required relations. */
 export const SIZE = kiwi.Strength.create(10, 0, 0);
+/** Text heights come from their lines, so slack goes to boxes and containers before text. */
+export const TEXT_HEIGHT = kiwi.Strength.create(100, 0, 0);
 /** A safe zone that cannot hold exactly still pulls the node in, by moving things, never by resizing them. */
 export const SAFE_SOFT = kiwi.Strength.create(5, 0, 0);
 /** Collision separations beat strong relations but never sizes, the safe zone or required relations. */

@@ -9,14 +9,14 @@ Platform-specific binary packages are listed once, with `<platform>` in the name
 
 - 0BSD: 1
 - Apache-2.0: 4
-- BSD-3-Clause: 4
+- BSD-3-Clause: 5
 - BlueOak-1.0.0: 5
 - ISC: 1
 - MIT OR Apache-2.0: 2
-- MIT: 48
+- MIT: 49
 - MPL-2.0: 3
 
-## Runtime dependencies (6)
+## Runtime dependencies (8)
 
 | Package | Version | License | Homepage |
 |---|---|---|---|
@@ -25,7 +25,9 @@ Platform-specific binary packages are listed once, with `<platform>` in the name
 | @types/dom-webcodecs | 0.1.13 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/dom-webcodecs |
 | @webgpu/types | 0.1.21 | BSD-3-Clause | https://github.com/gpuweb/types |
 | canvaskit-wasm | 0.42.0 | BSD-3-Clause | https://github.com/google/skia/tree/main/modules/canvaskit |
+| kiwi.js | 1.1.3 | BSD-3-Clause | https://github.com/IjzerenHein/kiwi.js |
 | mediabunny | 1.66.0 | MPL-2.0 | https://mediabunny.dev/ |
+| yoga-layout | 3.2.1 | MIT | https://yogalayout.dev/ |
 
 ## Development dependencies (62)
 

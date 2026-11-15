@@ -35,6 +35,9 @@ importers:
       '@omni/core':
         specifier: workspace:*
         version: link:../packages/core
+      '@omni/layout':
+        specifier: workspace:*
+        version: link:../packages/layout
       '@omni/player':
         specifier: workspace:*
         version: link:../packages/player
