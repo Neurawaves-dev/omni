@@ -23,6 +23,7 @@
     "@omni/layout": "workspace:*",
     "@omni/player": "workspace:*",
     "@omni/render": "workspace:*",
+    "@omni/scene": "workspace:*",
     "@omni/speech": "workspace:*",
     "@omni/text": "workspace:*"
   },

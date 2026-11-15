@@ -1,5 +1,6 @@
 import { didYouMean, OmniError } from './errors.ts';
 import type { LayoutPass } from './evaluate/layout-pass.ts';
+import type { ExprFn } from './expr.ts';
 import type { BlendMode, LeafOp } from './frame-state.ts';
 import type { AssetRef } from './ir/types.ts';
 import type { Mat2D } from './matrix.ts';
@@ -41,10 +42,49 @@ export type NodeType = {
 
 const TYPE_NAME = /^[a-z][a-z0-9]*([.-][a-z0-9]+)*$/;
 
+/**
+ * An expression language other than TS. `compile` turns an expression's source
+ * into a function of the expression context once, when a composition is
+ * prepared; it throws an OmniError (syntax, unknown function) to reject it.
+ * @omni/scene installs the safe "omni" language this way.
+ */
+export type ExprLanguage = {
+  /** The `lang` field of expression props, for example "omni". "ts" is reserved. */
+  lang: string;
+  compile(src: string, path: string): ExprFn;
+};
+
 /** The node-type registry: packages add node types (and a layout pass) here without touching core. */
 export class NodeTypeRegistry {
   readonly #types = new Map<string, NodeType>();
+  readonly #languages = new Map<string, ExprLanguage>();
   #layout: LayoutPass | undefined;
+
+  /** Install an expression language. The same definition again is a no-op. */
+  registerExprLanguage(language: ExprLanguage): void {
+    if (language.lang === 'ts' || !TYPE_NAME.test(language.lang)) {
+      throw new OmniError('OMNI_CORE_BAD_VALUE', `Expression language name "${language.lang}" is not valid.`, {
+        hint: 'Use a lower-case name other than "ts", for example "omni".',
+      });
+    }
+    const existing = this.#languages.get(language.lang);
+    if (existing !== undefined && existing !== language) {
+      throw new OmniError('OMNI_CORE_BAD_VALUE', `Expression language "${language.lang}" is already installed.`, {
+        hint: 'Import one copy of the package that provides it, or use createRegistry() for an isolated registry.',
+      });
+    }
+    this.#languages.set(language.lang, language);
+  }
+
+  /** The installed expression language with this name, if any. */
+  exprLanguage(lang: string): ExprLanguage | undefined {
+    return this.#languages.get(lang);
+  }
+
+  /** Names of the installed expression languages, "ts" not included. */
+  exprLanguages(): string[] {
+    return [...this.#languages.keys()].sort();
+  }
 
   /** Install the layout pass that sets laid-out positions and sizes. One per registry; the same pass again is a no-op. */
   setLayoutPass(pass: LayoutPass): void {

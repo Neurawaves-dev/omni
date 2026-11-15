@@ -1,0 +1,51 @@
+{
+  "name": "@omni/scene",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Omni scenes: declarative JSON scenes that compile to the IR, and the safe expression language",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": [
+    "./src/index.ts",
+    "./speech/index.ts",
+    "./node/index.ts"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./speech": "./speech/index.ts",
+    "./node": "./node/index.ts",
+    "./node/scene-module": "./node/scene-module.ts",
+    "./schema/scene.schema.json": "./schema/scene.schema.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "speech",
+    "node",
+    "schema",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "gen:schema": "node scripts/gen-schema.ts"
+  },
+  "dependencies": {
+    "@omni/audio": "workspace:*",
+    "@omni/core": "workspace:*",
+    "@omni/layout": "workspace:*",
+    "@omni/speech": "workspace:*",
+    "@omni/text": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "ajv": "8.20.0",
+    "fast-check": "4.10.2",
+    "ts-json-schema-generator": "2.9.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.0"
+  }
+}

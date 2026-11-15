@@ -138,7 +138,11 @@ export function compile(
   const registry = options.registry ?? defaultRegistry;
   const order = validateStructure(ir, issues);
   if (order === undefined) return undefined;
-  const c: Compiler = { table: anchorTable(ir), allowUnbound: options.allowUnbound === true };
+  const c: Compiler = {
+    table: anchorTable(ir),
+    allowUnbound: options.allowUnbound === true,
+    languages: (lang) => registry.exprLanguage(lang),
+  };
   const attempt = <T>(fn: () => T): T | undefined => {
     try {
       return fn();
