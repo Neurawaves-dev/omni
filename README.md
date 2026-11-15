@@ -12,3 +12,17 @@ Any topic (math, physics, code, data, product films, social shorts) in any style
 - Spec and design: `.kiro/specs/omni/`
 - Guide for agents: `AGENTS.md`
 - Progress: `docs/progress/STATUS.md`
+
+## Development
+
+Requires Node 22.18 or newer and pnpm.
+
+```sh
+pnpm install
+pnpm -r typecheck   # TypeScript 7 (tsc --noEmit) in every package
+pnpm -r test        # Vitest with fast-check, at most 2 workers, one package at a time
+pnpm lint           # Biome
+pnpm check:licenses # writes THIRD_PARTY_LICENSES.md and fails on a disallowed license
+```
+
+There is no build step. Every package exports its TypeScript source (`"exports": { ".": "./src/index.ts" }`), and Node runs it directly with its built-in type stripping, so source files use `.ts` in relative imports, `import type` for types, and only erasable syntax (no `enum` or `namespace`). See `docs/agents/core.md` for the details. Commit with `sh scripts/commit.sh -m "T<id>: ..."`.

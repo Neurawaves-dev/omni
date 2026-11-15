@@ -13,7 +13,7 @@ import type { Composition, TimeRef } from '../ir/types.ts';
 import type { Json } from '../json.ts';
 import { IDENTITY, localMatrix, type Mat2D, multiply } from '../matrix.ts';
 import { finalizeValue, interpolateValue, normalizeValue, type PropDef } from '../props/kinds.ts';
-import { rng } from '../rng.ts';
+import type { Rng } from '../rng.ts';
 import { applyTimeOps } from '../time/ops.ts';
 import {
   type CompiledProp,
@@ -44,14 +44,46 @@ export type Prepared = {
 
 const TRANSFORM = ['x', 'y', 'rotation', 'scale', 'scaleX', 'scaleY', 'skewX', 'skewY', 'originX', 'originY'] as const;
 
+/** A read-only view of a node's props that evaluates each one on first read. */
+function propsView(node: PlanNode, prop: (node: PlanNode, name: string) => unknown): Readonly<Record<string, unknown>> {
+  const names = node.all;
+  const has = (key: string | symbol): key is string => typeof key === 'string' && names.has(key);
+  return new Proxy(Object.create(null) as Record<string, unknown>, {
+    get: (_target, key) => (has(key) ? prop(node, key) : undefined),
+    has: (_target, key) => has(key),
+    ownKeys: () => [...names.keys()],
+    getOwnPropertyDescriptor: (_target, key) =>
+      has(key) ? { enumerable: true, configurable: true, writable: false, value: prop(node, key) } : undefined,
+    set: () => false,
+    defineProperty: () => false,
+    deleteProperty: () => false,
+  });
+}
+
+/** Anchor times in a node's local timeline. Inside nested compositions, inner anchor names work. */
+function anchorView(plan: Plan, node: PlanNode, path: string): AnchorView {
+  const map = (scope: string | null, time: number): number => mapThrough(node.chain, [], scope, time);
+  const anchorId = (id: string): string => scopedId((a) => plan.anchors.declaration(a) !== undefined, node.id, id);
+  return {
+    time: (id, edge = 'start') => {
+      const anchor = requireAnchor(plan.anchors, anchorId(id), path);
+      return map(anchor.scope, edge === 'end' ? anchor.end : anchor.start);
+    },
+    has: (id) => plan.anchors.get(anchorId(id)) !== undefined,
+    resolve: (ref: TimeRef) =>
+      resolveTimeRef(typeof ref === 'number' ? ref : { ...ref, anchor: anchorId(ref.anchor) }, plan.anchors, map, path),
+  };
+}
+
 class FrameEval {
   readonly #plan: Plan;
   readonly #t: number;
   readonly #frame: number;
   readonly #drivers: Readonly<Record<string, DriverSamples>>;
   readonly #local = new Map<PlanNode, number>();
-  readonly #values = new Map<string, unknown>();
-  readonly #visiting = new Set<string>();
+  readonly #values = new Map<PlanNode, Map<string, unknown>>();
+  /** Expression props being evaluated, to detect cycles. */
+  readonly #visiting: { node: PlanNode; name: string }[] = [];
 
   constructor(plan: Plan, t: number, frame: number, inputs: FrameInputs) {
     this.#plan = plan;
@@ -72,28 +104,38 @@ class FrameEval {
 
   /** A prop of a node at this frame, resolved and clamped. */
   prop(node: PlanNode, name: string): unknown {
-    const key = `${node.id}\u0000${name}`;
-    if (this.#values.has(key)) return this.#values.get(key);
-    const def = node.type.props[name];
-    if (def === undefined) {
+    let cache = this.#values.get(node);
+    if (cache === undefined) {
+      cache = new Map();
+      this.#values.set(node, cache);
+    }
+    const cached = cache.get(name);
+    if (cached !== undefined || cache.has(name)) return cached;
+    const entry = node.all.get(name);
+    if (entry === undefined) {
       throw new OmniError('OMNI_CORE_UNKNOWN_PROP', `Node type "${node.type.type}" has no prop "${name}".`, {
         path: `nodes.${node.id}.props.${name}`,
       });
     }
-    if (this.#visiting.has(key)) {
+    const { def, compiled } = entry;
+    if (compiled.k !== 'expr') {
+      const value = finalizeValue(def, this.#compute(node, name, def, compiled));
+      cache.set(name, value);
+      return value;
+    }
+    if (this.#visiting.some((v) => v.node === node && v.name === name)) {
       throw new OmniError('OMNI_CORE_EXPR_CYCLE', `Prop "${name}" of "${node.id}" depends on itself.`, {
         path: `nodes.${node.id}.props.${name}`,
-        details: { cycle: [...this.#visiting].map((k) => k.replace('\u0000', '.')) },
+        details: { cycle: [...this.#visiting.map((v) => `${v.node.id}.${v.name}`), `${node.id}.${name}`] },
       });
     }
-    this.#visiting.add(key);
+    this.#visiting.push({ node, name });
     try {
-      const compiled = node.props.get(name) ?? this.#plan.defaultOf(node.type, name);
       const value = finalizeValue(def, this.#compute(node, name, def, compiled));
-      this.#values.set(key, value);
+      cache.set(name, value);
       return value;
     } finally {
-      this.#visiting.delete(key);
+      this.#visiting.pop();
     }
   }
 
@@ -134,30 +176,15 @@ class FrameEval {
 
   #expr(node: PlanNode, name: string, def: PropDef, c: Extract<CompiledProp, { k: 'expr' }>, local: number): unknown {
     const path = `nodes.${node.id}.props.${name}`;
-    if (c.fn === undefined) {
+    const fn = c.fn;
+    if (fn === undefined) {
       throw new OmniError('OMNI_CORE_EXPR_UNBOUND', 'This TS expression has no function attached.', { path });
     }
     const plan = this.#plan;
-    const props: Record<string, unknown> = {};
-    for (const key of Object.keys(node.type.props)) {
-      Object.defineProperty(props, key, { enumerable: true, get: () => this.prop(node, key) });
-    }
-    const map = (scope: string | null, time: number): number => mapThrough(node.chain, [], scope, time);
-    const anchorId = (id: string): string => scopedId((a) => plan.anchors.declaration(a) !== undefined, node.id, id);
-    const anchors: AnchorView = {
-      time: (id, edge = 'start') => {
-        const anchor = requireAnchor(plan.anchors, anchorId(id), path);
-        return map(anchor.scope, edge === 'end' ? anchor.end : anchor.start);
-      },
-      has: (id) => plan.anchors.get(anchorId(id)) !== undefined,
-      resolve: (ref: TimeRef) =>
-        resolveTimeRef(
-          typeof ref === 'number' ? ref : { ...ref, anchor: anchorId(ref.anchor) },
-          plan.anchors,
-          map,
-          path,
-        ),
-    };
+    const prop = (target: PlanNode, key: string): unknown => this.prop(target, key);
+    let props: Readonly<Record<string, unknown>> | undefined;
+    let anchors: AnchorView | undefined;
+    let stream: Rng | undefined;
     const ctx: ExprContext = {
       t: local,
       time: this.#t,
@@ -167,19 +194,28 @@ class FrameEval {
       width: plan.ir.width,
       height: plan.ir.height,
       node: { id: node.id, type: node.type.type },
-      props: Object.freeze(props),
-      prop: (id, prop) => {
+      get props() {
+        props ??= propsView(node, prop);
+        return props;
+      },
+      prop: (id, key) => {
         const other = plan.nodes.get(scopedId((n) => plan.nodes.has(n), node.id, id));
         if (other === undefined) throw new OmniError('OMNI_CORE_UNKNOWN_NODE', `No node "${id}".`, { path });
-        return this.prop(other, prop);
+        return prop(other, key);
       },
-      anchors,
-      rng: rng(plan.seed, node.id, name),
+      get anchors() {
+        anchors ??= anchorView(plan, node, path);
+        return anchors;
+      },
+      get rng() {
+        stream ??= plan.rng(node.id, name);
+        return stream;
+      },
       theme: plan.theme,
     };
     let value: unknown;
     try {
-      value = c.fn(ctx);
+      value = fn(ctx);
     } catch (error) {
       if (error instanceof OmniError) throw error;
       throw new OmniError(
@@ -202,9 +238,24 @@ class FrameEval {
     const opacity = this.prop(node, 'opacity') as number;
     if (opacity <= 0) return;
     const blend = this.prop(node, 'blend') as BlendMode;
-    const t = Object.fromEntries(TRANSFORM.map((key) => [key, this.prop(node, key) as number]));
-    const matrix = multiply(parentWorld, localMatrix(t as Record<(typeof TRANSFORM)[number], number>));
-    const clipShape = node.type.props.clip?.type.kind === 'clip' ? (this.prop(node, 'clip') as ClipShape | null) : null;
+    const n = (key: (typeof TRANSFORM)[number]): number => this.prop(node, key) as number;
+    const matrix = multiply(
+      parentWorld,
+      localMatrix({
+        x: n('x'),
+        y: n('y'),
+        rotation: n('rotation'),
+        scale: n('scale'),
+        scaleX: n('scaleX'),
+        scaleY: n('scaleY'),
+        skewX: n('skewX'),
+        skewY: n('skewY'),
+        originX: n('originX'),
+        originY: n('originY'),
+      }),
+    );
+    const clipShape =
+      node.all.get('clip')?.def.type.kind === 'clip' ? (this.prop(node, 'clip') as ClipShape | null) : null;
     const children = this.#ordered(node.children);
     const scoped = clipShape !== null || (children.length > 0 && (opacity < 1 || blend !== 'normal'));
     if (scoped) {
@@ -214,7 +265,7 @@ class FrameEval {
     const emit = node.type.emit;
     if (emit !== undefined) {
       const props: Record<string, unknown> = {};
-      for (const key of Object.keys(node.type.props)) props[key] = this.prop(node, key);
+      for (const key of node.all.keys()) props[key] = this.prop(node, key);
       const assets = this.#plan.ir.assets;
       const result = emit({
         id: node.id,

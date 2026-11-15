@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { checkProperty } from '../test/property.ts';
-import { Pcg32, rng } from './rng.ts';
+import { Pcg32, rng, rngFactory } from './rng.ts';
 
 /** The PCG32 reference algorithm with BigInt, for cross-checking the 32-bit limb version. */
 function referencePcg32(initState: bigint, initSeq: bigint) {
@@ -95,5 +95,18 @@ describe('rng(seed, nodeId, prop)', () => {
     for (const seed of [-1, 1.5, 2 ** 32]) {
       expect(() => rng(seed, 'n', 'p')).toThrowError(expect.objectContaining({ code: 'OMNI_CORE_BAD_VALUE' }));
     }
+  });
+
+  it('rngFactory gives fresh streams equal to rng()', () => {
+    const make = rngFactory(11);
+    const a = make('node', 'x');
+    const b = make('node', 'x');
+    const ref = rng(11, 'node', 'x');
+    for (let i = 0; i < 5; i++) {
+      const v = ref.next();
+      expect(a.next()).toBe(v);
+      expect(b.next()).toBe(v);
+    }
+    expect(make('node', 'x').fork(3).next()).toBe(rng(11, 'node', 'x').fork(3).next());
   });
 });

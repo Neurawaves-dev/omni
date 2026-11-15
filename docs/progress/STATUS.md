@@ -5,7 +5,7 @@ Updated by the conductor after each wave. Build agents update their own task's r
 | Task | Routing | Status | Evidence |
 |---|---|---|---|
 | T0 Spec, steering, guide | conductor | done | `.kiro/specs/omni/`, `.kiro/steering/`, `AGENTS.md` |
-| T1 Tooling and core time model | OPUS max | in progress | |
+| T1 Tooling and core time model | OPUS max | done | `pnpm install`, `pnpm -r typecheck` (TypeScript 7.0.2), `pnpm -r test` (18 files, 151 tests; P1, P2, P6 and P11 at 200+ runs each), `pnpm lint` and `pnpm check:licenses` (63 packages) all pass. `packages/core`, `docs/agents/core.md`, LOG entry T1 |
 | T2 Node renderer and encoder | OPUS max | waiting on T1 | |
 | T3 Text and fonts | OPUS max | waiting on T2 | |
 | T4 Layout | OPUS xhigh | waiting on T3 | |
@@ -23,3 +23,4 @@ Updated by the conductor after each wave. Build agents update their own task's r
 
 ## Measurements
 (Render speed, memory, parity SSIM, cue error and eval pass rates go here as they are measured.)
+- T1 evaluate: a 201-node scene with expressions, springs and gradients takes 3.0 ms per frame after a 4.7 ms prepare (Node 26.8, i7-10750H, 164 draw ops per frame).

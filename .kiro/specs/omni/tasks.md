@@ -8,7 +8,7 @@
 - [x] T0 [conductor] Spec, steering, agent guide, progress board and research notes.
 
 ## M1 Engine spine
-- [ ] T1 [OPUS max] Tooling and the core time model
+- [x] T1 [OPUS max] Tooling and the core time model
   - Depends on: T0. Covers: R1, R2.2, R2.4, R28. Properties: P1, P2 (non-simulation nodes), P6, P11.
   - Deliverables:
     - Workspace: root `package.json` (private, pnpm), `pnpm-workspace.yaml`, `tsconfig.base.json` (strict), `biome.json`, Vitest config capped at 2 workers.

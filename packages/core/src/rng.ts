@@ -88,8 +88,8 @@ function halves(bytes: Uint8Array, offset: number): [number, number] {
   return [word(offset), word(offset + 4)];
 }
 
-function streamFromMaterial(material: string): Rng {
-  const bytes = blake3Bytes(material, 16);
+function streamFromMaterial(material: string, seedBytes?: Uint8Array): Rng {
+  const bytes = seedBytes ?? blake3Bytes(material, 16);
   const pcg = new Pcg32(halves(bytes, 0), halves(bytes, 8));
   let spare: number | undefined;
   const uint32 = (): number => pcg.nextUint32();
@@ -132,8 +132,35 @@ function streamFromMaterial(material: string): Rng {
  * node's randomness. The same arguments always give the same sequence.
  */
 export function rng(seed: number, nodeId: string, prop: string): Rng {
+  checkSeed(seed);
+  return streamFromMaterial(canonicalJson(['omni.rng', seed, nodeId, prop]));
+}
+
+function checkSeed(seed: number): void {
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) {
     throw new OmniError('OMNI_CORE_BAD_VALUE', `The seed must be an unsigned 32-bit integer, got ${seed}.`);
   }
-  return streamFromMaterial(canonicalJson(['omni.rng', seed, nodeId, prop]));
+}
+
+/**
+ * Fresh rng(seed, nodeId, prop) streams with the seed hash of each (nodeId,
+ * prop) computed once. Every call returns a new stream equal to rng(...).
+ */
+export function rngFactory(seed: number): (nodeId: string, prop: string) => Rng {
+  checkSeed(seed);
+  const cache = new Map<string, Map<string, { material: string; bytes: Uint8Array }>>();
+  return (nodeId, prop) => {
+    let byProp = cache.get(nodeId);
+    if (byProp === undefined) {
+      byProp = new Map();
+      cache.set(nodeId, byProp);
+    }
+    let entry = byProp.get(prop);
+    if (entry === undefined) {
+      const material = canonicalJson(['omni.rng', seed, nodeId, prop]);
+      entry = { material, bytes: blake3Bytes(material, 16) };
+      byProp.set(prop, entry);
+    }
+    return streamFromMaterial(entry.material, entry.bytes);
+  };
 }
