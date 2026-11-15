@@ -9,6 +9,7 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.browser.json",
     "test": "vitest run",
     "make:tile": "node spine/make-tile.ts",
+    "make:vector": "node spine/make-vector.ts",
     "make:voice": "node spine/make-voice.ts",
     "make:narration": "node spine/make-narration.ts",
     "golden:update": "node test/update-golden.ts",

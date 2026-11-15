@@ -43,12 +43,15 @@ export type ShaderEffect = Common & {
   sampling?: 'nearest' | 'linear';
 };
 
-/** An effect drawn with native Skia filters, for work SkSL does badly (large blurs). */
+/** Where the composition frame sits in device pixels: left, top, width, height. */
+export type FrameBox = { l: number; t: number; w: number; h: number };
+
+/** An effect drawn by its own code: Skia's native filters and shaders, or SkSL with extra inputs (grain's noise). */
 export type NativeEffect = Common & {
   /** Composition pixels the effect reaches beyond the content. */
   pad(values: EffectValues, scale: number): number;
   /** Draw the content image (covering `box` in device pixels) with the effect onto env.canvas. */
-  draw(env: DrawEnv, image: Image, box: Box, values: EffectValues, scale: number): void;
+  draw(env: DrawEnv, image: Image, box: Box, values: EffectValues, scale: number, frame: FrameBox): void;
 };
 
 export type EffectDef = ShaderEffect | NativeEffect;

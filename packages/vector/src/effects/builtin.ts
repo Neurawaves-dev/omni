@@ -1,63 +1,142 @@
 /**
- * The built-in effects: film grain, vignette, chroma key and LUT grading as
- * SkSL runtime effects, and blur and glow on Skia's native filters. All are
- * written for this engine. Colors are premultiplied in the shaders' inputs
- * and outputs, as Skia hands them over.
+ * The built-in effects, all written for this engine: film grain (SkSL over a
+ * noise texture), chroma key and LUT grading as SkSL runtime effects, and
+ * vignette, blur and glow on Skia's native gradients and filters. Colors are
+ * premultiplied in the shaders' inputs and outputs, as Skia hands them over.
+ *
+ * Grain and vignette are frame-wide and run on every frame, so they avoid
+ * per-pixel math the CPU raster backend runs slowly (SkSL costs 40 to 1000 ns
+ * per pixel there, a gradient about 26 ns): grain looks its noise up in a
+ * 64x64 texture made once, and the vignette is a radial gradient whose stops
+ * follow a smoothstep. Both also give the GPU no float rounding to disagree
+ * on: noise is read at texel centers, cells are counted from pixel centers.
  */
-import type { EffectDef } from './types.ts';
+import type { Box, DrawEnv } from '@omni/render';
+import type { Image } from 'canvaskit-wasm';
+import { drawShaderOver, imageShader, packUniforms, runtimeEffect } from '../skia.ts';
+import type { EffectDef, EffectValues, FrameBox } from './types.ts';
+
+const NOISE_SIZE = 64;
 
 const GRAIN = `
 uniform shader src;
+uniform shader noise;
 uniform float amount;
-uniform float size;
-uniform float phase;
 uniform float mono;
-uniform float4 u_frame;
-uniform float u_scale;
-
-float hash13(float3 p3) {
-  p3 = fract(p3 * 0.1031);
-  p3 += dot(p3, p3.zyx + 31.32);
-  return fract((p3.x + p3.y) * p3.z);
-}
+uniform float cell;
+uniform float2 origin;
+uniform float2 offset;
 
 half4 main(float2 xy) {
   half4 c = src.eval(xy);
-  float cell = max(size * u_scale, 1.0);
-  float2 p = floor((xy - u_frame.xy) / cell);
-  float ph = floor(phase);
-  float n = hash13(float3(p, ph)) - 0.5;
-  float3 g = float3(n);
-  if (mono < 0.5) {
-    g = float3(n, hash13(float3(p + 17.0, ph + 3.0)) - 0.5, hash13(float3(p + 41.0, ph + 7.0)) - 0.5);
+  float2 p = floor((floor(xy) - origin + 0.5) / cell);
+  half3 n = noise.eval(p + offset + 0.5).rgb - 0.5;
+  n = mix(n, n.rrr, half(mono));
+  return half4(clamp(c.rgb + n * half(amount * 2.0) * c.a, half3(0.0), half3(c.a)), c.a);
+}
+`;
+
+/** A 32-bit integer hash (lowbias32): the same on every machine. */
+function hash32(n: number): number {
+  let x = n | 0;
+  x ^= x >>> 16;
+  x = Math.imul(x, 0x7feb352d);
+  x ^= x >>> 15;
+  x = Math.imul(x, 0x846ca68b);
+  x ^= x >>> 16;
+  return x >>> 0;
+}
+
+/** The grain noise texture, opaque RGBA with independent channels, kept in the backend's image store. */
+function noiseImage(env: DrawEnv): Image {
+  const id = 'vector:grain-noise';
+  if (!env.images.has(id)) {
+    const { ck } = env;
+    const pixels = new Uint8Array(NOISE_SIZE * NOISE_SIZE * 4);
+    for (let i = 0; i < pixels.length; i++) pixels[i] = (i & 3) === 3 ? 255 : hash32(i + 0x9e3779b9) & 255;
+    const image = ck.MakeImage(
+      {
+        width: NOISE_SIZE,
+        height: NOISE_SIZE,
+        colorType: ck.ColorType.RGBA_8888,
+        alphaType: ck.AlphaType.Opaque,
+        colorSpace: ck.ColorSpace.SRGB,
+      },
+      pixels,
+      NOISE_SIZE * 4,
+    );
+    if (image === null) throw new Error('CanvasKit could not make the grain noise image.');
+    env.images.adopt(id, id, image);
   }
-  half3 add = half3(g * (amount * 2.0));
-  return half4(clamp(c.rgb + add * c.a, half3(0.0), half3(c.a)), c.a);
+  return env.images.get(id, id).image;
 }
-`;
 
-const VIGNETTE = `
-uniform shader src;
-uniform float amount;
-uniform float radius;
-uniform float softness;
-uniform float roundness;
-uniform float2 center;
-uniform half4 color;
-uniform float4 u_frame;
-
-half4 main(float2 xy) {
-  half4 c = src.eval(xy);
-  float2 uv = (xy - u_frame.xy) / u_frame.zw;
-  float aspect = u_frame.z / u_frame.w;
-  float2 d = (uv - center) * 2.0;
-  d.x *= mix(1.0, aspect, roundness);
-  float v = length(d) / 1.41421356;
-  float k = clamp(amount * smoothstep(radius, radius + max(softness, 0.0001), v), 0.0, 1.0) * float(color.a);
-  half4 shade = half4(color.rgb * half(k), half(k));
-  return c * half(1.0 - k) + shade;
+function drawGrain(env: DrawEnv, image: Image, box: Box, values: EffectValues, scale: number, frame: FrameBox) {
+  const { ck } = env;
+  const program = runtimeEffect(ck, GRAIN);
+  const phase = Math.floor(num(values.phase, 0));
+  const uniforms = packUniforms(program, {
+    amount: num(values.amount, 0),
+    mono: num(values.mono, 1),
+    cell: Math.max(1, Math.round(num(values.size, 1) * scale)),
+    origin: [Math.floor(frame.l - box.l), Math.floor(frame.t - box.t)],
+    // Each whole phase shifts the texture by a hashed number of texels: different grain, same cost.
+    offset: [hash32(phase * 2 + 1) % NOISE_SIZE, hash32(phase * 2 + 2) % NOISE_SIZE],
+  });
+  const noise = noiseImage(env).makeShaderOptions(
+    ck.TileMode.Repeat,
+    ck.TileMode.Repeat,
+    ck.FilterMode.Nearest,
+    ck.MipmapMode.None,
+  );
+  const children = [imageShader(ck, image), noise];
+  const shader = program.makeShaderWithChildren(uniforms, children);
+  drawShaderOver(env, shader, box);
+  shader.delete();
+  for (const child of children) child.delete();
 }
-`;
+
+/** Stops of the vignette ramp: enough that the piecewise-linear smoothstep is within 0.3% of the curve. */
+const VIGNETTE_STEPS = 12;
+
+function drawVignette(env: DrawEnv, image: Image, box: Box, values: EffectValues, _scale: number, frame: FrameBox) {
+  const { ck, canvas } = env;
+  canvas.drawImage(image, box.l, box.t, null);
+  const [r = 0, g = 0, b = 0, a = 1] = (values.color as readonly number[] | undefined) ?? [];
+  const k = Math.min(Math.max(num(values.amount, 0), 0), 1) * a;
+  if (!(k > 0) || !(frame.w > 0 && frame.h > 0)) return;
+  const radius = Math.max(num(values.radius, 0.5), 0);
+  const softness = Math.max(num(values.softness, 0.55), 0.0001);
+  const end = radius + softness;
+  // The distance v is |d| / sqrt 2, with d running from -1 to 1 across the frame (x stretched by the roundness):
+  // a radial gradient of radius `end` under this matrix is v measured in device pixels.
+  const stretch = 1 + (frame.w / frame.h - 1) * num(values.roundness, 0);
+  const [cx = 0.5, cy = 0.5] = (values.center as readonly number[] | undefined) ?? [];
+  const matrix = [
+    frame.w / (Math.SQRT2 * stretch),
+    0,
+    frame.l + cx * frame.w,
+    0,
+    frame.h / Math.SQRT2,
+    frame.t + cy * frame.h,
+    0,
+    0,
+    1,
+  ];
+  const colors = [ck.Color4f(r, g, b, 0)];
+  const positions = [0];
+  for (let i = 0; i <= VIGNETTE_STEPS; i++) {
+    const s = i / VIGNETTE_STEPS;
+    colors.push(ck.Color4f(r, g, b, k * s * s * (3 - 2 * s)));
+    positions.push((radius + s * softness) / end);
+  }
+  const shader = ck.Shader.MakeRadialGradient([0, 0], end, colors, positions, ck.TileMode.Clamp, matrix, 1);
+  const paint = new ck.Paint();
+  paint.setShader(shader);
+  canvas.drawRect(ck.LTRBRect(box.l, box.t, box.r, box.b), paint);
+  paint.delete();
+  shader.delete();
+}
 
 const CHROMA_KEY = `
 uniform shader src;
@@ -117,10 +196,14 @@ export const BUILTIN_EFFECTS: readonly EffectDef[] = [
     name: 'grain',
     doc: 'Film grain: per-cell noise added to the frame. Animate `phase` (for example to the frame number) for moving grain.',
     coverage: 'frame',
-    sksl: GRAIN,
     uniforms: {
       amount: { type: 'float', default: 0.08, min: 0, max: 1, doc: 'Strength: 0 none, 0.08 subtle film, 0.3 heavy.' },
-      size: { type: 'float', default: 1.5, min: 0.5, doc: 'Grain size in composition pixels.' },
+      size: {
+        type: 'float',
+        default: 1.5,
+        min: 0.5,
+        doc: 'Grain size in composition pixels (rounded to whole device pixels).',
+      },
       phase: {
         type: 'float',
         default: 0,
@@ -132,12 +215,13 @@ export const BUILTIN_EFFECTS: readonly EffectDef[] = [
         doc: 'One noise value for all channels (film) instead of per channel (digital).',
       },
     },
+    pad: () => 0,
+    draw: drawGrain,
   },
   {
     name: 'vignette',
     doc: 'Darkens (or tints) the frame toward its edges.',
     coverage: 'frame',
-    sksl: VIGNETTE,
     uniforms: {
       amount: { type: 'float', default: 0.6, min: 0, max: 1, doc: 'How strong the darkening gets at the corners.' },
       radius: {
@@ -158,6 +242,8 @@ export const BUILTIN_EFFECTS: readonly EffectDef[] = [
       center: { type: 'vec2', default: [0.5, 0.5], doc: 'Center as fractions of the frame.' },
       color: { type: 'color', default: '#000000', doc: 'The edge color; its alpha scales the effect.' },
     },
+    pad: () => 0,
+    draw: drawVignette,
   },
   {
     name: 'chroma-key',

@@ -4,7 +4,7 @@
  * shader effect draws it through its SkSL program over the scope's box, a
  * native effect (blur, glow) draws it with Skia filters.
  */
-import type { Box, DrawEnv, ScopeDrawer, ScopeInputs } from '@omni/render';
+import { type Box, type DrawEnv, intersectBox, isEmptyBox, type ScopeDrawer, type ScopeInputs } from '@omni/render';
 import type { Image, Shader } from 'canvaskit-wasm';
 import { lutStrip, parseCube } from '../lut.ts';
 import { assetText } from '../resources.ts';
@@ -56,7 +56,7 @@ function drawShaderEffect(env: DrawEnv, def: ShaderEffect, data: EffectData, ima
 export function drawEffect(env: DrawEnv, data: EffectData, image: Image, box: Box): void {
   const def = effectDef(data.effect);
   if (isShaderEffect(def)) drawShaderEffect(env, def, data, image, box);
-  else (def as NativeEffect).draw(env, image, box, data.values, outputScale(env));
+  else (def as NativeEffect).draw(env, image, box, data.values, outputScale(env), deviceFrame(env, data.size));
 }
 
 const asBox = (f: { l: number; t: number; w: number; h: number }): Box => ({
@@ -132,34 +132,49 @@ export const adjustDrawer: ScopeDrawer = {
     const { ck, canvas } = env;
     const { box } = inputs;
     const content = inputs.images[0] as Image;
-    if (data.mix <= 0) {
-      canvas.drawImage(content, box.l, box.t, null);
-      return;
-    }
-    const graded = renderToImage(env, box, (inner, local) => drawEffect(inner, data.fx, content, local));
-    const from = imageShader(ck, content);
-    const to = imageShader(ck, graded);
-    const program = runtimeEffect(ck, CROSSFADE);
-    const shader = program.makeShaderWithChildren(packUniforms(program, { progress: data.mix }), [from, to]);
+    const region = data.region === null ? null : regionPath(env, data.region, 'adjust');
     try {
-      if (data.region === null) {
-        drawShaderOver(env, shader, box);
+      const reached = region === null || !isEmptyBox(intersectBox(ltrbBox(region.getBounds()), box));
+      if (data.mix <= 0 || !reached) {
+        canvas.drawImage(content, box.l, box.t, null);
         return;
       }
-      // The picture as it was, with the graded mix replacing it inside the region. Both go into one layer,
-      // so the replacement never reaches what lies under the adjusted content.
-      canvas.saveLayer(undefined, Float32Array.of(box.l, box.t, box.r, box.b));
-      canvas.drawImage(content, box.l, box.t, null);
-      const path = regionPath(env, data.region, 'adjust');
-      canvas.clipPath(path, ck.ClipOp.Intersect, true);
-      path.delete();
-      drawShaderOver(env, shader, box, 'src');
-      canvas.restore();
+      if (region === null && data.mix >= 1) {
+        drawEffect(env, data.fx, content, box);
+        return;
+      }
+      const graded = renderToImage(env, box, (inner, local) => drawEffect(inner, data.fx, content, local));
+      const from = imageShader(ck, content);
+      const to = imageShader(ck, graded);
+      const program = runtimeEffect(ck, CROSSFADE);
+      const shader = program.makeShaderWithChildren(packUniforms(program, { progress: data.mix }), [from, to]);
+      try {
+        if (region === null) {
+          drawShaderOver(env, shader, box);
+          return;
+        }
+        // The picture as it was, with the graded mix replacing it inside the region. Both go into one layer,
+        // so the replacement never reaches what lies under the adjusted content.
+        canvas.saveLayer(undefined, Float32Array.of(box.l, box.t, box.r, box.b));
+        canvas.drawImage(content, box.l, box.t, null);
+        canvas.clipPath(region, ck.ClipOp.Intersect, true);
+        drawShaderOver(env, shader, box, 'src');
+        canvas.restore();
+      } finally {
+        shader.delete();
+        from.delete();
+        to.delete();
+        graded.delete();
+      }
     } finally {
-      shader.delete();
-      from.delete();
-      to.delete();
-      graded.delete();
+      region?.delete();
     }
   },
 };
+
+const ltrbBox = (b: Float32Array): Box => ({
+  l: b[0] as number,
+  t: b[1] as number,
+  r: b[2] as number,
+  b: b[3] as number,
+});
