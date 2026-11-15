@@ -10,7 +10,6 @@ import { parseArgs } from 'node:util';
 import {
   buildCaptions,
   type CaptionFormat,
-  fakeProvider,
   type NarrationData,
   narrate,
   type SpeechProvider,
@@ -18,7 +17,15 @@ import {
   toSrt,
   toVtt,
 } from '@omni/speech';
-import { ffmpegDecoder, loadNarration, narrateToFile, neurawaves } from '@omni/speech/node';
+import {
+  absoluteProviderSpec,
+  ffmpegDecoder,
+  loadNarration,
+  loadProvider,
+  narrateToFile,
+  parseProviderSpec,
+  VOICE_PROVIDER_ENV,
+} from '@omni/speech/node';
 
 export const SPEECH_USAGE = `Speech:
   omni voice <script.txt> -o <file.wav> [voice options]
@@ -28,7 +35,9 @@ export const SPEECH_USAGE = `Speech:
       Captions from a narration's JSON, or from a script narrated in memory.
 
 Voice options:
-      --provider <id>    neurawaves (default; needs NEURAWAVES_API_KEY) or fake (offline)
+      --provider <spec>  neurawaves (needs NEURAWAVES_API_KEY), fake (offline) or
+                         module:<path> (a provider module; a relative path is resolved
+                         against the working directory). Default: ${VOICE_PROVIDER_ENV}, else neurawaves
       --voice <id>       voice id (Neurawaves: from GET /api/voices)
       --lang <tag>       BCP-47 language of the script (default en)
       --speed <x>        0.5 to 2 (default 1)
@@ -42,7 +51,8 @@ export class SpeechUsageError extends Error {}
 type SpeechArgs = {
   input: string;
   output: string;
-  provider: 'neurawaves' | 'fake';
+  /** The --provider spec as given; undefined means OMNI_VOICE_PROVIDER, else neurawaves. */
+  provider?: string;
   voice?: string;
   lang: string;
   speed?: number;
@@ -82,9 +92,14 @@ export function parseSpeechArgs(command: 'voice' | 'captions', args: readonly st
   if (parsed.positionals.length !== 1)
     throw new SpeechUsageError(`Give exactly one input file: omni ${command} <file> -o <out>.`);
   if (typeof v.output !== 'string') throw new SpeechUsageError('Missing -o <file>.');
-  const provider = (v.provider as string | undefined) ?? 'neurawaves';
-  if (provider !== 'neurawaves' && provider !== 'fake') {
-    throw new SpeechUsageError(`--provider must be neurawaves or fake, got "${provider}".`);
+  const provider = v.provider as string | undefined;
+  if (provider !== undefined) {
+    try {
+      // A relative module path is fine here; it is resolved against the working directory later.
+      parseProviderSpec(absoluteProviderSpec(provider, '/'));
+    } catch (error) {
+      throw new SpeechUsageError(`--provider: ${(error as Error).message} Use neurawaves, fake or module:<path>.`);
+    }
   }
   let speed: number | undefined;
   if (typeof v.speed === 'string') {
@@ -103,7 +118,7 @@ export function parseSpeechArgs(command: 'voice' | 'captions', args: readonly st
   return {
     input: parsed.positionals[0] as string,
     output: v.output,
-    provider,
+    ...(provider === undefined ? {} : { provider }),
     ...(typeof v.voice === 'string' ? { voice: v.voice } : {}),
     lang: typeof v.lang === 'string' ? v.lang : 'en',
     ...(speed === undefined ? {} : { speed }),
@@ -115,12 +130,20 @@ export function parseSpeechArgs(command: 'voice' | 'captions', args: readonly st
   };
 }
 
-function providerFor(a: SpeechArgs): SpeechProvider {
-  return a.provider === 'fake' ? fakeProvider() : neurawaves(a.voice === undefined ? {} : { voice: a.voice });
+type Io = { stdout(text: string): void; stderr(text: string): void; cwd: string };
+
+/** The provider of --provider, else OMNI_VOICE_PROVIDER, else Neurawaves; a module's status lines go to stderr. */
+async function providerFor(a: SpeechArgs, io: Io): Promise<SpeechProvider> {
+  const fromEnv = process.env[VOICE_PROVIDER_ENV];
+  return loadProvider(a.provider === undefined ? undefined : absoluteProviderSpec(a.provider, io.cwd), {
+    env: { [VOICE_PROVIDER_ENV]: fromEnv === undefined ? undefined : absoluteProviderSpec(fromEnv, io.cwd) },
+    ...(a.voice === undefined ? {} : { voice: a.voice }),
+    log: (line) => io.stderr(`${line}\n`),
+  });
 }
 
-const narrateOptions = (a: SpeechArgs) => ({
-  provider: providerFor(a),
+const narrateOptions = async (a: SpeechArgs, io: Io) => ({
+  provider: await providerFor(a, io),
   lang: a.lang,
   ...(a.voice === undefined ? {} : { voice: a.voice }),
   ...(a.speed === undefined ? {} : { speed: a.speed }),
@@ -128,12 +151,10 @@ const narrateOptions = (a: SpeechArgs) => ({
   wordTiming: a.wordTiming,
 });
 
-type Io = { stdout(text: string): void; cwd: string };
-
 export async function voiceCommand(args: readonly string[], io: Io): Promise<number> {
   const a = parseSpeechArgs('voice', args);
   const script = await readFile(resolve(io.cwd, a.input), 'utf8');
-  const written = await narrateToFile(script, resolve(io.cwd, a.output), narrateOptions(a));
+  const written = await narrateToFile(script, resolve(io.cwd, a.output), await narrateOptions(a, io));
   const summary = {
     wav: written.wav,
     json: written.json,
@@ -160,7 +181,7 @@ export async function captionsCommand(args: readonly string[], io: Io): Promise<
   const input = resolve(io.cwd, a.input);
   let n: NarrationData;
   if (extname(input).toLowerCase() === '.json') n = await loadNarration(input);
-  else n = await narrate(await readFile(input, 'utf8'), { ...narrateOptions(a), decoder: ffmpegDecoder });
+  else n = await narrate(await readFile(input, 'utf8'), { ...(await narrateOptions(a, io)), decoder: ffmpegDecoder });
   const captions = buildCaptions(n.words, { lang: n.lang, ...(a.format === undefined ? {} : { format: a.format }) });
   const ext = extname(a.output).toLowerCase();
   const words = a.karaoke ? { words: n.words } : {};
