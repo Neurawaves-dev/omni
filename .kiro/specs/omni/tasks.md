@@ -8,7 +8,7 @@
 - [x] T0 [conductor] Spec, steering, agent guide, progress board and research notes.
 
 ## M1 Engine spine
-- [ ] T2b [OPUS xhigh] Worker module registration for parallel renders
+- [x] T2b [OPUS xhigh] Worker module registration for parallel renders
   - Depends on: T3. Covers: R3.4.
   - Problem: `render(ir, { workers: 2 })` with an in-memory composition fails for text, because worker threads never import `@omni/text`, so its node type and drawer are missing there. Module sources work.
   - Deliverables: a `registerWorkerModule(url)` list (or an equivalent) that every render worker imports before drawing. Packages that register node types or drawers add themselves to it: text, layout and speech now, and math, vector and packs later.
@@ -171,6 +171,22 @@
 
 ## M3 Packs and themes
 - [ ] T10 [OPUS max] Math pack. Covers R8. Depends on T3, T4 and T9.
+  - Deliverables:
+    - `packages/math` (`@omni/math`), registered as a worker module (T2b):
+      - a `tex` node: MathJax 4 (Apache-2.0) renders TeX to SVG in Node and in browsers, the glyph paths become CanvasKit paths cached by TeX hash, and terms are named through `\cssId{...}` or an `{{id: ...}}` shorthand;
+      - `morphTex(from, to)`: terms match by id, then by LCS over glyph sequences; matched groups morph (T9's `morph`) or move, the rest fade or scale;
+      - geometry as a construction graph: points, lines, segments, rays, circles, arcs, polygons, angles with arcs and marks, intersections, perpendiculars, parallels, midpoints and tangents, with dependents re-evaluated when animated parameters change, and labels placed at the candidate position with the least overlap;
+      - plots: axes, grids, number lines, function and parametric plots with adaptive sampling and discontinuity detection, implicit curves by marching squares, vector fields, with draw-on animation.
+    - JSON scene support: the new node types appear in `@omni/scene`'s schema through the registry.
+    - Reference scene `examples/spine/math.ts`: the quadratic formula derived step by step with term morphs, a construction of the triangle area proof with labels, a function plot with a moving tangent, and an implicit curve. Golden hashes.
+    - `docs/agents/math.md`, an INDEX line, `OMNI_MATH_*` codes.
+  - Done when:
+    - Same-id terms morph and the rest fade, tested on at least three equation pairs.
+    - Construction dependents follow an animated point, deterministically (P1 at 200+ runs for every new node type).
+    - A label-overlap test passes on a dense construction.
+    - Plot sampling finds the discontinuities of tan(x) and 1/x without drawing a vertical line through them.
+    - Browser CPU raster matches Node byte for byte and WebGL SSIM is at least 0.998 on the math scene, through the parity harness.
+    - The rendered scene, viewed as a frame sheet, reads correctly. The TeX output is checked against MathJax's own SVG for 20 expressions.
 - [ ] T11 [SONNET xhigh] Physics pack. Covers R9; property P2. Depends on T1 and T9.
 - [ ] T12 [SONNET xhigh] Code pack. Covers R10.1. Depends on T3 and T9.
 - [ ] T13 [SONNET xhigh] Data pack. Covers R10.2. Depends on T4 and T9.

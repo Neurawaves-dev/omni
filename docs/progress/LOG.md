@@ -205,3 +205,11 @@ Follow-ups:
   - T2b registers `@omni/vector` in render workers.
   - JSON scenes cannot load file-backed vector assets yet, which goes to T19.
   - Vector parity on the NVIDIA and Intel GPUs is still unmeasured.
+
+## Conductor, 2026-11-15: accepted and merged T2b; T10 detailed
+- T2b (Opus 5.5 xhigh): every render worker now imports the modules registered with `registerWorkerModule(import.meta.url)` before loading its composition. Text, layout, speech and vector register themselves, and file-backed Lottie and LUT assets load in each worker through `registerAssetLoader`. A worker that lacks a node type or the layout pass fails with `OMNI_RENDER_WORKER_MODULE`, naming the type and the package. Core records each registration's module from the call stack (`NodeType.origin`); this happens only at registration and is best effort.
+- Full gates on merged `build`: typecheck, 1,256 tests across 15 packages, lint, licenses, secret scan, bundle guard and the vendor scan pass.
+- The agent's measurement: `spine/vector`, 300 frames, took 264.5 s on 1 worker and 146.6 s on 3 (1.8 times faster), with framemd5 identical on all frames.
+- The conductor rendered `spine/layout` to ProRes on 1 and 3 workers: framemd5 identical on all 180 frames. Three workers were no faster on this light scene (12.7 s against 13.1 s), because the encoder dominates. Parallel rendering pays off on heavy frames such as shaders and effects.
+- Follow-ups: `@omni/scene` registers itself (its expression language is not covered by the check yet); math and the packs register as they add node types; the check could cover drawer kinds.
+- T10 (math pack) is detailed in tasks.md and dispatched on Opus 5.5 xhigh.
