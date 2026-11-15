@@ -183,3 +183,25 @@ Follow-ups:
   - `scripts/licenses.mjs` allows CC0-1.0, a public-domain dedication more permissive than MIT, for one dev-only package under Miniflare. Recorded here for owner review, as BlueOak was.
 - Defaults: the studio cap is USD 50 (D7, still open with the owner), and the per-user cap is USD 10.
 - Follow-ups: T21b adds the platform's chat route with its own auth and a `Meter`, reads the summary from the Durable Object and publishes cues to it. T23 sends `x-csrf-token` and `x-omni-live-session`. The owner sets the real Neurawaves rates, voice, origin and D1 id (RUNBOOK). A cleanup job for stale reservations is a later item.
+
+## Conductor, 2026-11-15: accepted and merged T9
+- T9 began on Sonnet 5.5 xhigh. That run was stopped at a checkpoint at about 60%, with no full test run. An Opus 5.5 xhigh run then reviewed the checkpoint before building on it, and was itself cut by two network drops and resumed twice.
+- The review found seven defects in the handed-over code:
+  - an adjustment layer inside a mask or transition swallowed the earlier children;
+  - the layer cache picked and hashed ranges inside effect scopes that the executor never drew from;
+  - region adjustments erased what lay under translucent content;
+  - glow light reached the backdrop;
+  - the star reveal let the outgoing scene show through a translucent incoming one;
+  - the draw-node cache counted bytes wrongly after an image left the store;
+  - 15 lint warnings.
+  While finishing, Opus also found that CanvasKit's Lottie loader reads the clock while parsing, which under the purity guard left the WASM heap broken. Drawers now have a `prepare` hook that runs outside frame code. Grain went from 550 to 343 ms per 720p frame and vignette from 440 to 55 ms.
+- The merge into `build` conflicted in `biome.json`, `docs/agents/INDEX.md` and `examples/README.md` (both sides kept). The lockfile needed one peer entry regenerated (vitest's resolution now includes esbuild, which T22 added), done offline with `pnpm install --no-frozen-lockfile --offline`; a frozen install then passes.
+- Full gates on merged `build`: typecheck, 1,242 tests across 15 packages, lint, licenses, secret scan, bundle guard and the vendor scan pass.
+- Conductor's render of `examples/spine/vector.ts`: 300 frames at 1280x720 in 263 s (877 ms per frame, draw p95 1.55 s, peak 300 MB). A 12-frame sheet shows the hexagon-to-star morph with glow, grain and vignette, the wipe, the mask reveal of the generated SVG logo, the Lottie spinner, the plasma draw node and the LUT sweep.
+- Conductor's parity run on SwiftShader: browser CPU raster identical to Node on 11 of 11 frames; WebGL SSIM min 0.99961, mean 0.99983 (target 0.998). WebGL drew a frame in 169 ms against 1,094 ms on the CPU raster.
+- Follow-ups:
+  - Frame-wide shaders are slow on the CPU backend (the LUT grade costs about 1 s per 720p frame). A GPU path for Node renders (headless WebGL, already 6x faster here) belongs with T31's benchmarks.
+  - The purity-guard change goes to T1b.
+  - T2b registers `@omni/vector` in render workers.
+  - JSON scenes cannot load file-backed vector assets yet, which goes to T19.
+  - Vector parity on the NVIDIA and Intel GPUs is still unmeasured.

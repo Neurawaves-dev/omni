@@ -14,6 +14,7 @@
   - Deliverables: a `registerWorkerModule(url)` list (or an equivalent) that every render worker imports before drawing. Packages that register node types or drawers add themselves to it: text, layout and speech now, and math, vector and packs later.
   - Done when: an in-memory composition with text renders with 2 workers to frames identical to a 1-worker render, and a test covers it.
 - [ ] T1b [OPUS xhigh] Evaluation caching for static subtrees, plus exported test helpers
+  - Added from T9 (conductor, 2026-11-15): the purity guard records a blocked call and throws after the guarded code returns, instead of throwing from inside it, so third-party code that reads the clock (CanvasKit's Lottie loader) cannot leave the WASM heap broken.
   - Depends on: T2. Covers: R1.1, R3.3. Properties: P1, P2.
   - Deliverables: `prepare` detects subtrees whose props are all constant over a frame range (no keyframes, tweens, springs, expressions or drivers active in that range) and reuses their evaluated ops instead of re-evaluating every frame. Props that the layout pass sets count as changing whenever the layout inputs change (a T4 follow-up). Export the property checker and the composition generators from `@omni/core/test-utils`, so other packages stop importing them by relative path.
   - Done when: the reference scene's evaluate time at frame 200 drops from about 5.9 ms toward the 1.1 ms measured without its static dot field. P1 and P2 still pass at 200+ runs, and the golden hashes are unchanged.
@@ -146,7 +147,7 @@
     - Adjust normalization and alignment where the real output differs.
   - Done when: cue error against real word timings is measured and logged (target at most 50 ms at p95), and the fixtures replay in tests.
 - [ ] T8 [OPUS xhigh] Media decoding and editing operations. Covers R12. Depends on T2 and T6.
-- [ ] T9 [OPUS xhigh] Vector graphics, morphing, SVG, Lottie, effects, masks and the raw draw node
+- [x] T9 [OPUS xhigh] Vector graphics, morphing, SVG, Lottie, effects, masks and the raw draw node
   - Depends on: T2, T5. Covers: R7, R2.1 (masks, mattes, adjustment layers).
   - Deliverables:
     - `packages/vector` (`@omni/vector`) with these parts:
