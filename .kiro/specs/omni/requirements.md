@@ -9,7 +9,7 @@ Omni is an open-source (Apache-2.0) engine and kit for programmatic motion, vide
 | ID | Decision |
 |---|---|
 | D1 | Kiroween category: Frankenstein. The rendered mode is called ALIVE and the live mode SALT. |
-| D2 | Voices, transcription and voice design come from the Neurawaves API, through a server-side developer key. The company behind Neurawaves is never named. |
+| D2 | Voices, transcription and voice design come from the Neurawaves API, through a server-side developer key. The company behind Neurawaves is never named. **Interim (owner, 2026-11-15):** until the Neurawaves developer keys are deployed, generative work calls the upstream voice vendor's API directly, through a private bridge module outside this repo (`/home/hassenhamdi/.kiro/crew/workspace/omni-voice-bridge`) that plugs in through Omni's provider-module hook. This repo stays provider-neutral. |
 | D3 | Models are pluggable. The default is Muse Ember (`meta/muse-ember-1.0`) through the Cloudflare Workers AI binding, paid from AI Gateway credits. OpenRouter is the fallback where Cloudflare does not pass image, audio or video input. |
 | D4 | The engine code is our own. Ideas from Remotion, HyperFrames, Motion Canvas, Manim, Theatre.js, Diffusion Studio and Screen Studio may be ported, but their code may not. GSAP is not used. |
 | D5 | Repos: `Neurawaves-dev/omni` (this one) and `Neurawaves-dev/omni-crew` (the Kiro Crew app). Both stay private until submission week, are licensed Apache-2.0, and commit their `.kiro/` folder. |

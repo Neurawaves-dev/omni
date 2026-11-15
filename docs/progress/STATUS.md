@@ -13,7 +13,8 @@ Updated by the conductor after each wave. Build agents update their own task's r
 | T6b Limiter overshoot and worklet test scope | OPUS xhigh | ready | P9 counterexample reproduced on `build` with `OMNI_FC_SEED=1703477594` |
 | T6 Audio engine | OPUS max | done (conductor verified) | Merged `4a01a46` (conflicts in biome.json, INDEX, errors and examples README resolved by keeping both sides). Full gates on merged `build`: typecheck, 449 tests (core 151, audio 85, render 103, agent 13, text 85, examples 12), lint, licenses. Conductor's own render of `examples/spine/sound.ts`: 48 kHz stereo AAC, 10.0 s; ffmpeg ebur128 measures -14.1 LUFS and -0.9 dBFS peak, against Omni's -14.0 LUFS and -1.0 dBTP. Mixing at about 10x realtime; worklet bit-identical to offline. Entry: `docs/progress/entries/T6.md` |
 | T7 Speech, anchors and captions | OPUS max | done (conductor verified) | Merged `5abf652` (one conflict in `examples/package.json`, both sides kept). Full gates on merged `build`: typecheck, 598 tests (core 153, parity 7, audio 85, render 113, player 19, text 88, speech 100, examples 17, agent 16), lint, licenses, frozen install. Conductor's renders of `examples/spine/narration.ts`, English and Arabic: H.264 1080p30 plus AAC 48 kHz stereo, 12.0 s each, about 73 fps with 1 worker. In the frames, shapes appear on their cue words, the caption highlights the spoken word, and the Arabic version runs right to left (layout, timeline, labels and caption). Cue error against the fake provider: 0 ms. Entry: `docs/progress/entries/T7.md` |
-| T7b Real-voice verification | OPUS xhigh | blocked on the owner deploying the Neurawaves keys | |
+| T7a Interim voice bridge and provider-module hook | OPUS xhigh | ready (next wave, when memory allows) | |
+| T7b Real-voice verification | OPUS xhigh | waits on T7a and the owner's key file | |
 | T1b Static evaluation caching | OPUS xhigh | ready | |
 | T9 Vector and effects | OPUS xhigh | ready | |
 | T7, T8, T10 to T27 | see tasks.md | T7 in progress; T8 ready; the rest not started | |
@@ -22,6 +23,7 @@ Updated by the conductor after each wave. Build agents update their own task's r
 | T29 to T35 | see tasks.md | not started | |
 
 ## Blocked on the owner
+- Put the voice key where the interim bridge can read it, without anyone printing it: `~/.config/omni/voice-bridge.env` holding one line `VOICE_BRIDGE_KEY=...` with mode 600 (T7a, T7b).
 - Review the default spoken-text guard word lists in `packages/speech` (English, French, Arabic); they are a floor, not a classifier.
 - Cloudflare AI Gateway credits for Ember.
 - Approval to deploy the Neurawaves developer keys (T28) and the studio (T22, T23).

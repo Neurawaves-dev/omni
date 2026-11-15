@@ -120,8 +120,24 @@
     - P3, P4, P5, P8 and P15 pass at 200+ runs.
     - Both renders have audio that ffprobe confirms, and cue error against the fake provider's word starts is 0 ms.
     - Golden hashes are committed, and the docs are written.
-- [ ] T7b [OPUS xhigh] Real-voice verification, blocked until the owner deploys the Neurawaves keys (T28)
-  - Depends on: T7, T28 deployed. Covers: R14.2, R14.3.
+- [ ] T7a [OPUS xhigh] Interim voice bridge and the provider-module hook (D2 interim)
+  - Depends on: T7. Covers: R14, R26.1.
+  - Public repo (provider-neutral, never naming the bridge's vendor):
+    - `@omni/speech` gains `loadProvider(spec)`, which accepts `fake`, `neurawaves` or `module:<absolute path>`.
+    - `omni voice` and `omni captions` take `--provider module:<path>`, and `OMNI_VOICE_PROVIDER` sets the default.
+    - A module provider must implement the existing provider interface. A contract test runs against any module.
+  - Private bridge, a local git repo that is never pushed: `/home/hassenhamdi/.kiro/crew/workspace/omni-voice-bridge`. Its own README holds the vendor-specific details. This repo never names the vendor.
+    - It implements the provider interface over the upstream voice vendor's API: streaming speech with word timings, transcription, and the voice list.
+    - Request formats, pinned model ids and server-sent event parsing are ported from the owner's own Neurawaves provider code. The conductor's brief names the files. Agents must not read `.dev.vars`.
+    - The key comes from `VOICE_BRIDGE_KEY` in the environment, or from `~/.config/omni/voice-bridge.env`, which the owner writes and agents never open.
+    - Spend guard: estimate the price per call from input bytes and the model's rate, refuse anything over a per-command cap (default $0.50) or a daily cap (default $2.00), and append each call's cost, reason, model and size to `omni-voice-bridge/spend.jsonl`.
+    - Default voices are the Neurawaves house voices or featured fictional voices for English, French and Arabic, never a real person's clone.
+  - Done when:
+    - The contract tests pass for the fake and for the bridge in mock mode.
+    - With the owner's key present, one short English line and one short Arabic line synthesize, with word timings, for under $0.05 in total, each logged.
+    - `git grep` finds the vendor's name nowhere in the public repo.
+- [ ] T7b [OPUS xhigh] Real-voice verification, through the interim bridge (T7a) until the Neurawaves keys are deployed
+  - Depends on: T7a and the owner's key. Covers: R14.2, R14.3.
   - Deliverables:
     - Run the narration scene through the real Neurawaves API.
     - Record how its word timings spell numbers, measure the MP3 decoder delay, and confirm that voice directions are honored.
