@@ -22,8 +22,8 @@ export const STRENGTH: Readonly<Record<Strength, number>> = Object.freeze({
 });
 /** Natural sizes yield only to required relations. */
 export const SIZE = kiwi.Strength.create(10, 0, 0);
-/** A safe zone that cannot hold exactly still pulls the node in as far as it can. */
-export const SAFE_SOFT = kiwi.Strength.create(100, 0, 0);
+/** A safe zone that cannot hold exactly still pulls the node in, by moving things, never by resizing them. */
+export const SAFE_SOFT = kiwi.Strength.create(5, 0, 0);
 /** Collision separations beat strong relations but never sizes, the safe zone or required relations. */
 export const AVOID = kiwi.Strength.create(2, 0, 0);
 /** Where a node with nothing else placing it sits: centered in its parent's box or the frame. */

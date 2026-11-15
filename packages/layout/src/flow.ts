@@ -63,12 +63,24 @@ export class Flow {
     try {
       const y = tree.y;
       const flow = this.#node(root).flow as Readonly<Record<string, unknown>>;
-      if (c.widthMode === 'exact') y.setWidth(c.width);
-      else if (c.widthMode === 'atMost')
-        y.setMaxWidth(Math.min(opt(flow.maxWidth) ?? Number.POSITIVE_INFINITY, c.width));
-      if (c.heightMode === 'exact') y.setHeight(c.height);
-      else if (c.heightMode === 'atMost') {
-        y.setMaxHeight(Math.min(opt(flow.maxHeight) ?? Number.POSITIVE_INFINITY, c.height));
+      // A constraint from outside applies only to sizes the container leaves out.
+      if (opt(flow.width) === undefined) {
+        if (c.widthMode === 'exact') {
+          y.setWidth(c.width);
+          y.setMinWidth(c.width);
+          y.setMaxWidth(c.width);
+        } else if (c.widthMode === 'atMost') {
+          y.setMaxWidth(Math.min(opt(flow.maxWidth) ?? Number.POSITIVE_INFINITY, c.width));
+        }
+      }
+      if (opt(flow.height) === undefined) {
+        if (c.heightMode === 'exact') {
+          y.setHeight(c.height);
+          y.setMinHeight(c.height);
+          y.setMaxHeight(c.height);
+        } else if (c.heightMode === 'atMost') {
+          y.setMaxHeight(Math.min(opt(flow.maxHeight) ?? Number.POSITIVE_INFINITY, c.height));
+        }
       }
       y.calculateLayout(undefined, undefined, Direction.LTR);
       const boxes = new Map<LNode, FlowBox>();
@@ -101,19 +113,21 @@ export class Flow {
     for (const kid of tree.kids) this.#collect(kid, x0, y0, boxes, false);
   }
 
-  /** Box styles shared by every container: padding, size limits, direction. */
+  /** Box styles shared by every container: padding, size limits, direction. A size it sets itself is fixed. */
   #styleBox(y: YogaNode, flow: Readonly<Record<string, unknown>>): void {
     const [t, r, b, l] = pad(flow);
     y.setPadding(Edge.Top, t);
     y.setPadding(Edge.Right, r);
     y.setPadding(Edge.Bottom, b);
     y.setPadding(Edge.Left, l);
-    y.setWidth(opt(flow.width) ?? 'auto');
-    y.setHeight(opt(flow.height) ?? 'auto');
-    y.setMinWidth(opt(flow.minWidth));
-    y.setMaxWidth(opt(flow.maxWidth));
-    y.setMinHeight(opt(flow.minHeight));
-    y.setMaxHeight(opt(flow.maxHeight));
+    const w = opt(flow.width);
+    const h = opt(flow.height);
+    y.setWidth(w ?? 'auto');
+    y.setHeight(h ?? 'auto');
+    y.setMinWidth(w ?? opt(flow.minWidth));
+    y.setMaxWidth(w ?? opt(flow.maxWidth));
+    y.setMinHeight(h ?? opt(flow.minHeight));
+    y.setMaxHeight(h ?? opt(flow.maxHeight));
     y.setDirection(flow.direction === 'rtl' ? Direction.RTL : Direction.LTR);
   }
 
@@ -204,8 +218,17 @@ export class Flow {
     if (sizer === null || input === null) return;
     const fixed = sizer.fixed(input);
     const natural = sizer.measure(input, Number.NaN, 'none');
-    if (fixed.width) y.setWidth(natural.width);
-    if (fixed.height) y.setHeight(natural.height);
+    // A size the node sets itself never stretches or shrinks.
+    if (fixed.width) {
+      y.setWidth(natural.width);
+      y.setMinWidth(natural.width);
+      y.setMaxWidth(natural.width);
+    }
+    if (fixed.height) {
+      y.setHeight(natural.height);
+      y.setMinHeight(natural.height);
+      y.setMaxHeight(natural.height);
+    }
     y.setMeasureFunc((width, wm) => sizer.measure(input, width, modeOf(wm)));
   }
 
