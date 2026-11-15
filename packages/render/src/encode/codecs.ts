@@ -173,6 +173,7 @@ export function videoArgs(encoder: string, quality: Quality, threads: number | u
   const t = threads === undefined ? [] : ['-threads', String(threads)];
   switch (encoder) {
     case 'libx264':
+      // rc-lookahead 20 (medium uses 40) keeps a 1080p encode near 550 MB instead of 900 MB.
       return [
         '-c:v',
         'libx264',
@@ -184,6 +185,8 @@ export function videoArgs(encoder: string, quality: Quality, threads: number | u
         'high',
         '-flags',
         '+cgop',
+        '-x264-params',
+        'rc-lookahead=20',
         ...t,
         ...yuv('yuv420p'),
       ];

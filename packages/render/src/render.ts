@@ -4,6 +4,8 @@
  * chunk, joined afterwards with ffmpeg's concat demuxer. Reports time per
  * frame and peak memory (R3.3).
  */
+
+import { cpus } from 'node:os';
 import { resolve } from 'node:path';
 import type { ColorInput, Composition, Fps, FrameInputs } from '@omni/core';
 import { type CanvasKitInfo, canvasKitInfo } from './canvaskit.ts';
@@ -86,6 +88,13 @@ export type RenderResult = {
   canvaskit: CanvasKitInfo | { loadMs: number | null };
 };
 
+/**
+ * Encoder threads for a render in one thread. x264 at 1080p takes about 20 MB
+ * per frame thread; ffmpeg's default (1.5 per CPU) costs memory, not speed,
+ * since drawing is slower than encoding.
+ */
+const MAX_ENCODER_THREADS = 8;
+
 /** Render a composition (or a source that loads one) to a video file or PNG sequence. */
 export async function render(input: Composition | CompositionSource, options: RenderOptions): Promise<RenderResult> {
   const started = now();
@@ -157,7 +166,7 @@ export async function render(input: Composition | CompositionSource, options: Re
           ffmpeg,
           choice,
           ...(audio === undefined ? {} : { audio, duration }),
-          ...(options.threads === undefined ? {} : { threads: options.threads }),
+          threads: options.threads ?? Math.min(MAX_ENCODER_THREADS, cpus().length),
           ...(spec.container === 'png' ? { startNumber: range.start } : {}),
           ...(options.workDir === undefined ? {} : { workDir: options.workDir }),
         });

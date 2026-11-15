@@ -1,0 +1,14 @@
+{
+  "scene": "spine-shapes",
+  "recordedWith": {
+    "node": "v26.8.1",
+    "v8": "14.6.202.34-node.28",
+    "canvaskit": "0.42.0"
+  },
+  "frames": {
+    "0": "29982701c8b02cef95e19b0c733db66a88ca2aa46d11a8fd73d819d5bf21feef",
+    "75": "8f2589b8c4a3537ef11b78e5890ce8f9e87b2d2501473b157a97e8af531460cb",
+    "150": "7022f4e913fec07d4a3e9d6ecf62776c2cd1abf301f5c05df5f3e6c7e0394dc3",
+    "299": "b875ec05ef24a9456276898ee9b8db944990af34e9d9e00ca2bff004ef147e47"
+  }
+}

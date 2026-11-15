@@ -27,7 +27,7 @@ import { frameHash } from './hash.ts';
 import { createNodeBackend, type NodeRasterBackend, type NodeSurface } from './node-backend.ts';
 
 /** Default layer cache budget per renderer (each worker has its own). */
-export const DEFAULT_LAYER_CACHE_BYTES = 256 * 1024 * 1024;
+export const DEFAULT_LAYER_CACHE_BYTES = 128 * 1024 * 1024;
 
 export type LayerCacheOptions = {
   /** Budget for cached layer images, in bytes. Budgets never change pixels, only speed. */

@@ -1,0 +1,53 @@
+/** Golden frame hashes for reference scenes: how they are computed and stored. */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import type { Composition } from '@omni/core';
+import { createFrameRenderer, frameHash } from '@omni/render';
+
+export type Golden = {
+  scene: string;
+  /** What the hashes were recorded with. Frames are byte-identical only for the same versions and JS engine. */
+  recordedWith: { node: string; v8: string; canvaskit: string };
+  /** SHA-256 of the unpremultiplied RGBA bytes of each frame, by frame index. */
+  frames: Record<string, string>;
+};
+
+export const GOLDEN_FRAMES = [0, 75, 150, 299];
+
+export function goldenPath(name: string): string {
+  return fileURLToPath(new URL(`./golden/${name}.json`, import.meta.url));
+}
+
+export function readGolden(name: string): Golden {
+  return JSON.parse(readFileSync(goldenPath(name), 'utf8')) as Golden;
+}
+
+export function environment(): Golden['recordedWith'] {
+  const require = createRequire(import.meta.url);
+  const renderPkg = require.resolve('@omni/render/package.json');
+  const ck = createRequire(renderPkg)('canvaskit-wasm/package.json') as { version: string };
+  return { node: process.version, v8: process.versions.v8, canvaskit: ck.version };
+}
+
+/** Hash the given frames of a scene with a fresh renderer, in the given order. */
+export async function hashFrames(
+  scene: Composition,
+  frames: readonly number[],
+  baseDir: string,
+): Promise<Record<string, string>> {
+  const renderer = await createFrameRenderer(scene, { assets: { baseDir } });
+  try {
+    const out: Record<string, string> = {};
+    for (const frame of frames) out[String(frame)] = frameHash(renderer.render(frame));
+    return out;
+  } finally {
+    renderer.dispose();
+  }
+}
+
+export function writeGolden(name: string, frames: Record<string, string>): void {
+  const sorted = Object.fromEntries(Object.entries(frames).sort(([a], [b]) => Number(a) - Number(b)));
+  const golden: Golden = { scene: name, recordedWith: environment(), frames: sorted };
+  writeFileSync(goldenPath(name), `${JSON.stringify(golden, null, 2)}\n`);
+}
