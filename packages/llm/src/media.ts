@@ -1,5 +1,5 @@
 /**
- * Media parts on the wire: base64 and data URLs without Node's Buffer, and
+ * Media parts on the wire: base64 and data URLs with no Node-only helpers, and
  * audio format names for providers that want `wav` instead of `audio/wav`.
  */
 import { llmError } from './errors.ts';

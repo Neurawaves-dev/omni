@@ -414,3 +414,44 @@ A function got too few or too many arguments; the message shows its signature, f
 
 ### OMNI_SCENE_EXPR_TYPE
 While evaluating, an operator or function got the wrong kind of value: text in arithmetic, a number where `if` needs true or false, lists of different lengths, a theme token or prop that does not exist. The message names the column. Fix: convert with `fixed(x, digits)`, compare with `>` or `==`, or give `theme('token', fallback)` a fallback.
+
+## Models (`@omni/llm`)
+
+### OMNI_LLM_BAD_REQUEST
+A model request is malformed: neither or both of `messages` and `input`, a bad role, a tool message whose `toolCallId` matches no earlier assistant tool call, a tool name outside letters, digits, `_` and `-`, a media part without exactly one of `url` and `data` (or inline data without a `mime` such as `image/png`), or a number out of range. `details.issues` lists every problem. The handler answers HTTP 400 with the same code. Fix: correct the fields named in `details.issues`.
+
+### OMNI_LLM_BAD_SCHEMA
+A JSON schema uses a keyword the validator does not implement (for example `patternProperties`, `if` or `dependentRequired`), has an invalid `pattern`, a `$ref` that is not `#` or `#/$defs/<name>`, or an unknown `type`. The validator refuses instead of ignoring the keyword, so a schema that passes means what it says. Fix: use type, enum, const, properties, required, additionalProperties, items, prefixItems, length and range limits, anyOf, oneOf, allOf, not and local `$ref`.
+
+### OMNI_LLM_UNSUPPORTED
+The provider or model cannot take what the request asks for, and nothing was sent: an image, audio or video part, tools, a JSON schema, an effort value, or a setting its endpoint has no field for (`stop` and `seed` on the Responses wire, `seed` on Messages). Audio must be inline (`data` and `mime`) on endpoints that take it as base64. `details.capability` names what is missing and `details.supported` lists the model's flags. Fix: remove the part, pick another model, or override the flag with the provider's `capabilities` option when you know the model supports it. The flags for each model are in [llm.md](llm.md#capabilities).
+
+### OMNI_LLM_NO_CREDENTIALS
+A provider was created without what it needs: an API key, a Cloudflare account id and token, the Workers AI binding or a base URL. `details.missing` names the options. Fix: pass them from the environment of the server or the local CLI (never from browser code). The package does not read `process.env` itself.
+
+### OMNI_LLM_AUTH
+The provider answered HTTP 401 or 403. Fix: check the key or token and its permissions (Cloudflare tokens need Account, Workers AI, Read). The key is masked everywhere in this error.
+
+### OMNI_LLM_RATE_LIMITED
+The provider answered HTTP 429. `details.retryAfterSeconds` has the Retry-After header when the provider sent one; the handler passes it on. Fix: wait and retry, or lower the request rate.
+
+### OMNI_LLM_PROVIDER
+The provider answered with another error status, sent an error event inside a stream, or the Workers AI binding threw. `details.status` and `details.providerMessage` (masked) say what it said; `details.retryable` is true for 408 and 5xx. Fix: retry a retryable error; otherwise correct the request.
+
+### OMNI_LLM_NETWORK
+The request could not reach the provider (DNS, refused connection, TLS). `details.reason` has the masked reason. Fix: check the base URL and the connection, or that a local server is running.
+
+### OMNI_LLM_STREAM
+A response was not in the wire format the provider expects (a chunk that is not JSON, a tool call without a name, an empty body) or the stream ended before the provider said it was done. Text received so far is incomplete. Fix: retry; if it repeats, check that the endpoint speaks Chat Completions, Responses or Messages as configured.
+
+### OMNI_LLM_ABORTED
+The request was cancelled through its abort signal, or the consumer stopped reading and the upstream request was closed. Fix: nothing; tokens already generated may still be billed.
+
+### OMNI_LLM_BAD_TOOL_CALL
+The model produced a tool call whose arguments are not valid JSON. `details.raw` has the text. This usually means the output was cut at `maxOutputTokens` (check `finishReason: "length"`). Fix: raise the limit or retry.
+
+### OMNI_LLM_SCHEMA_INVALID
+`completeStructured` got an answer that does not match the schema, sent one repair request that listed the problems, and the second answer did not match either. `details.issues` has the last answer's problems with JSON paths and `details.text` the answer. Fix: loosen the schema, describe its fields, or use a stronger model or a higher effort.
+
+### OMNI_LLM_HOOK
+A hook passed to `createChatCompletionsHandler` (`beforeCall` or `filterText`) threw something other than an OmniError. `details.hook` names it. The handler answers HTTP 500. Fix: correct the hook.

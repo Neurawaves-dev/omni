@@ -70,7 +70,7 @@ Three make a {show tri ~}triangle, {glow tri @end +0.2s}then {mark proof}four ma
 - `OMNI_PROVIDER_CONTRACT_MODULE=module:/path/to/index.ts pnpm -F @omni/speech test` also runs the contract on that module, in English, French and Arabic.
 
 ## Re-voicing
-`revoice(script, { translator, from, to, provider, voice, speed })` translates, checks that every `{...}` token and turn survived in order (`OMNI_SPEECH_REVOICE_CUES` otherwise, before any request), then narrates again: cue ids, verbs, targets and modifiers stay; only times change (P5). Without a translator it re-voices with another voice or speed. `fakeTranslator(map)` maps words through a dictionary (exact token, then lower case; "" drops a word) for tests; the model-backed translator comes with T20.
+`revoice(script, { translator, from, to, provider, voice, speed })` translates, checks that every `{...}` token and turn survived in order (`OMNI_SPEECH_REVOICE_CUES` otherwise, before any request), then narrates again: cue ids, verbs, targets and modifiers stay; only times change (P5). Without a translator it re-voices with another voice or speed. `fakeTranslator(map)` maps words through a dictionary (exact token, then lower case; "" drops a word) for tests; `modelTranslator` from `@omni/llm/speech` asks a model, with one repair request, and is documented in [llm.md](llm.md#re-voicing-translator).
 
 ## Captions
 - `buildCaptions(words, { format, maxChars, maxLines, minDuration, maxDuration, linger, lang })`: at most 2 lines of 42 graphemes (16:9) or 32 (9:16, 1:1, 4:5), split by dynamic programming (after sentences, then clauses, at long silences, balanced lines); shown 0.8 to 6 s, never overlapping (P8). Right-to-left from `lang` or the first letter.

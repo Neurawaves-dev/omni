@@ -3,7 +3,7 @@
  * API, `POST /accounts/{account}/ai/v1/chat/completions` and `/ai/v1/responses`
  * (developers.cloudflare.com/ai-gateway/usage/rest-api). The account id and
  * an API token with Account > Workers AI > Read come from the caller's
- * environment; this module never reads `process.env`. A gateway id is sent as
+ * environment; this module never reads the process environment. A gateway id is sent as
  * `cf-aig-gateway-id`. Models are `author/model` (third party, for example
  * `meta/muse-ember-1.0`) or `@cf/author/model`.
  */

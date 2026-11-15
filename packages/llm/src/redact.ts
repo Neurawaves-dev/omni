@@ -8,7 +8,7 @@ const MIN_SECRET_LENGTH = 6;
 
 /** Shapes that look like credentials even when we were not told them: bearer tokens and `sk-` style keys. */
 const GENERIC: readonly (readonly [RegExp, string])[] = [
-  [/\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi, '[redacted]'],
+  [/\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi, 'Bearer [redacted]'],
   [/\bsk-[A-Za-z0-9_-]{8,}/g, '[redacted]'],
   [/\b(api[_-]?key|x-api-key|token|authorization)(["']?\s*[:=]\s*["']?)[A-Za-z0-9._~+/=-]{8,}/gi, '$1$2[redacted]'],
 ];

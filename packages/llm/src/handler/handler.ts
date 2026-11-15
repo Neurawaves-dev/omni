@@ -183,11 +183,16 @@ export function createChatCompletionsHandler(
       const parsed = parseChatBody(raw);
       const requested = parsed.model === '' ? undefined : parsed.model;
       const model = typeof options.model === 'function' ? options.model(requested) : (options.model ?? requested);
-      const base: LlmRequest = { ...parsed, model: model ?? '', signal: http.signal };
+      // One signal for the whole call: it fires when the HTTP request is aborted and when the client stops reading
+      // the stream, and it reaches the provider so the upstream request is cancelled, not left running.
+      const abort = new AbortController();
+      if (http.signal.aborted) abort.abort();
+      else http.signal.addEventListener('abort', () => abort.abort(), { once: true });
+      const base: LlmRequest = { ...parsed, model: model ?? '', signal: abort.signal };
       const ctx: HandlerContext = { http, body: raw, extra: extraOf(raw), request: base };
       const changed =
         hooks.beforeCall === undefined ? undefined : await hook('beforeCall', () => hooks.beforeCall?.(ctx));
-      const request: LlmRequest = { ...(changed ?? base), signal: http.signal };
+      const request: LlmRequest = { ...(changed ?? base), signal: abort.signal };
       const finalCtx: HandlerContext = { ...ctx, request };
       const filter =
         hooks.filterText === undefined ? undefined : await hook('filterText', () => hooks.filterText?.(finalCtx));
@@ -202,7 +207,8 @@ export function createChatCompletionsHandler(
         throw toOmniError(error);
       }
       const meta = { id: `chatcmpl-${newId()}`, created: Math.floor(now() / 1000), model: request.model };
-      if (wantStream) return sseResponse(events, first, meta, filter ?? undefined, includeUsage, encode);
+      if (wantStream)
+        return sseResponse(events, first, meta, filter ?? undefined, includeUsage, encode, () => abort.abort());
       return await jsonResponse(events, first, meta, filter ?? undefined);
     } catch (error) {
       return errorResponse(toOmniError(error));
@@ -283,6 +289,7 @@ function sseResponse(
   filter: TextFilter | undefined,
   includeUsage: boolean,
   encode: (text: string) => Uint8Array,
+  onCancel: () => void,
 ): Response {
   const source = frames(events, first, meta, filter, includeUsage);
   const stream = new ReadableStream<Uint8Array>({
@@ -292,7 +299,10 @@ function sseResponse(
       else controller.enqueue(encode(next.value));
     },
     async cancel() {
-      await source.return();
+      // The reader went away: cancel the upstream request first, since a generator that is waiting on the
+      // provider only finishes once the provider's call ends. Do not wait for it here.
+      onCancel();
+      void source.return().catch(() => undefined);
     },
   });
   return new Response(stream, { status: 200, headers: SSE_HEADERS });

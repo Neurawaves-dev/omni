@@ -107,6 +107,16 @@
       }
     },
     {
+      "includes": ["packages/llm/src/**", "packages/llm/speech/**", "!packages/llm/**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noNodejsModules": "error"
+          }
+        }
+      }
+    },
+    {
       "includes": ["packages/layout/src/**", "!packages/layout/src/**/*.test.ts"],
       "linter": {
         "rules": {
