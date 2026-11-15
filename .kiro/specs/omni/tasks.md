@@ -245,7 +245,7 @@
     - A headless browser run of the demo measures time to first audio and cue error on the real AudioContext clock (cue error at most 50 ms at p95), and barge-in fades within 100 ms.
     - A recorded session compiles to a Composition that `omni render` renders.
     - The docs are written, and the vendor scan is empty.
-- [ ] T21b [OPUS max] Hosted agent engine (design 15b). Covers R15.7 to R15.9. Depends on T21 and T22.
+- [x] T21b [OPUS max] Hosted agent engine (design 15b). Covers R15.7 to R15.9. Depends on T21 and T22.
   - The OpenAI-compatible chat-completions route in the studio Worker, backed by Ember, which adds scene context and snapshots, cuts out cues, and publishes them to the session's Durable Object.
   - Client tools for canvas actions and state.
   - The browser engine: `livekit-client` plus Omni's own implementation of the documented protocol, with cue firing from paced transcripts and cancellation on interruption.

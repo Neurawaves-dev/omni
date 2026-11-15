@@ -213,3 +213,22 @@ Follow-ups:
 - The conductor rendered `spine/layout` to ProRes on 1 and 3 workers: framemd5 identical on all 180 frames. Three workers were no faster on this light scene (12.7 s against 13.1 s), because the encoder dominates. Parallel rendering pays off on heavy frames such as shaders and effects.
 - Follow-ups: `@omni/scene` registers itself (its expression language is not covered by the check yet); math and the packs register as they add node types; the check could cover drawer kinds.
 - T10 (math pack) is detailed in tasks.md and dispatched on Opus 5.5 xhigh.
+
+## Conductor, 2026-11-15: accepted and merged T21b
+- T21b (Opus 5.5 xhigh) built the hosted agent engine:
+  - the generic minting contract (`docs/contracts/hosted-engine.md`);
+  - `@omni/live/hosted`: `hostedEngine` on `livekit-client` 2.24.1 (Apache-2.0) with Omni's own room protocol code, paced-transcript alignment, cue firing at offsets, cancellation past an interruption, and the four client tools;
+  - `CueStripper`, which cuts cues out of the model text with their offsets;
+  - in the studio, minting with a per-session key and the platform's chat route.
+- Full gates on merged `build`: typecheck, 1,270 tests across 15 packages, lint, licenses, secret scan, bundle guard and the vendor scan pass. The conductor reran the live (48) and studio (65) suites. The livekit-client tree is Apache-2.0, MIT and BSD-3 only.
+- The conductor read the chat route:
+  - the key is checked in constant time against its SHA-256;
+  - an expired session or a disabled user is refused;
+  - the body is capped at 1 MB;
+  - the session id in `extra_body` must match;
+  - the model is pinned to the studio's default;
+  - a budget refusal becomes the HTTP error, because the handler waits for the first event.
+- Fixture cue error (fire time minus word start), target 150 ms at p95: 49 ms with one transcript chunk per word, and 116 ms with 1 to 3 words per chunk. The real figure depends on how finely the platform paces its transcript, which T21c measures.
+- The browser bundle grew from 1.3 KB to 703 KB with livekit-client. T23 should load the hosted engine only when a hosted lesson starts.
+- Blocked until the owner's key file exists and T21c is done: English and Arabic end-to-end sessions, Ember's time to first token, the per-minute cost, and whether the room URL shows the platform's name.
+- T21c dispatched in the private voice bridge: implement the minting contract against the platform's documented agent API, and confirm the `agent-event` and `client-event` message shapes, which T21b left as Omni defaults with `hostedProtocol` overrides.
