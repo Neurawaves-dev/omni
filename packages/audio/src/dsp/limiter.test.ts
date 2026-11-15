@@ -58,7 +58,8 @@ describe('SlidingMin', () => {
       }),
     );
     // Guard against a vacuous pass: many cases rise for a whole window (not counted when replaying one case).
-    if (process.env.OMNI_FC_PATH === undefined) expect(longRises).toBeGreaterThan(50);
+    // At least 200 runs; one seed (1703477594) gives 44 long rises, so require 20 (10%) to stay seed-independent.
+    if (process.env.OMNI_FC_PATH === undefined) expect(longRises).toBeGreaterThan(20);
   });
 
   it('keeps the minimum through a rise of exactly one window at power-of-two sizes (the T6b bug)', () => {
