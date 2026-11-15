@@ -8,6 +8,10 @@
 - [x] T0 [conductor] Spec, steering, agent guide, progress board and research notes.
 
 ## M1 Engine spine
+- [ ] T1b [OPUS xhigh] Evaluation caching for static subtrees, plus exported test helpers
+  - Depends on: T2. Covers: R1.1, R3.3. Properties: P1, P2.
+  - Deliverables: `prepare` detects subtrees whose props are all constant over a frame range (no keyframes, tweens, springs, expressions or drivers active in that range) and reuses their evaluated ops instead of re-evaluating every frame. Export the property checker and the composition generators from `@omni/core/test-utils`, so other packages stop importing them by relative path.
+  - Done when: the reference scene's evaluate time at frame 200 drops from about 5.9 ms toward the 1.1 ms measured without its static dot field. P1 and P2 still pass at 200+ runs, and the golden hashes are unchanged.
 - [x] T1 [OPUS max] Tooling and the core time model
   - Depends on: T0. Covers: R1, R2.2, R2.4, R28. Properties: P1, P2 (non-simulation nodes), P6, P11.
   - Deliverables:
@@ -70,7 +74,22 @@
   - Done when: SSIM between Node and browser is logged for every reference scene, the target in R3.2 is either met or adjusted with evidence, and a browser export plays in ffprobe with the right frame count.
 
 ## M2 Media, audio and speech
-- [ ] T6 [OPUS max] Audio engine. Covers R13; property P9. Depends on T2.
+- [ ] T6 [OPUS max] Audio engine
+  - Depends on: T2. Covers: R13. Properties: P9.
+  - Deliverables:
+    - `packages/audio` (`@omni/audio`): the AudioGraph types and schema for `Composition.audio`, and a TypeScript DSP (Float32, 48 kHz, 128-sample blocks) that runs unchanged in Node and in an AudioWorklet.
+    - Graph nodes: clip, synth and voice sources (voice clips with word timings arrive in T7); gain; pan; biquad EQ (low-pass, high-pass, band-pass, peaking, shelves); a compressor; a true-peak limiter with 4x oversampling; convolution reverb with a seeded generated impulse response; delay; an envelope follower that drives sidechain ducking; fades; and parameter automation from core props.
+    - Synth: polyBLEP oscillators, seeded white, pink and brown noise, ADSR envelopes, filter sweeps and FM. Presets are JSON recipes for whoosh, swoosh, pop, click, tick, riser, impact, chime, typing, success, error and notification. A palette structure lets themes (T15) pick presets.
+    - Loudness: ITU-R BS.1770-4 K-weighting, momentary, short-term and gated integrated loudness, true peak, and normalization to a target. Platform targets go in a table where each row cites its source, or is marked unverified.
+    - Beats: spectral-flux onsets (STFT 2048/512, Hann) with an adaptive threshold, tempo from the autocorrelation of the onset envelope, and dynamic-programming beat tracking. Beats are exposed as core anchors of kind `beat`.
+    - Offline mix of the whole graph to a WAV (16-bit, 24-bit or float32). `omni render` muxes the composition's audio through the WAV input that T2 built.
+    - An AudioWorklet processor module that wraps the same DSP. Browser verification waits for T5's harness, so list it as a follow-up.
+    - Reference scene `examples/spine/sound.ts`: 10 s with a synthesized music bed, sound effects on beat anchors, and a synthesized voice-like line that ducks the music.
+  - Done when:
+    - The P9 tests pass at 200+ runs, under the purity guard.
+    - On three test signals, integrated loudness agrees with ffmpeg's `ebur128` filter within 0.5 LU.
+    - The reference scene renders to MP4 with a 48 kHz stereo audio stream that ffprobe confirms.
+    - DSP speed (times realtime) is logged.
 - [ ] T7 [OPUS max] Speech, anchors and captions, with the Neurawaves adapter against the server-sent event contract and recorded fixtures, plus a fake provider. Covers R14; properties P3, P4, P5, P8, P15. Depends on T3 and T6.
 - [ ] T8 [OPUS xhigh] Media decoding and editing operations. Covers R12. Depends on T2 and T6.
 - [ ] T9 [OPUS xhigh] Vector graphics, morphing, SVG, Lottie, the effect registry and masks. Covers R7. Depends on T2.
@@ -103,7 +122,7 @@
 
 ## M7 Integrations
 - [x] T28 [OPUS xhigh] Neurawaves developer keys, in `/home/hassenhamdi/Neurawaves-project` on branch `dev-keys`, with no deploy. Keys are hashed and scoped (tts, stt, voice-design, voices), with a spend cap per key, header auth on those routes, an admin script that mints keys, and tests. Covers R14.6 and R26.1. Has no dependencies.
-- [ ] T28b [OPUS xhigh] Bill early-closed speech streams for the audio already sent. Today a client abort settles as failed at 0 credits, while the provider has already been paid. Same repo and branch, with no deploy. Must land before any key leaves the owner's own servers. Depends on T28.
+- [x] T28b [OPUS xhigh] Bill early-closed speech streams for the audio already sent. Today a client abort settles as failed at 0 credits, while the provider has already been paid. Same repo and branch, with no deploy. Must land before any key leaves the owner's own servers. Depends on T28.
 - [ ] T29 [SONNET xhigh] Kiro Crew app in a new local repo `omni-crew`. Covers R23. Depends on T19 and T27.
 - [ ] T30 [SONNET xhigh] Kiro power and Kiro hooks, with their formats verified against Kiro's docs. Covers R29. Depends on T19.
 

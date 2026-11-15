@@ -89,3 +89,10 @@ Follow-ups:
 - T19: a persistent cache must skip non-persistable layer keys and key on asset bytes as well.
 - T6: render muxes one WAV file; mixing the composition's audio graph comes with the audio engine.
 - Later: more chunks than workers (a work queue) for long renders; 10-bit H.264 or dithering if gradient banding shows in QA (AV1 is already 10-bit).
+
+## Conductor, 2026-11-15: accepted T2 and T28b, moved to task worktrees
+- T2 re-verified on the conductor's run: install, typecheck, tests (core 151, render 103, examples 3, agent 9), lint and licenses pass. `pnpm omni render examples/spine/shapes.ts --workers 2` made a 300-frame 1920x1080 30 fps H.264 file in 7.5 s (40 fps), peak 529 MB node and 790 MB ffmpeg. A six-frame contact sheet looked right: cards, dots, the image, star, wave and gradient line all drew correctly.
+- T28b re-verified in the Neurawaves repo: `npm test` 767 of 767, `npm run check` ok.
+- Corrected `tech.md` (ffmpeg is n9.0.1, and h264_nvenc works here) and design section 5 (how the layer cache really works). Added T1b (static evaluation caching and exported test helpers) from T2's follow-ups, and filled in T6's details.
+- Process change: tasks that run in parallel now get their own git worktree and branch under `/home/hassenhamdi/.kiro/crew/workspace/omni-worktrees/`. Each agent writes `docs/progress/entries/T<id>.md` instead of editing STATUS, LOG and tasks.md, and the conductor merges. Rules are in `agent-loop.md`.
+- Next wave: T3 (text, Opus max) and T6 (audio, Opus max) in parallel.

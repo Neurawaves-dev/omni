@@ -34,6 +34,6 @@ description: Stack, licenses, determinism rules, secrets and machine limits for 
 
 ## Dev machine limits
 - Intel i7-10750H (12 threads), GTX 1650 Ti with 4 GB, 11 GB of RAM with about 3 GB free, KDE Plasma 6 on Wayland.
-- ffmpeg 8.1 offers libx264, h264_nvenc, hevc_nvenc and libsvtav1. NVENC is untested on this GPU, so detect it, try it, and fall back to software.
+- ffmpeg n9.0.1 offers libx264, h264_nvenc, hevc_nvenc and libsvtav1. h264_nvenc works on this GPU (measured in T2). Keep the detect, trial and fallback path for other machines.
 - Headless Chromium: `/usr/bin/brave` works as a Chromium binary. A Playwright Chromium download is also fine.
 - Run one heavy process at a time. Vitest uses at most 2 workers.

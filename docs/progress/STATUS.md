@@ -7,12 +7,15 @@ Updated by the conductor after each wave. Build agents update their own task's r
 | T0 Spec, steering, guide | conductor | done | `.kiro/specs/omni/`, `.kiro/steering/`, `AGENTS.md` |
 | T1 Tooling and core time model | OPUS max | done | `pnpm install`, `pnpm -r typecheck` (TypeScript 7.0.2), `pnpm -r test` (18 files, 151 tests; P1, P2, P6 and P11 at 200+ runs each), `pnpm lint` and `pnpm check:licenses` (63 packages) all pass. `packages/core`, `docs/agents/core.md`, LOG entry T1 |
 | T2 Node renderer and encoder | OPUS max | done | `pnpm -r typecheck`, `pnpm -r test` (core 151, render 103 including P1 at byte level with 200+ cases, examples 3, agent 9), `pnpm lint` and `pnpm check:licenses` (65 packages) pass. Reference scene `examples/spine/shapes.ts` rendered to MP4 with libx264 and with h264_nvenc (trial passed, no fallback needed; the fallback path is tested with a failing trial and with an unlisted encoder). Golden hashes for frames 0, 75, 150, 299 in `examples/test/golden/spine-shapes.json`, rendered twice byte-identically. `scripts/verify-chunks.ts` on the scene: 1-worker and 2-worker lossless renders decode to the renderer's 300 frames exactly, timestamps within 0.001 ms. `packages/render`, `packages/agent`, `docs/agents/render.md`, LOG entry T2 |
-| T3 Text and fonts | OPUS max | waiting on T2 | |
+| T3 Text and fonts | OPUS max | in progress (worktree `omni-worktrees/t3-text`) | |
 | T4 Layout | OPUS xhigh | waiting on T3 | |
-| T5 Browser backend and player | OPUS xhigh | waiting on T2 | |
-| T6 to T27 | see tasks.md | not started | |
+| T5 Browser backend and player | OPUS xhigh | ready | |
+| T6 Audio engine | OPUS max | in progress (worktree `omni-worktrees/t6-audio`) | |
+| T1b Static evaluation caching | OPUS xhigh | ready | |
+| T9 Vector and effects | OPUS xhigh | ready | |
+| T7, T8, T10 to T27 | see tasks.md | not started | |
 | T28 Neurawaves developer keys | OPUS xhigh | done (conductor verified) | Neurawaves repo, branch `dev-keys`, commit `b821704`: `npm test` 760 of 760, `npm run check` ok, owner's untracked files untouched. ADR-0030, `docs/contracts/developer-api.md`. Not deployed. |
-| T28b Bill early-closed speech streams | OPUS xhigh | in progress (branch `dev-keys`) | |
+| T28b Bill early-closed speech streams | OPUS xhigh | done (conductor verified) | Commit `7741b88` on `dev-keys`: `npm test` 767 of 767, `npm run check` ok. A call the provider accepted is charged in full even if the client closes early (ADR-0031). Not deployed. |
 | T29 to T35 | see tasks.md | not started | |
 
 ## Blocked on the owner

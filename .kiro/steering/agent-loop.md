@@ -21,9 +21,14 @@ description: How build agents work on Omni, what done means, and how the conduct
 
 ## Done means
 - Every "Done when" line of the task is true, and you can show the command output.
-- The task's checkbox in `.kiro/specs/omni/tasks.md` is ticked, and `docs/progress/STATUS.md` shows the task as done, with evidence.
-- `docs/progress/LOG.md` has an entry covering what you built, decisions, measurements and follow-ups.
-- A local commit on branch `build` with the message `T<id>: <one-line summary>`, made with `sh scripts/commit.sh -m "T<id>: <summary>"`. A plain `git commit` uses a private email that GitHub rejects on push. Commit at checkpoints along the way too, so a timeout loses little.
+- Your task entry is written to `docs/progress/entries/T<id>.md`: what you built, decisions, measurements, checks with results, and follow-ups. Do not edit `docs/progress/STATUS.md`, `docs/progress/LOG.md` or `.kiro/specs/omni/tasks.md`; the conductor folds your entry into them when it merges.
+- Local commits on your task branch with the message `T<id>: <one-line summary>`, made with `sh scripts/commit.sh -m "T<id>: <summary>"`. A plain `git commit` uses a private email that GitHub rejects on push. Commit at checkpoints along the way too, so a timeout loses little.
+
+## Working in a task worktree
+- When the conductor runs tasks in parallel, each task gets its own git worktree and branch (for example `/home/hassenhamdi/.kiro/crew/workspace/omni-worktrees/t3-text` on branch `task/t3-text`). Work and run every command there, never in the main checkout.
+- Run `pnpm install` in your worktree before anything else.
+- Stage files by name, or by your package's folder. Never run `git add -A` or `git add .`.
+- If you need a shared file changed (another package, the root config, `docs/agents/INDEX.md`), keep the change minimal and mention it in your entry so the conductor can merge it.
 
 ## Final report
 Your last message leads with the outcome. Then list the checks you ran and their results, measurements, files added or changed, anything blocked, and follow-ups. Keep it under 300 words.

@@ -76,7 +76,8 @@ type Anchor = { id: AnchorId; kind: 'word' | 'beat' | 'marker' | 'event'; ref: s
 - **Frame hashes:** SHA-256 of the RGBA bytes. `node:crypto` in Node, SubtleCrypto in browsers.
 - **Parallel render:** frame ranges are split across `worker_threads`. Each worker loads CanvasKit once, renders its range, and encodes it as a closed-GOP chunk. Chunks join with ffmpeg's concat demuxer, without re-encoding. The default is 2 workers on the dev machine, configurable.
 - **Encoder:** raw RGBA goes to ffmpeg over stdin (`-f rawvideo -pix_fmt rgba`). Codec presets cover libx264, h264_nvenc, hevc_nvenc, libsvtav1, VP9 with alpha, ProRes 4444, GIF (palettegen) and PNG sequences. A hardware encoder is used only after `ffmpeg -encoders` lists it and a one-frame trial succeeds.
-- **Layer caching:** subtrees whose IR hash and inputs do not change over a frame range render once to an image and are reused. This is the main speed lever for complex scenes.
+- **Layer caching:** a subtree is drawn from the cache only when its draw ops are identical in the next frame, its blend modes stay inside it, and a measured cost model says caching is cheaper than drawing. Cache keys are BLAKE3 hashes of the drawn ops. The cache is an in-memory LRU of 128 MB, so it never changes the output bytes. Nothing persists across runs, and subtrees with TS expressions are marked non-persistable. Video frames (T8) must carry their frame time in the draw op, so a cached layer never goes stale.
+- **Static evaluation (T1b):** core still re-evaluates static subtrees every frame. The reference scene takes 5.9 ms per frame with its static dot field and 1.1 ms without, so caching evaluation of unchanged subtrees is the next speed lever.
 
 ## 6. Text
 
