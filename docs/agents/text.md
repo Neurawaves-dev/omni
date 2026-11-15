@@ -73,5 +73,4 @@ export default composition({ id: 'title', width: 1920, height: 1080, fps: 30, du
 `@omni/text/browser` (what bundlers pick for `@omni/text` under the `browser` condition) registers the node type and drawer as the Node entry does, but font files come over HTTP: serve a copy of `packages/text/fonts/` and `await loadFonts({ baseUrl })` before rendering. It fetches every curated family (18 files, 14.4 MiB) unless `families` says fewer, checks each file's SHA-256 with SubtleCrypto, and installs a `FetchFontSource` as the library's source. Shaping reads bytes synchronously, so a family that was not fetched throws `OMNI_TEXT_FONT_NOT_FETCHED`; styles name their whole fallback chain, so most text needs most families. Text renders in the browser exactly as in Node on the raster backend ([render.md](render.md#browser)).
 
 ## Limits
-- JSON sources for worker threads cannot render text yet: workers do not import @omni/text. Use a module source (`omni render <module.ts>`), as for TS expressions.
 - Decorations (underline), text shadows and per-unit colors are not drawn yet. Static fonts without a `wght` axis draw their regular face at every weight.

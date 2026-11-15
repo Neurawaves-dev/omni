@@ -1,6 +1,6 @@
 # @omni/text
 
-Text for every script, shaped by CanvasKit's Paragraph (HarfBuzz, ICU bidi and line breaking). Importing the package registers a `text` node type in `@omni/core` and its drawer in `@omni/render`, and points the font library at the committed fonts.
+Text for every script, shaped by CanvasKit's Paragraph (HarfBuzz, ICU bidi and line breaking). Importing the package registers a `text` node type in `@omni/core` and its drawer in `@omni/render`, points the font library at the committed fonts, and adds the package to render's worker modules, so `render(ir, { workers: n })` draws text from an in-memory composition.
 
 ```ts
 import { composition, tween } from '@omni/core';
