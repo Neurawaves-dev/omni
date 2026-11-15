@@ -6,7 +6,8 @@ The hosted studio's server: a Cloudflare Worker with judge login, a budget ledge
 POST /api/auth/login                  { username, password } → session cookie + csrf
 POST /api/llm/chat/completions        OpenAI-compatible, metered       (x-csrf-token, x-omni-live-session?)
 POST /api/voice/speech | /transcribe  the @omni/live speech wire, metered
-POST /api/live/sessions               → { id, websocket: /api/live/sessions/<id>/ws }
+POST /api/live/sessions               → { id, websocket: /api/live/sessions/<id>/ws }   ({ engine: "hosted" } also mints the platform's call)
+POST /api/engine/<id>/chat/completions the hosted platform's model endpoint: per-session key, metered, cues published to the session
 POST /api/renders, PUT /api/renders/<id>/content, GET /api/renders/<id>/content
 ```
 
@@ -18,7 +19,7 @@ pnpm check:bundle                         # bundle guard: no secret, secret name
 pnpm check:secrets                        # repo-wide secret scan
 ```
 
-- Source: `src/index.ts` (routes), `auth/` (PBKDF2, sessions, rate limits, CSRF), `budget/` (estimates, the ledger, the meter), `proxy/` (metered model and speech providers), `live/` (the `LiveSession` Durable Object), `renders/`, `ui/`. The browser entry is `browser/main.ts`.
+- Source: `src/index.ts` (routes), `auth/` (PBKDF2, sessions, rate limits, CSRF), `budget/` (estimates, the ledger, the meter), `proxy/` (metered model and speech providers), `live/` (the `LiveSession` Durable Object), `engine/` (hosted-engine minting, the platform's chat route, cue publishing), `renders/`, `ui/`. The browser entry is `browser/main.ts` (`browser/hosted.ts` joins hosted lessons).
 - Config and bindings: `wrangler.jsonc`. Schema: `migrations/`. Deploying is the owner's: [RUNBOOK.md](RUNBOOK.md).
 
 Docs: [docs/agents/studio.md](../../docs/agents/studio.md), [errors](../../docs/agents/errors.md#studio-omnistudio).

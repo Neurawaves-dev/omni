@@ -16,11 +16,12 @@ engine.interrupt();                                                             
 const { composition, voice } = compileRecording(engine.recording());              // render it with omni render
 ```
 
-- `LiveEngine`: the interface every engine implements (the hosted engine of T21b too).
+- `LiveEngine`: the interface every engine implements.
 - `omniEngine`: the model through `@omni/llm`, `CueStream` (one unit per sentence), speech with two sentences of look-ahead, an audio-clock scheduler, readiness holds, barge-in, metrics.
+- `hostedEngine` (also from `@omni/live/hosted`, which leaves out speech, audio and CanvasKit): a hosted voice-agent platform runs the call through `livekitRoom()` (`@omni/live/livekit`, livekit-client); cues fire on its playback-paced transcript (`PacedAlignment`), cues past an interruption are cancelled, client tools answer under 64 KB. `CueStripper` cuts cues out of model text with their offsets, for the server's chat route. Contract: [docs/contracts/hosted-engine.md](../../docs/contracts/hosted-engine.md).
 - `liveScene`, `BUILTIN_ACTIONS` (cue verbs), drivers with smoothing, `summarize`, `promptCard`, `compileRecording`.
 - `speechClient` and `createSpeechHandler`: a vendor-neutral speech endpoint over fetch.
 - `energyVad`, `sileroVad` (onnxruntime-web, model supplied by you), `micVad`.
-- Tests: `fakeTime`, `fakeAudioSink`, `scriptedVad`.
+- Tests: `fakeTime`, `fakeAudioSink`, `scriptedVad`, `fakeRoom`, `fakeChannel`.
 
 Docs: [docs/agents/live.md](../../docs/agents/live.md), [errors](../../docs/agents/errors.md#live-omnilive). Demo: [examples/live](../../examples/live/).
