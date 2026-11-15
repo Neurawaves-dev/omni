@@ -35,6 +35,9 @@ importers:
       '@omni/render':
         specifier: workspace:*
         version: link:../packages/render
+      '@omni/text':
+        specifier: workspace:*
+        version: link:../packages/text
     devDependencies:
       '@types/node':
         specifier: 22.20.5

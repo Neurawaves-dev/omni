@@ -20,7 +20,7 @@ result.msPerFrame; result.framesPerSecond; result.peakRssBytes; result.encoder.f
 
 Main exports:
 - Rendering: `render`, `createFrameRenderer` / `FrameRenderer`, `outputGeometry`, `renderLoop`.
-- Backends: `createNodeBackend` / `NodeRasterBackend` (the `Backend` interface: `createSurface`, `draw`, `readPixels`, `dispose`), `loadCanvasKit`, `canvasKitInfo`.
+- Backends: `createNodeBackend` / `NodeRasterBackend` (the `Backend` interface: `createSurface`, `draw`, `readPixels`, `dispose`), `loadCanvasKit`, `loadedCanvasKit`, `canvasKitInfo`.
 - Drawing: `execute`, `OP_HANDLERS`, `DRAWN_OP_TYPES`, `registerCustomDrawer` / `CustomDrawerRegistry` for `custom` op kinds.
 - Caching: `LayerCache`, `planLayers`, `selectLayers`, `LAYER_COSTS`.
 - Encoding: `openEncoder` / `PipeEncoder`, `chooseEncoder`, `trialEncode`, `findFfmpeg`, `CODECS`, `joinChunks`, `paletteGif`.

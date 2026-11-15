@@ -1,0 +1,16 @@
+{
+  "scene": "spine-type",
+  "recordedWith": {
+    "node": "v26.8.1",
+    "v8": "14.6.202.34-node.28",
+    "canvaskit": "0.42.0"
+  },
+  "frames": {
+    "0": "3be7f3c5f8d4471e06104a97ade4b85c65b02a64b5909f341db1ba8fccd5e892",
+    "45": "4e35516b6771ca4056bb26769aab664febffcf48f5cd7cf2f19d99c035d40a9e",
+    "75": "288abafc37a66993a962f9c064cd6456cc9b3a8039ab7440b32f35a1346820c8",
+    "130": "1aec1891d82f6d4a581bd80fbc9ee5ab12526fb885b76630865b31ea71643e60",
+    "165": "bd2bc68993578988d295ad7436341f1dedb9d02c949e36e981125bbc14970814",
+    "239": "69f4beb768bd74746b2ae70ee2e7503e0bd5c2740f289a03953213127a4b5379"
+  }
+}

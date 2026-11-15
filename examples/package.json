@@ -13,7 +13,8 @@
   },
   "dependencies": {
     "@omni/core": "workspace:*",
-    "@omni/render": "workspace:*"
+    "@omni/render": "workspace:*",
+    "@omni/text": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "22.20.5",
