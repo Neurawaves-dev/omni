@@ -124,7 +124,7 @@ type Anchor = { id: AnchorId; kind: 'word' | 'beat' | 'marker' | 'event'; ref: s
 ## 12. Audio
 
 - The DSP is written in TypeScript (Float32, 48 kHz, 128-sample blocks). The same module runs in Node and in an AudioWorklet, so live and offline sound the same.
-- **Graph nodes:** clip, synth and voice sources; gain; pan; biquad EQ; compressor; a true-peak limiter with 4x oversampling; convolution reverb with a generated impulse response; delay; and an envelope follower that drives sidechain ducking.
+- **Graph nodes:** clip, synth and voice sources; gain; pan; biquad EQ; compressor; a two-stage true-peak limiter with 4x oversampling (the running-minimum queue holds window size plus one entries, fixed in T6b); convolution reverb with a generated impulse response; delay; and an envelope follower that drives sidechain ducking.
 - **Synth:** polyBLEP oscillators, seeded noise, ADSR envelopes, filter sweeps and FM. Presets are JSON recipes, and themes choose a palette of presets.
 - **Loudness:** BS.1770-4 K-weighting on 400 ms blocks, with an absolute gate at -70 LUFS and a relative gate at -10 LU. Platform targets live in a table that cites its sources.
 - **Beats:** spectral-flux onsets with an adaptive threshold (STFT 2048/512), tempo from the autocorrelation of the onset envelope, and beat tracking by dynamic programming.

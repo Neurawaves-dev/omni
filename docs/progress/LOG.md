@@ -128,3 +128,13 @@ Follow-ups:
 - Spec updates: the cue syntax T7 built (quoted arguments, `ms` offsets, more escapes, turns only at line starts) is now in design section 14, and `structure.md` allows network calls from speech's Node-only Neurawaves adapter.
 - New task T7b: verify against the real Neurawaves voices once the owner deploys the keys. New owner item: review the default spoken-text guard word lists.
 - Next wave: T6b (limiter fix, Opus xhigh) and T4 (layout, Opus xhigh).
+
+## Conductor, 2026-11-15: accepted and merged T6b and T4
+- T6b's root cause: the limiter's running-minimum queue was one slot too small, so the gain recovered early during releases longer than 32 samples. The fix is a one-line capacity change. The worklet test now runs in a deny-by-default scope matching Web Audio API 1.1, and fails if `TextEncoder` comes back.
+- Conductor found that under the original failing seed, T6b's new running-minimum property failed its own vacuity guard (44 long rises against a required 50) and not the property itself. The threshold is now 20, and 25 fresh-seed runs pass. Committed on the T6b branch before merging.
+- T4 adds `@omni/layout` (Yoga containers, kiwi.js relations, safe zones, the collision pass and a layout report) and a layout hook inside core's evaluation. Conductor rendered both formats and looked at the last frame of each.
+- Both merged without conflicts. Gates on `build`: typecheck, 656 tests across 10 packages, lint and licenses. The vendor-name scan is clean.
+- Browser re-check after the limiter change (`examples/browser/parity.ts --scenes sound --modes swiftshader`): CPU raster frames are byte-identical, WebGL SSIM is 0.99960 at minimum, and the worklet matches Node on all 480,000 frames.
+- Design section 12 now records the two-stage limiter. T18 has its full details, T2b now also covers layout and speech, and T1b treats props set by layout as changing.
+- New owner item: review the safe-zone rows marked measured or unverified in `packages/layout`.
+- Next wave: T18 (scene JSON and expressions, Opus max) and T7a (voice bridge, Opus xhigh). The bridge key file is not present yet, so T7a's real-voice check may be marked blocked.

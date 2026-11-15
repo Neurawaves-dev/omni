@@ -11,11 +11,11 @@
 - [ ] T2b [OPUS xhigh] Worker module registration for parallel renders
   - Depends on: T3. Covers: R3.4.
   - Problem: `render(ir, { workers: 2 })` with an in-memory composition fails for text, because worker threads never import `@omni/text`, so its node type and drawer are missing there. Module sources work.
-  - Deliverables: a `registerWorkerModule(url)` list (or an equivalent) that every render worker imports before drawing. Packages that register node types or drawers (text now, and math, vector and packs later) add themselves to it.
+  - Deliverables: a `registerWorkerModule(url)` list (or an equivalent) that every render worker imports before drawing. Packages that register node types or drawers add themselves to it: text, layout and speech now, and math, vector and packs later.
   - Done when: an in-memory composition with text renders with 2 workers to frames identical to a 1-worker render, and a test covers it.
 - [ ] T1b [OPUS xhigh] Evaluation caching for static subtrees, plus exported test helpers
   - Depends on: T2. Covers: R1.1, R3.3. Properties: P1, P2.
-  - Deliverables: `prepare` detects subtrees whose props are all constant over a frame range (no keyframes, tweens, springs, expressions or drivers active in that range) and reuses their evaluated ops instead of re-evaluating every frame. Export the property checker and the composition generators from `@omni/core/test-utils`, so other packages stop importing them by relative path.
+  - Deliverables: `prepare` detects subtrees whose props are all constant over a frame range (no keyframes, tweens, springs, expressions or drivers active in that range) and reuses their evaluated ops instead of re-evaluating every frame. Props that the layout pass sets count as changing whenever the layout inputs change (a T4 follow-up). Export the property checker and the composition generators from `@omni/core/test-utils`, so other packages stop importing them by relative path.
   - Done when: the reference scene's evaluate time at frame 200 drops from about 5.9 ms toward the 1.1 ms measured without its static dot field. P1 and P2 still pass at 200+ runs, and the golden hashes are unchanged.
 - [x] T1 [OPUS max] Tooling and the core time model
   - Depends on: T0. Covers: R1, R2.2, R2.4, R28. Properties: P1, P2 (non-simulation nodes), P6, P11.
@@ -64,7 +64,7 @@
     - Arabic renders joined and in the right order: crops of its frames match headless Chromium rendering the same text and font with SSIM ≥ 0.98, or, until T5 lands, a frame sheet reviewed and logged.
     - The P12 test passes and golden hashes are stable.
 
-- [ ] T4 [OPUS xhigh] Layout
+- [x] T4 [OPUS xhigh] Layout
   - Depends on: T3. Covers: R6. Properties: P7.
   - Deliverables: `packages/layout` with Yoga containers, relations compiled to kiwi.js constraints, format safe zones, the collision pass, layout caching, and the reference scene `examples/spine/layout.ts` (a title, body and chart placeholder, laid out by relations in 9:16 and 16:9).
   - Done when: P7 passes, both formats render with no overlap reported, and timings are logged.
@@ -81,7 +81,7 @@
   - Done when: SSIM between Node and browser is logged for every reference scene, the target in R3.2 is either met or adjusted with evidence, and a browser export plays in ffprobe with the right frame count.
 
 ## M2 Media, audio and speech
-- [ ] T6b [OPUS xhigh] Limiter overshoot and worklet test scope
+- [x] T6b [OPUS xhigh] Limiter overshoot and worklet test scope
   - Depends on: T6. Covers: R13.4. Properties: P9.
   - Problem: P9's true-peak property fails with `OMNI_FC_SEED=1703477594`. The counterexample is a full-scale sine at 288.9 Hz plus a square at 1023.6 Hz, with the ceiling at 0 dBTP, a 5 ms release, and 32 ms of audio. The limiter's output goes over the ceiling after 4x oversampling. The conductor reproduced it on `build`.
   - Deliverables: fix the limiter so the true-peak ceiling holds for every input, keeping the output bit-identical where it was already under the ceiling, or recording and justifying any change to the golden mix hash. Also make the worklet test's fake scope leave out the globals a real AudioWorkletGlobalScope lacks, such as `TextEncoder`, so tests catch what T5 found only in a browser.
@@ -158,7 +158,19 @@
 
 ## M4 Agent surface and quality
 - [ ] T17 [OPUS max] Quality checks, frame sheets, cliché lint and model review. Covers R16. Depends on T3 through T9.
-- [ ] T18 [OPUS max] Declarative scenes and the safe expression language. Covers R18; property P11. Depends on T1 and T4.
+- [ ] T18 [OPUS max] Declarative scenes and the safe expression language
+  - Depends on: T1, T4. Covers: R18. Properties: P11, plus expression round trips and sandboxing.
+  - Deliverables:
+    - `packages/scene` (`@omni/scene`): a JSON scene format that mirrors the TS builders one to one. It covers every registered node type (built-ins, text, layout containers and relations), the audio graph, anchors and cue-script references.
+    - A JSON Schema generated from the TS types, as core's is.
+    - A JSON-to-IR compiler and an IR-to-JSON printer. Errors are all collected (never stopping at the first), each with its JSON path, an `OMNI_SCENE_*` code and a fix hint.
+    - The expression language from design section 13: a Pratt parser, a printer and an interpreter with whitelisted functions only. It has no host property access and no `eval`. It connects through the core expression hook that T1 left for T18.
+    - `omni render scene.json` and `omni scene check scene.json` in the CLI.
+  - Done when:
+    - JSON versions of `examples/spine/shapes.ts` and `examples/spine/layout.ts` render frames byte-identical to the TS versions, checked against the same golden hashes.
+    - P11 passes at 200+ runs.
+    - A fast-check fuzz of random expressions shows parse(print(x)) equals x, deterministic evaluation under the purity guard, and no reach to globals or prototypes.
+    - The schema is committed, and `docs/agents/scene.md` has worked examples.
 - [ ] T19 [OPUS max] Agent surface: the CLI, MCP server, docs index, error catalog, brief schema, storyboard and stills pipeline, inspect and why, cache, cost preview and scaffolds. Covers R17. Depends on T7, T17 and T18.
 - [ ] T20 [SONNET xhigh] Model adapters. Covers R19. Depends on T1.
 
