@@ -6,20 +6,23 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.browser.json",
     "test": "vitest run",
     "make:tile": "node spine/make-tile.ts",
     "make:voice": "node spine/make-voice.ts",
     "golden:update": "node test/update-golden.ts",
-    "golden:sound": "node test/update-sound-golden.ts"
+    "golden:sound": "node test/update-sound-golden.ts",
+    "parity:browser": "node browser/parity.ts"
   },
   "dependencies": {
     "@omni/audio": "workspace:*",
     "@omni/core": "workspace:*",
     "@omni/render": "workspace:*",
-    "@omni/text": "workspace:*"
+    "@omni/text": "workspace:*",
+    "@omni/player": "workspace:*"
   },
   "devDependencies": {
+    "@omni/parity": "workspace:*",
     "@types/node": "22.20.5",
     "typescript": "7.0.2",
     "vitest": "5.1.0"

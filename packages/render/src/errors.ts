@@ -86,6 +86,14 @@ export const RENDER_ERRORS = {
     summary: 'A render option has an invalid value.',
     hint: 'Check the option named in the message against the render documentation.',
   },
+  OMNI_RENDER_WEBGL: {
+    summary: 'The browser could not create a WebGL2 context or GPU surface, or lost the context.',
+    hint: 'Use a browser with WebGL2 enabled, or the CPU raster backend (backend: "raster"); after a context loss, create a new renderer.',
+  },
+  OMNI_RENDER_EXPORT: {
+    summary: 'Browser export failed: no WebCodecs, no codec the browser can encode at this size, or the encoder failed.',
+    hint: 'Use a browser with WebCodecs in a secure context, an even output size, and a codec from isConfigSupported (avc, vp9 or av1).',
+  },
 } as const satisfies Record<string, ErrorInfo>;
 
 export type RenderErrorCode = keyof typeof RENDER_ERRORS;

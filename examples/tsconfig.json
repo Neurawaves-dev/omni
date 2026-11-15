@@ -3,5 +3,5 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["spine", "test", "vitest.config.ts"]
+  "include": ["spine", "test", "browser/parity.ts", "vitest.config.ts"]
 }

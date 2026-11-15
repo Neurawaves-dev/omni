@@ -3,7 +3,7 @@
  * ffmpeg encoders, parallel chunk rendering and format presets.
  */
 export { type AssetOptions, assetPath, loadImageAssets, readAsset } from './assets.ts';
-export type { Backend, DrawOptions, RenderSurface } from './backend.ts';
+export type { Backend, CanvasKitBackend, DrawOptions, RenderSurface } from './backend.ts';
 export { type Deletable, LayerCache, type LayerCacheStats } from './cache/layer-cache.ts';
 export {
   directCost,
@@ -77,11 +77,20 @@ export {
   type OutputGeometry,
   outputGeometry,
 } from './frame-renderer.ts';
+export { frameDigest, sha256Hex, toHex } from './digest.ts';
+export { type FrameRendererCoreOptions, FrameRendererCore } from './frame-core.ts';
 export { frameHash } from './hash.ts';
 export { createNodeBackend, type NodeBackendOptions, NodeRasterBackend, type NodeSurface } from './node-backend.ts';
 export { checkRange, type FrameRange, parseFrameRange, splitRange } from './parallel/chunks.ts';
 export { type LoopResult, renderLoop } from './parallel/loop.ts';
 export { unpremultiply } from './pixels.ts';
+export {
+  checkSurfaceSize,
+  MAX_SURFACE_SIZE,
+  RasterBackend,
+  type RasterBackendOptions,
+  type RasterSurface,
+} from './raster-backend.ts';
 export { type Aspect, fitsPreset, getPreset, listPresets, PRESETS, type Preset } from './presets.ts';
 export { type RenderOptions, type RenderResult, render } from './render.ts';
 export { type CompositionSource, loadComposition, moduleSource, sourceFor } from './source.ts';

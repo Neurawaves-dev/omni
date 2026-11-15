@@ -2,12 +2,16 @@
   "name": "@omni/render",
   "version": "0.0.0",
   "private": true,
-  "description": "Omni render: CanvasKit backends, draw(frame), frame hashes, layer caching, ffmpeg encoders and parallel rendering",
+  "description": "Omni render: CanvasKit backends (Node raster, browser WebGL2 and CPU raster), draw(frame), frame hashes, layer caching, ffmpeg and WebCodecs encoders and parallel rendering",
   "license": "Apache-2.0",
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts",
+    ".": {
+      "browser": "./src/browser/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./browser": "./src/browser/index.ts",
     "./package.json": "./package.json"
   },
   "files": [
@@ -18,12 +22,13 @@
     "node": ">=22.18.0"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.browser.json && tsc -p tsconfig.browser-test.json",
     "test": "vitest run"
   },
   "dependencies": {
     "@omni/core": "workspace:*",
-    "canvaskit-wasm": "0.42.0"
+    "canvaskit-wasm": "0.42.0",
+    "mediabunny": "1.66.0"
   },
   "devDependencies": {
     "@types/node": "22.20.5",
