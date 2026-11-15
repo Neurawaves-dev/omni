@@ -8,8 +8,13 @@
  * `rate_limited` is retried after Retry-After. A stream that closes early is
  * charged in full by the API, so nothing here aborts an accepted stream
  * except the caller's signal or the timeout.
+ *
+ * It imports no Node module, so a Cloudflare Worker can load it through the
+ * `@omni/speech/neurawaves` entry (the studio's voice proxy, T22). Workers
+ * have no `process.env`: pass `apiKey` and `baseUrl` there.
  */
-import { createHash } from 'node:crypto';
+import { sha256 } from '@noble/hashes/sha2.js';
+import { bytesToHex } from '@noble/hashes/utils.js';
 import { encodeWav } from '@omni/audio';
 import { speechError } from '../src/errors.ts';
 import { collectStream, decodePcm16 } from '../src/provider/collect.ts';
@@ -99,9 +104,9 @@ export function multipartBody(
   fields: { name: string; value: string | { bytes: Uint8Array; filename: string; type: string } }[],
 ): { body: Uint8Array; type: string } {
   const files = fields.flatMap((f) => (typeof f.value === 'string' ? [] : [f.value.bytes]));
-  const hash = createHash('sha256');
+  const hash = sha256.create();
   for (const bytes of files) hash.update(bytes);
-  let boundary = `omni-${hash.digest('hex').slice(0, 32)}`;
+  let boundary = `omni-${bytesToHex(hash.digest()).slice(0, 32)}`;
   const contains = (needle: string) => {
     const n = encoder.encode(needle);
     return files.some((bytes) => {
@@ -150,11 +155,12 @@ export function neurawaves(options: NeurawavesOptions = {}): SpeechProvider {
       'The Neurawaves adapter must not run in a browser; it would expose the key.',
     );
   }
-  const key = options.apiKey ?? process.env.NEURAWAVES_API_KEY;
+  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
+  const key = options.apiKey ?? env.NEURAWAVES_API_KEY;
   if (typeof key !== 'string' || key.trim() === '') {
     throw speechError('OMNI_SPEECH_NO_KEY', 'No Neurawaves API key: set NEURAWAVES_API_KEY or pass apiKey.');
   }
-  const base = (options.baseUrl ?? process.env.NEURAWAVES_BASE_URL ?? NEURAWAVES_BASE_URL).replace(/\/+$/, '');
+  const base = (options.baseUrl ?? env.NEURAWAVES_BASE_URL ?? NEURAWAVES_BASE_URL).replace(/\/+$/, '');
   const fetchFn = options.fetch ?? globalThis.fetch;
   const sleep = options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
   const maxRetries = options.maxRetries ?? 2;

@@ -1,0 +1,35 @@
+{
+  "name": "@omni/studio",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Omni studio server: a Cloudflare Worker with judge login, a budget ledger under a hard spend cap, model and voice proxies, live sessions on Durable Objects, render storage on R2, and the bundle guard",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "vitest run",
+    "guard": "node scripts/bundle-guard.ts",
+    "seed": "node scripts/seed-judges.ts",
+    "dev:fake": "node scripts/dev-fake.ts"
+  },
+  "dependencies": {
+    "@omni/core": "workspace:*",
+    "@omni/live": "workspace:*",
+    "@omni/llm": "workspace:*",
+    "@omni/speech": "workspace:*"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261113.1",
+    "@types/node": "22.20.5",
+    "esbuild": "0.28.2",
+    "fast-check": "4.10.2",
+    "miniflare": "5.20261113.0-beta",
+    "typescript": "7.0.2",
+    "vitest": "5.1.0",
+    "wrangler": "4.162.0"
+  }
+}
