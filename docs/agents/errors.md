@@ -158,7 +158,10 @@ A player option or call got an invalid value: a time, frame, `from` or `at` that
 The player found no `requestAnimationFrame` (Node, or a worker without one) and was given no `requestFrame`. Fix: create the player in a page or a worker that has `requestAnimationFrame`, or pass `requestFrame` and `cancelFrame` (tests pass a fake).
 
 ### OMNI_PLAYER_DISPOSED
-A player was used after `dispose()`. Fix: create a new player; a disposed one has stopped drawing and dropped its listeners.
+A player or an audio output was used after `dispose()`. Fix: create a new one; a disposed player has stopped drawing and dropped its listeners, and a disposed output has stopped its sources.
+
+### OMNI_PLAYER_AUDIO_DECODE
+An audio asset could not be decoded in the page: a WAV file `decodeWav` cannot read, another format with no AudioContext passed as `context`, or a file the browser's `decodeAudioData` refused (`cause` says why). Fix: serve 16, 24 or 32-bit PCM or float WAV, or pass `context: audioContext` to `fetchAudioAssets` so the browser decodes MP3, Opus or AAC.
 
 ## Text (`@omni/text`)
 
@@ -455,3 +458,38 @@ The model produced a tool call whose arguments are not valid JSON. `details.raw`
 
 ### OMNI_LLM_HOOK
 A hook passed to `createChatCompletionsHandler` (`beforeCall` or `filterText`) threw something other than an OmniError. `details.hook` names it. The handler answers HTTP 500. Fix: correct the hook.
+
+## Live (`@omni/live`)
+
+### OMNI_LIVE_BAD_OPTIONS
+`omniEngine` was created without `model: { provider, model }`, `speech`, `audio` or `scene`, or with a `lookahead` below 1 or a negative `readyWait`, `holdTimeout` or `fade`. Fix: pass all four (see [live.md](live.md)); `lookahead` is a whole number of sentences, the waits are seconds.
+
+### OMNI_LIVE_NOT_STARTED
+`sendText` or `interrupt` ran before `start()`. Fix: `await engine.start()` first; it fixes session time 0 on the audio clock and starts voice detection.
+
+### OMNI_LIVE_DISPOSED
+The engine was used after `dispose()`. Fix: create a new engine; a disposed one has faded its speech, cancelled its timers and stopped voice detection.
+
+### OMNI_LIVE_MODEL
+The model stream failed during a turn (`cause` is the `OMNI_LLM_*` error). The sentences already parsed still play; the turn ends after them. Fix: read the cause; send the next message to retry.
+
+### OMNI_LIVE_SPEECH
+A speech or transcription request failed: the endpoint was unreachable (`details.status` 0), answered with an HTTP error (`details.status`, and `details.code` with the server's own code, for example `OMNI_SPEECH_REFUSED`), sent a broken event stream, or the voice gave no word timings and cannot transcribe. The guard blocking a sentence is reported with this code too (`details.issues`). The sentence is skipped and its cues fire at its boundary. Fix: check the endpoint passed to `speechClient`, and the server's provider.
+
+### OMNI_LIVE_SPEECH_REQUEST
+`createSpeechHandler` got a request it cannot serve: a body that is not JSON or has no `text`, an empty or oversized upload to `/transcribe`, the wrong method, or a path that is not `/speech`, `/transcribe` or `/voices`. Fix: POST `{ text, voice?, lang?, speed? }` to `<endpoint>/speech`, or the audio bytes with their Content-Type to `<endpoint>/transcribe?lang=en`.
+
+### OMNI_LIVE_CUE
+A cue was dropped or a sentence lost its cues: an unknown verb, missing or non-numeric arguments, a target id the scene does not have, a new id that already exists, or a malformed cue (the sentence is then spoken without cues). The cue event has `status: 'dropped'` and a `reason`. Fix: use the verbs and ids of the prompt card, or add your verbs with `actions`.
+
+### OMNI_LIVE_ASSET
+An asset a cue needs failed to load, or was still loading `holdTimeout` seconds (default 10) after its sentence's boundary, so the cue was dropped and the narration went on. Fix: check that the page can fetch the URL, or raise `holdTimeout`.
+
+### OMNI_LIVE_SCENE
+A scene change is invalid: it names a node the scene does not have, adds an id that exists, sets a prop the node type does not define or a value of the wrong kind (`details.problems` has the IR checker's messages), animates a prop the base scene animates with a tween, spring or expression, or feeds a stream out of time order. The scene is left as it was. Fix: target ids from the scene summary, use props from [core.md](core.md), and give live changes to constant or keyframed props.
+
+### OMNI_LIVE_VAD
+Voice detection could not start or run: no AudioWorklet in this browser, the tap module failed to load, or the Silero model failed to load or to run (`cause`). Fix: ask for the microphone first, serve the model from the page's origin, or use `energyVad()`, which needs no model.
+
+### OMNI_LIVE_RECORDING
+`compileRecording` cannot make a valid composition: the recording is empty, or the scene's IR fails the checker (`details.problems`). Fix: record at least one turn; a scene that played live compiles unless its node types were not registered where you compile it (import `@omni/text` for text nodes).

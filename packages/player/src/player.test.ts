@@ -220,7 +220,7 @@ describe('Player', () => {
     );
     player.dispose();
     expect(() => player.play()).toThrowError(expect.objectContaining({ code: 'OMNI_PLAYER_DISPOSED' }));
-    expect(Object.keys(PLAYER_ERRORS)).toHaveLength(3);
+    expect(Object.keys(PLAYER_ERRORS)).toHaveLength(4);
   });
 
   it('shows the frame the clock gives however animation frames fall (200 cases)', () => {

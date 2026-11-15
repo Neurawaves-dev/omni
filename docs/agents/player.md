@@ -40,5 +40,7 @@ player.on('draw', ({ t, frame }) => label.textContent = `${t.toFixed(2)} s, fram
 
 Composition time always equals the clock's advance. The audio clocks step with the device's 10.7 ms buffers, so over 1.5 s they land within 13 ms of wall time. In headless Chromium the audio output starts about 250 ms after `resume()` (currentTime holds at 0.0107 s and the output timestamp is empty); afterwards the output time trails currentTime by 56 ms, matching `outputLatency` (48 ms) plus one device buffer.
 
-## Limits
-- The player does not play audio itself yet: live mode and the studio start the audio (for example `@omni/audio`'s worklet) and hand the player its clock.
+## Audio output
+- `createAudioOutput(ctx, { lead, clock, destination })`: buffers scheduled at exact context times under a master gain. `play(audio, at, { group, offset, duration })` returns `{ start, end, stop() }` (never in the past); `fade(group, seconds)` ramps that group's gain to 0 from now and stops its sources at the end (live barge-in: 80 ms); a faded group gets a fresh gain node for new audio. `earliest()` is `currentTime + lead` (30 ms); `clock` is `audioContextClock(ctx)`. A real AudioContext or any object with the same parts (tests pass a fake).
+- `audioPlayback(player, output, mix)`: sound and visuals start at the same context time and seeking restarts the sound there, for example with `mixComposition(ir, { assets }).audio` from @omni/audio. Rate 1 only; loops are not applied to the sound.
+- `fetchAudioAssets(ir, { baseUrl, fetch, context, decode })` and `fetchAudioAsset`: fetched like images (relative URLs, data: URIs, sha256 checked), WAV decoded by @omni/audio's own decoder (the samples Node mixes), other formats by `context.decodeAudioData` (`OMNI_PLAYER_AUDIO_DECODE` otherwise). `decodeAudioBytes(bytes, id, { context })` decodes bytes you already have.

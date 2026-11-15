@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Omni live lesson</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      body { margin: 0; background: #020617; color: #e2e8f0; font: 15px/1.4 system-ui, sans-serif; }
+      main { max-width: 1280px; margin: 0 auto; padding: 16px; }
+      canvas { display: block; width: 100%; aspect-ratio: 16 / 9; background: #0b1026; border-radius: 8px; }
+      form, .row { display: flex; gap: 8px; margin-top: 12px; align-items: center; flex-wrap: wrap; }
+      input[type='text'] { flex: 1; min-width: 240px; padding: 8px 10px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: inherit; }
+      button { padding: 8px 14px; border-radius: 6px; border: 1px solid #334155; background: #1e293b; color: inherit; cursor: pointer; }
+      button:disabled { opacity: 0.5; cursor: default; }
+      #state { min-width: 90px; color: #f59e0b; }
+      #transcript { margin-top: 12px; white-space: pre-wrap; color: #cbd5e1; }
+      #metrics { margin-top: 8px; color: #94a3b8; font-family: ui-monospace, monospace; font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <canvas id="view" width="1280" height="720"></canvas>
+      <div class="row">
+        <button id="start" type="button">Start lesson</button>
+        <label><input id="real" type="checkbox" disabled /> real providers</label>
+        <button id="mic" type="button" disabled>Microphone</button>
+        <button id="stop" type="button" disabled>Interrupt</button>
+        <span id="state">idle</span>
+      </div>
+      <form id="ask">
+        <input id="text" type="text" placeholder="Ask the tutor" autocomplete="off" disabled />
+        <button type="submit" disabled>Send</button>
+      </form>
+      <div id="transcript"></div>
+      <div id="metrics"></div>
+    </main>
+    <script type="module" src="./page.js"></script>
+  </body>
+</html>

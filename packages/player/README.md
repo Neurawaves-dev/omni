@@ -17,8 +17,13 @@ player.play({ from: 0, at: voiceStartTime });
 
 // Any target: { duration, fps, frameCount, drawFrame(frame), drawTime?(t) }.
 new Player(rendererTarget(renderer), { snap: 'none' });
+
+// Sound: an AudioContext output, a composition's mix in step with the visuals, audio assets over fetch.
+const output = createAudioOutput(ctx);
+const mix = mixComposition(ir, { assets: await fetchAudioAssets(ir, { baseUrl: '/media/', context: ctx }) }).audio;
+audioPlayback(player, output, mix).play(0);
 ```
 
-Main exports: `Player`, `createPlayer`, `rendererTarget`, the clocks `performanceClock`, `audioContextClock`, `manualClock`, and `PLAYER_ERRORS`. It depends on `@omni/core` and `@omni/render/browser`; `src/` imports no Node modules (Biome enforces it).
+Main exports: `Player`, `createPlayer`, `rendererTarget`, the clocks `performanceClock`, `audioContextClock`, `manualClock`, `createAudioOutput` (scheduled buffers, gain groups that fade together), `audioPlayback`, `fetchAudioAssets`, `decodeAudioBytes`, and `PLAYER_ERRORS`. It depends on `@omni/core`, `@omni/audio` and `@omni/render/browser`; `src/` imports no Node modules (Biome enforces it).
 
 Docs: [docs/agents/player.md](../../docs/agents/player.md) and [docs/agents/errors.md](../../docs/agents/errors.md#player-omniplayer).
