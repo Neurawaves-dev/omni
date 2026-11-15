@@ -74,9 +74,41 @@ export class Fft {
         im[j] = ti;
       }
     }
+    // The first two stages have twiddles of 1 and -i, so they need no multiplications.
+    for (let a = 0; a + 1 < n; a += 2) {
+      const br = re[a + 1] as number;
+      const bi = im[a + 1] as number;
+      const ar = re[a] as number;
+      const ai = im[a] as number;
+      re[a + 1] = ar - br;
+      im[a + 1] = ai - bi;
+      re[a] = ar + br;
+      im[a] = ai + bi;
+    }
+    if (n >= 4) {
+      for (let a = 0; a < n; a += 4) {
+        const r0 = re[a] as number;
+        const i0 = im[a] as number;
+        const r1 = re[a + 1] as number;
+        const i1 = im[a + 1] as number;
+        const r2 = re[a + 2] as number;
+        const i2 = im[a + 2] as number;
+        // (r3 + i i3) * -i = i3 - i r3
+        const r3 = im[a + 3] as number;
+        const i3 = -(re[a + 3] as number);
+        re[a] = r0 + r2;
+        im[a] = i0 + i2;
+        re[a + 2] = r0 - r2;
+        im[a + 2] = i0 - i2;
+        re[a + 1] = r1 + r3;
+        im[a + 1] = i1 + i3;
+        re[a + 3] = r1 - r3;
+        im[a + 3] = i1 - i3;
+      }
+    }
     const cos = this.#cos;
     const sin = this.#sin;
-    for (let len = 2; len <= n; len <<= 1) {
+    for (let len = 8; len <= n; len <<= 1) {
       const half = len >>> 1;
       const step = n / len;
       for (let start = 0; start < n; start += len) {

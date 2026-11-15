@@ -84,4 +84,24 @@ export class Oscillator {
     this.phase = p;
     return value;
   }
+
+  /**
+   * Fill out[0..n) with samples whose frequency at sample j is f0 + df * (k0 + j).
+   * The same samples as n calls of next(), with the wave chosen once.
+   */
+  render(out: Float64Array, n: number, f0: number, df: number, k0: number, rate: number): void {
+    let phase = this.phase;
+    const wave = this.wave;
+    for (let j = 0; j < n; j++) {
+      const dt = Math.min(Math.abs(f0 + df * (k0 + j)) / rate, 0.5);
+      let v: number;
+      if (wave === 'saw') v = 2 * phase - 1 - polyBlep(phase, dt);
+      else if (wave === 'sine') v = Math.sin(2 * Math.PI * phase);
+      else v = waveSample(wave, phase, dt, this.width);
+      out[j] = v;
+      phase += dt;
+      if (phase >= 1) phase -= 1;
+    }
+    this.phase = phase;
+  }
 }

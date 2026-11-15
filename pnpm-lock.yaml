@@ -29,6 +29,9 @@ importers:
 
   examples:
     dependencies:
+      '@omni/audio':
+        specifier: workspace:*
+        version: link:../packages/audio
       '@omni/core':
         specifier: workspace:*
         version: link:../packages/core
@@ -48,6 +51,9 @@ importers:
 
   packages/agent:
     dependencies:
+      '@omni/audio':
+        specifier: workspace:*
+        version: link:../audio
       '@omni/core':
         specifier: workspace:*
         version: link:../core

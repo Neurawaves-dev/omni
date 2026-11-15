@@ -1,14 +1,28 @@
 /**
- * The omni CLI. T2 ships `omni render` and `omni presets`; the rest of the
- * agent surface (init, check, MCP server, docs index) arrives with T19.
+ * The omni CLI. T2 shipped `omni render` and `omni presets`; T6 mixes the
+ * composition's audio graph into renders (and renders .wav files on their
+ * own). The rest of the agent surface (init, check, MCP server, docs index)
+ * arrives with T19.
  */
 import { existsSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { dirname, extname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { isOmniError, type Json } from '@omni/core';
+import {
+  type AudioGraph,
+  isEmptyAudio,
+  loudnessTarget,
+  type NormalizeSpec,
+  WAV_FORMATS,
+  type WavFormat,
+} from '@omni/audio';
+import { mixToWav, type WavMixResult } from '@omni/audio/node';
+import { type Composition, isOmniError, type Json } from '@omni/core';
 import {
   CODEC_IDS,
   type CodecId,
+  codecForOutput,
+  codecSpec,
   fitsPreset,
   getPreset,
   listPresets,
@@ -36,15 +50,20 @@ export const USAGE = `Usage:
 
 The module default-exports a composition, or a function that returns one
 (it receives { preset, width, height, fps } when --preset is given).
+A composition with an audio graph (Composition.audio) is mixed and muxed in;
+an output ending in .wav renders the mix alone.
 
 Render options:
-  -o, --output <file>    .mp4 .mov .webm .gif, or a directory or name-%05d.png for PNG frames
+  -o, --output <file>    .mp4 .mov .webm .gif .wav, or a directory or name-%05d.png for PNG frames
       --codec <id>       ${CODEC_IDS.join(', ')}
                          (default: from the extension; *-nvenc fall back to software if NVENC fails)
       --workers <n>      worker threads, each rendering one chunk (default 1)
       --frames <a-b>     inclusive frame range, for example 0-89 (default: all)
       --preset <id>      output format, for example 16:9-1080p30 or 9:16-1080p30 (see omni presets)
-      --audio <file>     WAV to mux in (cut to the video)
+      --audio <file>     WAV to mux in instead of the composition's mix (cut to the video)
+      --no-audio         render without sound, even when the composition has an audio graph
+      --loudness <x>     normalize the mix to LUFS (for example -14) or a platform (youtube, spotify, ebu-r128)
+      --audio-format <f> sample format of a .wav output: ${WAV_FORMATS.join(', ')} (default s24)
       --crf <n>          quality: CRF for x264, x265, SVT-AV1 and VP9, CQ for NVENC
       --lossless         lossless video (h264, hevc, vp9, png)
       --background <c>   color behind the frame, or "none" (default: black; none for vp9, prores, png)
@@ -62,6 +81,10 @@ export type RenderArgs = {
   frames?: string;
   preset?: string;
   audio?: string;
+  /** False with --no-audio. */
+  mixAudio: boolean;
+  loudness?: NormalizeSpec;
+  audioFormat?: WavFormat;
   crf?: number;
   lossless: boolean;
   background?: string | null;
@@ -82,10 +105,20 @@ function positiveInt(value: string | undefined, name: string, fallback: number):
 
 /** Parse `omni render` arguments. Throws a usage error with a message. */
 export function parseRenderArgs(args: readonly string[]): RenderArgs {
+  // A negative LUFS value looks like an option to parseArgs; attach it to its flag.
+  const joined: string[] = [];
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i] as string;
+    const next = args[i + 1];
+    if (arg === '--loudness' && next !== undefined && /^-\d/.test(next)) {
+      joined.push(`--loudness=${next}`);
+      i++;
+    } else joined.push(arg);
+  }
   let parsed: ReturnType<typeof parseArgs>;
   try {
     parsed = parseArgs({
-      args: [...args],
+      args: joined,
       allowPositionals: true,
       strict: true,
       options: {
@@ -95,6 +128,9 @@ export function parseRenderArgs(args: readonly string[]): RenderArgs {
         frames: { type: 'string' },
         preset: { type: 'string' },
         audio: { type: 'string' },
+        'no-audio': { type: 'boolean' },
+        loudness: { type: 'string' },
+        'audio-format': { type: 'string' },
         crf: { type: 'string' },
         lossless: { type: 'boolean' },
         background: { type: 'string' },
@@ -122,6 +158,27 @@ export function parseRenderArgs(args: readonly string[]): RenderArgs {
     if (!Number.isFinite(crf) || crf < 0) throw new UsageError(`--crf must be a number >= 0, got "${v.crf}".`);
   }
   const background = typeof v.background === 'string' ? (v.background === 'none' ? null : v.background) : undefined;
+  let loudness: NormalizeSpec | undefined;
+  if (typeof v.loudness === 'string') {
+    const n = Number(v.loudness);
+    if (v.loudness.trim() !== '' && Number.isFinite(n)) {
+      if (n < -60 || n > -5) throw new UsageError(`--loudness must be LUFS in [-60, -5], got ${v.loudness}.`);
+      loudness = { target: n };
+    } else {
+      try {
+        loudnessTarget(v.loudness);
+      } catch (error) {
+        throw new UsageError((error as Error).message);
+      }
+      loudness = { platform: v.loudness };
+    }
+  }
+  const audioFormat = v['audio-format'] as string | undefined;
+  if (audioFormat !== undefined && !(WAV_FORMATS as readonly string[]).includes(audioFormat)) {
+    throw new UsageError(`--audio-format must be one of ${WAV_FORMATS.join(', ')}, got "${audioFormat}".`);
+  }
+  if (typeof v.audio === 'string' && v['no-audio'] === true)
+    throw new UsageError('Give --audio or --no-audio, not both.');
   return {
     module: positionals[0] as string,
     output: v.output,
@@ -130,6 +187,9 @@ export function parseRenderArgs(args: readonly string[]): RenderArgs {
     ...(typeof v.frames === 'string' ? { frames: v.frames } : {}),
     ...(typeof v.preset === 'string' ? { preset: v.preset } : {}),
     ...(typeof v.audio === 'string' ? { audio: v.audio } : {}),
+    mixAudio: v['no-audio'] !== true,
+    ...(loudness === undefined ? {} : { loudness }),
+    ...(audioFormat === undefined ? {} : { audioFormat: audioFormat as WavFormat }),
     ...(crf === undefined ? {} : { crf }),
     lossless: v.lossless === true,
     ...(background === undefined ? {} : { background }),
@@ -142,8 +202,45 @@ export function parseRenderArgs(args: readonly string[]): RenderArgs {
 
 const mb = (bytes: number | null): string => (bytes === null ? 'n/a' : `${Math.round(bytes / (1024 * 1024))} MB`);
 
+/** What the CLI reports about the audio of a render. */
+export type AudioReport = {
+  /** "mixed" (the composition's graph), "file" (--audio) or "none". */
+  source: 'mixed' | 'file' | 'none';
+  /** Why there is no audio, when source is "none". */
+  reason?: string;
+  /** The WAV that was muxed, or the .wav output. */
+  wav?: string;
+  frames?: number;
+  sampleRate?: number;
+  channels?: number;
+  mixMs?: number;
+  /** Seconds of audio mixed per second of wall time. */
+  realtime?: number;
+  integrated?: number;
+  truePeak?: number;
+  range?: number;
+  normalization?: WavMixResult['normalization'];
+  warnings?: string[];
+};
+
+function audioLine(audio: AudioReport): string {
+  if (audio.source === 'none') return `  audio: none${audio.reason === undefined ? '' : ` (${audio.reason})`}`;
+  if (audio.source === 'file') return `  audio: ${audio.wav}`;
+  const lufs =
+    audio.integrated === undefined || !Number.isFinite(audio.integrated)
+      ? 'silent'
+      : `${audio.integrated.toFixed(1)} LUFS`;
+  const tp =
+    audio.truePeak === undefined || !Number.isFinite(audio.truePeak) ? '' : `, ${audio.truePeak.toFixed(1)} dBTP`;
+  const speed =
+    audio.realtime === undefined
+      ? ''
+      : `, mixed in ${((audio.mixMs ?? 0) / 1000).toFixed(2)} s (${audio.realtime.toFixed(0)}x realtime)`;
+  return `  audio: ${(audio.sampleRate ?? 48_000) / 1000} kHz stereo mix, ${lufs}${tp}${speed}`;
+}
+
 /** A short human summary of a render. */
-export function summary(result: RenderResult, cwd: string): string {
+export function summary(result: RenderResult, cwd: string, audio?: AudioReport): string {
   const where = result.output.startsWith(`${cwd}/`) ? result.output.slice(cwd.length + 1) : result.output;
   const enc = result.encoder;
   const fallback = enc.fallback === undefined ? '' : ` (fell back from ${enc.fallback.from}: ${enc.fallback.reason})`;
@@ -153,8 +250,33 @@ export function summary(result: RenderResult, cwd: string): string {
     `  ${result.frames} frames, ${result.width}x${result.height} at ${fps} fps, ${result.codec} with ${enc.encoder}${fallback}`,
     `  ${(result.wallMs / 1000).toFixed(2)} s: ${result.msPerFrame.toFixed(1)} ms per frame, ${result.framesPerSecond.toFixed(1)} fps, ${result.workers} worker${result.workers === 1 ? '' : 's'} (draw p50 ${result.frameMs.p50.toFixed(1)} ms, p95 ${result.frameMs.p95.toFixed(1)} ms)`,
     `  peak memory: ${mb(result.peakRssBytes)} node, ${mb(result.ffmpegConcurrentRssBytes)} ffmpeg; layer cache ${result.layerCache.hits} hits, ${result.layerCache.misses} misses`,
+    ...(audio === undefined ? [] : [audioLine(audio)]),
     '',
   ].join('\n');
+}
+
+function mixReport(mix: WavMixResult): AudioReport {
+  return {
+    source: 'mixed',
+    wav: mix.output,
+    frames: mix.frames,
+    sampleRate: mix.sampleRate,
+    channels: mix.audio.channels.length,
+    mixMs: mix.mixMs,
+    realtime: mix.realtime,
+    ...(mix.loudness === null
+      ? {}
+      : { integrated: mix.loudness.integrated, truePeak: mix.loudness.truePeak, range: mix.loudness.range }),
+    normalization: mix.normalization,
+    warnings: mix.warnings,
+  };
+}
+
+/** The composition with its master normalization replaced (for --loudness). */
+function withLoudness(ir: Composition, loudness: NormalizeSpec | undefined): Composition {
+  if (loudness === undefined || isEmptyAudio(ir.audio)) return ir;
+  const graph = ir.audio as unknown as AudioGraph;
+  return { ...ir, audio: { ...graph, master: { ...(graph.master ?? {}), normalize: loudness } } as never };
 }
 
 async function renderCommand(args: readonly string[], io: Io): Promise<number> {
@@ -170,7 +292,20 @@ async function renderCommand(args: readonly string[], io: Io): Promise<number> {
       ? {}
       : { preset: preset.id, aspect: preset.aspect, width: preset.width, height: preset.height, fps: preset.fps };
   const source = moduleSource(modulePath, params, a.exportName);
-  const ir = await loadComposition(source);
+  const ir = withLoudness(await loadComposition(source), a.loudness);
+  const output = resolve(io.cwd, a.output);
+  const baseDir = dirname(modulePath);
+  if (extname(output).toLowerCase() === '.wav') {
+    // Audio only: mix the graph to the WAV and stop.
+    const mix = await mixToWav(ir, output, { baseDir, format: a.audioFormat ?? 's24' });
+    const audio = mixReport(mix);
+    if (a.json) io.stdout(`${JSON.stringify({ output, audio }, null, 2)}\n`);
+    else
+      io.stdout(
+        `Mixed ${output.startsWith(`${io.cwd}/`) ? output.slice(io.cwd.length + 1) : output}\n${audioLine(audio)}\n`,
+      );
+    return 0;
+  }
   const size: Pick<RenderOptions, 'width' | 'height' | 'fps'> = {};
   if (preset !== undefined) {
     if (!fitsPreset(ir.width, ir.height, preset)) {
@@ -185,34 +320,58 @@ async function renderCommand(args: readonly string[], io: Io): Promise<number> {
   }
   const geometry = outputGeometry(ir, size);
   const range = a.frames === undefined ? undefined : parseFrameRange(a.frames, geometry.frameCount);
-  let shown = -1;
-  const result = await render(ir, {
-    output: resolve(io.cwd, a.output),
-    ...(a.codec === undefined ? {} : { codec: a.codec }),
-    ...size,
-    workers: a.workers,
-    ...(range === undefined ? {} : { frames: [range.start, range.end - 1] as const }),
-    ...(a.audio === undefined ? {} : { audio: { path: resolve(io.cwd, a.audio) } }),
-    ...(a.crf === undefined && !a.lossless
-      ? {}
-      : { quality: { ...(a.crf === undefined ? {} : { crf: a.crf }), ...(a.lossless ? { lossless: true } : {}) } }),
-    ...(a.background === undefined ? {} : { background: a.background }),
-    ...(a.cache ? {} : { layerCache: false }),
-    assets: { baseDir: dirname(modulePath) },
-    source,
-    hashes: a.hashes,
-    onProgress: (done, total) => {
-      if (!io.isTTY || a.json) return;
-      const percent = Math.floor((done * 100) / total);
-      if (percent === shown) return;
-      shown = percent;
-      io.stderr(`\rrendering ${done}/${total} (${percent}%)`);
-      if (done === total) io.stderr('\n');
-    },
-  });
-  if (a.json) io.stdout(`${JSON.stringify(result, null, 2)}\n`);
-  else io.stdout(summary(result, io.cwd));
-  return 0;
+  const carriesAudio = codecSpec(a.codec ?? codecForOutput(output)).audio !== null;
+  let audio: AudioReport;
+  let audioPath: string | undefined;
+  let scratch: string | undefined;
+  if (a.audio !== undefined) {
+    audioPath = resolve(io.cwd, a.audio);
+    audio = { source: 'file', wav: audioPath };
+  } else if (!a.mixAudio) {
+    audio = { source: 'none', reason: '--no-audio' };
+  } else if (isEmptyAudio(ir.audio)) {
+    audio = { source: 'none', reason: 'the composition has no audio graph' };
+  } else if (!carriesAudio) {
+    audio = { source: 'none', reason: `${a.codec ?? codecForOutput(output)} output has no audio` };
+  } else {
+    // Mix to a float WAV next to the output, mux it, then remove it.
+    scratch = await mkdtemp(join(dirname(output), '.omni-audio-'));
+    audioPath = join(scratch, 'mix.wav');
+    audio = mixReport(await mixToWav(ir, audioPath, { baseDir, format: 'f32' }));
+    delete audio.wav;
+  }
+  try {
+    let shown = -1;
+    const result = await render(ir, {
+      output,
+      ...(a.codec === undefined ? {} : { codec: a.codec }),
+      ...size,
+      workers: a.workers,
+      ...(range === undefined ? {} : { frames: [range.start, range.end - 1] as const }),
+      ...(audioPath === undefined ? {} : { audio: { path: audioPath } }),
+      ...(a.crf === undefined && !a.lossless
+        ? {}
+        : { quality: { ...(a.crf === undefined ? {} : { crf: a.crf }), ...(a.lossless ? { lossless: true } : {}) } }),
+      ...(a.background === undefined ? {} : { background: a.background }),
+      ...(a.cache ? {} : { layerCache: false }),
+      assets: { baseDir },
+      source,
+      hashes: a.hashes,
+      onProgress: (done, total) => {
+        if (!io.isTTY || a.json) return;
+        const percent = Math.floor((done * 100) / total);
+        if (percent === shown) return;
+        shown = percent;
+        io.stderr(`\rrendering ${done}/${total} (${percent}%)`);
+        if (done === total) io.stderr('\n');
+      },
+    });
+    if (a.json) io.stdout(`${JSON.stringify({ ...result, audio }, null, 2)}\n`);
+    else io.stdout(summary(result, io.cwd, audio));
+    return 0;
+  } finally {
+    if (scratch !== undefined) await rm(scratch, { recursive: true, force: true });
+  }
 }
 
 function presetsCommand(io: Io): number {

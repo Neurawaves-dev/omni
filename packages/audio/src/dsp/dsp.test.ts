@@ -91,15 +91,15 @@ describe('state variable filter', () => {
 });
 
 describe('convolver', () => {
-  it('equals direct convolution, across both partition levels', () => {
-    const irL = new Float32Array(5000);
-    const irR = new Float32Array(5000);
+  it('equals direct convolution, across both partition levels and many chunks', () => {
+    const irL = new Float32Array(20_000);
+    const irR = new Float32Array(20_000);
     const r = rng(2, 'conv', 'ir');
     for (let i = 0; i < irL.length; i++) {
-      irL[i] = (r.next() - 0.5) * Math.exp(-i / 1500);
-      irR[i] = (r.next() - 0.5) * Math.exp(-i / 900);
+      irL[i] = (r.next() - 0.5) * Math.exp(-i / 6000);
+      irR[i] = (r.next() - 0.5) * Math.exp(-i / 4000);
     }
-    const n = 9000;
+    const n = 30_080;
     const x = new Float32Array(n);
     const y = new Float32Array(n);
     const s = rng(2, 'conv', 'x');
@@ -117,7 +117,7 @@ describe('convolver', () => {
       outL.set(bl, at);
       outR.set(br, at);
     }
-    for (const i of [0, 1, 127, 128, 2047, 2048, 2049, 4100, 6000, 8800]) {
+    for (const i of [0, 1, 127, 128, 2047, 2048, 2049, 4100, 8191, 8192, 8193, 16_500, 24_576, 29_999]) {
       let dl = 0;
       let dr = 0;
       for (let k = 0; k <= i && k < irL.length; k++) {

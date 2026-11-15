@@ -27,6 +27,7 @@ export type LimiterOptions = {
 /** Running minimum over the last `size` values (a monotonic queue, amortized O(1) per push). Values are gains <= 1. */
 class SlidingMin {
   readonly #size: number;
+  readonly #mask: number;
   readonly #values: Float64Array;
   readonly #stamps: Float64Array;
   #head = 0;
@@ -35,33 +36,38 @@ class SlidingMin {
 
   constructor(size: number) {
     this.#size = size;
-    this.#values = new Float64Array(size);
-    this.#stamps = new Float64Array(size);
+    // A power-of-two capacity, so ring indices wrap with a mask.
+    let capacity = 1;
+    while (capacity < size) capacity <<= 1;
+    this.#mask = capacity - 1;
+    this.#values = new Float64Array(capacity);
+    this.#stamps = new Float64Array(capacity);
   }
 
   /** Push a value and return the minimum of the last `size` values (the window starts full of 1s). */
   push(value: number): number {
-    const size = this.#size;
+    const mask = this.#mask;
     const values = this.#values;
     const stamps = this.#stamps;
     const now = this.#now++;
+    let head = this.#head;
+    let count = this.#count;
     // Drop values at the back that the new one makes irrelevant.
-    while (this.#count > 0) {
-      const back = (this.#head + this.#count - 1) % size;
-      if ((values[back] as number) < value) break;
-      this.#count--;
-    }
-    const at = (this.#head + this.#count) % size;
+    while (count > 0 && (values[(head + count - 1) & mask] as number) >= value) count--;
+    const at = (head + count) & mask;
     values[at] = value;
     stamps[at] = now;
-    this.#count++;
+    count++;
     // Drop the front once it leaves the window.
-    while ((stamps[this.#head] as number) <= now - size) {
-      this.#head = (this.#head + 1) % size;
-      this.#count--;
+    const oldest = now - this.#size;
+    while ((stamps[head] as number) <= oldest) {
+      head = (head + 1) & mask;
+      count--;
     }
+    this.#head = head;
+    this.#count = count;
     // Gains never exceed 1, so the window's initial 1s never undercut what it holds.
-    return values[this.#head] as number;
+    return values[head] as number;
   }
 
   reset(): void {
@@ -167,8 +173,8 @@ class Stage {
 
   step(xl: number, xr: number): void {
     const limit = this.#limit;
-    // Gain the peak around the sample DETECTOR_LATENCY back needs.
-    const peak = this.#detector.push(xl, xr);
+    // Gain the peak around the sample DETECTOR_LATENCY back needs (skipped when it cannot reach the limit).
+    const peak = this.#detector.pushBounded(xl, xr, limit);
     // Hold: the lowest requirement among peaks whose interpolation window covers this sample.
     const hold = this.#hold.push(peak > limit ? limit / peak : 1);
     // Release: rise back towards 1 no faster than the release time, never above the hold.

@@ -1,0 +1,22 @@
+{
+  "scene": "spine-sound",
+  "recordedWith": {
+    "node": "v26.8.1",
+    "v8": "14.6.202.34-node.28",
+    "canvaskit": "0.42.0"
+  },
+  "frames": {
+    "0": "e021c36f89647abfbb047a81f65dc91f1faf1d53735884c250f9a8c1e3f14084",
+    "75": "31e9fa08d21139c6943b761f694300fd76c03a757fd851f058be15d735f6f632",
+    "150": "38fd51d5b9f59f06a2df03c7d29656a417aefadb62e8daca6bcf78dd00fe2931",
+    "299": "51e53ff435f17b655e8d17ee82873c2f2ac45f65319407e6640c326c29c80804"
+  },
+  "audio": {
+    "blake3": "c2ee67cecab8a3741c0412f6eeecabb52fe16fb9ef55b0fcb5fb9134920ef68c",
+    "frames": 480000,
+    "sampleRate": 48000,
+    "channels": 2,
+    "integrated": -14.02,
+    "truePeak": -1.02
+  }
+}

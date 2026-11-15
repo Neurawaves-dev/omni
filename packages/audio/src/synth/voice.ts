@@ -33,6 +33,8 @@ export type Trigger = {
 };
 
 const DEFAULT_ENV = { attack: 0.002, decay: 0, sustain: 1, release: 0.01, curve: 'linear' as const };
+/** Samples between control points: envelopes, curves and filter cutoffs update every 8 samples (0.17 ms). */
+export const CONTROL = 8;
 
 /** Absolute sample after the last one a trigger writes, without building its voice. */
 export function triggerEnd(trigger: Trigger): number {
@@ -63,6 +65,7 @@ class LayerVoice {
   readonly #q: number;
   #carrier = 0;
   #modulator = 0;
+  readonly #scratch = new Float64Array(CONTROL);
 
   constructor(layer: SynthLayer, trigger: Trigger, index: number) {
     const recipe = trigger.recipe;
@@ -97,7 +100,13 @@ class LayerVoice {
     }
   }
 
-  /** Add samples s0..s1 (counted from this layer's start) into l and r at index `at`. */
+  /**
+   * Add samples s0..s1 (counted from this layer's start) into l and r at index
+   * `at`. Envelopes, curves and filter coefficients are evaluated in closed
+   * form on a grid of CONTROL samples from the layer's start and ramped
+   * linearly between grid points, so any split of the range gives the same
+   * samples.
+   */
   render(l: Float32Array, r: Float32Array, at: number, s0: number, s1: number): void {
     const env = this.#env;
     const gl = this.#gl;
@@ -108,18 +117,42 @@ class LayerVoice {
     const freq = this.#freq;
     const fixedFreq = freq?.constant;
     const index = this.#index;
-    for (let s = s0, i = at; s < s1; s++, i++) {
-      const t = s / SAMPLE_RATE;
-      let x: number;
-      if (this.#kind === 'noise') {
-        x = (this.#noise as Noise).next();
+    const kind = this.#kind;
+    let s = s0;
+    let i = at;
+    while (s < s1) {
+      const c0 = Math.floor(s / CONTROL) * CONTROL;
+      const end = Math.min(s1, c0 + CONTROL);
+      const t0 = c0 / SAMPLE_RATE;
+      const t1 = (c0 + CONTROL) / SAMPLE_RATE;
+      const e0 = env.at(t0);
+      const de = (env.at(t1) - e0) / CONTROL;
+      let f0 = 0;
+      let df = 0;
+      if (freq !== undefined) {
+        f0 = fixedFreq ?? freq.at(t0);
+        df = fixedFreq === undefined ? (freq.at(t1) - f0) / CONTROL : 0;
+      }
+      let d0 = 0;
+      let dd = 0;
+      if (index !== undefined) {
+        d0 = index.at(t0);
+        dd = (index.at(t1) - d0) / CONTROL;
+      }
+      if (sweep) filter.set((cutoff as Curve).at(t0), this.#q, SAMPLE_RATE);
+      const count = end - s;
+      const first = s - c0;
+      const src = this.#scratch;
+      if (kind === 'osc') {
+        (this.#osc as Oscillator).render(src, count, f0, df, first, SAMPLE_RATE);
+      } else if (kind === 'noise') {
+        const noise = this.#noise as Noise;
+        for (let j = 0; j < count; j++) src[j] = noise.next();
       } else {
-        const f = fixedFreq ?? (freq as Curve).at(t);
-        if (this.#kind === 'osc') {
-          x = (this.#osc as Oscillator).next(f, SAMPLE_RATE);
-        } else {
-          const depth = (index as Curve).at(t);
-          x = Math.sin(2 * Math.PI * this.#carrier + depth * Math.sin(2 * Math.PI * this.#modulator));
+        for (let j = 0; j < count; j++) {
+          const k = first + j;
+          const f = f0 + df * k;
+          src[j] = Math.sin(2 * Math.PI * this.#carrier + (d0 + dd * k) * Math.sin(2 * Math.PI * this.#modulator));
           let c = this.#carrier + f / SAMPLE_RATE;
           c -= Math.floor(c);
           this.#carrier = c;
@@ -128,13 +161,13 @@ class LayerVoice {
           this.#modulator = m;
         }
       }
-      if (filter !== undefined) {
-        if (sweep) filter.set((cutoff as Curve).at(t), this.#q, SAMPLE_RATE);
-        x = filter.process(x);
+      for (let j = 0; j < count; j++, s++, i++) {
+        let x = src[j] as number;
+        if (filter !== undefined) x = filter.process(x);
+        x *= e0 + de * (first + j);
+        l[i] = (l[i] as number) + x * gl;
+        r[i] = (r[i] as number) + x * gr;
       }
-      x *= env.at(t);
-      l[i] = (l[i] as number) + x * gl;
-      r[i] = (r[i] as number) + x * gr;
     }
   }
 }
