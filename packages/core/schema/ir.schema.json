@@ -140,7 +140,7 @@
           },
           "minItems": 2,
           "maxItems": 2,
-          "description": "Visible for parent-timeline times in [start, end)."
+          "description": "Visible while the local time (after the time ops) is in [start, end)."
         },
         "time": {
           "type": "array",
