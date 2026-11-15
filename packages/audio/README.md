@@ -30,6 +30,6 @@ Entry points:
 - `@omni/audio/worklet`: registers the `omni-mix` AudioWorkletProcessor; `workletOptions(ir, assets, report)` builds its options.
 - `@omni/audio/schema/audio-graph.schema.json`: regenerate with `pnpm -F @omni/audio gen:schema` (a test fails when it is stale).
 
-Biome forbids Node modules in `src/`, and a test checks it, so the same DSP loads in a worklet. `omni render` (in `@omni/agent`) mixes a composition's graph and muxes it through `@omni/render`'s WAV input.
+Biome forbids Node modules in `src/`, and a test checks it, so the same DSP loads in a worklet. The worklet tests bundle the module with Vite and run it in a deny-by-default AudioWorkletGlobalScope (`test/worklet-scope.ts`: ECMAScript built-ins plus the scope's own members, no `TextEncoder`, `fetch` or timers), so a browser-only failure shows up in `pnpm -F @omni/audio test`. `omni render` (in `@omni/agent`) mixes a composition's graph and muxes it through `@omni/render`'s WAV input.
 
 Docs: [docs/agents/audio.md](../../docs/agents/audio.md) and [docs/agents/errors.md](../../docs/agents/errors.md#audio-omniaudio).
