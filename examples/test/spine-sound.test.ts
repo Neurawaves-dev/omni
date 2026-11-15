@@ -5,14 +5,20 @@
  * value twice in a row, it meets its loudness target and ceiling, and the
  * frames hash to the committed values.
  */
+import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { mixHash } from '@omni/audio';
 import { describe, expect, it } from 'vitest';
 import { makeVoice, VOICE_PATH, VOICE_WORDS } from '../spine/make-voice.ts';
 import sound, { beatAnalysis, VOICE_SHA256, VOICE_START } from '../spine/sound.ts';
 import { environment, GOLDEN_FRAMES, hashFrames } from './golden.ts';
 import { mixScene, readSoundGolden, SOUND_SPINE } from './sound-golden.ts';
+
+const run = promisify(execFile);
 
 describe('reference scene spine/sound', () => {
   it('is 10 s at 1080p30 with an audio graph, beat and word anchors, and the voice asset', () => {
@@ -60,5 +66,33 @@ describe('reference scene spine/sound', () => {
     const frames = await hashFrames(sound, GOLDEN_FRAMES, SOUND_SPINE);
     for (const frame of GOLDEN_FRAMES)
       expect(frames[String(frame)], `frame ${frame}`).toBe(golden.frames[String(frame)]);
+  });
+
+  it('renders to MP4 through omni render with a 48 kHz stereo audio stream', async () => {
+    const out = fileURLToPath(new URL('../../out/test-examples/', import.meta.url));
+    mkdirSync(out, { recursive: true });
+    try {
+      const file = join(out, 'sound-2s.mp4');
+      const bin = fileURLToPath(new URL('../../packages/agent/bin/omni.ts', import.meta.url));
+      const scene = fileURLToPath(new URL('../spine/sound.ts', import.meta.url));
+      await run(process.execPath, [bin, 'render', scene, '-o', file, '--frames', '0-59'], {
+        env: { ...process.env, NODE_NO_WARNINGS: '1' },
+      });
+      const { stdout } = await run('ffprobe', [
+        '-v',
+        'error',
+        '-show_entries',
+        'stream=codec_type,codec_name,sample_rate,channels,duration',
+        '-of',
+        'json',
+        file,
+      ]);
+      const streams = (JSON.parse(stdout) as { streams: Record<string, string | number>[] }).streams;
+      expect(streams.map((s) => s.codec_type)).toEqual(['video', 'audio']);
+      expect(streams[1]).toMatchObject({ codec_name: 'aac', sample_rate: '48000', channels: 2 });
+      expect(Math.abs(Number(streams[1]?.duration) - 2)).toBeLessThan(0.05);
+    } finally {
+      rmSync(out, { recursive: true, force: true });
+    }
   });
 });
