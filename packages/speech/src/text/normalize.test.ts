@@ -68,6 +68,9 @@ describe('Arabic numbers', () => {
     expect(spellNumber('٤', 'ar')).toBe('أربعة');
     expect(spellNumber('۱۲', 'ar')).toBe('اثنا عشر');
     expect(spellNumber('٣٫٥', 'ar')).toBe('ثلاثة فاصلة خمسة');
+    // The Arabic percent sign (U+066A), as in recorded Arabic narration (T7b).
+    expect(spellNumber('٣٫٥٪', 'ar')).toBe('ثلاثة فاصلة خمسة بالمئة');
+    expect(normalizeToken('٥٠٪', 'ar')).toEqual(normalizeToken('50%', 'ar'));
   });
 });
 

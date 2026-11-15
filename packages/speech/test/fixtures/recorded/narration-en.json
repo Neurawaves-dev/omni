@@ -1,0 +1,273 @@
+{
+ "about": "Recorded on 2026-11-15 from a Neurawaves house voice for T7b: speech with word timings (MP3, 44.1 kHz, 64 kb/s) and a transcription of each request's audio. Replayed offline by node/recorded.test.ts.",
+ "recorded": "2026-11-15",
+ "lang": "en",
+ "speed": 1.2,
+ "script": "{mark intro}Every shape starts from a {show dot}point. Two dots draw a {show line}line. {pause 0.3}Three make a {show tri ~}triangle. 4 make a {show square}square. {show title @end +0.2s}Geometry, word by word.",
+ "requests": [
+  {
+   "text": "Every shape starts from a point. Two dots draw a line.",
+   "model": "standard",
+   "format": "mp3",
+   "mime": "audio/mpeg",
+   "sampleRate": 44100,
+   "audio": "narration-en-0.mp3",
+   "audioSha256": "4b49365b31bfa93b2a424f1b306aa43d92788d57bcd59edfb9c8e5aac64624e1",
+   "durationMs": 2614,
+   "words": [
+    {
+     "text": "Every",
+     "start": 0.08,
+     "end": 0.32
+    },
+    {
+     "text": "shape",
+     "start": 0.32,
+     "end": 0.56
+    },
+    {
+     "text": "starts",
+     "start": 0.56,
+     "end": 0.8
+    },
+    {
+     "text": "from",
+     "start": 0.8,
+     "end": 0.96
+    },
+    {
+     "text": "a",
+     "start": 0.96,
+     "end": 0.96
+    },
+    {
+     "text": "point",
+     "start": 0.96,
+     "end": 1.28
+    },
+    {
+     "text": "Two",
+     "start": 1.68,
+     "end": 1.76
+    },
+    {
+     "text": "dots",
+     "start": 1.76,
+     "end": 2.08
+    },
+    {
+     "text": "draw",
+     "start": 2.08,
+     "end": 2.24
+    },
+    {
+     "text": "a",
+     "start": 2.24,
+     "end": 2.24
+    },
+    {
+     "text": "line",
+     "start": 2.24,
+     "end": 2.56
+    }
+   ],
+   "transcript": {
+    "text": "Every shape starts from a point. Two dots draw a line.",
+    "words": [
+     {
+      "text": "Every",
+      "start": 0.16,
+      "end": 0.4
+     },
+     {
+      "text": "shape",
+      "start": 0.4,
+      "end": 0.64
+     },
+     {
+      "text": "starts",
+      "start": 0.64,
+      "end": 0.88
+     },
+     {
+      "text": "from",
+      "start": 0.88,
+      "end": 0.96
+     },
+     {
+      "text": "a",
+      "start": 0.96,
+      "end": 1.04
+     },
+     {
+      "text": "point.",
+      "start": 1.04,
+      "end": 1.36
+     },
+     {
+      "text": "Two",
+      "start": 1.76,
+      "end": 1.84
+     },
+     {
+      "text": "dots",
+      "start": 1.84,
+      "end": 2.08
+     },
+     {
+      "text": "draw",
+      "start": 2.08,
+      "end": 2.32
+     },
+     {
+      "text": "a",
+      "start": 2.32,
+      "end": 2.32
+     },
+     {
+      "text": "line.",
+      "start": 2.32,
+      "end": 2.64
+     }
+    ]
+   }
+  },
+  {
+   "text": "Three make a triangle. 4 make a square. Geometry, word by word.",
+   "model": "standard",
+   "format": "mp3",
+   "mime": "audio/mpeg",
+   "sampleRate": 44100,
+   "audio": "narration-en-1.mp3",
+   "audioSha256": "a5ff1219eb5cbf675b0a6e45d53989ad54abbb68c9cd596fe88f4ae800d9e5f5",
+   "durationMs": 3427,
+   "words": [
+    {
+     "text": "Three",
+     "start": 0.16,
+     "end": 0.32
+    },
+    {
+     "text": "make",
+     "start": 0.32,
+     "end": 0.48
+    },
+    {
+     "text": "a",
+     "start": 0.48,
+     "end": 0.48
+    },
+    {
+     "text": "triangle",
+     "start": 0.48,
+     "end": 0.96
+    },
+    {
+     "text": "4",
+     "start": 1.2,
+     "end": 1.28
+    },
+    {
+     "text": "make",
+     "start": 1.36,
+     "end": 1.44
+    },
+    {
+     "text": "a",
+     "start": 1.44,
+     "end": 1.52
+    },
+    {
+     "text": "square",
+     "start": 1.52,
+     "end": 1.84
+    },
+    {
+     "text": "Geometry",
+     "start": 2.24,
+     "end": 2.72
+    },
+    {
+     "text": "word",
+     "start": 2.8,
+     "end": 3.04
+    },
+    {
+     "text": "by",
+     "start": 3.04,
+     "end": 3.12
+    },
+    {
+     "text": "word",
+     "start": 3.12,
+     "end": 3.36
+    }
+   ],
+   "transcript": {
+    "text": "Three make a triangle, four make a square. Geometry, word by word.",
+    "words": [
+     {
+      "text": "Three",
+      "start": 0.16,
+      "end": 0.4
+     },
+     {
+      "text": "make",
+      "start": 0.4,
+      "end": 0.48
+     },
+     {
+      "text": "a",
+      "start": 0.48,
+      "end": 0.56
+     },
+     {
+      "text": "triangle,",
+      "start": 0.56,
+      "end": 1.04
+     },
+     {
+      "text": "four",
+      "start": 1.2,
+      "end": 1.36
+     },
+     {
+      "text": "make",
+      "start": 1.36,
+      "end": 1.52
+     },
+     {
+      "text": "a",
+      "start": 1.52,
+      "end": 1.6
+     },
+     {
+      "text": "square.",
+      "start": 1.6,
+      "end": 1.92
+     },
+     {
+      "text": "Geometry,",
+      "start": 2.24,
+      "end": 2.8
+     },
+     {
+      "text": "word",
+      "start": 2.8,
+      "end": 3.04
+     },
+     {
+      "text": "by",
+      "start": 3.04,
+      "end": 3.2
+     },
+     {
+      "text": "word.",
+      "start": 3.2,
+      "end": 3.44
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,136 @@
+{
+ "about": "Recorded on 2026-11-15 from a Neurawaves house voice for T7b: speech with word timings (MP3, 44.1 kHz, 64 kb/s) and a transcription of each request's audio. Replayed offline by node/recorded.test.ts.",
+ "recorded": "2026-11-15",
+ "lang": "en",
+ "speed": 1,
+ "script": "[warmly] Every shape starts from a point. Two dots draw a line.",
+ "requests": [
+  {
+   "text": "[warmly] Every shape starts from a point. Two dots draw a line.",
+   "model": "standard",
+   "format": "mp3",
+   "mime": "audio/mpeg",
+   "sampleRate": 44100,
+   "audio": "directions-warmly-0.mp3",
+   "audioSha256": "23119cae34c8f86afc96c6ba4502e5f7084f2dce37318ede91fb313632d56547",
+   "durationMs": 3111,
+   "words": [
+    {
+     "text": "Every",
+     "start": 0,
+     "end": 0.24
+    },
+    {
+     "text": "shape",
+     "start": 0.24,
+     "end": 0.56
+    },
+    {
+     "text": "starts",
+     "start": 0.56,
+     "end": 0.88
+    },
+    {
+     "text": "from",
+     "start": 0.88,
+     "end": 1.04
+    },
+    {
+     "text": "a",
+     "start": 1.04,
+     "end": 1.12
+    },
+    {
+     "text": "point",
+     "start": 1.12,
+     "end": 1.44
+    },
+    {
+     "text": "Two",
+     "start": 1.84,
+     "end": 2
+    },
+    {
+     "text": "dots",
+     "start": 2,
+     "end": 2.32
+    },
+    {
+     "text": "draw",
+     "start": 2.32,
+     "end": 2.64
+    },
+    {
+     "text": "a",
+     "start": 2.64,
+     "end": 2.64
+    },
+    {
+     "text": "line",
+     "start": 2.64,
+     "end": 3.04
+    }
+   ],
+   "transcript": {
+    "text": "Every shape starts from a point. Two dots draw a line.",
+    "words": [
+     {
+      "text": "Every",
+      "start": 0,
+      "end": 0.32
+     },
+     {
+      "text": "shape",
+      "start": 0.32,
+      "end": 0.64
+     },
+     {
+      "text": "starts",
+      "start": 0.64,
+      "end": 0.88
+     },
+     {
+      "text": "from",
+      "start": 0.88,
+      "end": 1.04
+     },
+     {
+      "text": "a",
+      "start": 1.04,
+      "end": 1.12
+     },
+     {
+      "text": "point.",
+      "start": 1.12,
+      "end": 1.52
+     },
+     {
+      "text": "Two",
+      "start": 1.92,
+      "end": 2.08
+     },
+     {
+      "text": "dots",
+      "start": 2.08,
+      "end": 2.4
+     },
+     {
+      "text": "draw",
+      "start": 2.4,
+      "end": 2.64
+     },
+     {
+      "text": "a",
+      "start": 2.64,
+      "end": 3.04
+     },
+     {
+      "text": "line.",
+      "start": 3.04,
+      "end": 3.04
+     }
+    ]
+   }
+  }
+ ]
+}
