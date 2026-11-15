@@ -13,6 +13,7 @@ import { defaultRegistry, type NodeType, type NodeTypeRegistry } from '../regist
 import { type Rng, rngFactory } from '../rng.ts';
 import { type CompiledTimeOp, holdOp, loopOp, rampOp, rateOp, remapOp, shiftOp } from '../time/ops.ts';
 import { atPath, type CompiledProp, type Compiler, compileProp } from './compile-prop.ts';
+import type { PreparedLayout } from './layout-pass.ts';
 import { validateStructure } from './validate.ts';
 
 export { atPath, type CompiledProp, compileProp } from './compile-prop.ts';
@@ -59,6 +60,8 @@ export type Plan = {
   theme: Readonly<Record<string, Json>>;
   /** A fresh rng(seed, nodeId, prop) stream; the seed hash is computed once per pair. */
   rng(nodeId: string, prop: string): Rng;
+  /** The registry's layout pass compiled for this composition, or null when it needs no layout. */
+  layout: PreparedLayout | null;
 };
 
 /** Map a time in `scope`'s local timeline (null: composition time) through a chain plus trailing ops. */
@@ -227,7 +230,7 @@ export function compile(
     }
   }
   const fps = ir.fps.num / ir.fps.den;
-  return {
+  const plan: Plan = {
     ir,
     registry,
     anchors: c.table,
@@ -238,7 +241,14 @@ export function compile(
     duration: ir.durationFrames / fps,
     theme: Object.freeze({ ...(options.theme ?? {}) }),
     rng: rngFactory(ir.seed),
+    layout: null,
   };
+  const pass = registry.layoutPass;
+  if (pass !== undefined) {
+    plan.layout = attempt(() => pass.prepare(plan)) ?? null;
+    if (issues.length > 0) return undefined;
+  }
+  return plan;
 }
 
 /** Throw the problems found while compiling, as one OmniError carrying all of them. */

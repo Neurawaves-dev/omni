@@ -1,0 +1,38 @@
+{
+  "name": "@omni/layout",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Omni layout: flex containers (Yoga), relations solved as constraints (kiwi.js), format safe zones, a collision pass, layout caching and a layout report",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": [
+    "./src/index.ts"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@omni/core": "workspace:*",
+    "@omni/text": "workspace:*",
+    "kiwi.js": "1.1.3",
+    "yoga-layout": "3.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "fast-check": "4.10.2",
+    "typescript": "7.0.2",
+    "vitest": "5.1.0"
+  }
+}
