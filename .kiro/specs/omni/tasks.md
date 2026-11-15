@@ -69,7 +69,7 @@
   - Deliverables: `packages/layout` with Yoga containers, relations compiled to kiwi.js constraints, format safe zones, the collision pass, layout caching, and the reference scene `examples/spine/layout.ts` (a title, body and chart placeholder, laid out by relations in 9:16 and 16:9).
   - Done when: P7 passes, both formats render with no overlap reported, and timings are logged.
 
-- [ ] T5 [OPUS xhigh] Browser backend and player
+- [x] T5 [OPUS xhigh] Browser backend and player
   - Depends on: T2, and T3 for the text scenes. Covers: R3.1, R3.2, R4.3.
   - Deliverables:
     - The WebGL and CPU-raster browser backends.
@@ -81,6 +81,11 @@
   - Done when: SSIM between Node and browser is logged for every reference scene, the target in R3.2 is either met or adjusted with evidence, and a browser export plays in ffprobe with the right frame count.
 
 ## M2 Media, audio and speech
+- [ ] T6b [OPUS xhigh] Limiter overshoot and worklet test scope
+  - Depends on: T6. Covers: R13.4. Properties: P9.
+  - Problem: P9's true-peak property fails with `OMNI_FC_SEED=1703477594`. The counterexample is a full-scale sine at 288.9 Hz plus a square at 1023.6 Hz, with the ceiling at 0 dBTP, a 5 ms release, and 32 ms of audio. The limiter's output goes over the ceiling after 4x oversampling. The conductor reproduced it on `build`.
+  - Deliverables: fix the limiter so the true-peak ceiling holds for every input, keeping the output bit-identical where it was already under the ceiling, or recording and justifying any change to the golden mix hash. Also make the worklet test's fake scope leave out the globals a real AudioWorkletGlobalScope lacks, such as `TextEncoder`, so tests catch what T5 found only in a browser.
+  - Done when: that seed and path pass, P9 passes at 2,000 runs with fresh seeds, and the worklet bit-identity test still passes.
 - [x] T6 [OPUS max] Audio engine
   - Depends on: T2. Covers: R13. Properties: P9.
   - Deliverables:
@@ -134,7 +139,7 @@
 - [ ] T20 [SONNET xhigh] Model adapters. Covers R19. Depends on T1.
 
 ## M5 Live mode
-- [ ] T21 [OPUS max] Live runtime. Covers R15. Depends on T5, T7, T18 and T20.
+- [ ] T21 [OPUS max] Live runtime. Covers R15. Depends on T5, T7, T18 and T20. Includes audio output in `@omni/player` and a fetch-based audio asset loader, both T5 follow-ups.
 - [ ] T22 [OPUS max] Studio server on Cloudflare: auth, budget ledger, model and voice proxies, and the bundle guard. Covers R22.2, R22.3 and R26; property P10. Depends on T20 and T21.
 - [ ] T23 [SONNET max] Studio UI. Covers R22.1 and R27.2. Depends on T15 and T22.
 

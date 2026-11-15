@@ -26,7 +26,7 @@ description: Stack, licenses, determinism rules, secrets and machine limits for 
 - Code that evaluates or draws frames never calls `Date.now`, `performance.now`, `Math.random` or timers. Randomness comes from the seeded `rng(seed, nodeId, prop)`.
 - Simulations step at a fixed rate from t = 0 and store checkpoints. Seeking never depends on playback history.
 - Same IR, same package versions, same backend and same JS engine must give byte-identical frames.
-- Across backends, frames must match with SSIM of at least 0.995. That target gets tuned once T5 has measured it.
+- Across backends: the browser CPU raster backend is byte-identical to Node, and WebGL2 matches with SSIM of at least 0.998 (R3.2, measured in T5).
 
 ## Secrets
 - Keys live in Worker secrets or in the user's environment. They never appear in code, tests, fixtures or logs.

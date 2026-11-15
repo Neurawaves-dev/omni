@@ -111,3 +111,11 @@ Follow-ups:
 - T7 details filled in, and T5 gained T3's and T6's browser follow-ups. Platform loudness rows that T6 marked unverified are a conductor research item.
 - Put the Neurawaves checkout back on `main`, where the owner left it; `dev-keys` is unchanged.
 - Next wave: T7 (speech, Opus max) and T5 (browser backend and player, Opus xhigh), the path to live mode.
+
+## Conductor, 2026-11-15: accepted and merged T5
+- Merged `task/t5-browser` into `build` as `d0fce06`, with no conflicts. The full entry is in `docs/progress/entries/T5.md`.
+- Re-verified in the T5 worktree: typecheck exit 0; render 113, player 19, parity 7, text 86 and core 153 tests; lint; licenses.
+- R3.2 updated from T5's measurements: the browser CPU raster backend is byte-identical to Node, and WebGL2 must reach SSIM 0.998 (the measured minimum is 0.99921). `tech.md` points to it.
+- T5 found that P9's true-peak property fails for one seed in T6's limiter. The conductor reproduced it on `build` (`OMNI_FC_SEED=1703477594`), so it is a real limiter overshoot and not a flaky test. New task T6b fixes it, and also makes the worklet test's fake scope match a real AudioWorkletGlobalScope (T5 had to add a UTF-8 helper because the real one lacks `TextEncoder`).
+- Known limit: browser MP4 export on Linux uses Opus audio, since Chromium there has no AAC encoder. Node renders use AAC.
+- T21 now also carries player audio output and a fetch-based audio asset loader.

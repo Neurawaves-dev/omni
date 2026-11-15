@@ -53,7 +53,7 @@ Omni is an open-source (Apache-2.0) engine and kit for programmatic motion, vide
 ### R3 Rendering backends and parity
 **User story:** As a creator, I want the live preview and the final render to look the same, so that what I approve is what ships.
 1. THE renderer SHALL draw with CanvasKit in Node (CPU raster) and in browsers (WebGL2 and CPU raster).
-2. WHEN the same frame is drawn by two backends, THE frames SHALL match with an SSIM of at least 0.995. This target gets tuned after measurement.
+2. WHEN a frame is drawn by the Node raster backend and by the browser CPU raster backend, THE bytes SHALL be identical. WHEN it is drawn by the WebGL2 backend, THE frame SHALL match the Node frame with an SSIM of at least 0.998. (T5 measured a minimum of 0.9992 across 3 reference scenes on NVIDIA, Intel and SwiftShader WebGL.)
 3. THE renderer SHALL report the time per frame and the peak memory of every render.
 4. THE renderer SHALL render frame ranges in parallel worker threads and join them without visible seams.
 
