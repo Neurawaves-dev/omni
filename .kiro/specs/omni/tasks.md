@@ -120,7 +120,7 @@
     - P3, P4, P5, P8 and P15 pass at 200+ runs.
     - Both renders have audio that ffprobe confirms, and cue error against the fake provider's word starts is 0 ms.
     - Golden hashes are committed, and the docs are written.
-- [ ] T7a [OPUS xhigh] Interim voice bridge and the provider-module hook (D2 interim)
+- [x] T7a [OPUS xhigh] Interim voice bridge and the provider-module hook (D2 interim)
   - Depends on: T7. Covers: R14, R26.1.
   - Public repo (provider-neutral, never naming the bridge's vendor):
     - `@omni/speech` gains `loadProvider(spec)`, which accepts `fake`, `neurawaves` or `module:<absolute path>`.

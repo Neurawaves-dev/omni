@@ -138,3 +138,10 @@ Follow-ups:
 - Design section 12 now records the two-stage limiter. T18 has its full details, T2b now also covers layout and speech, and T1b treats props set by layout as changing.
 - New owner item: review the safe-zone rows marked measured or unverified in `packages/layout`.
 - Next wave: T18 (scene JSON and expressions, Opus max) and T7a (voice bridge, Opus xhigh). The bridge key file is not present yet, so T7a's real-voice check may be marked blocked.
+
+## Conductor, 2026-11-15: accepted and merged T7a
+- Public side: `loadProvider` with `module:<path>` specs, `--provider module:` and `OMNI_VOICE_PROVIDER` in the CLI, a voice list in the provider interface, and an exported provider contract suite. Merged without conflicts. The vendor-name scan of the public repo is empty, including commit messages.
+- Private bridge at `/home/hassenhamdi/.kiro/crew/workspace/omni-voice-bridge`: a local git repo with one commit and no remote. It ports the owner's Neurawaves request building, pinned-header check, event parsing and pricing, and has a mock mode that replays the wire format. The cost log is `spend.jsonl`, and there is no cap.
+- Conductor's checks: typecheck, speech 110, agent 17 and examples 25 tests, and lint on `build`. The contract suite against the bridge in mock mode passes 5 of 5. My first attempt passed a bare path instead of a `module:` spec and failed, which was my mistake and not a defect. The bridge's own 21 node:test tests pass.
+- The real-voice check is blocked: `~/.config/omni/voice-bridge.env` does not exist. Once it does, `node scripts/real-check.ts` in the bridge runs English and Arabic lines (about $0.003) and reports cue error.
+- The bridge's rate for the expressive model with word timings ($65 per million bytes) is the agent's unverified estimate; the vendor page lists $50 after 2026-12-01. T7b should confirm it against the spend log once real calls run.
