@@ -15,7 +15,18 @@
  *   grade sweeps over it as a regional adjustment layer.
  * - Throughout: vignette and moving grain as the last adjustment layers.
  */
-import { type Composition, composition, ellipse, group, keyframes, type NodeSpec, path, rect, tween } from '@omni/core';
+import {
+  type Composition,
+  composition,
+  type ExprContext,
+  ellipse,
+  group,
+  keyframes,
+  type NodeSpec,
+  path,
+  rect,
+  tween,
+} from '@omni/core';
 import {
   adjust,
   draw,
@@ -300,7 +311,7 @@ export function makeVectorScene(assets: VectorAssets): Composition {
     children: [
       second,
       adjust('vignette', { id: 'vignette', amount: 0.55, radius: 0.45, softness: 0.7 }),
-      adjust('grain', { id: 'grain', amount: 0.05, size: 1.5, phase: ({ frame }) => frame }),
+      adjust('grain', { id: 'grain', amount: 0.05, size: 1.5, phase: ({ frame }: ExprContext) => frame }),
     ],
   });
 }
