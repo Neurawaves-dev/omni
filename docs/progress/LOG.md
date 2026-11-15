@@ -102,3 +102,12 @@ Follow-ups:
 - Re-verified on the conductor's run: typecheck exit 0, `@omni/text` 85 tests, examples 6 tests, lint, licenses. Rendered `examples/spine/type.ts` with 1 worker: 240 frames in 4.6 s (51.7 fps), peak 316 MB node and 518 MB ffmpeg. Looked at frames 60 and 239: the Arabic line joins and reveals from the right, the mixed line reads جرّب, Omni Studio, then the rest with "14" in place, and auto-fit and path text draw correctly.
 - New task T2b from T3's follow-ups: in-memory compositions rendered with 2 or more workers lose text, because workers never import `@omni/text`.
 - T4 (layout) is now ready.
+
+## Conductor, 2026-11-15: accepted and merged T6
+- Merged `task/t6-audio` into `build` as `4a01a46`. biome.json, `docs/agents/INDEX.md`, `docs/agents/errors.md` and `examples/README.md` conflicted with T3; both sides were kept. The full entry is in `docs/progress/entries/T6.md`.
+- Gates on the merged branch: typecheck, 449 tests across core, audio, render, agent, text and examples, lint and licenses all pass.
+- Conductor's render of `examples/spine/sound.ts`: H.264 plus 48 kHz stereo AAC, 10.0 s. ffmpeg's ebur128 reads -14.1 LUFS integrated and -0.9 dBFS peak, against Omni's own -14.0 LUFS and -1.0 dBTP.
+- The host's spawn gate paused for severe memory pressure once during the T3 and T6 wave. Waves stay at two agents, and briefs keep asking for one heavy command at a time.
+- T7 details filled in, and T5 gained T3's and T6's browser follow-ups. Platform loudness rows that T6 marked unverified are a conductor research item.
+- Put the Neurawaves checkout back on `main`, where the owner left it; `dev-keys` is unchanged.
+- Next wave: T7 (speech, Opus max) and T5 (browser backend and player, Opus xhigh), the path to live mode.

@@ -76,10 +76,12 @@
     - `@omni/player` inside `packages/render`, with play, pause, seek, scrub and loop, plus an audio clock hook.
     - A parity harness that runs one headless Chromium at a time and compares frames by SSIM.
     - MP4 export through WebCodecs and Mediabunny.
+    - Browser entries for render's draw code and for `@omni/text` (a fetch-based font source), and a browser run of `@omni/audio`'s worklet processor that matches the offline mix bit for bit.
+    - The SSIM utility (`packages/text/test/ssim.ts`) and the DevTools client (`packages/text/scripts/cdp.ts`) move into a shared parity harness.
   - Done when: SSIM between Node and browser is logged for every reference scene, the target in R3.2 is either met or adjusted with evidence, and a browser export plays in ffprobe with the right frame count.
 
 ## M2 Media, audio and speech
-- [ ] T6 [OPUS max] Audio engine
+- [x] T6 [OPUS max] Audio engine
   - Depends on: T2. Covers: R13. Properties: P9.
   - Deliverables:
     - `packages/audio` (`@omni/audio`): the AudioGraph types and schema for `Composition.audio`, and a TypeScript DSP (Float32, 48 kHz, 128-sample blocks) that runs unchanged in Node and in an AudioWorklet.
@@ -95,7 +97,24 @@
     - On three test signals, integrated loudness agrees with ffmpeg's `ebur128` filter within 0.5 LU.
     - The reference scene renders to MP4 with a 48 kHz stereo audio stream that ffprobe confirms.
     - DSP speed (times realtime) is logged.
-- [ ] T7 [OPUS max] Speech, anchors and captions, with the Neurawaves adapter against the server-sent event contract and recorded fixtures, plus a fake provider. Covers R14; properties P3, P4, P5, P8, P15. Depends on T3 and T6.
+- [ ] T7 [OPUS max] Speech, anchors and captions
+  - Depends on: T3, T6. Covers: R14, R26.3. Properties: P3, P4, P5, P8, P15.
+  - Deliverables:
+    - `packages/speech` (`@omni/speech`): the cue-script grammar from design section 14, as a hand-written parser. It produces an AST, prints it back without loss, and reports positioned errors.
+    - Token normalization for English, French and Arabic, Needleman-Wunsch alignment of narration tokens to provider words, and resolution of each cue to core `word` anchors (next word, `@end`, offsets, `~` spans).
+    - The provider interface: `synthesize`, `stream` (meta, audio and words events) and `transcribe`.
+      - The Neurawaves adapter follows the contract in the Neurawaves repo (read it with `git -C /home/hassenhamdi/Neurawaves-project show dev-keys:docs/contracts/developer-api.md` and `...:docs/contracts/tts-api.md`). Its base URL is configurable, the key comes from `NEURAWAVES_API_KEY` and is never logged, and audio is decoded with ffmpeg in Node.
+      - A fake provider makes deterministic speech-like audio with T6's formant synth and exact word timings, plus a no-timings mode that tests the transcription fallback.
+    - Integration with `@omni/audio`'s voice clips, so word timings become anchors in the composition.
+    - Re-voicing with an injectable translator: the model-backed one arrives in T20, and tests use a fake that keeps cues. A validator rejects any change to the cue set or order (P5).
+    - Captions: balanced line breaking, at most 2 lines, 32 characters per line for 9:16 and 42 for 16:9, each caption shown 0.8 to 6 s, right-to-left aware. Output as SRT, VTT and ASS, and as a `captions` node drawn by `@omni/text` with styles that include a word-by-word highlight.
+    - A content word-list guard on spoken text (`OMNI_SPEECH_BLOCKED_TEXT`), as a floor, not a classifier.
+    - `omni voice <script> -o <wav>` and `omni captions <script> -o <srt|vtt|ass>`, kept minimal; T19 polishes them.
+    - Reference scene `examples/spine/narration.ts`: a 12 s narrated explainer with the fake provider, where shapes appear on their words and burned-in captions follow. A second render re-voices it in Arabic through the fake translator, and the captions run right to left.
+  - Done when:
+    - P3, P4, P5, P8 and P15 pass at 200+ runs.
+    - Both renders have audio that ffprobe confirms, and cue error against the fake provider's word starts is 0 ms.
+    - Golden hashes are committed, and the docs are written.
 - [ ] T8 [OPUS xhigh] Media decoding and editing operations. Covers R12. Depends on T2 and T6.
 - [ ] T9 [OPUS xhigh] Vector graphics, morphing, SVG, Lottie, the effect registry and masks. Covers R7. Depends on T2.
 
