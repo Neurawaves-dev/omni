@@ -7,8 +7,8 @@ Updated by the conductor after each wave. Build agents update their own task's r
 | T0 Spec, steering, guide | conductor | done | `.kiro/specs/omni/`, `.kiro/steering/`, `AGENTS.md` |
 | T1 Tooling and core time model | OPUS max | done | `pnpm install`, `pnpm -r typecheck` (TypeScript 7.0.2), `pnpm -r test` (18 files, 151 tests; P1, P2, P6 and P11 at 200+ runs each), `pnpm lint` and `pnpm check:licenses` (63 packages) all pass. `packages/core`, `docs/agents/core.md`, LOG entry T1 |
 | T2 Node renderer and encoder | OPUS max | done | `pnpm -r typecheck`, `pnpm -r test` (core 151, render 103 including P1 at byte level with 200+ cases, examples 3, agent 9), `pnpm lint` and `pnpm check:licenses` (65 packages) pass. Reference scene `examples/spine/shapes.ts` rendered to MP4 with libx264 and with h264_nvenc (trial passed, no fallback needed; the fallback path is tested with a failing trial and with an unlisted encoder). Golden hashes for frames 0, 75, 150, 299 in `examples/test/golden/spine-shapes.json`, rendered twice byte-identically. `scripts/verify-chunks.ts` on the scene: 1-worker and 2-worker lossless renders decode to the renderer's 300 frames exactly, timestamps within 0.001 ms. `packages/render`, `packages/agent`, `docs/agents/render.md`, LOG entry T2 |
-| T3 Text and fonts | OPUS max | in progress (worktree `omni-worktrees/t3-text`) | |
-| T4 Layout | OPUS xhigh | waiting on T3 | |
+| T3 Text and fonts | OPUS max | done (conductor verified) | Merged `5994c53`. Typecheck, text 85 and examples 6 tests, lint and licenses pass on the conductor's run. Arabic matches headless Chromium (SSIM 0.9915 Naskh line, 0.9877 mixed line, 0.9834 scene crop); P12 at 240 cases per run plus 16,000 in stress runs. Conductor's own render of `examples/spine/type.ts`: 240 frames in 4.6 s (51.7 fps, 1 worker); Arabic joined, right-to-left, mixed line in correct order. Entry: `docs/progress/entries/T3.md` |
+| T4 Layout | OPUS xhigh | ready | |
 | T5 Browser backend and player | OPUS xhigh | ready | |
 | T6 Audio engine | OPUS max | in progress (worktree `omni-worktrees/t6-audio`) | |
 | T1b Static evaluation caching | OPUS xhigh | ready | |

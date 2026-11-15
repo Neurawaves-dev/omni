@@ -8,6 +8,11 @@
 - [x] T0 [conductor] Spec, steering, agent guide, progress board and research notes.
 
 ## M1 Engine spine
+- [ ] T2b [OPUS xhigh] Worker module registration for parallel renders
+  - Depends on: T3. Covers: R3.4.
+  - Problem: `render(ir, { workers: 2 })` with an in-memory composition fails for text, because worker threads never import `@omni/text`, so its node type and drawer are missing there. Module sources work.
+  - Deliverables: a `registerWorkerModule(url)` list (or an equivalent) that every render worker imports before drawing. Packages that register node types or drawers (text now, and math, vector and packs later) add themselves to it.
+  - Done when: an in-memory composition with text renders with 2 workers to frames identical to a 1-worker render, and a test covers it.
 - [ ] T1b [OPUS xhigh] Evaluation caching for static subtrees, plus exported test helpers
   - Depends on: T2. Covers: R1.1, R3.3. Properties: P1, P2.
   - Deliverables: `prepare` detects subtrees whose props are all constant over a frame range (no keyframes, tweens, springs, expressions or drivers active in that range) and reuses their evaluated ops instead of re-evaluating every frame. Export the property checker and the composition generators from `@omni/core/test-utils`, so other packages stop importing them by relative path.
@@ -47,7 +52,7 @@
     - Two renders give identical frame hashes, and a golden-hash test passes.
     - ms per frame, fps and peak RSS for 1 and 2 workers are in the log.
 
-- [ ] T3 [OPUS max] Text and fonts
+- [x] T3 [OPUS max] Text and fonts
   - Depends on: T2. Covers: R5, R16.1 (missing glyphs). Properties: P12.
   - Deliverables:
     - `packages/text`:

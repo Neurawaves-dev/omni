@@ -96,3 +96,9 @@ Follow-ups:
 - Corrected `tech.md` (ffmpeg is n9.0.1, and h264_nvenc works here) and design section 5 (how the layer cache really works). Added T1b (static evaluation caching and exported test helpers) from T2's follow-ups, and filled in T6's details.
 - Process change: tasks that run in parallel now get their own git worktree and branch under `/home/hassenhamdi/.kiro/crew/workspace/omni-worktrees/`. Each agent writes `docs/progress/entries/T<id>.md` instead of editing STATUS, LOG and tasks.md, and the conductor merges. Rules are in `agent-loop.md`.
 - Next wave: T3 (text, Opus max) and T6 (audio, Opus max) in parallel.
+
+## Conductor, 2026-11-15: accepted and merged T3
+- Merged `task/t3-text` into `build` as `5994c53`. The full entry is in `docs/progress/entries/T3.md`.
+- Re-verified on the conductor's run: typecheck exit 0, `@omni/text` 85 tests, examples 6 tests, lint, licenses. Rendered `examples/spine/type.ts` with 1 worker: 240 frames in 4.6 s (51.7 fps), peak 316 MB node and 518 MB ffmpeg. Looked at frames 60 and 239: the Arabic line joins and reveals from the right, the mixed line reads جرّب, Omni Studio, then the rest with "14" in place, and auto-fit and path text draw correctly.
+- New task T2b from T3's follow-ups: in-memory compositions rendered with 2 or more workers lose text, because workers never import `@omni/text`.
+- T4 (layout) is now ready.
