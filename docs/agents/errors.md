@@ -237,3 +237,70 @@ A sound palette is malformed, names an unknown role or preset, or a role was ask
 
 ### OMNI_AUDIO_BAD_ANALYSIS
 Beat analysis got too little audio (under two 2048-sample frames, or too short for a tempo), or a beat anchor's `ref` is not `"<index>"` or `"onset:<index>"`, or points past the beats found. Fix: analyze a few seconds or more of music, and reference beats the analysis found (`analysis.beats.length`).
+
+## Speech (`@omni/speech`)
+
+Cue-script errors are positioned: `path` is `script:<line>:<column>` (columns count characters), and `details` holds `offset`, `end`, `line`, `column` and an `excerpt` with a caret under the problem. `parseScript` throws the first error and lists all of them in `details.issues`; `tryParseScript` returns them. Syntax: [speech.md](speech.md).
+
+### OMNI_SPEECH_UNCLOSED
+A cue `{`, a direction `[` or a quoted argument `"` is not closed on its line. Fix: close it on the same line (`{show tri}`, `[whispers]`, `{label tri "Right angle"}`), or write `\{` or `\[` for a literal brace or bracket.
+
+### OMNI_SPEECH_UNEXPECTED
+A `}` or `]` closes nothing, or a cue or direction contains `{`, `[` or `]`. Fix: remove the stray character or close the cue first; write `\}`, `\]` or `\{` for literal characters.
+
+### OMNI_SPEECH_BAD_ESCAPE
+A backslash is not followed by one of `{ } [ ] @ \` (inside quotes: `"` or `\`), or a cue has a backslash outside quotes. Fix: write `\\` for a backslash; quote cue arguments that contain one.
+
+### OMNI_SPEECH_BAD_CUE
+A cue is empty (`{}`), its verb is quoted or not a name, or a quoted argument touches the next item. Fix: write `{verb target args...}` with a verb such as `show` or `write` (letters, digits, `_`, `.`, `:`, `-`, starting with a letter), and spaces around quoted arguments.
+
+### OMNI_SPEECH_BAD_MODIFIER
+A modifier is unknown (`@start`), repeated, out of range, or an offset has no unit (`+0.2`). Fix: use `@end`, one offset with a unit (`+0.2s`, `-150ms`, at most 3600 s) and `~`, each at most once; quote an argument that only looks like one (`{move x "-20"}`).
+
+### OMNI_SPEECH_BAD_PAUSE
+A pause has no duration, more than one, a modifier, or a duration outside 0.001 to 60 s. Fix: `{pause 0.4}`, `{pause 0.4s}` or `{pause 400ms}`.
+
+### OMNI_SPEECH_BAD_MARK
+A marker has no name, several, a name that is not a name, or a name already used. Fix: `{mark name}` with a unique name of letters, digits, `_`, `.`, `:` or `-`.
+
+### OMNI_SPEECH_BAD_DIRECTION
+A direction is empty (`[ ]`) or contains a backslash. Fix: a short instruction such as `[whispers]`; write `\[` for a literal bracket.
+
+### OMNI_SPEECH_BLOCKED_TEXT
+Text to be spoken (narration or a direction) contains a term of the word-list guard: an explicit sexual term, a slur, or a sexual word next to a word for a child. Nothing was sent. `details.issues` lists each match with its `category`, `term`, `text` and position. The guard is a floor of word lists, not a classifier. Fix: rewrite the text; adjust lists with `guard: { extra, allow }` only for a reason you can defend.
+
+### OMNI_SPEECH_BAD_OPTIONS
+An option is invalid: a speed outside the provider's range, a sample rate, caption limits, a `voices` entry for a speaker with no turn, a cue that `cueAnchor` cannot find (the message suggests the closest), a word over the provider's byte limit, or a voice node whose start is an anchor. Fix: correct the option named in the message.
+
+### OMNI_SPEECH_NO_KEY
+The Neurawaves adapter has no API key. Fix: set `NEURAWAVES_API_KEY` in the environment of the server or CLI (never in browser code), or pass `apiKey`. Offline, use `--provider fake` or `fakeProvider()`.
+
+### OMNI_SPEECH_BROWSER
+The Neurawaves adapter was created where `window` and `document` exist. A key in a page is a leaked key, and the API refuses requests with a browser `Origin`. Fix: call the API from a server or the CLI; the browser talks to your server.
+
+### OMNI_SPEECH_REFUSED
+The voice provider refused the request before generating anything, so it cost nothing. `details` has `status`, `code` and the API's `message`, plus `retryAfter`, `capLeft`, `resetsAt` or `creditsLeft` when sent; `code` is `network_error` or `timeout` when no answer came. Fix by `code`: `invalid_api_key` (check the key; not retried), `api_key_from_browser`, `insufficient_scope` (the key needs the `tts` or `stt` scope), `key_cap_reached`, `credits_exhausted` or `quota_exhausted` (wait for `resetsAt`), `rate_limited` (retried after Retry-After up to `maxRetries`), `text_too_long`, `voice_not_found`, `invalid_body`.
+
+### OMNI_SPEECH_STREAM_FAILED
+A speech stream ended with an `error` event (`details.kind: "error-event"`, with the API's `code`), or a stream or transcription response broke the contract (`details.kind: "protocol"`: meta missing or twice, bad JSON, bad base64, a word that is not `{ t, s, e }`). The audio so far is discarded. A stream that ends with an error event costs nothing. Fix: retry later; report protocol errors.
+
+### OMNI_SPEECH_STREAM_CUT
+A speech stream closed without `done` or `error`, or an audio chunk never arrived. The audio is discarded. Fix: retry the request; the API may still charge an accepted request.
+
+### OMNI_SPEECH_DECODE
+Speech audio could not be decoded: ffmpeg is missing or failed on MP3 or Opus, or WAV bytes are malformed. The pure entry decodes only WAV and PCM. Fix: use `@omni/speech/node` (`ffmpegDecoder`, `narrateToFile`, `omni voice`), install ffmpeg or set `OMNI_FFMPEG`, or ask for `format: "wav"`.
+
+### OMNI_SPEECH_NO_TIMINGS
+A request came back without word timings and the provider has no `transcribe`. Fix: ask for timings (`wordTiming: true`, the default) or use a provider that transcribes.
+
+### OMNI_SPEECH_ALIGN
+Fewer narration words than `minMatch` (default 0.5) matched the words the provider timed (`details.matched`, `details.words`, `details.ratio`), so cue times would be guesses. Fix: check that `lang` matches the script and the voice speaks it; lower `minMatch` only when the text is right.
+
+### OMNI_SPEECH_REVOICE_CUES
+A re-voiced script dropped, added, changed or reordered a cue, marker, pause or speaker turn. `details` has `expected` and `got` (the tokens in order), `missing`, `added` and `firstDifference`. Fix: the translator must keep every `{...}` token and `@speaker:` turn exactly, in order, and translate only the narration around them.
+
+### OMNI_SPEECH_BAD_NARRATION
+Narration data (the JSON beside a narration WAV) is unreadable, not JSON, from another version, or malformed at `path`. Fix: regenerate it with `omni voice <script> -o <file.wav>`, which writes the WAV and its JSON together.
+
+### OMNI_SPEECH_BAD_CAPTIONS
+A `captions` node has caption data that is not `[{ dir, lines: [[[word, text, join], ...], ...] }]`, or a caption names a word the narration lacks. Fix: build the node with `captions({ narration, ... })`, which fills `captions`, `caption` and `word`.

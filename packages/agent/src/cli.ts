@@ -1,8 +1,9 @@
 /**
  * The omni CLI. T2 shipped `omni render` and `omni presets`; T6 mixes the
  * composition's audio graph into renders (and renders .wav files on their
- * own). The rest of the agent surface (init, check, MCP server, docs index)
- * arrives with T19.
+ * own); T7 added `omni voice` and `omni captions` (speech-commands.ts). The
+ * rest of the agent surface (init, check, MCP server, docs index) arrives
+ * with T19.
  */
 import { existsSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -36,6 +37,7 @@ import {
   render,
   renderError,
 } from '@omni/render';
+import { captionsCommand, SPEECH_USAGE, SpeechUsageError, voiceCommand } from './speech-commands.ts';
 
 export type Io = {
   stdout(text: string): void;
@@ -46,6 +48,8 @@ export type Io = {
 
 export const USAGE = `Usage:
   omni render <module.ts> -o <file> [options]
+  omni voice <script.txt> -o <file.wav> [voice options]
+  omni captions <script.txt|narration.json> -o <file.srt|.vtt|.ass>
   omni presets
 
 The module default-exports a composition, or a function that returns one
@@ -71,7 +75,8 @@ Render options:
       --export <name>    use a named export instead of the default
       --hashes           print the SHA-256 of every frame (with --json)
       --json             print the result as JSON
-`;
+
+${SPEECH_USAGE}`;
 
 export type RenderArgs = {
   module: string;
@@ -386,6 +391,10 @@ export async function main(argv: readonly string[], io: Io): Promise<number> {
     switch (command) {
       case 'render':
         return await renderCommand(rest, io);
+      case 'voice':
+        return await voiceCommand(rest, io);
+      case 'captions':
+        return await captionsCommand(rest, io);
       case 'presets':
         return presetsCommand(io);
       case 'help':
@@ -398,7 +407,7 @@ export async function main(argv: readonly string[], io: Io): Promise<number> {
         return 2;
     }
   } catch (error) {
-    if (error instanceof UsageError) {
+    if (error instanceof UsageError || error instanceof SpeechUsageError) {
       io.stderr(`${error.message}\n\n${USAGE}`);
       return 2;
     }

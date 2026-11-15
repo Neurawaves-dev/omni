@@ -31,7 +31,7 @@ const ir = composition({ /* ... */ audio, assets: { music: { kind: 'audio', src:
 | kind | fields (defaults) |
 |---|---|
 | clip | `asset`, `start` (0), `offset` (0), `duration` (to the end), `loop`, `fadeIn`/`fadeOut` (0 s, linear), `gain` (0 dB), `pan` (0) |
-| voice | as clip without loop, plus `text`, `speaker`, `words: [{ text, start, end }]` (seconds from the clip start; T7 turns them into word anchors) |
+| voice | as clip without loop, plus `text`, `speaker`, `words: [{ text, start, end }]` (seconds from the clip start; `voiceAnchors` in @omni/speech turns them into word anchors, see [speech.md](speech.md)) |
 | synth | `recipe` (preset name or recipe), `start` (0) or `notes: [{ at, note?, duration?, velocity? }]`, `pitch` (semitones), `seed`, `gain`, `pan` |
 | bus, gain, pan | `gain` dB, `pan` -1..1; pan is constant power with 0 dB at the center (balance on stereo) |
 | eq | `bands: [{ type, frequency, q?, gain? }]`, RBJ biquads: lowpass, highpass, bandpass, notch, peaking, lowshelf, highshelf |

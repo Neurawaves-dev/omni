@@ -1,0 +1,272 @@
+{
+  "version": 1,
+  "script": "{mark intro}كل شكل يبدأ من {show dot}نقطة. نقطتان ترسمان {show line}خطا. {pause 0.3}ثلاث تصنع {show tri ~}مثلثا. ٤ تصنع {show square}مربعا. {show title @end +0.2s}الهندسة، كلمة بكلمة.",
+  "lang": "ar",
+  "provider": "fake",
+  "model": null,
+  "voice": "narrator-ar",
+  "voices": {},
+  "speed": 1.2,
+  "timing": "exact",
+  "sampleRate": 16000,
+  "duration": 9.2566875,
+  "words": [
+    {
+      "text": "كل",
+      "start": 0.12,
+      "end": 0.3533333333333334,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "شكل",
+      "start": 0.4133333333333334,
+      "end": 0.6716666666666667,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "يبدأ",
+      "start": 0.7316666666666667,
+      "end": 1.1816666666666666,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "من",
+      "start": 1.2416666666666667,
+      "end": 1.475,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "نقطة.",
+      "start": 1.5350000000000001,
+      "end": 2.035,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "نقطتان",
+      "start": 2.345,
+      "end": 2.9783333333333335,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "ترسمان",
+      "start": 3.0383333333333336,
+      "end": 3.455,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "خطا.",
+      "start": 3.515,
+      "end": 3.856666666666667,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "ثلاث",
+      "start": 4.4766875,
+      "end": 4.735020833333333,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "تصنع",
+      "start": 4.795020833333333,
+      "end": 5.1866875,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "مثلثا.",
+      "start": 5.2466875,
+      "end": 5.638354166666666,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "٤",
+      "start": 5.948354166666666,
+      "end": 6.2316875,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "تصنع",
+      "start": 6.2916875,
+      "end": 6.683354166666666,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "مربعا.",
+      "start": 6.743354166666666,
+      "end": 7.0266874999999995,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "الهندسة،",
+      "start": 7.3366875,
+      "end": 8.103354166666666,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "كلمة",
+      "start": 8.296687499999999,
+      "end": 8.580020833333332,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "بكلمة.",
+      "start": 8.640020833333333,
+      "end": 9.056687499999999,
+      "speaker": null,
+      "source": "exact"
+    }
+  ],
+  "cues": [
+    {
+      "kind": "cue",
+      "id": "cue-0",
+      "index": 0,
+      "order": 1,
+      "verb": "show",
+      "args": [
+        "dot"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 4,
+      "start": 1.5350000000000001,
+      "end": 2.035,
+      "ref": "نقطة."
+    },
+    {
+      "kind": "cue",
+      "id": "cue-1",
+      "index": 1,
+      "order": 2,
+      "verb": "show",
+      "args": [
+        "line"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 7,
+      "start": 3.515,
+      "end": 3.856666666666667,
+      "ref": "خطا."
+    },
+    {
+      "kind": "cue",
+      "id": "cue-2",
+      "index": 2,
+      "order": 3,
+      "verb": "show",
+      "args": [
+        "tri"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": true,
+      "word": 10,
+      "start": 5.2466875,
+      "end": 6.743354166666666,
+      "ref": "مثلثا."
+    },
+    {
+      "kind": "cue",
+      "id": "cue-3",
+      "index": 3,
+      "order": 4,
+      "verb": "show",
+      "args": [
+        "square"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 13,
+      "start": 6.743354166666666,
+      "end": 7.0266874999999995,
+      "ref": "مربعا."
+    },
+    {
+      "kind": "cue",
+      "id": "cue-4",
+      "index": 4,
+      "order": 5,
+      "verb": "show",
+      "args": [
+        "title"
+      ],
+      "edge": "end",
+      "offset": 0.2,
+      "span": false,
+      "word": 13,
+      "start": 7.2266875,
+      "end": 7.2266875,
+      "ref": "مربعا."
+    }
+  ],
+  "marks": [
+    {
+      "kind": "mark",
+      "id": "intro",
+      "index": 0,
+      "order": 0,
+      "verb": "mark",
+      "args": [
+        "intro"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 0,
+      "start": 0.12,
+      "end": 0.3533333333333334,
+      "ref": "كل"
+    }
+  ],
+  "requests": [
+    {
+      "text": "كل شكل يبدأ من نقطة. نقطتان ترسمان خطا.",
+      "speaker": null,
+      "voice": "narrator-ar",
+      "start": 0,
+      "duration": 4.0566875,
+      "firstWord": 0,
+      "endWord": 8,
+      "timing": "exact",
+      "id": "fake_4dd197ee277804c8",
+      "charged": 0
+    },
+    {
+      "text": "ثلاث تصنع مثلثا. ٤ تصنع مربعا. الهندسة، كلمة بكلمة.",
+      "speaker": null,
+      "voice": "narrator-ar",
+      "start": 4.3566875,
+      "duration": 4.9,
+      "firstWord": 8,
+      "endWord": 17,
+      "timing": "exact",
+      "id": "fake_9acd9432ac1fa9d2",
+      "charged": 0
+    }
+  ],
+  "alignment": {
+    "words": 17,
+    "matched": 17,
+    "ratio": 1
+  },
+  "sha256": "729be53a07b220c07f9e5331b04bfd075ee7da83d04a9e8cde4da829982f5da5"
+}

@@ -269,42 +269,55 @@ export function shapeParagraph(
         continue;
       }
       const family = typeface?.getFamilyName() ?? '';
-      const font = new ck.Font(typeface, run.size);
-      typeface?.delete();
-      font.setSubpixel(true);
-      font.setEdging(ck.FontEdging.AntiAlias);
-      font.setHinting(ck.FontHinting.Slight);
       const scaleX = (run as { scaleX?: number }).scaleX;
-      if (scaleX !== undefined && scaleX !== 1) font.setScaleX(scaleX);
-      const glyphs = Uint16Array.from(run.glyphs);
-      const positions = Float32Array.from(run.positions.subarray(0, 2 * n));
-      const end = run.positions[2 * n] ?? (positions[2 * n - 2] as number);
-      const clusters = new Int32Array(n);
+      const allGlyphs = Uint16Array.from(run.glyphs);
+      const allPositions = Float32Array.from(run.positions.subarray(0, 2 * n));
+      const runEnd = run.positions[2 * n] ?? (allPositions[2 * n - 2] as number);
+      const allClusters = new Int32Array(n);
       for (let i = 0; i < n; i++) {
-        clusters[i] = utf16At(map, run.offsets[i] as number, text.length);
-        clusterSet.add(clusters[i] as number);
+        allClusters[i] = utf16At(map, run.offsets[i] as number, text.length);
+        clusterSet.add(allClusters[i] as number);
       }
-      const span = spanIndex(spanStarts, clusters[0] as number);
-      const fakeItalic = isFakeItalic((spec.spans[span] as SpanSpec).style, family);
-      if (fakeItalic) font.setSkewX(-1 / 4);
-      const bounds = font.getGlyphBounds(glyphs, null);
-      const ink = new Float32Array(4 * n);
-      for (let i = 0; i < n; i++) {
-        const x = positions[2 * i] as number;
-        const y = positions[2 * i + 1] as number;
-        const l = (bounds[4 * i] as number) + x;
-        const t = (bounds[4 * i + 1] as number) + y;
-        const r = (bounds[4 * i + 2] as number) + x;
-        const b = (bounds[4 * i + 3] as number) + y;
-        ink.set([l, t, r, b], 4 * i);
-        if (r > l && b > t) {
-          if (l < inkL) inkL = l;
-          if (t < inkT) inkT = t;
-          if (r > inkR) inkR = r;
-          if (b > inkB) inkB = b;
+      // SkParagraph merges spans of the same style into one run; split it again at span
+      // boundaries (by each glyph's cluster), so every run has one span and draws with its fill.
+      let from = 0;
+      while (from < n) {
+        const span = spanIndex(spanStarts, allClusters[from] as number);
+        let to = from + 1;
+        while (to < n && spanIndex(spanStarts, allClusters[to] as number) === span) to++;
+        const font = new ck.Font(typeface, run.size);
+        font.setSubpixel(true);
+        font.setEdging(ck.FontEdging.AntiAlias);
+        font.setHinting(ck.FontHinting.Slight);
+        if (scaleX !== undefined && scaleX !== 1) font.setScaleX(scaleX);
+        const fakeItalic = isFakeItalic((spec.spans[span] as SpanSpec).style, family);
+        if (fakeItalic) font.setSkewX(-1 / 4);
+        const glyphs = allGlyphs.slice(from, to);
+        const positions = allPositions.slice(2 * from, 2 * to);
+        const end = to < n ? (allPositions[2 * to] as number) : runEnd;
+        const clusters = allClusters.slice(from, to);
+        const count = to - from;
+        const bounds = font.getGlyphBounds(glyphs, null);
+        const ink = new Float32Array(4 * count);
+        for (let i = 0; i < count; i++) {
+          const x = positions[2 * i] as number;
+          const y = positions[2 * i + 1] as number;
+          const l = (bounds[4 * i] as number) + x;
+          const t = (bounds[4 * i + 1] as number) + y;
+          const r = (bounds[4 * i + 2] as number) + x;
+          const b = (bounds[4 * i + 3] as number) + y;
+          ink.set([l, t, r, b], 4 * i);
+          if (r > l && b > t) {
+            if (l < inkL) inkL = l;
+            if (t < inkT) inkT = t;
+            if (r > inkR) inkR = r;
+            if (b > inkB) inkB = b;
+          }
         }
+        runs.push({ line: lineIndex, span, family, font, glyphs, positions, end, clusters, ink, fakeItalic });
+        from = to;
       }
-      runs.push({ line: lineIndex, span, family, font, glyphs, positions, end, clusters, ink, fakeItalic });
+      typeface?.delete();
     }
   }
   for (const line of lines) {

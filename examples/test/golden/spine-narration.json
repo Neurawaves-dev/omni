@@ -1,0 +1,42 @@
+{
+  "scene": "spine-narration",
+  "recordedWith": {
+    "node": "v26.8.1",
+    "v8": "14.6.202.34-node.28",
+    "canvaskit": "0.42.0"
+  },
+  "en": {
+    "frames": {
+      "0": "be1f09f6339f69a78ffbd793f429a5a0029ccec76ceb6dbe32222c5811e2d062",
+      "90": "1bc6b28bb42e779138e357520d3024606a6440e76967f7398a77a5688584206d",
+      "150": "b5b70be3f2951fb9771d6bc368ee524494d1968e8bf9367c883ec435b7cd7940",
+      "215": "e7fc8418b16ae2de0eebda977ac5c7ddc46808e4ce2ac4c953217bfa19021053",
+      "270": "e7bbef66a6ce35191e73d77d083ecade6ed7673753eb147483cbd672a74b887a",
+      "300": "877833f90c71fadfeeaa5aca54ec7f25ba25d289abbf98121d133d8a17b49f16",
+      "359": "6463c20635e17cbbb8a107c13feb497162e192433ce752de44589e09e2e4ef3c"
+    },
+    "audio": {
+      "blake3": "a6b0bdc5db412f6df5a71e73d9344a3663e884b422e343564c846479d8da7e5c",
+      "frames": 576000,
+      "integrated": -14,
+      "truePeak": -1.519
+    }
+  },
+  "ar": {
+    "frames": {
+      "0": "04ca0b1884e32ce7d860a19fcb5dcc44f1a9f5a9c4b9228fe29d8419200b57e9",
+      "90": "c166da3365c6e164157bd5c6b34eb2e67f3acf72c67ca8ad16a775a9f65856d2",
+      "150": "5111e183e41aa8a1dd371e0bcc4a3623be73ed489ca85cc0f174249c8779a667",
+      "215": "cab79edaeee838e6da7adf8cc4b2e48ce29443a3c7d5d1ef163b3bd8a433a8c4",
+      "270": "97cc24a8660207466437f971159611e1de27ca2894cea973601e794e451bfcbf",
+      "300": "2ea4bbcfb89e0d0f30927d341e88fc865216e29525828f75e137c8e9fc21686f",
+      "359": "3a39aefd27ae3eb4cae7f778f27cc1f6c26c5d9cb4cedaeb8df9cfd3013be251"
+    },
+    "audio": {
+      "blake3": "cd83a7e8be184c28fd922b036e7cd83e57a9228141e9d06de29b22004e718be6",
+      "frames": 576000,
+      "integrated": -14,
+      "truePeak": -2.886
+    }
+  }
+}

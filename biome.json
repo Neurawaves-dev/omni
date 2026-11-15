@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!**/schema/*.schema.json", "!**/*.md"]
+    "includes": ["**", "!**/schema/*.schema.json", "!**/*.md", "!examples/spine/assets/*.json"]
   },
   "formatter": {
     "enabled": true,
@@ -88,6 +88,16 @@
     },
     {
       "includes": ["packages/audio/src/**", "!packages/audio/src/**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noNodejsModules": "error"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/speech/src/**", "!packages/speech/src/**/*.test.ts"],
       "linter": {
         "rules": {
           "correctness": {
