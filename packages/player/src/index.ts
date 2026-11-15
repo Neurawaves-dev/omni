@@ -18,9 +18,9 @@ export { PLAYER_ERRORS, type PlayerErrorCode, playerError } from './errors.ts';
 export {
   type DrawEvent,
   type LoopRange,
+  Player,
   type PlayerEvents,
   type PlayerOptions,
   type PlayerTarget,
   type PlayOptions,
-  Player,
 } from './player.ts';

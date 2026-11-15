@@ -143,6 +143,23 @@ A render worker crashed or exited early. `details.cause` or `details.stack` has 
 ### OMNI_RENDER_BAD_OPTIONS
 A render option is invalid: an output size that changes the aspect ratio, a non-positive frame rate, a bad worker count, or a frame buffer of the wrong size. Fix: correct the option named in the message.
 
+### OMNI_RENDER_WEBGL
+In a browser, the WebGL2 backend could not start or went away: the page cannot make a WebGL2 context (WebGL disabled, no GPU and no SwiftShader), CanvasKit could not make a GPU context or surface on it, reading pixels back failed, or the context was lost (`webglcontextlost`, from memory pressure or a GPU reset). Fix: use the CPU raster backend (`backend: 'raster'`, which also gives Node's exact bytes); after a context loss, create a new renderer. Headless Chromium needs `--use-angle=gl-egl` (a GPU) or `--use-angle=swiftshader --enable-unsafe-swiftshader` ([render.md](render.md#browser)).
+
+### OMNI_RENDER_EXPORT
+`exportVideo` could not make an MP4: the browser has no WebCodecs `VideoEncoder` (or the page is not a secure context), the size is odd, no codec in `codecs` (default avc, vp9, av1) encodes at this size, no audio codec in `audioCodecs` (default aac, opus) works, or the encoder failed or was aborted (`details` and `cause` say which). Fix: use a Chromium-based browser over https or localhost, an even output size, and the codecs it supports; Chromium on Linux has no AAC encoder, so audio falls back to Opus.
+
+## Player (`@omni/player`)
+
+### OMNI_PLAYER_BAD_OPTIONS
+A player option or call got an invalid value: a time, frame, `from` or `at` that is not a finite number, a rate of 0 or below, a loop range that is not `0 <= start < end <= duration`, or `snap: 'none'` with a target that has no `drawTime`. Fix: pass times in seconds, a rate above 0 and a loop range inside the composition.
+
+### OMNI_PLAYER_NO_ANIMATION_FRAME
+The player found no `requestAnimationFrame` (Node, or a worker without one) and was given no `requestFrame`. Fix: create the player in a page or a worker that has `requestAnimationFrame`, or pass `requestFrame` and `cancelFrame` (tests pass a fake).
+
+### OMNI_PLAYER_DISPOSED
+A player was used after `dispose()`. Fix: create a new player; a disposed one has stopped drawing and dropped its listeners.
+
 ## Text (`@omni/text`)
 
 ### OMNI_TEXT_NOT_READY
@@ -165,6 +182,9 @@ The `path` of text on a path is not valid SVG path data, or it has no length. Fi
 
 ### OMNI_TEXT_MISSING_GLYPH
 Reported, not thrown, by `findMissingGlyphs(node)` and `findMissingGlyphsIn(ir)`: characters with glyph id 0 in every font of the node's fallback chain, which would draw as empty boxes. Each issue has `nodeId`, the `missing` characters, `codepoints`, `ranges`, the `fonts` checked and a `hint`. Fix: choose a font that covers the script, add one to `fallback`, or register one. CJK is not in the curated set.
+
+### OMNI_TEXT_FONT_NOT_FETCHED
+In a browser, shaping needed a family whose files `loadFonts()` has not fetched (`details.family`, `details.file`). Shaping reads font bytes synchronously, so they must be fetched first; a style's fallback chain counts too. Fix: `await loadFonts({ baseUrl })` before rendering (it fetches every curated family by default), or add the family to `families`.
 
 ## Audio (`@omni/audio`)
 

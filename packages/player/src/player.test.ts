@@ -208,7 +208,11 @@ describe('Player', () => {
 
   it('rejects bad options and use after dispose', () => {
     const { player } = setup();
-    for (const bad of [() => player.seek(Number.NaN), () => player.setRate(0), () => player.setLoop({ start: 3, end: 2 })]) {
+    for (const bad of [
+      () => player.seek(Number.NaN),
+      () => player.setRate(0),
+      () => player.setLoop({ start: 3, end: 2 }),
+    ]) {
       expect(bad).toThrowError(expect.objectContaining({ code: 'OMNI_PLAYER_BAD_OPTIONS' }));
     }
     expect(() => new Player(target(), { clock: manualClock() })).toThrowError(
@@ -281,6 +285,14 @@ describe('audioContextClock', () => {
     const plain = audioContextClock({ currentTime: 3, state: 'running', outputLatency: 0.05 });
     expect(plain.now()).toBeCloseTo(2.95, 9);
     expect(audioContextClock({ currentTime: 3, state: 'running' }, { mode: 'context' }).now()).toBe(3);
+  });
+
+  it('reads the output time as heard: before the device starts it is the context time of nothing played', () => {
+    const ctx = fakeContext();
+    const clock = audioContextClock(ctx, { wallSeconds: () => 10.7 });
+    ctx.currentTime = 0.0107;
+    ctx.stamp = { contextTime: 0.0001, performanceTime: 0 };
+    expect(clock.now()).toBeCloseTo(0.0001, 9);
   });
 
   it('drives a player: visuals follow the audio clock', () => {

@@ -6,42 +6,6 @@
  * through WebCodecs. The drawing code is the one Node runs. Nothing here
  * imports a Node module (tsconfig.browser.json and Biome check it).
  */
-export { assetUrl, type BrowserAssetOptions, type FetchLike, fetchAsset, fetchImageAssets } from './assets.ts';
-export {
-  type BrowserCanvasKitInfo,
-  type BrowserCanvasKitOptions,
-  CANVASKIT_VERSION,
-  type CanvasKit,
-  canvasKitInfo,
-  loadCanvasKit,
-  loadedCanvasKit,
-} from './canvaskit.ts';
-export {
-  type ExportAudio,
-  type ExportAudioCodec,
-  type ExportOptions,
-  type ExportResult,
-  type ExportVideoCodec,
-  exportVideo,
-} from './export.ts';
-export { BrowserRasterBackend } from './raster-backend.ts';
-export {
-  type BrowserBackend,
-  type BrowserBackendKind,
-  BrowserRenderer,
-  type BrowserRendererOptions,
-  type BrowserSurface,
-  createBrowserRenderer,
-} from './renderer.ts';
-export {
-  type DrawCanvas,
-  glRenderer,
-  hasWebGL2,
-  WebGLBackend,
-  type WebGLBackendOptions,
-  type WebGLSurface,
-} from './webgl-backend.ts';
-export { rgbaToI420 } from './yuv.ts';
 
 // Shared with Node: drawing, caching, geometry, presets and errors.
 export type { Backend, CanvasKitBackend, DrawOptions, RenderSurface } from '../backend.ts';
@@ -102,3 +66,39 @@ export {
   type RasterBackendOptions,
   type RasterSurface,
 } from '../raster-backend.ts';
+export { assetUrl, type BrowserAssetOptions, type FetchLike, fetchAsset, fetchImageAssets } from './assets.ts';
+export {
+  type BrowserCanvasKitInfo,
+  type BrowserCanvasKitOptions,
+  CANVASKIT_VERSION,
+  type CanvasKit,
+  canvasKitInfo,
+  loadCanvasKit,
+  loadedCanvasKit,
+} from './canvaskit.ts';
+export {
+  type ExportAudio,
+  type ExportAudioCodec,
+  type ExportOptions,
+  type ExportResult,
+  type ExportVideoCodec,
+  exportVideo,
+} from './export.ts';
+export { BrowserRasterBackend } from './raster-backend.ts';
+export {
+  type BrowserBackend,
+  type BrowserBackendKind,
+  BrowserRenderer,
+  type BrowserRendererOptions,
+  type BrowserSurface,
+  createBrowserRenderer,
+} from './renderer.ts';
+export {
+  type DrawCanvas,
+  glRenderer,
+  hasWebGL2,
+  WebGLBackend,
+  type WebGLBackendOptions,
+  type WebGLSurface,
+} from './webgl-backend.ts';
+export { rgbaToI420 } from './yuv.ts';

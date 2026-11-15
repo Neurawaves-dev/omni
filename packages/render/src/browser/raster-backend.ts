@@ -21,9 +21,13 @@ export class BrowserRasterBackend extends RasterBackend {
     const rgba = this.readPixels(surface, scratch);
     const ctx = (canvas as { getContext(id: '2d'): Context2D | null }).getContext('2d');
     if (ctx === null) {
-      throw renderError('OMNI_RENDER_BAD_OPTIONS', 'The canvas has no 2D context; it may already hold a WebGL context.', {
-        hint: 'Give the raster backend a canvas of its own, or use the WebGL backend for a canvas that has a WebGL context.',
-      });
+      throw renderError(
+        'OMNI_RENDER_BAD_OPTIONS',
+        'The canvas has no 2D context; it may already hold a WebGL context.',
+        {
+          hint: 'Give the raster backend a canvas of its own, or use the WebGL backend for a canvas that has a WebGL context.',
+        },
+      );
     }
     const data = new ImageData(
       new Uint8ClampedArray(rgba.buffer as ArrayBuffer, rgba.byteOffset, rgba.byteLength),

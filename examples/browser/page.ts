@@ -23,6 +23,7 @@ import { type Composition, parse } from '@omni/core';
 import { audioContextClock, manualClock, Player, performanceClock, rendererTarget } from '@omni/player';
 import {
   type BrowserBackendKind,
+  BrowserRasterBackend,
   type BrowserRenderer,
   canvasKitInfo,
   createBrowserRenderer,
@@ -31,6 +32,7 @@ import {
   glRenderer,
   hasWebGL2,
   loadCanvasKit,
+  type RasterSurface,
   sha256Hex,
   type WebGLSurface,
 } from '@omni/render/browser';
@@ -39,6 +41,43 @@ import shapes from '../spine/shapes.ts';
 import type from '../spine/type.ts';
 
 type SceneName = 'shapes' | 'type' | 'sound';
+/** "canvaskit-sw" is measured only: CanvasKit's own MakeSWCanvasSurface (unpremultiplied memory). */
+type HarnessBackend = BrowserBackendKind | 'canvaskit-sw';
+
+/**
+ * CanvasKit's stock MakeSWCanvasSurface as a backend, to measure it against
+ * the shipped raster backend (premultiplied memory, as in Node).
+ */
+class StockSoftwareBackend extends BrowserRasterBackend {
+  override readonly name: string = 'canvaskit-sw';
+
+  override createSurface(width: number, height: number): RasterSurface {
+    const surface = this.ck.MakeSWCanvasSurface(new OffscreenCanvas(width, height));
+    if (surface === null) throw new Error('MakeSWCanvasSurface failed');
+    return { width, height, surface, pixels: null as never, opaque: false, disposed: false };
+  }
+
+  override readPixels(target: RasterSurface, out?: Uint8Array): Uint8Array {
+    const { ck } = this;
+    const info = {
+      width: target.width,
+      height: target.height,
+      colorType: ck.ColorType.RGBA_8888,
+      alphaType: ck.AlphaType.Unpremul,
+      colorSpace: ck.ColorSpace.SRGB,
+    };
+    const px = target.surface.getCanvas().readPixels(0, 0, info) as Uint8Array;
+    const dst = out ?? new Uint8Array(px.length);
+    dst.set(px);
+    return dst;
+  }
+
+  override disposeSurface(target: RasterSurface): void {
+    if (target.disposed) return;
+    target.disposed = true;
+    (target.surface as unknown as { dispose(): void }).dispose();
+  }
+}
 
 const scenes: Record<string, () => Promise<Composition>> = {
   shapes: async () => shapes,
@@ -57,11 +96,11 @@ async function scene(name: SceneName): Promise<Composition> {
   return make();
 }
 
-async function open(name: SceneName, backend: BrowserBackendKind, canvas?: HTMLCanvasElement) {
+async function open(name: SceneName, backend: HarnessBackend, canvas?: HTMLCanvasElement) {
   renderer?.dispose();
   renderer = null;
   renderer = await createBrowserRenderer(await scene(name), {
-    backend,
+    backend: backend === 'canvaskit-sw' ? new StockSoftwareBackend(await loadCanvasKit()) : backend,
     assets: { baseUrl: new URL('/spine/', location.href) },
     ...(canvas === undefined ? {} : { canvas }),
   });
@@ -93,7 +132,7 @@ const harness = {
     };
   },
 
-  async open(name: SceneName, backend: BrowserBackendKind) {
+  async open(name: SceneName, backend: HarnessBackend) {
     const r = await open(name, backend);
     const surface = r.surface as Partial<WebGLSurface>;
     return {
@@ -124,6 +163,7 @@ const harness = {
 
   close() {
     renderer?.dispose();
+    if (renderer?.backend instanceof StockSoftwareBackend) renderer.backend.dispose();
     renderer = null;
     lastFrame = null;
   },
@@ -165,6 +205,10 @@ const harness = {
     });
     const messages: unknown[] = [];
     node.port.onmessage = (event) => messages.push(event.data);
+    let processorError: string | null = null;
+    node.onprocessorerror = (event) => {
+      processorError = (event as ErrorEvent).message || String(event.type);
+    };
     node.connect(ctx.destination);
     const t0 = performance.now();
     const rendered = await ctx.startRendering();
@@ -187,6 +231,7 @@ const harness = {
       renderMs,
       realtime: frames / SAMPLE_RATE / (renderMs / 1000),
       messages,
+      processorError,
     };
   },
 
@@ -209,8 +254,10 @@ const harness = {
       player.on('draw', (e) => draws.push({ ...e, at: performance.now() / 1000 }));
       player.play({ from: 1 });
       const startAt = performance.now() / 1000;
+      const clockStart = player.clock.now();
       await new Promise((done) => setTimeout(done, seconds * 1000));
       const t = player.time;
+      const clockSeconds = player.clock.now() - clockStart;
       player.pause();
       const elapsed = performance.now() / 1000 - startAt;
       player.dispose();
@@ -222,6 +269,7 @@ const harness = {
         firstFrame: draws[0]?.frame ?? null,
         lastFrame: draws.at(-1)?.frame ?? null,
         playedSeconds: t - 1,
+        clockSeconds,
         wallSeconds: elapsed,
         skippedFrames: gaps.filter((g) => g > 1).reduce((a, g) => a + g - 1, 0),
         backwards: gaps.filter((g) => g < 0).length,
@@ -234,15 +282,36 @@ const harness = {
     osc.connect(quiet).connect(ctx.destination);
     osc.start();
     await ctx.resume();
+    // How this browser's audio output reports time: [now, currentTime, output contextTime, output performanceTime].
+    const sampleStamps = async (n: number, every: number) => {
+      const stamps: number[][] = [];
+      for (let i = 0; i < n; i++) {
+        const s = ctx.getOutputTimestamp();
+        stamps.push([
+          performance.now() / 1000,
+          ctx.currentTime,
+          s.contextTime ?? Number.NaN,
+          (s.performanceTime ?? 0) / 1000,
+        ]);
+        await new Promise((done) => setTimeout(done, every));
+      }
+      return stamps;
+    };
+    const startup = await sampleStamps(8, 40);
     const audio = await report('audio-context', () => ({
       player: new Player(target, { clock: audioContextClock(ctx) }),
-      stop: () => ctx.close(),
     }));
+    const audioCurrent = await report('audio-context currentTime', () => ({
+      player: new Player(target, { clock: audioContextClock(ctx, { mode: 'context' }) }),
+    }));
+    const steady = await sampleStamps(4, 100);
+    const latency = { baseLatency: ctx.baseLatency, outputLatency: ctx.outputLatency, startup, steady };
+    await ctx.close();
     // A manual clock that never moves: playing draws one frame and time stays put.
     const still = await report('manual', () => ({ player: new Player(target, { clock: manualClock(5) }) }));
     r.dispose();
     renderer = null;
-    return { page, audio, still };
+    return { page, audio, audioCurrent, still, latency };
   },
 };
 
@@ -251,7 +320,9 @@ async function mixInPage(ir: Composition) {
   const assets: Record<string, AudioData> = {};
   for (const [id, asset] of Object.entries(ir.assets)) {
     if (asset.kind !== 'audio') continue;
-    const bytes = new Uint8Array(await (await fetch(new URL(asset.src, new URL('/spine/', location.href)))).arrayBuffer());
+    const bytes = new Uint8Array(
+      await (await fetch(new URL(asset.src, new URL('/spine/', location.href)))).arrayBuffer(),
+    );
     if (asset.sha256 !== undefined && (await sha256Hex(bytes)) !== asset.sha256) throw new Error(`${id}: sha256`);
     const decoded = decodeWav(bytes, asset.src);
     assets[id] = resample({ sampleRate: decoded.sampleRate, channels: decoded.channels }, SAMPLE_RATE);

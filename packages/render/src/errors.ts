@@ -91,7 +91,8 @@ export const RENDER_ERRORS = {
     hint: 'Use a browser with WebGL2 enabled, or the CPU raster backend (backend: "raster"); after a context loss, create a new renderer.',
   },
   OMNI_RENDER_EXPORT: {
-    summary: 'Browser export failed: no WebCodecs, no codec the browser can encode at this size, or the encoder failed.',
+    summary:
+      'Browser export failed: no WebCodecs, no codec the browser can encode at this size, or the encoder failed.',
     hint: 'Use a browser with WebCodecs in a secure context, an even output size, and a codec from isConfigSupported (avc, vp9 or av1).',
   },
 } as const satisfies Record<string, ErrorInfo>;

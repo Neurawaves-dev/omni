@@ -17,11 +17,13 @@
  * 4. Player: @omni/player plays a scene on the page clock and an AudioContext clock.
  *
  *   node examples/browser/parity.ts [--browser <chromium>] [--every 15] [--scenes shapes,type,sound]
- *        [--modes gpu-nvidia,gpu-default,swiftshader] [--no-export] [--no-audio] [--no-player]
+ *        [--modes gpu-nvidia,gpu-default,swiftshader] [--stock-sw] [--no-export] [--no-audio] [--no-player]
+ *
+ * --stock-sw also measures CanvasKit's stock MakeSWCanvasSurface (unpremultiplied memory) next to
+ * the shipped raster backend.
  *
  * Writes out/browser/: result.json, worst-frame images per scene and backend, and the exports.
  */
-import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
@@ -44,6 +46,7 @@ import {
 import { createFrameRenderer, frameHash, loadCanvasKit, loadComposition, moduleSource } from '@omni/render';
 import '@omni/text';
 import { GOLDEN_FRAMES, TYPE_FRAMES } from '../test/golden.ts';
+import { compareBits, decodeFrame, diffImage, ffprobe, png } from './tools.ts';
 
 const args = process.argv.slice(2);
 const option = (name: string, fallback: string): string => {
@@ -63,7 +66,8 @@ const MODE_IDS = option('--modes', 'gpu-nvidia,gpu-default,swiftshader').split('
 const BINARY = findChromium(args.includes('--browser') ? option('--browser', '') : undefined);
 
 type SceneName = 'shapes' | 'type' | 'sound';
-type Backend = 'raster' | 'webgl';
+/** "canvaskit-sw" is measured only: CanvasKit's stock MakeSWCanvasSurface. */
+type Backend = 'raster' | 'webgl' | 'canvaskit-sw';
 
 mkdirSync(DATA, { recursive: true });
 const log = (line: string) => process.stdout.write(`${line}\n`);
@@ -105,31 +109,6 @@ const server = await serveStatic([
   { prefix: '/spine/', dir: SPINE },
   { prefix: '/data/', dir: DATA },
 ]);
-
-function png(rgba: Uint8Array, width: number, height: number): Uint8Array {
-  const info = {
-    width,
-    height,
-    colorType: ck.ColorType.RGBA_8888,
-    alphaType: ck.AlphaType.Unpremul,
-    colorSpace: ck.ColorSpace.SRGB,
-  };
-  const image = ck.MakeImage(info, rgba, width * 4);
-  const bytes = image?.encodeToBytes() ?? null;
-  image?.delete();
-  if (bytes === null) throw new Error('could not encode a PNG');
-  return bytes;
-}
-
-/** Eight times the absolute difference, on white: unchanged pixels stay white. */
-function diffImage(a: Uint8Array, b: Uint8Array): Uint8Array {
-  const out = new Uint8Array(a.length);
-  for (let p = 0; p < a.length; p += 4) {
-    for (let c = 0; c < 3; c++) out[p + c] = 255 - Math.min(255, 8 * Math.abs((a[p + c] as number) - (b[p + c] as number)));
-    out[p + 3] = 255;
-  }
-  return out;
-}
 
 type FrameRecord = { frame: number; identical: boolean } & Partial<FrameComparison>;
 type Run = {
@@ -181,9 +160,9 @@ async function measure(page: Page, mode: GpuMode, backend: Backend, name: SceneN
   if (worst !== null) {
     const base = `${name}-${backend}-${mode.id}-f${worst.frame}`;
     images = [`${base}-node.png`, `${base}-browser.png`, `${base}-diff8x.png`];
-    writeFileSync(join(OUT, images[0] as string), png(worst.node, ir.width, ir.height));
-    writeFileSync(join(OUT, images[1] as string), png(worst.browser, ir.width, ir.height));
-    writeFileSync(join(OUT, images[2] as string), png(diffImage(worst.node, worst.browser), ir.width, ir.height));
+    writeFileSync(join(OUT, images[0] as string), png(ck, worst.node, ir.width, ir.height));
+    writeFileSync(join(OUT, images[1] as string), png(ck, worst.browser, ir.width, ir.height));
+    writeFileSync(join(OUT, images[2] as string), png(ck, diffImage(worst.node, worst.browser), ir.width, ir.height));
   }
   const ssims = frames.map((r) => r.ssim ?? 1);
   const px = ir.width * ir.height;
@@ -202,34 +181,6 @@ async function measure(page: Page, mode: GpuMode, backend: Backend, name: SceneN
     readMs: { mean: read.reduce((a, b) => a + b, 0) / read.length },
     worst: worst === null ? null : { frame: worst.frame, ssim: worst.ssim, images },
   };
-}
-
-function ffprobe(file: string): Record<string, unknown> {
-  const out = execFileSync(
-    'ffprobe',
-    [
-      '-v',
-      'error',
-      '-count_frames',
-      '-show_entries',
-      'stream=index,codec_type,codec_name,profile,width,height,pix_fmt,r_frame_rate,avg_frame_rate,nb_frames,nb_read_frames,duration,sample_rate,channels,color_space,color_primaries,color_transfer,color_range:format=format_name,duration,size',
-      '-of',
-      'json',
-      file,
-    ],
-    { encoding: 'utf8' },
-  );
-  return JSON.parse(out) as Record<string, unknown>;
-}
-
-/** Decode one frame of a video file to RGBA with ffmpeg. */
-function decodeFrame(file: string, frame: number, width: number, height: number): Uint8Array {
-  const out = execFileSync(
-    'ffmpeg',
-    ['-v', 'error', '-i', file, '-vf', `select=eq(n\\,${frame})`, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'],
-    { maxBuffer: width * height * 4 + 1024 },
-  );
-  return new Uint8Array(out.buffer, out.byteOffset, out.byteLength);
 }
 
 const result: Record<string, unknown> = {
@@ -252,13 +203,20 @@ try {
   for (const [i, mode] of modes.entries()) {
     let browser: Browser | undefined;
     try {
-      browser = await launch({ binary: BINARY, profile: PROFILE, flags: mode.flags, ...(mode.env ? { env: mode.env } : {}) });
+      browser = await launch({
+        binary: BINARY,
+        profile: PROFILE,
+        flags: mode.flags,
+        ...(mode.env ? { env: mode.env } : {}),
+      });
       const page = await browser.open(`${server.origin}/index.html`, 1280, 720);
       await page.waitFor('globalThis.omniHarness', 60_000);
       const info = await page.evaluate<{ webgl2: string | null } & Record<string, unknown>>('omniHarness.init()');
       (result.modes as unknown[]).push({ ...mode, version: browser.version, sandbox: browser.sandbox, info });
       log(`${mode.id}: ${browser.version}, WebGL2 ${info.webgl2 ?? 'unavailable'}`);
-      const backends: Backend[] = [...(i === 0 ? (['raster'] as const) : []), ...(info.webgl2 === null ? [] : (['webgl'] as const))];
+      const first: Backend[] =
+        i === 0 ? ['raster', ...(args.includes('--stock-sw') ? (['canvaskit-sw'] as const) : [])] : [];
+      const backends: Backend[] = [...first, ...(info.webgl2 === null ? [] : (['webgl'] as const))];
       for (const backend of backends) {
         for (const name of SCENES) {
           const run = await measure(page, mode, backend, name);
@@ -266,7 +224,8 @@ try {
           log(
             `  ${backend.padEnd(6)} ${name.padEnd(6)} ${run.identical}/${run.frames.length} identical, SSIM min ${run.minSsim.toFixed(5)} mean ${run.meanSsim.toFixed(5)}, max diff ${run.maxDiff}, ${run.meanDifferingPercent.toFixed(2)}% px differ, draw ${run.drawMs.mean.toFixed(1)} ms`,
           );
-          if (backend === 'raster' && run.identical !== run.frames.length) failures.push(`raster ${name} is not identical`);
+          if (backend === 'raster' && run.identical !== run.frames.length)
+            failures.push(`raster ${name} is not identical`);
         }
       }
       if (!exportDone && info.webgl2 !== null) {
@@ -299,7 +258,14 @@ try {
           const reference = node.render(mid).slice();
           node.dispose();
           const decoded = compareRgba(reference, decodeFrame(file, mid, ir.width, ir.height), ir.width, ir.height);
-          exports.push({ scene: name, file: file.slice(ROOT.length + 1), ...meta, probe, ok, decodedFrame: { frame: mid, ...decoded } });
+          exports.push({
+            scene: name,
+            file: file.slice(ROOT.length + 1),
+            ...meta,
+            probe,
+            ok,
+            decodedFrame: { frame: mid, ...decoded },
+          });
           log(
             `  export ${name}: ${meta.codecString} ${v.width}x${v.height} ${v.r_frame_rate}, ${v.nb_read_frames} frames${a === undefined ? '' : `, ${a.codec_name} ${a.sample_rate} Hz x${a.channels}`}, ${(Number(meta.msPerFrame) || 0).toFixed(1)} ms/frame, decoded frame ${mid} SSIM ${decoded.ssim.toFixed(4)}`,
           );
@@ -308,10 +274,11 @@ try {
       }
       if (!audioDone) {
         audioDone = true;
-        const w = await page.evaluate<Record<string, unknown> & { frames: number; pageMixHash: string; workletHash: string }>(
-          'omniHarness.worklet()',
-        );
+        const w = await page.evaluate<
+          Record<string, unknown> & { frames: number; pageMixHash: string; workletHash: string }
+        >('omniHarness.worklet()');
         const bytes = await page.bytes('omniHarness.audio()');
+        writeFileSync(join(OUT, 'worklet-planar.f32'), bytes);
         const ir = compositions.sound;
         const offline = mixComposition(ir, { assets: await loadAudioAssets(ir, { baseDir: SPINE }) });
         const frames = offline.frames;
@@ -319,20 +286,7 @@ try {
           new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + frames * 4)),
           new Float32Array(bytes.buffer.slice(bytes.byteOffset + frames * 4, bytes.byteOffset + frames * 8)),
         ];
-        let differing = 0;
-        let maxAbs = 0;
-        const bitsA = new Uint32Array(frames);
-        const bitsB = new Uint32Array(frames);
-        for (let c = 0; c < 2; c++) {
-          bitsA.set(new Uint32Array((offline.audio.channels[c] as Float32Array).slice().buffer));
-          bitsB.set(new Uint32Array((got[c] as Float32Array).slice().buffer));
-          for (let i = 0; i < frames; i++) {
-            if (bitsA[i] !== bitsB[i]) {
-              differing++;
-              maxAbs = Math.max(maxAbs, Math.abs((offline.audio.channels[c] as Float32Array)[i] as number - (got[c] as Float32Array)[i]!));
-            }
-          }
-        }
+        const { differing, maxAbs } = compareBits(offline.audio.channels, got);
         const nodeHash = mixHash(offline.audio);
         const audio = {
           ...w,
@@ -354,7 +308,8 @@ try {
         result.player = await page.evaluate('omniHarness.player(1.5)');
         log(`  player: ${JSON.stringify(result.player)}`);
       }
-      if (page.log.length > 0) (result.modes as Record<string, unknown>[]).at(-1)!.pageLog = page.log.slice(0, 50);
+      const modeRecord = (result.modes as Record<string, unknown>[]).at(-1);
+      if (page.log.length > 0 && modeRecord !== undefined) modeRecord.pageLog = page.log.slice(0, 50);
       await page.close();
     } catch (error) {
       failures.push(`${mode.id}: ${(error as Error).message}`);

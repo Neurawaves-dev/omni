@@ -85,9 +85,13 @@ export async function exportVideo(renderer: BrowserRenderer, options: ExportOpti
     }
   }
   if (codec === undefined) {
-    throw renderError('OMNI_RENDER_EXPORT', `This browser cannot encode ${width}x${height} video in any of the codecs.`, {
-      details: { codecs: options.codecs ?? ['avc', 'vp9', 'av1'] },
-    });
+    throw renderError(
+      'OMNI_RENDER_EXPORT',
+      `This browser cannot encode ${width}x${height} video in any of the codecs.`,
+      {
+        details: { codecs: options.codecs ?? ['avc', 'vp9', 'av1'] },
+      },
+    );
   }
   let audioCodec: ExportAudioCodec | null = null;
   const audio = options.audio;
@@ -122,7 +126,9 @@ export async function exportVideo(renderer: BrowserRenderer, options: ExportOpti
   });
   output.addVideoTrack(video, { frameRate: rate });
   const audioSource =
-    audioCodec === null ? null : new mb.AudioSampleSource({ codec: audioCodec, bitrate: options.audioBitrate ?? 192_000 });
+    audioCodec === null
+      ? null
+      : new mb.AudioSampleSource({ codec: audioCodec, bitrate: options.audioBitrate ?? 192_000 });
   if (audioSource !== null) output.addAudioTrack(audioSource);
   await output.start();
   const i420 = new Uint8Array((width * height * 3) / 2);

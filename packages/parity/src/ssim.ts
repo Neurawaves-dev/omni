@@ -167,7 +167,8 @@ export type FrameComparison = {
 
 /** Compare two RGBA frames of the same size: SSIM plus byte-level statistics. */
 export function compareRgba(a: Uint8Array, b: Uint8Array, width: number, height: number): FrameComparison {
-  if (a.length !== width * height * 4 || b.length !== a.length) throw new Error('Frames must both be width*height*4 bytes.');
+  if (a.length !== width * height * 4 || b.length !== a.length)
+    throw new Error('Frames must both be width*height*4 bytes.');
   let differingPixels = 0;
   let maxDiff = 0;
   let sum = 0;

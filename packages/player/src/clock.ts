@@ -68,9 +68,12 @@ export function audioContextClock(ctx: AudioClockSource, options: AudioClockOpti
       let t = ctx.currentTime;
       if (mode === 'output') {
         const stamp = ctx.getOutputTimestamp?.();
-        if (stamp?.contextTime !== undefined && stamp.performanceTime !== undefined && stamp.performanceTime > 0) {
+        if (stamp?.contextTime !== undefined && stamp.performanceTime !== undefined) {
+          // Before the device starts playing, performanceTime is 0: nothing has been heard yet.
           t = stamp.contextTime;
-          if (ctx.state === 'running') t += Math.max(0, wall() - stamp.performanceTime / 1000);
+          if (stamp.performanceTime > 0 && ctx.state === 'running') {
+            t += Math.max(0, wall() - stamp.performanceTime / 1000);
+          }
           // Extrapolation must not run ahead of what the context has rendered.
           t = Math.min(t, ctx.currentTime);
         } else {

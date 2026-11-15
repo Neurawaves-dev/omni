@@ -77,9 +77,13 @@ export async function fetchAsset(asset: AssetRef, id: string, options: BrowserAs
         });
       }
       if (!response.ok) {
-        throw renderError('OMNI_RENDER_ASSET_LOAD', `Fetching asset "${id}" from ${url} gave HTTP ${response.status}.`, {
-          path: `assets.${id}`,
-        });
+        throw renderError(
+          'OMNI_RENDER_ASSET_LOAD',
+          `Fetching asset "${id}" from ${url} gave HTTP ${response.status}.`,
+          {
+            path: `assets.${id}`,
+          },
+        );
       }
       bytes = new Uint8Array(await response.arrayBuffer());
     }

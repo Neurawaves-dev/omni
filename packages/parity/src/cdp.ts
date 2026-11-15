@@ -42,7 +42,11 @@ export const NO_GPU_FLAGS: readonly string[] = ['--disable-gpu'];
  * WebGL2 on the machine's GPU through ANGLE's OpenGL ES backend, which
  * headless Chromium on Linux can use without a display.
  */
-export const GPU_FLAGS: readonly string[] = ['--use-angle=gl-egl', '--ignore-gpu-blocklist', '--enable-gpu-rasterization'];
+export const GPU_FLAGS: readonly string[] = [
+  '--use-angle=gl-egl',
+  '--ignore-gpu-blocklist',
+  '--enable-gpu-rasterization',
+];
 
 /** WebGL2 on SwiftShader, Chromium's CPU implementation of the GPU, for machines without one. */
 export const SWIFTSHADER_FLAGS: readonly string[] = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
@@ -235,13 +239,19 @@ async function start(options: LaunchOptions, noSandbox: boolean): Promise<Browse
         'Runtime.evaluate',
         { expression, awaitPromise: opts.awaitPromise ?? true, returnByValue: true },
         sessionId,
-      ) as Promise<{ result: { value?: unknown }; exceptionDetails?: { exception?: { description?: string }; text: string } }>;
+      ) as Promise<{
+        result: { value?: unknown };
+        exceptionDetails?: { exception?: { description?: string }; text: string };
+      }>;
       const timeout = opts.timeoutMs ?? 600_000;
       let timer: NodeJS.Timeout | undefined;
       const result = await Promise.race([
         call,
         new Promise<never>((_, reject) => {
-          timer = setTimeout(() => reject(new Error(`evaluation timed out after ${timeout} ms: ${expression}`)), timeout);
+          timer = setTimeout(
+            () => reject(new Error(`evaluation timed out after ${timeout} ms: ${expression}`)),
+            timeout,
+          );
         }),
       ]).finally(() => clearTimeout(timer));
       if (result.exceptionDetails !== undefined) {

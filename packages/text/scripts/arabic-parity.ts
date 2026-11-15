@@ -17,10 +17,9 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { type Composition, type CustomOp, composition, type Node } from '@omni/core';
-import { createFrameRenderer, loadComposition, moduleSource } from '@omni/render';
 import {
-  bestAlignedSsim,
   type Browser,
+  bestAlignedSsim,
   crop,
   findChromium,
   type Gray,
@@ -29,6 +28,7 @@ import {
   NO_GPU_FLAGS,
   toGray,
 } from '@omni/parity';
+import { createFrameRenderer, loadComposition, moduleSource } from '@omni/render';
 import { FONTS_DIR, fontLibrary, type TextOpData, text, textReady } from '../src/index.ts';
 
 const args = process.argv.slice(2);

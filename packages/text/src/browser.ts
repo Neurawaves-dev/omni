@@ -31,7 +31,12 @@ export async function loadFonts(options: LoadFontsOptions): Promise<FontLoadRepo
     source = new FetchFontSource(options);
     fontLibrary.setSource(source);
   }
-  const families = options.families ?? fontLibrary.list().filter((f) => f.builtin).map((f) => f.name);
+  const families =
+    options.families ??
+    fontLibrary
+      .list()
+      .filter((f) => f.builtin)
+      .map((f) => f.name);
   return source.load(fontLibrary, families);
 }
 

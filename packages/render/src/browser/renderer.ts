@@ -61,7 +61,11 @@ export class BrowserRenderer extends FrameRendererCore<BrowserSurface, BrowserBa
   present(): void {
     if (this.canvas === null || this.kind === 'webgl') return;
     this.#scratch ??= new Uint8Array(this.width * this.height * 4);
-    (this.backend as unknown as BrowserRasterBackend).present(this.surface as RasterSurface, this.canvas, this.#scratch);
+    (this.backend as unknown as BrowserRasterBackend).present(
+      this.surface as RasterSurface,
+      this.canvas,
+      this.#scratch,
+    );
   }
 
   /** Draw an output frame and show it. */
