@@ -14,6 +14,8 @@
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "check:licenses": "node scripts/licenses.mjs",
+    "check:secrets": "node scripts/secret-scan.ts",
+    "check:bundle": "pnpm -F @omni/studio guard",
     "omni": "node packages/agent/bin/omni.ts"
   },
   "devDependencies": {

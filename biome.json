@@ -135,6 +135,16 @@
           }
         }
       }
+    },
+    {
+      "includes": ["apps/studio/src/**", "apps/studio/browser/**", "apps/studio/test/fixtures/**"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noNodejsModules": "error"
+          }
+        }
+      }
     }
   ]
 }

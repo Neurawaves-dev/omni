@@ -7,3 +7,16 @@ packages:
 # Run recursive scripts one package at a time, so `pnpm -r test` never runs
 # more than one Vitest (capped at 2 workers) on this 3 GB-free machine.
 workspaceConcurrency: 1
+
+# The local Workers runtime (miniflare, under wrangler) depends on sharp for its
+# Images binding, and sharp's prebuilt libvips binaries are LGPL-3.0. The studio
+# does not use that binding, so the binaries are never installed (tech.md
+# allows no GPL-family license).
+ignoredOptionalDependencies:
+  - "@img/*"
+
+# esbuild and workerd find their platform binaries without their install
+# scripts, so the scripts never run.
+allowBuilds:
+  esbuild: false
+  workerd: false

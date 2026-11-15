@@ -33,6 +33,6 @@ export default composition({
 });
 ```
 
-Entry points: `@omni/speech` (browser-safe modules; importing it registers the `captions` node and, through `@omni/text`, the text node) and `@omni/speech/node` (`neurawaves`, `loadProvider`, `runProviderContract`, `ffmpegDecoder`, `narrateToFile`, `writeNarration`, `loadNarration`). CLI: `omni voice <script> -o <wav> [--provider fake|neurawaves|module:<path>]` (default from `OMNI_VOICE_PROVIDER`) and `omni captions <script|json> -o <srt|vtt|ass>`.
+Entry points: `@omni/speech` (browser-safe modules; importing it registers the `captions` node and, through `@omni/text`, the text node) and `@omni/speech/node` (`neurawaves`, `loadProvider`, `runProviderContract`, `ffmpegDecoder`, `narrateToFile`, `writeNarration`, `loadNarration`), and `@omni/speech/neurawaves` (only the `neurawaves` adapter, with no Node module, for Cloudflare Workers; pass `apiKey` and `baseUrl`). CLI: `omni voice <script> -o <wav> [--provider fake|neurawaves|module:<path>]` (default from `OMNI_VOICE_PROVIDER`) and `omni captions <script|json> -o <srt|vtt|ass>`.
 
 Docs: [docs/agents/speech.md](../../docs/agents/speech.md) and [docs/agents/errors.md](../../docs/agents/errors.md#speech-omnispeech).

@@ -24,6 +24,9 @@ const ALLOWED = new Map([
   // Permissive and MIT-like, but not named in tech.md. Pulled in by glob, minimatch,
   // lru-cache, minipass and path-scurry (dev only). Recorded for owner review in LOG.md.
   ['BlueOak-1.0.0', 'BlueOak (permissive, MIT-like)'],
+  // A public-domain dedication, more permissive than MIT. Pulled in by
+  // @speed-highlight/core under miniflare's error pages (dev only, T22). For owner review.
+  ['CC0-1.0', 'CC0 (public domain dedication)'],
 ]);
 
 // Not allowed by tech.md: GPL, AGPL, SSPL, BUSL, non-commercial licenses, or no license.

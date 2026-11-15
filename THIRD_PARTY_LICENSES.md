@@ -8,12 +8,13 @@ Platform-specific binary packages are listed once, with `<platform>` in the name
 ## Summary
 
 - 0BSD: 1
-- Apache-2.0: 4
+- Apache-2.0: 7
 - BSD-3-Clause: 5
 - BlueOak-1.0.0: 5
-- ISC: 1
-- MIT OR Apache-2.0: 2
-- MIT: 49
+- CC0-1.0: 1
+- ISC: 2
+- MIT OR Apache-2.0: 6
+- MIT: 70
 - MPL-2.0: 3
 
 ## Runtime dependencies (8)
@@ -29,18 +30,30 @@ Platform-specific binary packages are listed once, with `<platform>` in the name
 | mediabunny | 1.66.0 | MPL-2.0 | https://mediabunny.dev/ |
 | yoga-layout | 3.2.1 | MIT | https://yogalayout.dev/ |
 
-## Development dependencies (62)
+## Development dependencies (92)
 
 | Package | Version | License | Homepage |
 |---|---|---|---|
 | @biomejs/biome | 2.6.7 | MIT OR Apache-2.0 | https://biomejs.dev |
 | @biomejs/cli-<platform> | 2.6.7 | MIT OR Apache-2.0 | https://biomejs.dev |
+| @cloudflare/kv-asset-handler | 0.5.0 | MIT OR Apache-2.0 | https://github.com/cloudflare/workers-sdk#readme |
+| @cloudflare/unenv-preset | 2.16.2 | MIT OR Apache-2.0 | https://github.com/cloudflare/workers-sdk#readme |
+| @cloudflare/workerd-linux-64 | 1.20261113.1 | Apache-2.0 | https://github.com/cloudflare/workerd#readme |
+| @cloudflare/workers-types | 5.20261113.1 | MIT OR Apache-2.0 | https://github.com/cloudflare/workerd#readme |
+| @cspotcode/source-map-support | 0.8.1 | MIT | https://github.com/cspotcode/node-source-map-support#readme |
+| @esbuild/linux-x64 | 0.28.2 | MIT | https://github.com/evanw/esbuild#readme |
+| @img/colour | 1.1.0 | MIT | https://github.com/lovell/colour#readme |
 | @jridgewell/resolve-uri | 3.1.3 | MIT | https://github.com/jridgewell/resolve-uri#readme |
 | @jridgewell/sourcemap-codec | 1.6.0 | MIT | https://github.com/jridgewell/sourcemaps/tree/main/packages/sourcemap-codec |
-| @jridgewell/trace-mapping | 0.3.31 | MIT | https://github.com/jridgewell/sourcemaps/tree/main/packages/trace-mapping |
+| @jridgewell/trace-mapping | 0.3.9, 0.3.31 | MIT | https://github.com/jridgewell/sourcemaps/tree/main/packages/trace-mapping |
 | @oxc-project/types | 0.156.0 | MIT | https://oxc.rs |
+| @poppinss/colors | 4.1.6 | MIT | https://github.com/poppinss/colors#readme |
+| @poppinss/dumper | 0.6.5 | MIT | https://github.com/poppinss/dumper#readme |
+| @poppinss/exception | 1.2.3 | MIT | https://github.com/poppinss/exception#readme |
 | @rolldown/binding-<platform> | 1.2.19 | MIT | https://rolldown.rs/ |
 | @rolldown/pluginutils | 1.1.1 | MIT | https://github.com/rolldown/plugins/tree/main/packages/pluginutils#readme |
+| @sindresorhus/is | 7.2.0 | MIT | https://github.com/sindresorhus/is#readme |
+| @speed-highlight/core | 1.2.24 | CC0-1.0 | https://github.com/speed-highlight/core#readme |
 | @types/chai | 5.2.3 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/chai |
 | @types/deep-eql | 4.0.2 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/deep-eql |
 | @types/estree | 1.0.10 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/estree |
@@ -52,11 +65,15 @@ Platform-specific binary packages are listed once, with `<platform>` in the name
 | ajv | 8.20.0 | MIT | https://ajv.js.org |
 | assertion-error | 2.0.1 | MIT | https://github.com/chaijs/assertion-error#readme |
 | balanced-match | 4.0.4 | MIT | https://github.com/juliangruber/balanced-match#readme |
+| blake3-wasm | 2.1.5 | MIT | https://github.com/connor4312/blake3#readme |
 | brace-expansion | 5.0.13 | MIT | https://github.com/juliangruber/brace-expansion#readme |
 | chai | 6.3.0 | MIT | http://chaijs.com |
 | commander | 14.0.3 | MIT | https://github.com/tj/commander.js#readme |
+| cookie | 1.1.1 | MIT | https://github.com/jshttp/cookie#readme |
 | detect-libc | 2.1.2 | Apache-2.0 | https://github.com/lovell/detect-libc#readme |
+| error-stack-parser-es | 1.0.5 | MIT | https://github.com/antfu/error-stack-parser-es#readme |
 | es-module-lexer | 2.3.2 | MIT | https://github.com/guybedford/es-module-lexer#readme |
+| esbuild | 0.28.2 | MIT | https://github.com/evanw/esbuild#readme |
 | estree-walker | 3.0.3 | MIT | https://github.com/Rich-Harris/estree-walker#readme |
 | expect-type | 1.4.0 | Apache-2.0 | https://github.com/mmkal/expect-type#readme |
 | fast-check | 4.10.2 | MIT | https://fast-check.dev/ |
@@ -66,16 +83,20 @@ Platform-specific binary packages are listed once, with `<platform>` in the name
 | glob | 13.0.7 | BlueOak-1.0.0 | https://github.com/isaacs/node-glob#readme |
 | json-schema-traverse | 1.0.0 | MIT | https://github.com/epoberezkin/json-schema-traverse#readme |
 | json5 | 2.2.3 | MIT | http://json5.org/ |
+| kleur | 4.1.5 | MIT | https://github.com/lukeed/kleur#readme |
 | lightningcss | 1.33.0 | MPL-2.0 | https://github.com/parcel-bundler/lightningcss#readme |
 | lightningcss-<platform> | 1.33.0 | MPL-2.0 | https://github.com/parcel-bundler/lightningcss#readme |
 | lru-cache | 11.5.3 | BlueOak-1.0.0 | https://github.com/isaacs/node-lru-cache#readme |
 | magic-string | 1.4.5 | MIT | https://github.com/Rich-Harris/magic-string#readme |
+| miniflare | 5.20261113.0-beta | MIT | https://github.com/cloudflare/workers-sdk/tree/main/packages/miniflare#readme |
 | minimatch | 10.2.6 | BlueOak-1.0.0 | https://github.com/isaacs/minimatch#readme |
 | minipass | 7.1.3 | BlueOak-1.0.0 | https://github.com/isaacs/minipass#readme |
 | nanoid | 3.3.20 | MIT | https://github.com/ai/nanoid#readme |
 | normalize-path | 3.0.0 | MIT | https://github.com/jonschlinkert/normalize-path |
 | obug | 3.0.0 | MIT | https://github.com/sxzz/obug#readme |
 | path-scurry | 2.0.2 | BlueOak-1.0.0 | https://github.com/isaacs/path-scurry#readme |
+| path-to-regexp | 6.3.0 | MIT | https://github.com/pillarjs/path-to-regexp#readme |
+| pathe | 2.0.3 | MIT | https://github.com/unjs/pathe#readme |
 | picocolors | 1.1.1 | ISC | https://github.com/alexeyraspopov/picocolors#readme |
 | picomatch | 4.0.7 | MIT | https://github.com/micromatch/picomatch |
 | postcss | 8.5.33 | MIT | https://postcss.org/ |
@@ -83,15 +104,25 @@ Platform-specific binary packages are listed once, with `<platform>` in the name
 | require-from-string | 2.0.2 | MIT | https://github.com/floatdrop/require-from-string#readme |
 | rolldown | 1.2.19 | MIT | https://rolldown.rs/ |
 | safe-stable-stringify | 2.5.0 | MIT | https://github.com/BridgeAR/safe-stable-stringify#readme |
+| semver | 7.8.6 | ISC | https://github.com/npm/node-semver#readme |
+| sharp | 0.35.5 | Apache-2.0 | https://sharp.pixelplumbing.com |
 | source-map-js | 1.2.2 | BSD-3-Clause | https://github.com/7rulnik/source-map-js |
 | std-env | 4.3.0 | MIT | https://github.com/unjs/std-env#readme |
+| supports-color | 10.2.2 | MIT | https://github.com/chalk/supports-color#readme |
 | tinybench | 6.2.3 | MIT | https://github.com/tinylibs/tinybench#readme |
 | tinyexec | 1.3.1 | MIT | https://github.com/tinylibs/tinyexec#readme |
 | tinyglobby | 0.2.17 | MIT | https://superchupu.dev/tinyglobby |
 | ts-json-schema-generator | 2.9.0 | MIT | https://github.com/vega/ts-json-schema-generator#readme |
 | tslib | 2.9.1 | 0BSD | https://www.typescriptlang.org/ |
 | typescript | 5.9.3, 7.0.2 | Apache-2.0 | https://www.typescriptlang.org/ |
+| undici | 7.30.1 | MIT | https://undici.nodejs.org |
 | undici-types | 6.21.0 | MIT | https://undici.nodejs.org |
+| unenv | 2.0.0-rc.24 | MIT | https://github.com/unjs/unenv#readme |
 | vite | 8.3.8 | MIT | https://vite.dev |
 | vitest | 5.1.0 | MIT | https://vitest.dev |
 | why-is-node-running | 3.2.1 | MIT | https://github.com/mafintosh/why-is-node-running |
+| workerd | 1.20261113.1 | Apache-2.0 | https://github.com/cloudflare/workerd#readme |
+| wrangler | 4.162.0 | MIT OR Apache-2.0 | https://github.com/cloudflare/workers-sdk#readme |
+| ws | 8.21.0 | MIT | https://github.com/websockets/ws |
+| youch | 4.1.0-beta.10 | MIT | https://github.com/poppinss/youch#readme |
+| youch-core | 0.3.3 | MIT | https://github.com/poppinss/youch-core#readme |

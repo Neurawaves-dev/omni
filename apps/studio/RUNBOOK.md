@@ -1,0 +1,52 @@
+# Studio runbook (owner only)
+
+These steps create Cloudflare resources and deploy the studio. Only the owner runs them, after review. Every command runs in `apps/studio` (`cd apps/studio`), with wrangler from the workspace (`pnpm exec wrangler ...`).
+
+## 0. Check the build first
+1. `pnpm install`, then from the repo root `pnpm -r typecheck`, `pnpm -r test`, `pnpm lint`, `pnpm check:licenses`, `pnpm check:secrets` and `pnpm check:bundle`. All must pass.
+2. `pnpm -F @omni/studio dev:fake -- --smoke` signs in and makes one chat call against the fakes, locally.
+
+## 1. Sign in to Cloudflare
+1. `pnpm exec wrangler login` (opens a browser), then `pnpm exec wrangler whoami` to check the account.
+2. Make sure the account has Workers Paid (Durable Objects with SQLite, D1 and R2 are used) and AI Gateway credits for Muse Ember (D3).
+
+## 2. Create the resources
+1. D1: `pnpm exec wrangler d1 create omni-studio`. Copy the printed `database_id` into `wrangler.jsonc` (it holds `00000000-...` until then).
+2. R2: `pnpm exec wrangler r2 bucket create omni-studio-renders`.
+3. AI Gateway: in the dashboard (AI → AI Gateway) create a gateway named `omni`, or set `AI_GATEWAY_ID` in `wrangler.jsonc` to yours. Turn on its logging and rate limiting too, as a second guard behind the studio's ledger.
+4. Schema: `pnpm exec wrangler d1 migrations apply omni-studio --remote`.
+
+The Durable Object (`LiveSession`) is created by the first deploy, from the `migrations` block in `wrangler.jsonc`.
+
+## 3. Set the secrets
+Each command asks for the value; it never goes in a file.
+1. `pnpm exec wrangler secret put NEURAWAVES_API_KEY`: a Neurawaves developer key with the `tts` and `stt` scopes and its own spend cap (T28).
+2. For the hosted agent engine (T21b), when it ships: `pnpm exec wrangler secret put AGENT_ENGINE_URL` and `pnpm exec wrangler secret put AGENT_ENGINE_KEY`.
+3. Check: `pnpm exec wrangler secret list` shows the names (never the values).
+
+## 4. Review the config
+In `wrangler.jsonc` `vars`:
+- `STUDIO_CAP_USD` (50, D7), `STUDIO_USER_CAP_USD` (10), `STUDIO_SESSION_CAP_USD` (2).
+- `STUDIO_VOICE`: add the default Neurawaves voice id.
+- `STUDIO_ORIGIN`: the studio's public origin, for example `https://omni-studio.<subdomain>.workers.dev`.
+- Speech rates (`STUDIO_SPEECH_USD_PER_MBYTE_*`, `STUDIO_TRANSCRIBE_USD_PER_SECOND`): set them to the Neurawaves API's own prices once known. Keep them at or above the real price, since the ledger trusts them.
+
+## 5. Deploy
+1. `pnpm exec wrangler deploy`. It runs `node scripts/build.ts` first (the `build` block) and uploads `dist/worker.js`.
+2. Smoke test: `curl https://<origin>/api/health` gives `{"ok":true}`; open `/` and sign in.
+
+## 6. Seed the judges
+1. `pnpm -F @omni/studio seed judge-a judge-b --owner <you> --out seed.sql`. The passwords print once, to stderr; the file holds only hashes. Add `--cap-usd <n>` to give these users their own cap.
+2. `pnpm exec wrangler d1 execute omni-studio --remote --file seed.sql`, then delete `seed.sql`.
+3. Hand each judge their password over a private channel. Running the script again for a username resets its password and ends its sessions.
+
+## 7. Watch the spend
+- Studio total: `pnpm exec wrangler d1 execute omni-studio --remote --command "SELECT SUM(charge_micros)/1e6 AS usd FROM budget_ledger"`.
+- Per user: `... --command "SELECT u.username, SUM(l.charge_micros)/1e6 AS usd FROM budget_ledger l JOIN users u ON u.id = l.user_id GROUP BY u.username"`.
+- Overruns (a provider billed more than the estimate): `... --command "SELECT * FROM budget_ledger WHERE overrun = 1"`.
+- Stale reservations (a call that never settled) keep counting against the caps. To release one you have checked: `... --command "UPDATE budget_ledger SET status='settled', actual_micros=<micros>, charge_micros=<micros> WHERE id='<id>' AND status='reserved'"`.
+- Logs: `pnpm exec wrangler tail`.
+
+## 8. Stop the studio
+- Disable one account: `... --command "UPDATE users SET disabled = 1 WHERE username = '<name>'"` (its sessions end on the next request).
+- Stop all paid calls: set `STUDIO_CAP_USD` to the current total and deploy, or `pnpm exec wrangler secret delete NEURAWAVES_API_KEY` for voice.
