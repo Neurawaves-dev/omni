@@ -233,11 +233,14 @@
   - Client tools for canvas actions and state.
   - The browser engine: `livekit-client` plus Omni's own implementation of the documented protocol, with cue firing from paced transcripts and cancellation on interruption.
   - Session minting with the vendor base URL and key from Worker secrets.
+  - Conductor detail (2026-11-15): the public repo defines a generic minting contract, `docs/contracts/hosted-engine.md`. The studio sends `POST {AGENT_ENGINE_URL}/v1/sessions` with the bearer `AGENT_ENGINE_KEY` and `{ llm: { baseUrl, apiKey, extraBody }, tools, language, voice, instructions }`, and gets back `{ id, url, token, expiresAt }`. A private adapter (T21c, in the voice bridge) turns that into the vendor's own API. The platform authenticates to the chat route with a random per-session key minted by the studio, and the chat route checks it, meters the session's user and refuses once the budget is spent. Cues are cut out with their character offsets in the spoken text and published to the Durable Object; the browser receives them over the session WebSocket.
   - Done when:
-    - A recorded fixture test covers cue firing, interruption and client tools.
-    - With the owner's key, a live session in English and one in Arabic each run end to end.
-    - Transcript-pacing cue error, Ember's time to first token at `minimal` effort, and the per-minute cost are measured and logged.
+    - A recorded fixture test covers cue firing, interruption and client tools. The fixture is a scripted transcript stream on a fake LiveKit room, playback-paced, with an interruption mid-segment.
+    - A mock platform test covers the minting contract, the chat route's per-session auth, metering, cue stripping split across chunks, and publishing.
+    - With the owner's key, a live session in English and one in Arabic each run end to end (blocked until the bridge's key file exists and T21c is done).
+    - Transcript-pacing cue error, Ember's time to first token at `minimal` effort, and the per-minute cost are measured and logged (the fixture's pacing error now, the real numbers with the key).
     - The vendor's name appears nowhere in the repo or the browser bundle.
+- [ ] T21c [private, OPUS xhigh] Hosted engine adapter in the voice bridge (outside the public repo). Implements the minting contract against the vendor's documented agent API and is deployable as a small private Worker or local server. Depends on T21b. Done when its tests pass against a mock, and with the owner's key a session mints and the platform reaches the studio's chat route.
 - [x] T22 [OPUS max] Studio server on Cloudflare: auth, budget ledger, model and voice proxies, and the bundle guard. Covers R22.2, R22.3 and R26; property P10. Depends on T20 and T21.
   - Deliverables:
     - `apps/studio` (`@omni/studio`), a Worker with a small router of its own. Wrangler config with bindings: D1 (users, sessions, login attempts, budget ledger, render metadata), R2 (renders), a Durable Object per live session, Workers AI with an AI Gateway id, and secrets for the Neurawaves key and the hosted engine's base URL and key. Nothing is created in a Cloudflare account and nothing is deployed.
