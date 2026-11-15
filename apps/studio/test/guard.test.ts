@@ -74,6 +74,8 @@ describe('secret scan', () => {
   it('finds planted keys of several kinds, and skips values that say they are fake', () => {
     const key = plantedKey();
     const aws = `AKIA${'QWERTYUIOPASDFGH'}`;
+    // A Neurawaves developer key: its prefix words must not make it look hand-written.
+    const nwk = `nwk_live_${key.slice(8, 51).padEnd(43, 'Q')}`;
     const path = entry(
       'planted.ts',
       [
@@ -81,12 +83,15 @@ describe('secret scan', () => {
         `const aws = '${aws}';`,
         `const token = 'fake-token-for-tests-only-000000';`,
         `const k = 'sk-test-key-not-real';`,
+        `const voice = '${nwk}';`,
+        `const mock = 'nwk_live_LocalMockKeyNotARealSecret_xxxxxxxxxxxxxxxx';`,
       ].join('\n'),
     );
     const findings = scanFiles([path]);
     expect(findings.map((f) => [f.line, f.rule])).toEqual([
       [1, 'sk-key'],
       [2, 'aws-access-key'],
+      [5, 'neurawaves-key'],
     ]);
   });
 });

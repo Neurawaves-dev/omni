@@ -19,6 +19,8 @@ export const SECRET_RULES: Rule[] = [
   { id: 'google-api-key', pattern: /\bAIza[0-9A-Za-z_-]{35}\b/g },
   { id: 'sk-key', pattern: /\bsk-(?:proj-|ant-[a-z]+\d{0,3}-|or-v1-)?[A-Za-z0-9_-]{32,}/g },
   { id: 'stripe-key', pattern: /\b(?:sk|rk)_live_[A-Za-z0-9]{20,}/g },
+  // Neurawaves developer keys: nwk_live_ plus 43 base64url characters (developer-api.md).
+  { id: 'neurawaves-key', pattern: /\bnwk_(?:live|test)_[A-Za-z0-9_-]{20,}/g },
   { id: 'jwt', pattern: /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g },
   { id: 'bearer-literal', pattern: /\bBearer\s+[A-Za-z0-9._~+/-]{24,}=*/g },
   {
@@ -55,9 +57,16 @@ export function vendorRules(env: Record<string, string | undefined> = process.en
 
 const FAKE = /fake|test|example|dummy|placeholder|redacted|sample|not[-_ ]?a[-_ ]?real|your[-_ ]|<|\$\{/i;
 
+/** Fixed prefixes of real key formats, removed before the hand-written-fixture check (their words are not a hint). */
+const KEY_PREFIX =
+  /^(?:nwk_(?:live|test)_|(?:sk|rk)_live_|sk-(?:proj-|ant-[a-z]+\d{0,3}-|or-v1-)?|gh[pousr]_|github_pat_|xox[abposr]-)/;
+
 function looksFake(value: string): boolean {
   if (FAKE.test(value)) return true;
-  const core = value.replace(/^[^=:'"`]*[=:]\s*['"`]?/, '').replace(/['"`]$/, '');
+  const core = value
+    .replace(/^[^=:'"`]*[=:]\s*['"`]?/, '')
+    .replace(/['"`]$/, '')
+    .replace(KEY_PREFIX, '');
   // Two or more plain lowercase words joined by - or _ ("zq9-local-secret-7d41") is a hand-written fixture; keys are random.
   if (core.split(/[-_]/).filter((part) => /^[a-z]{3,}$/.test(part)).length >= 2) return true;
   return core.length > 0 && new Set(core.replace(/[^A-Za-z0-9]/g, '')).size <= 2;
