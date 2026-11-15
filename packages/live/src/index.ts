@@ -13,7 +13,7 @@
 export { Emitter } from './engine/emitter.ts';
 export { cueStats, percentile } from './engine/metrics.ts';
 export { type OmniEngineOptions, type OmniLiveEngine, omniEngine, type Recording } from './engine/omni-engine.ts';
-export type { AssetLoader, AudioSink } from './engine/sink.ts';
+export { type AssetLoader, type AudioSink, loadedInfo } from './engine/sink.ts';
 export { SILENT, type SpeakOptions, speakUnit, type UnitSpeech } from './engine/speak.ts';
 export type { Segment } from './engine/turn.ts';
 export type * from './engine/types.ts';

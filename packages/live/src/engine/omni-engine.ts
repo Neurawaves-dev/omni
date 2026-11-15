@@ -25,7 +25,7 @@ import { realTimers, type Timers } from '../time.ts';
 import type { VadSource } from '../vad/types.ts';
 import { Emitter } from './emitter.ts';
 import { cueStats } from './metrics.ts';
-import type { AssetLoader, AudioSink } from './sink.ts';
+import { type AssetLoader, type AudioSink, loadedInfo } from './sink.ts';
 import { speakUnit } from './speak.ts';
 import { type PendingCue, type Segment, type Slot, Turn } from './turn.ts';
 import type { CueEvent, InterruptInfo, LiveEngine, LiveEvents, LiveListener, LiveState, TurnMetrics } from './types.ts';
@@ -298,7 +298,7 @@ class OmniEngine implements LiveEngine {
         this.#assets.set(id, { state: 'loading', ref: asset });
         load(asset, id, this.#assetAbort.signal).then(
           (info) => {
-            this.#assets.set(id, { state: 'ready', ref: { ...asset, ...(info ?? {}) } });
+            this.#assets.set(id, { state: 'ready', ref: { ...asset, ...loadedInfo(info) } });
             if (this.#turn !== null) this.#pump(this.#turn);
           },
           (error: unknown) => {

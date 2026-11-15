@@ -20,11 +20,20 @@ export type AudioSink = {
 
 /**
  * Loads an asset a cue needs (an image into the view's store). Resolves when
- * it can be drawn, optionally with what loading learned (an image's size),
- * which is added to the asset in the scene.
+ * it can be drawn, optionally with what loading learned as
+ * `{ width, height, duration }` (an image's size), which is added to the
+ * asset in the scene. Other resolved values are ignored.
  */
-export type AssetLoader = (
-  asset: AssetRef,
-  id: string,
-  signal: AbortSignal,
-) => Promise<void | { width?: number; height?: number; duration?: number }>;
+export type AssetLoader = (asset: AssetRef, id: string, signal: AbortSignal) => Promise<unknown>;
+
+/** The size fields of what a loader resolved with. */
+export function loadedInfo(value: unknown): Pick<AssetRef, 'width' | 'height' | 'duration'> {
+  if (typeof value !== 'object' || value === null) return {};
+  const v = value as Record<string, unknown>;
+  const out: Pick<AssetRef, 'width' | 'height' | 'duration'> = {};
+  for (const key of ['width', 'height', 'duration'] as const) {
+    const n = v[key];
+    if (typeof n === 'number' && Number.isFinite(n) && n > 0) out[key] = n;
+  }
+  return out;
+}
