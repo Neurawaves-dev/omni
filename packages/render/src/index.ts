@@ -25,6 +25,9 @@ export {
   type CustomDrawStyle,
   defaultCustomDrawers,
   registerCustomDrawer,
+  registerScopeDrawer,
+  type ScopeDrawer,
+  type ScopeInputs,
 } from './draw/custom.ts';
 export { LEAF_DRAWERS, leafBox } from './draw/drawers.ts';
 export type { DrawEnv, Paints } from './draw/env.ts';
@@ -37,8 +40,19 @@ export {
   type LayerUse,
   matchEnds,
   OP_HANDLERS,
+  renderLayerImage,
+  scopeInputs,
 } from './draw/executor.ts';
-export { type Box, boxArea, isEmptyBox, pixelBox } from './draw/geometry.ts';
+export {
+  type Box,
+  boxArea,
+  canvasBox,
+  intersectBox,
+  isEmptyBox,
+  pixelBox,
+  rectBox,
+  unionBox,
+} from './draw/geometry.ts';
 export { applyPaint, makeShader } from './draw/paint.ts';
 export { ImageStore, type LoadedImage, PathCache } from './draw/resources.ts';
 export { trimSpan } from './draw/stroke.ts';

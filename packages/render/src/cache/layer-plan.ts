@@ -116,6 +116,8 @@ export const LAYER_COSTS = {
   customPx: 4,
   /** A nested layer: allocate, clear and composite. */
   layerPx: 1.2,
+  /** An effect scope: its inputs are layers, and a shader or filter runs over the result. */
+  fxPx: 12,
   /** One drawImage call (1.4 us). */
   blitOverhead: 450,
   /** The drawn cost must exceed the blit cost by this factor. */
@@ -169,6 +171,12 @@ export function directCost(env: DrawEnv, view: OpsView, from: number, to: number
     if (op.op === 'end') continue;
     if (op.op === 'begin') {
       if (op.clip !== null) cost += LAYER_COSTS.clip;
+      if (op.fx !== undefined) {
+        const box = scopeBox(env, view.ops, i, ends[i] as number, ends);
+        cost +=
+          LAYER_COSTS.op +
+          (box === null ? env.width * env.height : boxArea(intersectBox(box, canvas))) * LAYER_COSTS.fxPx;
+      }
       if (op.opacity < 1 || op.blend !== 'normal') {
         const box = scopeBox(env, view.ops, i, ends[i] as number, ends);
         cost +=
@@ -190,7 +198,7 @@ export function isIsolated(ops: readonly DrawOp[], from: number, to: number): bo
     const op = ops[i] as DrawOp;
     if (op.op === 'begin') {
       if (op.blend !== 'normal' && layers === 0) return false;
-      const isLayer = op.opacity < 1 || op.blend !== 'normal';
+      const isLayer = op.opacity < 1 || op.blend !== 'normal' || op.fx !== undefined;
       open.push(isLayer);
       if (isLayer) layers++;
     } else if (op.op === 'end') {

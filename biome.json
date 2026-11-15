@@ -107,6 +107,16 @@
       }
     },
     {
+      "includes": ["packages/vector/src/**", "!packages/vector/src/node.ts", "!packages/vector/src/**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noNodejsModules": "error"
+          }
+        }
+      }
+    },
+    {
       "includes": ["packages/layout/src/**", "!packages/layout/src/**/*.test.ts"],
       "linter": {
         "rules": {

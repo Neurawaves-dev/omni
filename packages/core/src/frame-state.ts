@@ -77,7 +77,27 @@ export type Sampling = 'nearest' | 'linear' | 'cubic';
  * the matching `end` as one layer with `opacity` and `blend` when either is
  * not the identity (opacity 1, blend "normal").
  */
-export type BeginOp = { op: 'begin'; id: string; opacity: number; blend: BlendMode; clip: Clip | null };
+/**
+ * A scope effect (masks, transitions, shader effects, adjustment layers). The
+ * renderer draws the scope's content into layer images and hands them to the
+ * scope drawer registered for `kind`, which composites the result.
+ */
+export type ScopeFx = {
+  kind: string;
+  data: Json;
+  /** True when each direct child scope of the begin..end range is its own input (masks and transitions); false when the whole range is one input. */
+  split: boolean;
+};
+
+export type BeginOp = {
+  op: 'begin';
+  id: string;
+  opacity: number;
+  blend: BlendMode;
+  clip: Clip | null;
+  /** Set only for scopes of node types that define `scope`; absent for plain groups. */
+  fx?: ScopeFx;
+};
 export type EndOp = { op: 'end'; id: string };
 
 type LeafBase = {

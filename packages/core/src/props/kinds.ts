@@ -7,7 +7,7 @@ import type { Json } from '../json.ts';
 export type PropKind =
   | { kind: 'number'; min?: number; max?: number }
   | { kind: 'bool' }
-  | { kind: 'string' }
+  | { kind: 'string'; interpolate?: (a: string, b: string, u: number) => string }
   | { kind: 'enum'; values: readonly string[] }
   | { kind: 'color' }
   | { kind: 'paint' }
@@ -288,6 +288,8 @@ export function interpolateValue(def: PropDef, a: unknown, b: unknown, u: number
       return (a as Radii).map((v, i) => lerp(v, (b as Radii)[i] ?? 0, u));
     case 'clip':
       return mixClip(a as ClipShape, b as ClipShape, u);
+    case 'string':
+      return def.type.interpolate === undefined ? (u >= 1 ? b : a) : def.type.interpolate(a as string, b as string, u);
     default:
       return u >= 1 ? b : a;
   }
@@ -334,5 +336,24 @@ export const NON_NEGATIVE: PropKind = { kind: 'number', min: 0 };
 export const UNIT: PropKind = { kind: 'number', min: 0, max: 1 };
 export const BOOL: PropKind = { kind: 'bool' };
 export const STRING: PropKind = { kind: 'string' };
+
+/** Blends two SVG path strings at progress u (0 and 1 give a and b back exactly). */
+export type PathInterpolator = (a: string, b: string, u: number) => string;
+let pathInterpolator: PathInterpolator | null = null;
+
+/**
+ * Install the interpolator for path data (`path.d` keyframes and tweens).
+ * @omni/vector installs its morph here; without it a path switches to the next
+ * one at the end of the segment. Pass null to remove it.
+ */
+export function setPathInterpolator(fn: PathInterpolator | null): void {
+  pathInterpolator = fn;
+}
+
+/** SVG path data: a string whose keyframes blend with the installed path interpolator. */
+export const PATH_DATA: PropKind = {
+  kind: 'string',
+  interpolate: (a, b, u) => (pathInterpolator === null || a === b ? (u >= 1 ? b : a) : pathInterpolator(a, b, u)),
+};
 export const PAINT: PropKind = { kind: 'paint' };
 export const enumOf = (...values: string[]): PropKind => ({ kind: 'enum', values });
