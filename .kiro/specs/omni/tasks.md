@@ -138,7 +138,8 @@
     - The contract tests pass for the fake and for the bridge in mock mode.
     - With the owner's key present, one short English line and one short Arabic line synthesize, with word timings, for under $0.05 in total, each logged.
     - `git grep` finds the vendor's name nowhere in the public repo.
-- [ ] T7b [OPUS xhigh] Real-voice verification, through the interim bridge (T7a) until the Neurawaves keys are deployed
+- [x] T7b [OPUS xhigh] Real-voice verification, through the interim bridge (T7a) until the Neurawaves keys are deployed
+  - Result (2026-11-15): measured against an onset clock; English p95 53 ms, Arabic p95 1,669 ms from six words after digits or sentence ends. Target missed; T7c follows.
   - Depends on: T7a and the owner's key. Covers: R14.2, R14.3.
   - Deliverables:
     - Run the narration scene through the real Neurawaves API.
@@ -147,6 +148,7 @@
     - Adjust normalization and alignment where the real output differs.
   - Done when: cue error against real word timings is measured and logged (target at most 50 ms at p95), and the fixtures replay in tests.
 - [ ] T8 [OPUS xhigh] Media decoding and editing operations. Covers R12. Depends on T2 and T6.
+- [ ] T7c [OPUS xhigh] Cue timing that holds against real voices. Depends on T7b. Snap each word's start to the nearest speech onset in the decoded audio when the provider's timing and the onset disagree by more than a bound, as an option in `narrate` with the onset clock from T7b; write numbers as words for Arabic scripts before synthesis; trim the MP3 priming delay on the browser decode path too; apply the bridge's final-timing fix to the Neurawaves stream decoder. Done when the recorded fixtures replay with cue error at most 50 ms at p95 in English and Arabic against the onset clock, with no regression on the fake provider.
 - [x] T9 [OPUS xhigh] Vector graphics, morphing, SVG, Lottie, effects, masks and the raw draw node
   - Depends on: T2, T5. Covers: R7, R2.1 (masks, mattes, adjustment layers).
   - Deliverables:

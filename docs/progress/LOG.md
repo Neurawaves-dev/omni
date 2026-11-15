@@ -258,3 +258,24 @@ Follow-ups:
   - A layout sizer for `tex`.
   - Math parity on the NVIDIA and Intel GPUs is unmeasured.
 - The owner asked to pause after the running agents finish. T7b is the last one running; no new tasks will be dispatched.
+
+## Conductor, 2026-11-15: accepted and merged T7b; paused
+- T7b (Opus 5.5 xhigh) measured cue timing against real Neurawaves house voices through the private bridge. It used a third clock, speech onsets found in the decoded audio, that is independent of both the provider's timings and transcription. Results through `narrate` replaying the recordings:
+  - English: p95 53 ms over 40 words and 61 ms over 16 cues. It was 110 ms before the MP3 fix.
+  - Arabic: p50 29 ms, but p95 1,669 ms over 28 words. Six words after a digit or a sentence end are 0.47 to 1.86 s off in the provider's timings; the other 22 have p95 55 ms.
+  The 50 ms target is missed slightly in English and badly in Arabic.
+- Causes:
+  - The English 80 ms offset in the conductor's first run was the MP3 decoder delay of 51.2 ms (2,257 samples: an empty first frame, the encoder's 576 and ffmpeg's 529), rounded onto the 80 ms grid both clocks use.
+  - The Arabic 320 ms outlier is most likely transcription error.
+  - The bridge kept each word's first timing, but 15% of words are revised later in the stream, by up to 2 s.
+- Fixes, all tested:
+  - the MP3 priming delay is trimmed in the ffmpeg decoder;
+  - zero-length words end where the next starts;
+  - the Arabic percent sign is read;
+  - the bridge keeps each chunk's final timings.
+- Findings: timings keep the written text split at punctuation with symbols dropped (`3.5%` gives `3`, `5`; `10:30` gives `10`, `30`); tokens such as `1999` often get zero duration; voice directions are never timed (`[laughing]` is performed, `[whispers]` is ignored).
+- 12 MP3 and 10 JSON fixtures replay offline. The conductor checked that the MP3s carry no tags and that the JSON names no vendor or voice id.
+- Full gates on merged `build`: typecheck, 1,338 tests across 16 packages, lint, licenses, secret scan, bundle guard and the vendor scan pass. The bare-name grep matches only font binaries.
+- Spend: USD 0.082 for T7b; the bridge's whole cost log is USD 0.085.
+- T7c added: snap word starts to audio onsets when the provider's timing disagrees, numbers as words for Arabic, and the browser and Neurawaves decoder fixes.
+- Paused at the owner's request. No task is running, and none is dispatched until the owner resumes.
