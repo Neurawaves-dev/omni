@@ -758,8 +758,8 @@ function sameWord(a: string, b: string, lang?: string): boolean {
 /** Play the agent's audio: attach the track to a hidden element in the page. */
 function defaultAttach(track: RoomAudioTrack): (() => void) | undefined {
   const element = track.attach();
-  const doc = (globalThis as { document?: Document }).document;
-  if (doc?.body !== undefined && element.isConnected !== true) {
+  const doc = (globalThis as { document?: { body?: { append(node: unknown): void } | null } }).document;
+  if (doc?.body !== undefined && doc.body !== null && element.isConnected !== true) {
     element.hidden = true;
     doc.body.append(element);
   }

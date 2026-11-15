@@ -44,3 +44,10 @@ button{cursor:pointer}
 
 export const PAGE_CSP =
   "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
+
+/** The page's CSP, with the hosted engine's room origins (`STUDIO_ENGINE_CONNECT_SRC`) added to connect-src. */
+export function pageCsp(connect: readonly string[] = []): string {
+  return connect.length === 0
+    ? PAGE_CSP
+    : PAGE_CSP.replace("connect-src 'self'", `connect-src 'self' ${connect.join(' ')}`);
+}

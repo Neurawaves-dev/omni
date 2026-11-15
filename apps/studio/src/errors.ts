@@ -68,8 +68,15 @@ export const STUDIO_ERRORS = {
   },
   OMNI_STUDIO_NOT_CONFIGURED: {
     status: 503,
-    summary: 'A binding or secret the route needs is missing (the AI binding, the Neurawaves key).',
-    hint: 'Set it as in apps/studio/RUNBOOK.md: `wrangler secret put NEURAWAVES_API_KEY`, and the bindings in wrangler.jsonc.',
+    summary:
+      'A binding or secret the route needs is missing (the AI binding, the Neurawaves key, the hosted engine URL or key).',
+    hint: 'Set it as in apps/studio/RUNBOOK.md: `wrangler secret put NEURAWAVES_API_KEY` (or AGENT_ENGINE_URL and AGENT_ENGINE_KEY), and the bindings in wrangler.jsonc.',
+  },
+  OMNI_STUDIO_ENGINE: {
+    status: 502,
+    summary:
+      'The hosted agent engine refused to create the session, failed, timed out, redirected, or answered with a body that breaks the minting contract.',
+    hint: 'Read `details.status` and `details.reason`; check AGENT_ENGINE_URL and AGENT_ENGINE_KEY and the adapter behind them (docs/contracts/hosted-engine.md). Nothing was stored.',
   },
   OMNI_STUDIO_CONFIG: {
     status: 500,
