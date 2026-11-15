@@ -24,12 +24,13 @@ export function numberLanguage(tag: string | undefined): NumberLanguage {
   return (NUMBER_LANGUAGES as readonly string[]).includes(primary) ? (primary as NumberLanguage) : 'en';
 }
 
-/** Map Arabic-Indic and Eastern Arabic-Indic digits and separators to ASCII. */
+/** Map Arabic-Indic and Eastern Arabic-Indic digits, separators and the Arabic percent sign to ASCII. */
 export function asciiDigits(text: string): string {
-  return text.replace(/[\u0660-\u0669\u06F0-\u06F9\u066B\u066C\u2212]/g, (c) => {
+  return text.replace(/[\u0660-\u0669\u06F0-\u06F9\u066A\u066B\u066C\u2212]/g, (c) => {
     const code = c.charCodeAt(0);
     if (code >= 0x0660 && code <= 0x0669) return String(code - 0x0660);
     if (code >= 0x06f0 && code <= 0x06f9) return String(code - 0x06f0);
+    if (c === '\u066A') return '%';
     if (c === '\u066B') return '.';
     if (c === '\u066C') return ',';
     return '-';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alignParts, alignWords, isNear, type TimedWord } from './align.ts';
+import { alignParts, alignWords, isNear, sanitizeTimes, type TimedWord } from './align.ts';
 
 /** Provider words, 0.5 s apart, 0.4 s long. */
 const timed = (...texts: string[]): TimedWord[] =>
@@ -85,6 +85,28 @@ describe('Needleman-Wunsch alignment', () => {
       { start: 0, end: 0.6, source: 'exact' },
       { start: 0.7, end: 1.5, source: 'exact' },
     ]);
+  });
+
+  it('ends a provider word timed with no duration where the next one starts', () => {
+    // Recorded real timings (T7b) give spelled-out numbers no duration: "1999" at 0.24 to 0.24, the next
+    // word at 1.12, while the voice says "nineteen ninety-nine" in between.
+    const r = alignWords(
+      ['In', '1999', 'the', 'price'],
+      [
+        { text: 'In', start: 0.16, end: 0.24 },
+        { text: '1999', start: 0.24, end: 0.24 },
+        { text: 'the', start: 1.12, end: 1.12 },
+        { text: 'price', start: 1.12, end: 1.44 },
+      ],
+      { lang: 'en', duration: 2 },
+    );
+    expect(r.words.map((w) => [w.start, w.end])).toEqual([
+      [0.16, 0.24],
+      [0.24, 1.12],
+      [1.12, 1.12],
+      [1.12, 1.44],
+    ]);
+    expect(sanitizeTimes([{ text: 'last', start: 1, end: 1 }], 3)).toEqual([{ text: 'last', start: 1, end: 1 }]);
   });
 
   it('aligns long inputs in a band', () => {

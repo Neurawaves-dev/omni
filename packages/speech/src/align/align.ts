@@ -169,10 +169,16 @@ export function alignParts(narration: readonly string[], provider: readonly stri
   return pairs;
 }
 
-/** Make provider times usable: finite, inside [0, duration], starts never decreasing, end >= start. */
+/**
+ * Make provider times usable: finite, inside [0, duration], starts never
+ * decreasing, end >= start. A word timed with no duration ends where the
+ * next word starts: real timings (T7b) collapse words spoken differently
+ * from how they are written, such as "1999", to their start, and the speech
+ * is in the gap that follows.
+ */
 export function sanitizeTimes(words: readonly TimedWord[], duration: number): TimedWord[] {
   let lastStart = 0;
-  return words.map((w) => {
+  const out = words.map((w) => {
     let start = Number.isFinite(w.start) ? Math.min(Math.max(w.start, 0), duration) : lastStart;
     start = Math.max(start, lastStart);
     let end = Number.isFinite(w.end) ? Math.min(Math.max(w.end, 0), duration) : start;
@@ -180,6 +186,11 @@ export function sanitizeTimes(words: readonly TimedWord[], duration: number): Ti
     lastStart = start;
     return { text: w.text, start, end };
   });
+  for (let i = 0; i + 1 < out.length; i++) {
+    const w = out[i] as TimedWord;
+    if (w.end === w.start) w.end = Math.max(w.end, (out[i + 1] as TimedWord).start);
+  }
+  return out;
 }
 
 /** Provider tokens that are not speech: bracketed directions and speaker tags. */

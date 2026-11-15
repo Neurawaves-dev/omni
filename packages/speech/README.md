@@ -8,6 +8,7 @@ Narration whose cues fire on spoken words. Write a cue script, synthesize it wit
 - Re-voicing through an injectable translator, with a validator that refuses any change to the cue tokens.
 - Captions: balanced lines (2 at most, 42 characters for 16:9, 32 for 9:16), 0.8 to 6 s each, right to left when the language is; SRT, VTT and ASS files (with karaoke timing), and a `captions` node drawn by `@omni/text` with a word-by-word highlight.
 - A spoken-text guard (`OMNI_SPEECH_BLOCKED_TEXT`): small word lists in English, French and Arabic. It is a floor, not a classifier.
+- Recorded real speech (`test/fixtures/recorded`, T7b): Neurawaves requests with their MP3 audio, word timings and transcriptions, replayed with no network in `node/recorded.test.ts`, and an onset clock (`test/onsets.ts`) that finds where speech starts after a silence in the decoded audio, as a clock independent of the provider and of transcription.
 
 ```ts
 import { at, composition, ellipse, spring } from '@omni/core';
