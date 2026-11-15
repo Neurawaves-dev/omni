@@ -1,0 +1,44 @@
+{
+  "name": "@omni/audio",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Omni audio: the audio graph, a pure TypeScript DSP shared by Node and AudioWorklets, synthesis, mixing, ducking, loudness and beats",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": [
+    "./src/worklet/register.ts"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./node/index.ts",
+    "./worklet": "./src/worklet/register.ts",
+    "./schema/audio-graph.schema.json": "./schema/audio-graph.schema.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "node",
+    "schema",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "gen:schema": "node scripts/gen-schema.ts"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.4.0",
+    "@omni/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "ajv": "8.20.0",
+    "fast-check": "4.10.2",
+    "ts-json-schema-generator": "2.9.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.0"
+  }
+}

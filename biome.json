@@ -54,6 +54,16 @@
           }
         }
       }
+    },
+    {
+      "includes": ["packages/audio/src/**", "!packages/audio/src/**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noNodejsModules": "error"
+          }
+        }
+      }
     }
   ]
 }

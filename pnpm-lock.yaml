@@ -65,6 +65,34 @@ importers:
         specifier: 5.1.0
         version: 5.1.0(@types/node@22.20.5)(vite@8.3.8(@types/node@22.20.5))
 
+  packages/audio:
+    dependencies:
+      '@noble/hashes':
+        specifier: 2.4.0
+        version: 2.4.0
+      '@omni/core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
+      '@types/node':
+        specifier: 22.20.5
+        version: 22.20.5
+      ajv:
+        specifier: 8.20.0
+        version: 8.20.0
+      fast-check:
+        specifier: 4.10.2
+        version: 4.10.2
+      ts-json-schema-generator:
+        specifier: 2.9.0
+        version: 2.9.0
+      typescript:
+        specifier: 7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: 5.1.0
+        version: 5.1.0(@types/node@22.20.5)(vite@8.3.8(@types/node@22.20.5))
+
   packages/core:
     dependencies:
       '@noble/hashes':
