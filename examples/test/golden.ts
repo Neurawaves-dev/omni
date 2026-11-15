@@ -21,6 +21,12 @@ export const TYPE_FRAMES = [0, 45, 75, 130, 165, 239];
 /** Frames of spine/layout (both formats): empty, the title revealing, bars growing, captions switching, the end. */
 export const LAYOUT_FRAMES = [0, 30, 60, 90, 179];
 
+/**
+ * Frames of spine/vector: the morph endpoints (0 and 60, the source paths exactly) and its midpoint, the wipe,
+ * the mask reveal with the Lottie clip, the star reveal, the regional LUT sweep, the end.
+ */
+export const VECTOR_FRAMES = [0, 30, 60, 114, 135, 213, 255, 299];
+
 export function goldenPath(name: string): string {
   return fileURLToPath(new URL(`./golden/${name}.json`, import.meta.url));
 }

@@ -39,8 +39,9 @@ import {
 import { loadFonts, textReady } from '@omni/text/browser';
 import shapes from '../spine/shapes.ts';
 import type from '../spine/type.ts';
+import { makeVectorScene } from '../spine/vector-scene.ts';
 
-type SceneName = 'shapes' | 'type' | 'sound';
+type SceneName = 'shapes' | 'type' | 'sound' | 'vector';
 /** "canvaskit-sw" is measured only: CanvasKit's own MakeSWCanvasSurface (unpremultiplied memory). */
 type HarnessBackend = BrowserBackendKind | 'canvaskit-sw';
 
@@ -83,6 +84,15 @@ const scenes: Record<string, () => Promise<Composition>> = {
   shapes: async () => shapes,
   type: async () => type,
   sound: async () => parse(await (await fetch('/data/sound.json')).text()),
+  // Built here, not parsed: its draw node's paint function cannot travel in the IR.
+  vector: async () => {
+    const text = async (name: string) => (await fetch(`/spine/assets/${name}`)).text();
+    return makeVectorScene({
+      svg: await text('vector-logo.svg'),
+      lottie: await text('vector-clip.json'),
+      cube: await text('vector-grade.cube'),
+    });
+  },
 };
 
 let renderer: BrowserRenderer | null = null;

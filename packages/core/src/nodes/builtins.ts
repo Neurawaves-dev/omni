@@ -10,7 +10,18 @@ import type {
   StrokeCap,
   StrokeJoin,
 } from '../frame-state.ts';
-import { BOOL, clampRadii, enumOf, NON_NEGATIVE, NUMBER, PAINT, type PropDef, STRING, UNIT } from '../props/kinds.ts';
+import {
+  BOOL,
+  clampRadii,
+  enumOf,
+  NON_NEGATIVE,
+  NUMBER,
+  PAINT,
+  PATH_DATA,
+  type PropDef,
+  STRING,
+  UNIT,
+} from '../props/kinds.ts';
 import type { EmitContext, NodeTypeDef } from '../registry.ts';
 
 export const BLEND_MODES: readonly BlendMode[] = [
@@ -148,7 +159,11 @@ const path: NodeTypeDef = {
   type: 'path',
   doc: 'An SVG path drawn in its own coordinates.',
   props: {
-    d: { type: STRING, default: '', doc: 'SVG path data.' },
+    d: {
+      type: PATH_DATA,
+      default: '',
+      doc: 'SVG path data. Keyframes between two paths morph when @omni/vector is loaded.',
+    },
     fillRule: { type: enumOf('nonzero', 'evenodd'), default: 'nonzero' },
     fill: { type: PAINT, default: null },
     ...STROKE_PROPS,

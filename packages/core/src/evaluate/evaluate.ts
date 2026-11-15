@@ -8,11 +8,12 @@ import { requireAnchor, resolveTimeRef, scopedId } from '../anchors.ts';
 import { locate } from '../anim/keyframes.ts';
 import { OmniError } from '../errors.ts';
 import type { AnchorView, ExprContext } from '../expr.ts';
-import type { BlendMode, Clip, ClipShape, DrawOp, FrameState, LeafOp } from '../frame-state.ts';
+import type { BlendMode, Clip, ClipShape, DrawOp, FrameState, LeafOp, ScopeFx } from '../frame-state.ts';
 import type { Composition, TimeRef } from '../ir/types.ts';
 import type { Json } from '../json.ts';
 import { IDENTITY, localMatrix, type Mat2D, multiply } from '../matrix.ts';
 import { finalizeValue, interpolateValue, normalizeValue, type PropDef } from '../props/kinds.ts';
+import type { EmitContext } from '../registry.ts';
 import type { Rng } from '../rng.ts';
 import { applyTimeOps } from '../time/ops.ts';
 import type { LayoutReader, LayoutSolution } from './layout-pass.ts';
@@ -302,8 +303,11 @@ class FrameEval {
     return normalizeValue(def, value, path);
   }
 
-  /** Draw ops for a node and its subtree. */
-  visit(node: PlanNode, parentWorld: Readonly<Mat2D>, out: DrawOp[]): void {
+  /**
+   * Draw ops for a node and its subtree. `below` is where in `out` the parent's
+   * content starts: a node whose scope mode is "below" wraps everything from there.
+   */
+  visit(node: PlanNode, parentWorld: Readonly<Mat2D>, out: DrawOp[], below: number = out.length): void {
     const local = this.localTime(node);
     if (node.window !== null && !(local >= node.window[0] && local < node.window[1])) return;
     if (this.prop(node, 'visible') !== true) return;
@@ -329,23 +333,22 @@ class FrameEval {
     const clipShape =
       node.all.get('clip')?.def.type.kind === 'clip' ? (this.prop(node, 'clip') as ClipShape | null) : null;
     const children = this.#ordered(node.children);
-    const scoped = clipShape !== null || (children.length > 0 && (opacity < 1 || blend !== 'normal'));
-    if (scoped) {
-      const clip: Clip | null = clipShape === null ? null : { ...clipShape, matrix };
-      out.push({ op: 'begin', id: node.id, opacity, blend, clip });
-    }
-    const emit = node.type.emit;
-    if (emit !== undefined) {
-      const props: Record<string, unknown> = {};
-      for (const key of node.all.keys()) props[key] = this.prop(node, key);
-      const assets = this.#plan.ir.assets;
-      const result = emit({
+    const scopeDef = node.type.def.scope;
+    const assets = this.#plan.ir.assets;
+    let props: Readonly<Record<string, unknown>> | undefined;
+    const context = (opacityOf: number, blendOf: BlendMode): EmitContext => {
+      if (props === undefined) {
+        const all: Record<string, unknown> = {};
+        for (const key of node.all.keys()) all[key] = this.prop(node, key);
+        props = Object.freeze(all);
+      }
+      return {
         id: node.id,
         type: node.type.type,
-        props: Object.freeze(props),
+        props,
         matrix,
-        opacity: scoped ? 1 : opacity,
-        blend: scoped ? 'normal' : blend,
+        opacity: opacityOf,
+        blend: blendOf,
         asset: (id) => {
           const asset = assets[id];
           if (asset === undefined) {
@@ -355,13 +358,46 @@ class FrameEval {
           }
           return asset;
         },
-      });
+      };
+    };
+    const spec =
+      scopeDef === undefined
+        ? null
+        : scopeDef({ ...context(opacity, blend), width: this.#plan.ir.width, height: this.#plan.ir.height });
+    if (spec !== null && spec.mode === 'below') {
+      const fx: ScopeFx = { kind: spec.kind, data: spec.data, split: false };
+      out.splice(below, 0, { op: 'begin', id: node.id, opacity: 1, blend: 'normal', clip: null, fx });
+      out.push({ op: 'end', id: node.id });
+      return;
+    }
+    const fx: ScopeFx | undefined =
+      spec === null ? undefined : { kind: spec.kind, data: spec.data, split: spec.mode === 'split' };
+    const scoped =
+      fx !== undefined || clipShape !== null || (children.length > 0 && (opacity < 1 || blend !== 'normal'));
+    if (scoped) {
+      const clip: Clip | null = clipShape === null ? null : { ...clipShape, matrix };
+      out.push({ op: 'begin', id: node.id, opacity, blend, clip, ...(fx === undefined ? {} : { fx }) });
+    }
+    const start = out.length;
+    const emit = node.type.emit;
+    if (emit !== undefined) {
+      const result = emit(context(scoped ? 1 : opacity, scoped ? 'normal' : blend));
       if (result !== null) {
         if (Array.isArray(result)) out.push(...(result as LeafOp[]));
         else out.push(result as LeafOp);
       }
     }
-    for (const child of children) this.visit(child, matrix, out);
+    const split = fx?.split === true;
+    for (const child of children) {
+      if (!split) {
+        this.visit(child, matrix, out, start);
+        continue;
+      }
+      // Each child is its own input unit; a "below" child sees only its own (empty) unit, so scopes stay nested.
+      out.push({ op: 'begin', id: child.id, opacity: 1, blend: 'normal', clip: null });
+      this.visit(child, matrix, out, out.length);
+      out.push({ op: 'end', id: child.id });
+    }
     if (scoped) out.push({ op: 'end', id: node.id });
   }
 

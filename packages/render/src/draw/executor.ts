@@ -12,7 +12,7 @@ import { renderError } from '../errors.ts';
 import { ckBlend, mul } from './convert.ts';
 import { LEAF_DRAWERS, leafBox } from './drawers.ts';
 import type { DrawEnv } from './env.ts';
-import { type Box, EMPTY_BOX, intersectBox, isEmptyBox, rectBox, unionBox } from './geometry.ts';
+import { type Box, EMPTY_BOX, intersectBox, isEmptyBox, pixelBox, rectBox, unionBox } from './geometry.ts';
 import { isOpaque } from './resources.ts';
 
 /** An op range drawn from one layer image: ops [start, end) rendered into `box` (whole device pixels). */
@@ -142,6 +142,27 @@ export function rangeBox(
   return box;
 }
 
+/**
+ * The input ranges of an fx scope: the whole content, or for a split scope one range per direct child
+ * (a child scope, or a lone leaf op).
+ */
+export function scopeInputs(
+  ops: readonly DrawOp[],
+  begin: number,
+  end: number,
+  ends: Int32Array,
+): { start: number; end: number }[] {
+  const fx = (ops[begin] as BeginOp).fx;
+  if (fx === undefined || !fx.split) return [{ start: begin + 1, end }];
+  const units: { start: number; end: number }[] = [];
+  for (let i = begin + 1; i < end; ) {
+    const close = (ops[i] as DrawOp).op === 'begin' ? (ends[i] as number) + 1 : i + 1;
+    units.push({ start: i, end: close });
+    i = close;
+  }
+  return units;
+}
+
 export function scopeBox(
   env: DrawEnv,
   ops: readonly DrawOp[],
@@ -153,6 +174,10 @@ export function scopeBox(
   if (memo?.has(begin)) return memo.get(begin) ?? null;
   const op = ops[begin] as BeginOp;
   let box = rangeBox(env, ops, begin + 1, end, ends, memo);
+  if (op.fx !== undefined) {
+    const drawer = env.custom.scope(op.fx.kind);
+    if (drawer?.extent !== undefined) box = drawer.extent(env, op.fx, box);
+  }
   if (op.clip !== null) {
     const clip = clipBox(env, op.clip, op.id);
     box = box === null ? clip : intersectBox(box, clip);
@@ -209,6 +234,51 @@ const end: ScopeHandler<Extract<DrawOp, { op: 'end' }>> = (env, _op, state) => {
   const count = state.saves.pop();
   if (count !== undefined) env.canvas.restoreToCount(count);
 };
+
+/**
+ * Draw an fx scope whole: open it like a plain begin (save, clip, opacity and blend layer), draw each
+ * input range into an image over the effect's box, let the registered scope drawer composite them,
+ * and close the scope. Returns the index of the scope's end op.
+ */
+function drawFx(env: DrawEnv, op: BeginOp, state: ExecState): number {
+  const fx = op.fx as NonNullable<BeginOp['fx']>;
+  const index = state.index;
+  const close = state.ends[index] as number;
+  const drawer = env.custom.scope(fx.kind);
+  if (drawer === undefined) {
+    throw renderError('OMNI_RENDER_NO_DRAWER', `No scope drawer for fx kind "${fx.kind}" (node "${op.id}").`, {
+      details: { kind: fx.kind, index },
+    });
+  }
+  begin(env, op, state);
+  const full = intersectBox(
+    scopeBox(env, state.ops, index, close, state.ends, state.boxes) ?? { l: 0, t: 0, r: env.width, b: env.height },
+    { l: 0, t: 0, r: env.width, b: env.height },
+  );
+  const box = pixelBox(full, env.width, env.height);
+  if (!isEmptyBox(box)) {
+    const images: Image[] = [];
+    try {
+      for (const range of scopeInputs(state.ops, index, close, state.ends)) {
+        images.push(
+          renderLayerImage(env, state.ops, {
+            node: op.id,
+            start: range.start,
+            end: range.end,
+            key: '',
+            box,
+            persistable: false,
+          }),
+        );
+      }
+      drawer.draw(env, fx, { images, box });
+    } finally {
+      for (const image of images) image.delete();
+    }
+  }
+  end(env, state.ops[close] as Extract<DrawOp, { op: 'end' }>, state);
+  return close;
+}
 
 /**
  * The handler for every op type FrameState defines. A new op type in
@@ -298,7 +368,12 @@ export function execute(env: DrawEnv, ops: readonly DrawOp[], options: ExecuteOp
     state.index = i;
     switch (op.op) {
       case 'begin':
-        begin(env, op, state);
+        if (op.fx === undefined) {
+          begin(env, op, state);
+        } else {
+          i = drawFx(env, op, state);
+          while (layers[next] !== undefined && (layers[next] as LayerUse).start <= i) next++;
+        }
         break;
       case 'end':
         end(env, op, state);

@@ -2,14 +2,23 @@
  * Re-record golden frame hashes. Only do this after looking at the frames
  * (render a frame sheet) and deciding the change is intended.
  *
- * Run: pnpm -F @omni/examples golden:update [shapes] [type] [layout] [layout-vertical]   (default: every scene)
+ * Run: pnpm -F @omni/examples golden:update [shapes] [type] [layout] [layout-vertical] [vector]   (default: every scene)
  */
 import { fileURLToPath } from 'node:url';
 import type { Composition } from '@omni/core';
 import layout, { vertical } from '../spine/layout.ts';
 import shapes from '../spine/shapes.ts';
 import type from '../spine/type.ts';
-import { GOLDEN_FRAMES, goldenPath, hashFrames, LAYOUT_FRAMES, TYPE_FRAMES, writeGolden } from './golden.ts';
+import vector from '../spine/vector.ts';
+import {
+  GOLDEN_FRAMES,
+  goldenPath,
+  hashFrames,
+  LAYOUT_FRAMES,
+  TYPE_FRAMES,
+  VECTOR_FRAMES,
+  writeGolden,
+} from './golden.ts';
 
 const spine = fileURLToPath(new URL('../spine/', import.meta.url));
 const scenes: Record<string, [string, Composition, number[]]> = {
@@ -17,6 +26,7 @@ const scenes: Record<string, [string, Composition, number[]]> = {
   type: ['spine-type', type, TYPE_FRAMES],
   layout: ['spine-layout', layout, LAYOUT_FRAMES],
   'layout-vertical': ['spine-layout-vertical', vertical, LAYOUT_FRAMES],
+  vector: ['spine-vector', vector, VECTOR_FRAMES],
 };
 const wanted = process.argv.slice(2);
 for (const [key, [name, scene, frames]] of Object.entries(scenes)) {

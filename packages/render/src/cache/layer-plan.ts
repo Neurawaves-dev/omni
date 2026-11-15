@@ -8,6 +8,9 @@
  * - settled: its ops at f + 1 are identical to its ops at f;
  * - isolated: no blend mode in it reaches the backdrop (layers are isolated);
  * - worth it: the estimated cost of drawing the ops beats blitting the image.
+ * Nothing inside an fx scope (masks, transitions, effects, adjustment layers,
+ * draw nodes) is a candidate: the scope draws its inputs into images itself.
+ * Candidates that contain fx scopes are fine.
  * The cache key is a BLAKE3 hash of the ops, the device transform and the
  * canvas size, so equal content shares one image however it was produced.
  */
@@ -116,6 +119,8 @@ export const LAYER_COSTS = {
   customPx: 4,
   /** A nested layer: allocate, clear and composite. */
   layerPx: 1.2,
+  /** An effect scope: its inputs are layers, and a shader or filter runs over the result. */
+  fxPx: 12,
   /** One drawImage call (1.4 us). */
   blitOverhead: 450,
   /** The drawn cost must exceed the blit cost by this factor. */
@@ -169,6 +174,12 @@ export function directCost(env: DrawEnv, view: OpsView, from: number, to: number
     if (op.op === 'end') continue;
     if (op.op === 'begin') {
       if (op.clip !== null) cost += LAYER_COSTS.clip;
+      if (op.fx !== undefined) {
+        const box = scopeBox(env, view.ops, i, ends[i] as number, ends);
+        cost +=
+          LAYER_COSTS.op +
+          (box === null ? env.width * env.height : boxArea(intersectBox(box, canvas))) * LAYER_COSTS.fxPx;
+      }
       if (op.opacity < 1 || op.blend !== 'normal') {
         const box = scopeBox(env, view.ops, i, ends[i] as number, ends);
         cost +=
@@ -190,7 +201,7 @@ export function isIsolated(ops: readonly DrawOp[], from: number, to: number): bo
     const op = ops[i] as DrawOp;
     if (op.op === 'begin') {
       if (op.blend !== 'normal' && layers === 0) return false;
-      const isLayer = op.opacity < 1 || op.blend !== 'normal';
+      const isLayer = op.opacity < 1 || op.blend !== 'normal' || op.fx !== undefined;
       open.push(isLayer);
       if (isLayer) layers++;
     } else if (op.op === 'end') {
@@ -274,7 +285,9 @@ export function selectLayers(
       uses.push(chosen);
       i = chosen.end;
     } else {
-      i++;
+      // An fx scope draws its inputs itself, without layer images: nothing inside it is a candidate.
+      const op = cur.ops[i] as DrawOp;
+      i = op.op === 'begin' && op.fx !== undefined ? (ends[i] as number) + 1 : i + 1;
     }
   }
   return uses;

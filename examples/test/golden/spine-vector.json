@@ -1,0 +1,18 @@
+{
+  "scene": "spine-vector",
+  "recordedWith": {
+    "node": "v26.8.1",
+    "v8": "14.6.202.34-node.28",
+    "canvaskit": "0.42.0"
+  },
+  "frames": {
+    "0": "08f76d20c5cc70c4868aed0ed695851759f68200eaf05a8106afa7a3d033c78a",
+    "30": "5fa6694ffde9ed16af61e7d81e11304aed6b366a38898dffddf028e9c87cb309",
+    "60": "5517fa255e9bd8cdf6f85ddf87a7a2f531566e1a628ae38e3c86a41c7fedc5d7",
+    "114": "e11de204df4873e0aeb103b591de289ad0d3c629353a8678f72d8b692aed28e5",
+    "135": "c4ce6f8889f540dab700d989c567151e3eaef5c13623a106e52cafe147b98eee",
+    "213": "3571c104706b3747db8bec8f1cb1baa69a1b05684a4d2cd86e0c9f7580a03910",
+    "255": "bcac5d7008083473bde9542cffa5c0fe00788caea17d7301fbb5146fb08e7f94",
+    "299": "75dfbfebcd7d46d6c21bf7ac9294515eae63c7be8d26e650482cd5ff51210362"
+  }
+}

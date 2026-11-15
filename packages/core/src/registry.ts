@@ -3,6 +3,7 @@ import type { LayoutPass } from './evaluate/layout-pass.ts';
 import type { ExprFn } from './expr.ts';
 import type { BlendMode, LeafOp } from './frame-state.ts';
 import type { AssetRef } from './ir/types.ts';
+import type { Json } from './json.ts';
 import type { Mat2D } from './matrix.ts';
 import { BUILTIN_NODE_TYPES, COMMON_PROPS } from './nodes/builtins.ts';
 import type { PropDef } from './props/kinds.ts';
@@ -22,6 +23,24 @@ export type EmitContext = {
   asset(id: string): AssetRef;
 };
 
+/** What a node type's `scope` receives: the node's resolved props and world matrix, and the composition size. */
+export type ScopeContext = EmitContext & {
+  /** Composition size in pixels. */
+  width: number;
+  height: number;
+};
+
+/**
+ * A scope effect for a node type (see ScopeFx). `opacity` and `blend` are the node's own values; in
+ * "wrap" and "split" modes the begin op applies them, so the hook leaves them out of `data`. Modes:
+ * - "wrap" (default): the node's content (itself and its children) is the one input.
+ * - "split": each direct child is its own input, always in order, even when a child is hidden (then its input is empty).
+ * - "below": the node's earlier siblings, and its parent's own drawing, are the input; the node's own children are not drawn.
+ *   The begin op carries no opacity, blend or clip (read them from the context and put them in `data`). As a direct
+ *   child of a "split" scope the node has nothing below it (each child of a split scope is its own input).
+ */
+export type ScopeSpec = { kind: string; data: Json; mode?: 'wrap' | 'split' | 'below' };
+
 export type NodeTypeDef = {
   /** Lower case, with optional "." or "-" separated parts, for example "chart.bar". */
   type: string;
@@ -29,6 +48,8 @@ export type NodeTypeDef = {
   props: Record<string, PropDef>;
   /** Draw ops for the node itself; its children are drawn after, on top. */
   emit?: (ctx: EmitContext) => LeafOp | readonly LeafOp[] | null;
+  /** A scope effect over the node's content, drawn by the scope drawer registered for its `kind` in the renderer. */
+  scope?: (ctx: ScopeContext) => ScopeSpec | null;
   doc?: string;
 };
 

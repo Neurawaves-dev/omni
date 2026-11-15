@@ -29,7 +29,9 @@ A module for the CLI default-exports a composition, or a function `(params) => c
 - Strokes: trim first (fractions of the total length over all contours; `trimOffset` shifts and wraps the visible part), then dashes along what is left. Rect strokes that need a path start at the top-left corner and run clockwise; ellipse strokes start at 12 o'clock and run clockwise.
 - Images: decoded once per asset, stored premultiplied (or typed opaque when every pixel is) with mipmaps. `linear` is bilinear on the nearest mipmap level, `nearest` is nearest, `cubic` is Mitchell (B = C = 1/3). An asset's declared `width`/`height` and `sha256` must match the file. Sources: relative paths (against `assets.baseDir`), absolute paths, `file:` URLs, `data:` URIs; never URLs.
 - Leaves wholly outside the canvas are skipped (boxes are conservative, so this never changes pixels).
-- `custom` ops go to the drawer registered for their `kind` (`registerCustomDrawer({ kind, draw, bounds?, composite? })`). Drawers must be pure. A missing drawer throws `OMNI_RENDER_NO_DRAWER`. `OP_HANDLERS` is typed over every FrameState op type, and a test fails when core adds an op type with no drawer.
+- `custom` ops go to the drawer registered for their `kind` (`registerCustomDrawer({ kind, draw, bounds?, composite?, prepare? })`). Drawers must be pure. A missing drawer throws `OMNI_RENDER_NO_DRAWER`. `OP_HANDLERS` is typed over every FrameState op type, and a test fails when core adds an op type with no drawer.
+- `begin` ops with an `fx` go to the scope drawer for `fx.kind` (`registerScopeDrawer({ kind, draw, extent?, prepare? })`): the scope opens as usual, each input range is drawn into an image over the effect's box, and the drawer composites them ([vector.md](vector.md#how-scope-effects-work-core-and-render)). Nothing inside an fx scope is a layer-cache candidate.
+- `prepare(env, ir)`, on any custom or scope drawer, runs once when a renderer is made, outside frame code, to load what the composition needs (Skottie animations, for example).
 
 ## Frame hashes
 `frameHash(rgba)` is SHA-256 of the unpremultiplied RGBA bytes, as hex. Same IR, options, package versions, backend and JS engine give the same hash (P1, tested at 200+ cases with cold, warm and starved caches, under the purity guard). Golden hashes live in `<package>/test/golden/` with the Node, V8 and CanvasKit versions they were recorded with.
@@ -103,5 +105,6 @@ WebCodecs `VideoEncoder` through Mediabunny 1.66 (MPL-2.0, unmodified), muxed to
 | spine/shapes | 0.99945 / 0.99951 | 0.99971 / 0.99978 | 0.99968 / 0.99976 | identical (21/21) |
 | spine/type | 0.99963 / 0.99970 | 0.99983 / 0.99991 | 0.99989 / 0.99998 | identical (18/18) |
 | spine/sound | 0.99921 / 0.99926 | 0.99959 / 0.99964 | 0.99960 / 0.99965 | identical (21/21) |
+| spine/vector (T9, every 60th frame and its goldens) | not measured | not measured | 0.99961 / 0.99983 | identical (11/11) |
 
 WebGL differs at antialiased edges (up to 89 levels on a few pixels) and by a level in gradients (3 to 33% of pixels). Headless Chromium on Linux gets WebGL2 with `--use-angle=gl-egl` (a GPU; `__EGL_VENDOR_LIBRARY_FILENAMES` picks NVIDIA's EGL) or `--use-angle=swiftshader --enable-unsafe-swiftshader`. On this machine `/usr/bin/brave` is a wrapper that appends desktop flags (X11, ANGLE on Vulkan) which leave headless Chromium without WebGL, so the harness runs `/usr/lib/brave-browser/brave`. Brave adds noise to canvas and Web Audio readback unless fingerprinting is allowed, so harness profiles allow it.
