@@ -103,10 +103,11 @@ export async function createLiveView(
   const loadAsset: AssetLoader = async (asset, id) => {
     if (asset.kind !== 'image') return;
     const bytes = await fetchAsset(asset, id, options.assets ?? {});
-    backend.images.add(id, asset.src, bytes, {
+    const loaded = backend.images.add(id, asset.src, bytes, {
       ...(asset.width === undefined ? {} : { width: asset.width }),
       ...(asset.height === undefined ? {} : { height: asset.height }),
     });
+    return { width: loaded.width, height: loaded.height };
   };
   return {
     player,

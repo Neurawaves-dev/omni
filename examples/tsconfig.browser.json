@@ -4,5 +4,12 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": ["node"]
   },
-  "include": ["browser/page.ts", "browser/worklet.ts"]
+  "include": [
+    "browser/page.ts",
+    "browser/worklet.ts",
+    "live/page.ts",
+    "live/lesson.ts",
+    "live/run.ts",
+    "live/server.ts"
+  ]
 }

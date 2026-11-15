@@ -1,4 +1,4 @@
-import { composition, ellipse, evaluate, group, rect } from '@omni/core';
+import { composition, ellipse, evaluate, group, path, rect } from '@omni/core';
 import { describe, expect, it } from 'vitest';
 import { BUILTIN_ACTIONS } from './actions.ts';
 import { framesValue, liveScene } from './live-scene.ts';
@@ -59,6 +59,33 @@ describe('live scene', () => {
       'animate',
     ]);
     expect(scene.version).toBe(6);
+  });
+
+  it('colors the line of an outline and the fill of a shape', () => {
+    const scene = liveScene({
+      base: composition({
+        id: 'c',
+        width: 100,
+        height: 100,
+        fps: 30,
+        duration: 1,
+        children: [path({ id: 'line', d: 'M 0 0 L 10 10', stroke: '#fff' }), rect({ id: 'box', fill: '#000' })],
+      }),
+    });
+    for (const target of ['line', 'box']) {
+      for (const m of BUILTIN_ACTIONS.color?.run({ scene, at: 1, end: 1, span: false, args: [target, '#22c55e'] }) ??
+        []) {
+        scene.apply(m);
+      }
+    }
+    expect(scene.valueAt('line', 'stroke', 2)).toBe('#22c55e');
+    expect(scene.valueAt('line', 'fill', 2)).toBeNull();
+    expect(scene.valueAt('box', 'fill', 2)).toBe('#22c55e');
+    // A pulse scales a path about the middle of its bounds.
+    for (const m of BUILTIN_ACTIONS.pulse?.run({ scene, at: 3, end: 3, span: false, args: ['line'] }) ?? [])
+      scene.apply(m);
+    expect([scene.valueAt('line', 'originX', 3), scene.valueAt('line', 'originY', 3)]).toEqual([5, 5]);
+    expect(scene.valueAt('line', 'scale', 3.15)).toBeCloseTo(1.15, 6);
   });
 
   it('starts a change from what is on screen when it cuts into another', () => {

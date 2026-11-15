@@ -38,6 +38,12 @@ importers:
       '@omni/layout':
         specifier: workspace:*
         version: link:../packages/layout
+      '@omni/live':
+        specifier: workspace:*
+        version: link:../packages/live
+      '@omni/llm':
+        specifier: workspace:*
+        version: link:../packages/llm
       '@omni/player':
         specifier: workspace:*
         version: link:../packages/player

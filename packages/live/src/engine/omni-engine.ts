@@ -12,6 +12,7 @@
  * scene, and tells the model where it was interrupted.
  */
 import { type AudioData, encodeWav } from '@omni/audio';
+import type { AssetRef } from '@omni/core';
 import type { Effort, LlmProvider, Message } from '@omni/llm';
 import type { AudioDecoder, GuardOptions, SpeechProvider } from '@omni/speech/core';
 import { liveError } from '../errors.ts';
@@ -90,7 +91,7 @@ class OmniEngine implements LiveEngine {
   readonly #actions: CueActions;
   readonly #timers: Timers;
   readonly #emitter = new Emitter<LiveEvents>();
-  readonly #assets = new Map<string, { state: 'loading' | 'ready' | 'failed'; error?: unknown }>();
+  readonly #assets = new Map<string, { state: 'loading' | 'ready' | 'failed'; ref: AssetRef; error?: unknown }>();
   readonly #assetAbort = new AbortController();
   readonly #history: Message[] = [];
   readonly #segments: Segment[] = [];
@@ -224,10 +225,9 @@ class OmniEngine implements LiveEngine {
 
   async #runModel(turn: Turn): Promise<void> {
     const o = this.#o;
-    const summary = summarize(o.scene, Math.max(0, turn.inputAt));
     const system = promptCard({
       actions: this.#actions,
-      summary,
+      summary: this.#summary(turn.id, Math.max(0, turn.inputAt)),
       theme: o.scene.theme,
       lang: o.lang,
       interrupted: this.#interrupted,
@@ -266,6 +266,20 @@ class OmniEngine implements LiveEngine {
     this.#pump(turn);
   }
 
+  /** The scene summary, or an empty one (with an error event) when the scene cannot be evaluated. */
+  #summary(turn: number, t: number): SceneSummary {
+    const scene = this.#o.scene;
+    try {
+      return summarize(scene, t);
+    } catch (cause) {
+      this.#emitter.emit('error', {
+        turn,
+        error: liveError('OMNI_LIVE_SCENE', 'The scene could not be evaluated for its summary.', { cause }),
+      });
+      return { width: scene.ir.width, height: scene.ir.height, time: t, nodes: [] };
+    }
+  }
+
   #addUnit(turn: Turn, unit: CueUnit): void {
     const slot: Slot = { unit, requested: false, speech: 'none', assets: new Set() };
     turn.slots.push(slot);
@@ -278,17 +292,17 @@ class OmniEngine implements LiveEngine {
         if (this.#assets.has(id)) continue;
         const load = this.#o.loadAsset;
         if (load === undefined) {
-          this.#assets.set(id, { state: 'ready' });
+          this.#assets.set(id, { state: 'ready', ref: asset });
           continue;
         }
-        this.#assets.set(id, { state: 'loading' });
+        this.#assets.set(id, { state: 'loading', ref: asset });
         load(asset, id, this.#assetAbort.signal).then(
-          () => {
-            this.#assets.set(id, { state: 'ready' });
+          (info) => {
+            this.#assets.set(id, { state: 'ready', ref: { ...asset, ...(info ?? {}) } });
             if (this.#turn !== null) this.#pump(this.#turn);
           },
           (error: unknown) => {
-            this.#assets.set(id, { state: 'failed', error });
+            this.#assets.set(id, { state: 'failed', ref: asset, error });
             this.#emitter.emit('error', {
               turn: this.#turnCount,
               error: liveError('OMNI_LIVE_ASSET', `Asset "${id}" (${asset.src}) failed to load; its cue is dropped.`, {
@@ -407,7 +421,8 @@ class OmniEngine implements LiveEngine {
         }
         if (since >= o.holdTimeout - EPS) {
           for (const id of waiting) {
-            this.#assets.set(id, { state: 'failed', error: 'timeout' });
+            const entry = this.#assets.get(id);
+            if (entry !== undefined) this.#assets.set(id, { ...entry, state: 'failed', error: 'timeout' });
             this.#emitter.emit('error', {
               turn: turn.id,
               error: liveError(
@@ -554,6 +569,7 @@ class OmniEngine implements LiveEngine {
           end: this.#session(p.end),
           span: p.cue.span,
           args: p.cue.args,
+          asset: (id) => this.#assets.get(id)?.ref,
         });
         for (const m of mutations) o.scene.apply(m);
       } catch (error) {
@@ -664,7 +680,7 @@ class OmniEngine implements LiveEngine {
     turn.metrics.interrupted = true;
     turn.metrics.interruptedAt = interruptedAt;
     const info: InterruptInfo = { turn: turn.id, interruptedAt, heard, at, silentAt: this.#session(fade.to) };
-    this.#interrupted = { interruptedAt, heard, sceneSummary: summarize(o.scene, at) };
+    this.#interrupted = { interruptedAt, heard, sceneSummary: this.#summary(turn.id, at) };
     this.#remember(turn.text, heard === '' ? '(interrupted before speaking)' : `${heard} (interrupted)`);
     this.#emitter.emit('interrupt', info);
     this.#emitter.emit('transcript', { turn: turn.id, role: 'assistant', text: heard, final: true });

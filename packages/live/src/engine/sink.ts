@@ -18,5 +18,13 @@ export type AudioSink = {
   fade(group: string, seconds: number): FadeResult;
 };
 
-/** Loads an asset a cue needs (an image into the view's store). Resolves when it can be drawn. */
-export type AssetLoader = (asset: AssetRef, id: string, signal: AbortSignal) => Promise<void>;
+/**
+ * Loads an asset a cue needs (an image into the view's store). Resolves when
+ * it can be drawn, optionally with what loading learned (an image's size),
+ * which is added to the asset in the scene.
+ */
+export type AssetLoader = (
+  asset: AssetRef,
+  id: string,
+  signal: AbortSignal,
+) => Promise<void | { width?: number; height?: number; duration?: number }>;

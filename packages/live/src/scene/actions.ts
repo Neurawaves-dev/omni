@@ -8,6 +8,7 @@
 import type { AssetRef, Json } from '@omni/core';
 import { liveError } from '../errors.ts';
 import type { LiveScene, Mutation } from './live-scene.ts';
+import { pathBox } from './summary.ts';
 
 export type CueContext = {
   scene: LiveScene;
@@ -17,6 +18,8 @@ export type CueContext = {
   end: number;
   span: boolean;
   args: string[];
+  /** A loaded asset by id, with what loading learned (an image's size). */
+  asset?: (id: string) => AssetRef | undefined;
 };
 
 export type CueAction = {
@@ -156,28 +159,45 @@ export const BUILTIN_ACTIONS: CueActions = {
     },
   },
   color: {
-    usage: 'color <id> <color>: change a fill color',
+    usage: 'color <id> <color>: change a color (the fill, or the line of an outline)',
     run: ({ scene, at, args }) => {
       const target = id(args, scene, 'color');
       if (args[1] === undefined) throw bad('{color} needs a color: {color <id> #f59e0b}.');
-      return [{ op: 'animate', at, id: target, prop: 'fill', to: args[1], duration: 0.3 }];
+      // Lines and outlines have no fill: color their stroke instead.
+      const outline =
+        hasProp(scene, target, 'stroke') &&
+        scene.valueAt(target, 'fill', at) === null &&
+        scene.valueAt(target, 'stroke', at) !== null;
+      return [{ op: 'animate', at, id: target, prop: outline ? 'stroke' : 'fill', to: args[1], duration: 0.3 }];
     },
   },
   pulse: {
     usage: 'pulse <id>: a short scale pulse to draw the eye',
-    run: ({ scene, at, args }) => [
-      {
+    run: ({ scene, at, args }) => {
+      const target = id(args, scene, 'pulse');
+      const out: Mutation[] = [];
+      // A path is drawn in its own coordinates: pulse it about the middle of its bounds, not its origin.
+      const d = scene.node(target)?.type === 'path' ? scene.valueAt(target, 'd', at) : null;
+      const box = typeof d === 'string' ? pathBox(d) : null;
+      if (box !== null) {
+        out.push(
+          { op: 'animate', at, id: target, prop: 'originX', to: box[0] + box[2] / 2, duration: 0 },
+          { op: 'animate', at, id: target, prop: 'originY', to: box[1] + box[3] / 2, duration: 0 },
+        );
+      }
+      out.push({
         op: 'keyframes',
         at,
-        id: id(args, scene, 'pulse'),
+        id: target,
         prop: 'scale',
         frames: [
           [0, 1],
           [0.15, 1.15, 'cubic-out'],
           [0.4, 1, 'cubic-in-out'],
         ],
-      },
-    ],
+      });
+      return out;
+    },
   },
   rect: {
     usage: 'rect <new id> <x> <y> <width> <height> [color]: add a rounded box centered on x, y',
@@ -298,12 +318,13 @@ export const BUILTIN_ACTIONS: CueActions = {
       const src = args[1];
       return target === undefined || src === undefined ? [] : [{ id: target, asset: { kind: 'image', src } }];
     },
-    run: ({ scene, at, args }) => {
+    run: ({ scene, at, args, asset }) => {
       const target = freshId(args, scene, 'image');
       if (args[1] === undefined) throw bad('{image} needs a URL: {image pic /media/pic.png 960 540 400 300}.');
+      const ref = asset?.(target) ?? { kind: 'image', src: args[1] };
       return [
         ...(scene.ir.assets[target] === undefined
-          ? [{ op: 'asset', at, id: target, asset: { kind: 'image', src: args[1] } } satisfies Mutation]
+          ? [{ op: 'asset', at, id: target, asset: ref } satisfies Mutation]
           : []),
         {
           op: 'add',
@@ -317,7 +338,8 @@ export const BUILTIN_ACTIONS: CueActions = {
               y: num(args, 3, 'y'),
               width: num(args, 4, 'width'),
               height: num(args, 5, 'height'),
-              fit: 'contain',
+              // "contain" needs the picture's own size; without it the box is filled.
+              fit: ref.width !== undefined && ref.height !== undefined ? 'contain' : 'fill',
               opacity: 0,
             },
           },

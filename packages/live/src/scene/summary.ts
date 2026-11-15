@@ -45,7 +45,7 @@ function transformBox(m: Mat2D, x: number, y: number, w: number, h: number): Box
 }
 
 /** Rough bounds of path data: the box around its coordinates (control points included). */
-function pathBox(d: string): [number, number, number, number] | null {
+export function pathBox(d: string): [number, number, number, number] | null {
   const nums = (d.match(/-?\d*\.?\d+(?:e-?\d+)?/gi) ?? []).map(Number);
   if (nums.length < 2) return null;
   let x0 = Number.POSITIVE_INFINITY;
