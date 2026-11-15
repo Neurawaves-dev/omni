@@ -28,6 +28,7 @@ type Init = (options: { locateFile: (file: string) => string }) => Promise<Canva
 
 const require = createRequire(import.meta.url);
 let loading: Promise<CanvasKit> | undefined;
+let loaded: CanvasKit | undefined;
 let info: CanvasKitInfo | undefined;
 
 /** The CanvasKit instance of this thread, loaded on first use. */
@@ -37,6 +38,15 @@ export function loadCanvasKit(): Promise<CanvasKit> {
     throw error;
   });
   return loading;
+}
+
+/**
+ * This thread's CanvasKit instance once loadCanvasKit() has resolved, else
+ * undefined. Lets synchronous code (text shaping during evaluation) use the
+ * instance a renderer already loaded.
+ */
+export function loadedCanvasKit(): CanvasKit | undefined {
+  return loaded;
 }
 
 /** Details of the loaded build, or undefined before loadCanvasKit() resolves. */
@@ -78,5 +88,6 @@ async function load(): Promise<CanvasKit> {
       runtimeEffect: typeof anyCk.RuntimeEffect === 'function',
     },
   };
+  loaded = ck;
   return ck;
 }

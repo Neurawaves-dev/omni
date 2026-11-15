@@ -15,6 +15,9 @@ export type Golden = {
 
 export const GOLDEN_FRAMES = [0, 75, 150, 299];
 
+/** Frames of spine/type that catch every effect mid-flight: words, the Arabic mask, the mixed line, the fit card, the curve. */
+export const TYPE_FRAMES = [0, 45, 75, 130, 165, 239];
+
 export function goldenPath(name: string): string {
   return fileURLToPath(new URL(`./golden/${name}.json`, import.meta.url));
 }

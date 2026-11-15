@@ -16,7 +16,7 @@ const r = await createFrameRenderer(ir);                   // r.render(frame): R
 A module for the CLI default-exports a composition, or a function `(params) => composition`; `--preset` passes `{ preset, aspect, width, height, fps }`.
 
 ## CanvasKit and backends
-- `loadCanvasKit()` loads `canvaskit-wasm/full` (0.42.0, BSD-3-Clause) once per thread: 8,242,911 bytes of WASM, 38 ms to load on the dev machine (about 55 ms each when two workers load at once). The full build has Paragraph (HarfBuzz, ICU) for T3 and Skottie for T9; the default build lacks Skottie. `canvasKitInfo()` reports version, size, load time and features.
+- `loadCanvasKit()` loads `canvaskit-wasm/full` (0.42.0, BSD-3-Clause) once per thread: 8,242,911 bytes of WASM, 38 ms to load on the dev machine (about 55 ms each when two workers load at once). The full build has Paragraph (HarfBuzz, ICU) for T3 and Skottie for T9; the default build lacks Skottie. `canvasKitInfo()` reports version, size, load time and features. `loadedCanvasKit()` returns the instance synchronously once it has loaded (text shapes with it during evaluation).
 - Backend interface (design 5): `createSurface(w, h)`, `draw(frame, surface, options)`, `readPixels(surface) -> RGBA`, `dispose()`. `NodeRasterBackend` draws into premultiplied RGBA memory it owns. CanvasKit's own `MakeSurface` is unpremultiplied, which made a translucent fill 13 times slower and an image blit 30 times slower in T2's measurements, so it is not used.
 - `readPixels` returns unpremultiplied sRGB RGBA, rows top to bottom. Opaque frames (an opaque background) are copied as they are; frames with transparency are unpremultiplied in JS: `round(c * 255 / a)`.
 - `src/draw` and `src/cache` import no Node modules, so T5's browser backends reuse them.

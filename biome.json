@@ -54,6 +54,22 @@
           }
         }
       }
+    },
+    {
+      "includes": [
+        "packages/text/src/**",
+        "!packages/text/src/index.ts",
+        "!packages/text/src/fonts/node-source.ts",
+        "!packages/text/src/fonts/verify.ts",
+        "!packages/text/src/**/*.test.ts"
+      ],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noNodejsModules": "error"
+          }
+        }
+      }
     }
   ]
 }
