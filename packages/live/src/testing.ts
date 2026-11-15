@@ -5,8 +5,10 @@
  * deterministically.
  */
 import type { AudioData } from '@omni/audio';
+import { Emitter } from './engine/emitter.ts';
 import type { AudioSink } from './engine/sink.ts';
 import type { FakeTime } from './time.ts';
+import type { VadEvents, VadSource } from './vad/types.ts';
 
 export type FakePlay = {
   group: string;
@@ -25,6 +27,36 @@ export type FakeAudioSink = AudioSink & {
   /** The plays sounding at time t (between start and end), with their gain (1, or ramping down in a fade). */
   soundingAt(t: number): { play: FakePlay; gain: number }[];
 };
+
+/** A voice-detection source you drive by hand: say() reports a start, then an end with the utterance's audio. */
+export type ScriptedVad = VadSource & {
+  readonly started: boolean;
+  speechStart(at?: number): void;
+  speechEnd(audio: AudioData | null, at?: number): void;
+};
+
+export function scriptedVad(): ScriptedVad {
+  const emitter = new Emitter<VadEvents>();
+  let started = false;
+  return {
+    on: (event, listener) => emitter.on(event, listener),
+    start() {
+      started = true;
+    },
+    stop() {
+      started = false;
+    },
+    get started() {
+      return started;
+    },
+    speechStart(at = 0) {
+      if (started) emitter.emit('speech-start', { at });
+    },
+    speechEnd(audio, at = 0) {
+      if (started) emitter.emit('speech-end', { at, audio });
+    },
+  };
+}
 
 /** An audio sink on a fake clock. `lead` is the gap between now and the earliest start, as on a real context. */
 export function fakeAudioSink(time: FakeTime, options: { lead?: number; sampleRate?: number } = {}): FakeAudioSink {

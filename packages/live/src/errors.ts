@@ -47,8 +47,8 @@ export const LIVE_ERRORS = {
     hint: 'Ask for microphone permission first, serve the model file from the page origin, or fall back to energyVad().',
   },
   OMNI_LIVE_RECORDING: {
-    summary: 'A recording cannot be compiled: it is empty, or its audio has a different sample rate per segment.',
-    hint: 'Record at least one turn with the same audio output, then call compileRecording.',
+    summary: 'A recording cannot be compiled: it is empty, or its IR fails the checker.',
+    hint: 'Record at least one turn, and register every node type the scene uses (import @omni/text for text) where you compile it.',
   },
 } as const satisfies Record<string, ErrorInfo>;
 

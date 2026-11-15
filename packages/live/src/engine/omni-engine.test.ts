@@ -9,8 +9,9 @@ import { fakePlan, fakeProvider, type SpeechProvider } from '@omni/speech/core';
 import { describe, expect, it } from 'vitest';
 import { liveScene } from '../scene/live-scene.ts';
 import { parseUnits } from '../stream/cue-stream.ts';
-import { fakeAudioSink } from '../testing.ts';
+import { fakeAudioSink, scriptedVad } from '../testing.ts';
 import { type FakeTime, fakeTime } from '../time.ts';
+import type { VadSource } from '../vad/types.ts';
 import { omniEngine } from './omni-engine.ts';
 import type { CueEvent, LiveState } from './types.ts';
 
@@ -46,10 +47,20 @@ function slowSpeech(time: FakeTime, seconds: number) {
   return { provider, requests };
 }
 
-function setup(reply: string | string[], options: { speechDelay?: number; loadAsset?: (id: string) => number } = {}) {
+function setup(
+  reply: string | string[],
+  options: { speechDelay?: number; loadAsset?: (id: string) => number; vad?: VadSource; heard?: string } = {},
+) {
   const time = fakeTime(10);
   const audio = fakeAudioSink(time, { lead: 0.03 });
   const speech = slowSpeech(time, options.speechDelay ?? 0.05);
+  if (options.heard !== undefined) {
+    const heard = options.heard;
+    speech.provider.transcribe = async (request) => {
+      speech.requests.push({ text: `transcribe ${request.mime} ${request.audio.length}`, at: time.now() });
+      return { text: heard, words: [] };
+    };
+  }
   const model = fakeLlm({ script: (Array.isArray(reply) ? reply : [reply]).map((r) => ({ text: r })), chunkSize: 7 });
   const s = scene();
   const loadAsset =
@@ -64,6 +75,7 @@ function setup(reply: string | string[], options: { speechDelay?: number; loadAs
     scene: s,
     timers: time.timers,
     ...(loadAsset === undefined ? {} : { loadAsset }),
+    ...(options.vad === undefined ? {} : { vad: options.vad }),
   });
   const cues: CueEvent[] = [];
   const states: LiveState[] = [];
@@ -227,6 +239,57 @@ describe('omni engine', () => {
     expect(model.requests[1]?.messages.map((m) => m.role)).toEqual(['user', 'assistant', 'user']);
     expect(next.interrupted).toBe(false);
     expect(cues.at(-1)).toMatchObject({ verb: 'pulse', status: 'fired' });
+  });
+
+  it('drops the cue of an asset that fails, without holding the narration', async () => {
+    const reply = 'First comes a dot. Here is a {image pic /pic.png 640 360 200 200}picture. Done.';
+    const time = fakeTime(10);
+    const audio = fakeAudioSink(time);
+    const engine = omniEngine({
+      model: { provider: fakeLlm({ script: [reply] }), model: 'fake' },
+      speech: fakeProvider({ audio: 'silent', sampleRate: 16_000 }),
+      audio,
+      scene: scene(),
+      timers: time.timers,
+      loadAsset: () => Promise.reject(new Error('404')),
+    });
+    const errors: string[] = [];
+    const cues: CueEvent[] = [];
+    engine.on('error', (e) => errors.push(e.error.code));
+    engine.on('cue', (c) => cues.push(c));
+    await engine.start();
+    const metrics = await runUntil(time, engine.sendText('Show me.'));
+    expect(errors).toContain('OMNI_LIVE_ASSET');
+    expect(cues[0]).toMatchObject({ verb: 'image', status: 'dropped', reason: 'asset "pic" is not ready' });
+    expect(metrics).toMatchObject({ holds: 0, waited: 0, cues: { fired: 0, dropped: 1 } });
+    expect(audio.plays[1]?.start).toBeCloseTo(audio.plays[0]?.end as number, 9);
+  });
+
+  it('voice detection interrupts on speech-start and sends the transcript on speech-end', async () => {
+    const vad = scriptedVad();
+    const { time, audio, speech, model, engine, states } = setup([FIVE, 'A dot is a point.'], {
+      vad,
+      heard: 'What is a dot?',
+    });
+    await engine.start();
+    expect(vad.started).toBe(true);
+    const first = engine.sendText('Shapes?');
+    for (let i = 0; i < 300 && !(audio.plays.length > 0 && time.now() > (audio.plays[0]?.start as number) + 0.5); i++) {
+      await time.advance(0.01);
+    }
+    vad.speechStart();
+    expect((await first).interrupted).toBe(true);
+    expect(engine.state).toBe('listening');
+    expect(audio.fades).toHaveLength(1);
+    await time.advance(0.8);
+    vad.speechEnd({ sampleRate: 16_000, channels: [new Float32Array(8000)] });
+    await time.advance(0.05);
+    expect(speech.requests.some((r) => r.text.startsWith('transcribe audio/wav'))).toBe(true);
+    expect(model.requests[1]?.messages.at(-1)).toEqual({ role: 'user', content: 'What is a dot?' });
+    for (let i = 0; i < 400 && engine.state !== 'idle'; i++) await time.advance(0.05);
+    expect(states).toEqual(expect.arrayContaining(['listening', 'thinking', 'speaking', 'idle']));
+    await engine.dispose();
+    expect(vad.started).toBe(false);
   });
 
   it('sending text while speaking interrupts first; dispose stops everything', async () => {

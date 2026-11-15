@@ -19,6 +19,12 @@ export type { Segment } from './engine/turn.ts';
 export type * from './engine/types.ts';
 export { LIVE_ERRORS, type LiveErrorCode, liveError } from './errors.ts';
 export { type PromptCardOptions, promptCard } from './prompt.ts';
+export {
+  type CompiledRecording,
+  type CompileRecordingOptions,
+  compileRecording,
+  voiceTrack,
+} from './record/compile.ts';
 export { argValue, BUILTIN_ACTIONS, type CueAction, type CueActions, type CueContext } from './scene/actions.ts';
 export {
   framesValue,
@@ -30,8 +36,28 @@ export {
   type NodeInput,
 } from './scene/live-scene.ts';
 export { type SceneSummary, type SummaryNode, type SummaryOptions, summarize } from './scene/summary.ts';
+export { type FetchFn, type SpeechClientOptions, speechClient } from './speech/client.ts';
+export { createSpeechHandler, type SpeechHandler, type SpeechHandlerOptions } from './speech/handler.ts';
+export { SPEECH_PATHS, toBase64 } from './speech/wire.ts';
 export { CueStream, type CueStreamOptions, type CueUnit, parseUnits, type UnitCue } from './stream/cue-stream.ts';
 export { type SplitterOptions, UnitSplitter } from './stream/split.ts';
-export { type FakeAudioSink, type FakeFade, type FakePlay, fakeAudioSink } from './testing.ts';
+export {
+  type FakeAudioSink,
+  type FakeFade,
+  type FakePlay,
+  fakeAudioSink,
+  type ScriptedVad,
+  scriptedVad,
+} from './testing.ts';
 export { type FakeTime, fakeTime, realTimers, type TimerHandle, type Timers } from './time.ts';
+export { type EnergyVadOptions, energyVad } from './vad/energy.ts';
+export { LinearResampler, type MicVadOptions, micVad } from './vad/mic.ts';
+export {
+  type OrtLike,
+  type OrtSessionLike,
+  type OrtTensorLike,
+  type SileroVadOptions,
+  sileroVad,
+} from './vad/silero.ts';
 export type { VadDecision, VadDetector, VadEvents, VadSource } from './vad/types.ts';
+export { createLiveView, type LiveView, type LiveViewOptions } from './view.ts';

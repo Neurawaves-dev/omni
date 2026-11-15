@@ -95,12 +95,26 @@ export type SummaryOptions = {
   visibleOnly?: boolean;
 };
 
-/** Summarize the scene at session time t. */
+/** Summarize the scene at session time t. Hidden nodes keep the bounds they would have if shown. */
 export function summarize(scene: LiveScene, t: number, options: SummaryOptions = {}): SceneSummary {
   const ir = scene.ir;
-  const state = prepare(ir, { registry: scene.registry }).evaluate(Math.max(0, t), { drivers: scene.drivers });
+  const time = Math.max(0, t);
+  const drivers = { drivers: scene.drivers };
+  const state = prepare(ir, { registry: scene.registry }).evaluate(time, drivers);
+  // A probe with everything shown gives the bounds of hidden nodes too.
+  const probeNodes: typeof ir.nodes = {};
+  for (const [id, node] of Object.entries(ir.nodes)) {
+    const { window: _window, ...rest } = node;
+    probeNodes[id] = { ...rest, props: { ...node.props, opacity: 1, visible: true } };
+  }
+  const probe = prepare({ ...ir, nodes: probeNodes }, { registry: scene.registry }).evaluate(time, drivers);
   const boxes = new Map<string, Box>();
   const shown = new Set<string>();
+  for (const op of probe.ops) {
+    if (op.op === 'begin' || op.op === 'end') continue;
+    const box = opBox(op);
+    if (box !== null) boxes.set(op.id, union(boxes.get(op.id), box));
+  }
   const stack: { id: string; opacity: number }[] = [];
   for (const op of state.ops) {
     if (op.op === 'begin') {
@@ -111,9 +125,7 @@ export function summarize(scene: LiveScene, t: number, options: SummaryOptions =
       stack.pop();
       continue;
     }
-    const box = opBox(op);
     const opacity = op.opacity * stack.reduce((a, s) => a * s.opacity, 1);
-    if (box !== null) boxes.set(op.id, union(boxes.get(op.id), box));
     if (opacity > 0.01) shown.add(op.id);
   }
   // Groups take the union of their descendants.

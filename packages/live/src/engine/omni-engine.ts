@@ -289,6 +289,13 @@ class OmniEngine implements LiveEngine {
           },
           (error: unknown) => {
             this.#assets.set(id, { state: 'failed', error });
+            this.#emitter.emit('error', {
+              turn: this.#turnCount,
+              error: liveError('OMNI_LIVE_ASSET', `Asset "${id}" (${asset.src}) failed to load; its cue is dropped.`, {
+                cause: error,
+                details: { id, src: asset.src },
+              }),
+            });
             if (this.#turn !== null) this.#pump(this.#turn);
           },
         );
@@ -399,7 +406,19 @@ class OmniEngine implements LiveEngine {
           break;
         }
         if (since >= o.holdTimeout - EPS) {
-          for (const id of waiting) this.#assets.set(id, { state: 'failed', error: 'timeout' });
+          for (const id of waiting) {
+            this.#assets.set(id, { state: 'failed', error: 'timeout' });
+            this.#emitter.emit('error', {
+              turn: turn.id,
+              error: liveError(
+                'OMNI_LIVE_ASSET',
+                `Asset "${id}" was not ready ${o.holdTimeout} s after its sentence was due; its cue is dropped.`,
+                {
+                  details: { id, holdTimeout: o.holdTimeout },
+                },
+              ),
+            });
+          }
         } else {
           const holding = since >= o.readyWait - EPS;
           if (holding && slot.held !== true) {
