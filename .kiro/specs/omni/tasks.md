@@ -239,6 +239,24 @@
     - Transcript-pacing cue error, Ember's time to first token at `minimal` effort, and the per-minute cost are measured and logged.
     - The vendor's name appears nowhere in the repo or the browser bundle.
 - [ ] T22 [OPUS max] Studio server on Cloudflare: auth, budget ledger, model and voice proxies, and the bundle guard. Covers R22.2, R22.3 and R26; property P10. Depends on T20 and T21.
+  - Deliverables:
+    - `apps/studio` (`@omni/studio`), a Worker with a small router of its own. Wrangler config with bindings: D1 (users, sessions, login attempts, budget ledger, render metadata), R2 (renders), a Durable Object per live session, Workers AI with an AI Gateway id, and secrets for the Neurawaves key and the hosted engine's base URL and key. Nothing is created in a Cloudflare account and nothing is deployed.
+    - D1 migrations, and an owner script that seeds judge accounts locally or prints the SQL to apply.
+    - Auth per design 21: PBKDF2 through WebCrypto, HttpOnly, Secure and SameSite=Lax session cookies, login rate limiting, logout, session expiry, and CSRF protection on state-changing routes.
+    - A budget ledger: each paid call is priced before it runs (an estimate from `@omni/llm` prices and speech rates), reserved, then settled with the actual cost. A call that would cross the cap is refused. The cap defaults to D7's USD 50 and comes from config. Per-session and per-user limits are enforced on the server.
+    - Routes:
+      - `/api/auth/*`;
+      - the model proxy: `createChatCompletionsHandler` over `workersAi`, behind auth and the ledger;
+      - the voice proxy: T21's `createSpeechHandler` over the Neurawaves provider with the Worker secret, with a size cap and rate limit on `/transcribe`;
+      - session creation for live lessons (the Durable Object holds state and the budget meter, and gives the browser a WebSocket for cue events, which T21b uses);
+      - render metadata and R2 upload and download.
+    - The bundle guard: a script that builds the studio's browser entry and fails on any secret pattern or forbidden vendor name. A repo-wide secret scan runs alongside it, and both are wired into `pnpm` scripts that CI calls.
+  - Done when:
+    - Tests run on the local Workers runtime (Miniflare or the Workers Vitest pool, with an MIT or Apache license) and cover auth, cookies, rate limiting, CSRF, ledger refusals and settlement, both proxies against fakes, and the Durable Object's WebSocket.
+    - P10 holds at 200+ fast-check runs, including concurrent calls racing for the last of the budget.
+    - `wrangler dev --local`, or the test harness, serves a login and one proxied chat call against the fake provider.
+    - The bundle guard fails on a planted key and on a planted vendor name, and passes on the real bundle.
+    - The docs are written: `docs/agents/studio.md` and a runbook listing the owner's steps to create the resources, set the secrets and deploy.
 - [ ] T23 [SONNET max] Studio UI. Covers R22.1 and R27.2. Depends on T15 and T22.
 
 ## M6 Desktop and social
