@@ -85,27 +85,31 @@ export function sampleCurve(curve: (s: number) => Point, s0: number, s1: number,
     const last = current[current.length - 1];
     if (last === undefined || last[0] !== p[0] || last[1] !== p[1]) current.push(p);
   };
-  const brk = (sa: number, sb: number) => {
+  const brk = (where: number) => {
     // Only a break that ends a drawn piece counts; a run of undefined steps is one gap.
-    if (current.length > 0) breaks.push((sa + sb) / 2);
+    if (current.length > 0) breaks.push(where);
     flush();
   };
 
-  /** True when the curve really jumps between sa and sb (it does not join up as the gap shrinks). */
-  const jumps = (sa: number, pa: Point, sb: number, pb: Point): boolean => {
+  /**
+   * Where the curve really breaks between sa and sb, or null when it joins up as the gap shrinks. Bisects toward
+   * the larger jump, or toward the edge between defined and undefined values.
+   */
+  const jumps = (sa: number, pa: Point, sb: number, pb: Point): number | null => {
     let a = sa;
     let b = sb;
     let qa = pa;
     let qb = pb;
-    for (let i = 0; i < 60; i++) {
-      if (qa === null || qb === null) return true;
-      const gap = Math.hypot(qb[0] - qa[0], qb[1] - qa[1]);
-      if (gap <= tol) return false;
-      if (b - a <= Math.max(Math.abs(a), Math.abs(b), 1) * 1e-15) return true;
+    for (let i = 0; i < 80; i++) {
+      if (qa !== null && qb !== null && Math.hypot(qb[0] - qa[0], qb[1] - qa[1]) <= tol) return null;
+      if (b - a <= Math.max(Math.abs(a), Math.abs(b), 1) * 1e-15) break;
       const m = (a + b) / 2;
       const qm = at(m);
-      if (qm === null) return true;
-      if (Math.hypot(qm[0] - qa[0], qm[1] - qa[1]) >= Math.hypot(qb[0] - qm[0], qb[1] - qm[1])) {
+      const left =
+        qa === null || qb === null
+          ? (qm === null) === (qb === null)
+          : qm === null || Math.hypot(qm[0] - qa[0], qm[1] - qa[1]) >= Math.hypot(qb[0] - qm[0], qb[1] - qm[1]);
+      if (left) {
         b = m;
         qb = qm;
       } else {
@@ -113,7 +117,7 @@ export function sampleCurve(curve: (s: number) => Point, s0: number, s1: number,
         qa = qm;
       }
     }
-    return true;
+    return (a + b) / 2;
   };
 
   const refine = (sa: number, pa: Point, sb: number, pb: Point, level: number): void => {
@@ -121,7 +125,7 @@ export function sampleCurve(curve: (s: number) => Point, s0: number, s1: number,
     const pm = at(sm);
     if (pa === null && pb === null && pm === null) {
       // Undefined across the whole step (sqrt of a negative, say): a gap, not worth refining.
-      brk(sa, sb);
+      brk((sa + sb) / 2);
       return;
     }
     if (pa !== null && pb !== null && pm !== null) {
@@ -140,12 +144,13 @@ export function sampleCurve(curve: (s: number) => Point, s0: number, s1: number,
       return;
     }
     // Deepest level and still not flat, or undefined somewhere: a break unless the curve joins up.
-    if (pa !== null && pb !== null && !jumps(sa, pa, sb, pb)) {
+    const where = jumps(sa, pa, sb, pb);
+    if (where === null) {
       if (pm !== null) push(pm);
-      push(pb);
+      push(pb as Vec);
       return;
     }
-    brk(sa, sb);
+    brk(where);
     if (pb !== null) push(pb);
   };
 

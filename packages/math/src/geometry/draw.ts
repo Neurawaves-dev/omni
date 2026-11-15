@@ -142,10 +142,10 @@ export function drawConstruction(items: readonly Item[], extent: Box, centroid: 
           obstacles.discs.push({ c: s.p, r: style.pointRadius });
         }
         const r = isLabel ? 0 : style.pointRadius;
+        const fan = fanDirections(away(s.p), 16);
         request((w, h) => [
           ...(isLabel ? [s.p] : []),
-          ...fanDirections(away(s.p)).map((u) => offsetCenter(s.p, u, r + gap, w, h)),
-          ...fanDirections(away(s.p)).map((u) => offsetCenter(s.p, u, r + gap * 3, w, h)),
+          ...[1, 2.5, 4.5].flatMap((k) => fan.map((u) => offsetCenter(s.p, u, r + gap * k, w, h))),
         ]);
         break;
       }
@@ -182,13 +182,16 @@ export function drawConstruction(items: readonly Item[], extent: Box, centroid: 
         const at = e.element.kind === 'segment' ? mid : pointAt(a, [b[0] - a[0], b[1] - a[1]], 0.85);
         const side = Math.sign(normal[0] * (at[0] - centroid[0]) + normal[1] * (at[1] - centroid[1])) || 1;
         request((w, h) =>
-          [0, -0.22, 0.22].flatMap((along) => {
-            const c = pointAt(at, [b[0] - a[0], b[1] - a[1]], e.element.kind === 'segment' ? along : along / 4);
-            return [
-              offsetCenter(c, [normal[0] * side, normal[1] * side], gap + style.width / 2, w, h),
-              offsetCenter(c, [-normal[0] * side, -normal[1] * side], gap + style.width / 2, w, h),
-            ];
-          }),
+          [1, 3].flatMap((k) =>
+            [0, -0.22, 0.22, -0.38, 0.38].flatMap((along) => {
+              const c = pointAt(at, [b[0] - a[0], b[1] - a[1]], e.element.kind === 'segment' ? along : along / 4);
+              const off = gap * k + style.width / 2;
+              return [
+                offsetCenter(c, [normal[0] * side, normal[1] * side], off, w, h),
+                offsetCenter(c, [-normal[0] * side, -normal[1] * side], off, w, h),
+              ];
+            }),
+          ),
         );
         break;
       }

@@ -24,7 +24,7 @@ import { piecesToOps } from '../tex/node.ts';
 import { staticPieces } from '../tex/pieces.ts';
 import { construct, type Element, type Evaluated, type Num, type Vec } from './construct.ts';
 import { DEFAULT, drawConstruction, type Mark, type Style } from './draw.ts';
-import { type Box, type Placed, placeLabels } from './labels.ts';
+import { type Box, type Obstacles, type Placed, placeLabels } from './labels.ts';
 
 export const GEOMETRY_PROPS: Record<string, PropDef> = {
   elements: {
@@ -69,12 +69,17 @@ export type GeometryLabel = {
   choice: number;
   style: Style;
   progress: number;
+  /** The candidate centers, most preferred first; `choice` indexes them. */
+  candidates: Vec[];
 };
 
 export type GeometryState = {
   elements: Evaluated[];
   marks: Mark[];
   labels: GeometryLabel[];
+  /** What labels avoid: the drawn lines and points. */
+  obstacles: Obstacles;
+  extent: Box;
 };
 
 const clamp01 = (v: number): number => Math.min(Math.max(v, 0), 1);
@@ -153,7 +158,7 @@ export function geometryState(props: Readonly<Record<string, unknown>>, id = 'ge
     return { item: l, width, height, candidates: l.candidates(width, height) };
   });
   const placed: Placed[] = placeLabels(sized, drawn.obstacles, extent);
-  const labels = sized.map(({ item }, i) => {
+  const labels = sized.map(({ item, candidates }, i) => {
     const p = placed[i] as Placed;
     return {
       id: (evaluated[item.index] as Evaluated).element.id,
@@ -164,9 +169,10 @@ export function geometryState(props: Readonly<Record<string, unknown>>, id = 'ge
       choice: p.choice,
       style: item.style,
       progress: item.progress,
+      candidates,
     };
   });
-  return { elements: evaluated, marks: drawn.marks, labels };
+  return { elements: evaluated, marks: drawn.marks, labels, obstacles: drawn.obstacles, extent };
 }
 
 const translate = (m: EmitContext['matrix'], p: Vec): EmitContext['matrix'] => multiply(m, [1, 0, 0, 1, p[0], p[1]]);

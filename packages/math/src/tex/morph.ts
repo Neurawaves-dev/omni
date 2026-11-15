@@ -175,7 +175,13 @@ export function planTexMorph(
 }
 
 const modeOf = (a: TexGlyph | undefined, b: TexGlyph | undefined): 'move' | 'morph' =>
-  a !== undefined && b !== undefined && a.shape === b.shape ? 'move' : 'morph';
+  a !== undefined &&
+  b !== undefined &&
+  a.shape === b.shape &&
+  a.contours.length === b.contours.length &&
+  a.contours.every((c, i) => c.segs.length === b.contours[i]?.segs.length)
+    ? 'move'
+    : 'morph';
 
 /** Blend two contour lists of the same structure point by point. */
 function blendContours(a: readonly Contour[], b: readonly Contour[], u: number): Contour[] {

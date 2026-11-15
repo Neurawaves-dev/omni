@@ -7,6 +7,7 @@
  */
 import { type Affine, type Contour, contourBounds, parsePath, transformContours } from '@omni/vector';
 import { mathError } from '../errors.ts';
+import { type Clip, clipContours } from './clip.ts';
 import { adaptor, type MathJaxNode, texToSvg } from './mathjax.ts';
 import { expandTerms } from './shorthand.ts';
 import { compose, IDENTITY_AFFINE, parseTransform } from './transform.ts';
@@ -60,15 +61,27 @@ const isColor = (v: string | null): v is string => v !== null && v !== 'currentC
 function addGlyph(
   w: Walk,
   key: string,
-  shape: string,
+  original: string,
   local: Contour[],
   m: Affine,
   ids: string[],
   color: string | null,
+  clip: Clip | null,
 ): void {
-  const contours = transformContours(local, m);
-  const bounds = contourBounds(contours);
+  let shape = original;
+  let contours = transformContours(local, m);
+  let bounds = contourBounds(contours);
   if (bounds === null) return;
+  if (
+    clip !== null &&
+    !(bounds[0] >= clip[0] && bounds[1] >= clip[1] && bounds[2] <= clip[2] && bounds[3] <= clip[3])
+  ) {
+    contours = clipContours(contours, clip);
+    bounds = contourBounds(contours);
+    if (bounds === null) return;
+    // A clipped piece is its own shape: it only ever moves onto an identical piece.
+    shape = `clip ${clip.join(' ')} ${m.join(' ')} ${shape}`;
+  }
   w.glyphs.push({
     index: w.glyphs.length,
     key,
@@ -81,25 +94,71 @@ function addGlyph(
   });
 }
 
-function walk(node: MathJaxNode, m: Affine, ids: string[], color: string | null, w: Walk, tex: string): void {
+type Scope = { m: Affine; ids: string[]; color: string | null; clip: Clip | null };
+
+/** The viewport of a nested <svg>: its matrix (x, y and the viewBox scale) and its clip in expression space. */
+function viewport(node: MathJaxNode, outer: Affine, clip: Clip | null): { m: Affine; clip: Clip | null } {
+  const x = num(node, 'x');
+  const y = num(node, 'y');
+  const width = attr(node, 'width') === null ? null : num(node, 'width');
+  const height = attr(node, 'height') === null ? null : num(node, 'height');
+  const vb = (attr(node, 'viewBox') ?? '')
+    .split(/[\s,]+/)
+    .filter((s) => s !== '')
+    .map(Number);
+  let m = compose(outer, [1, 0, 0, 1, x, y]);
+  let box: Clip | null = width !== null && height !== null ? [0, 0, width, height] : null;
+  if (vb.length === 4 && vb.every(Number.isFinite) && (vb[2] as number) > 0 && (vb[3] as number) > 0) {
+    const [vx, vy, vw, vh] = vb as [number, number, number, number];
+    const sx = width === null ? 1 : width / vw;
+    const sy = height === null ? 1 : height / vh;
+    // MathJax keeps the aspect ratio of every viewBox it writes, so xMidYMid meet is a plain scale.
+    const s = Math.min(sx, sy);
+    m = compose(m, [s, 0, 0, s, -vx * s, -vy * s]);
+    box = [vx, vy, vx + vw, vy + vh];
+  }
+  if (box === null) return { m, clip };
+  const [ax, ay] = apply(m, box[0], box[1]);
+  const [bx, by] = apply(m, box[2], box[3]);
+  const own: Clip = [Math.min(ax, bx), Math.min(ay, by), Math.max(ax, bx), Math.max(ay, by)];
+  return {
+    m,
+    clip:
+      clip === null
+        ? own
+        : [Math.max(own[0], clip[0]), Math.max(own[1], clip[1]), Math.min(own[2], clip[2]), Math.min(own[3], clip[3])],
+  };
+}
+
+const apply = (m: Affine, x: number, y: number): [number, number] => [
+  m[0] * x + m[2] * y + m[4],
+  m[1] * x + m[3] * y + m[5],
+];
+
+function walk(node: MathJaxNode, s: Scope, w: Walk, tex: string): void {
   const kind = adaptor.kind(node);
   if (kind === '#text' || kind === '#comment') return;
   const id = attr(node, 'id');
-  const here = id === null ? ids : [...ids, id];
+  const ids = id === null ? s.ids : [...s.ids, id];
   if (id !== null && !w.terms.includes(id)) w.terms.push(id);
   const fill = attr(node, 'fill');
-  const own = isColor(fill) ? fill : color;
-  let matrix = compose(m, parseTransform(attr(node, 'transform')));
+  const color = isColor(fill) ? fill : s.color;
+  let matrix = compose(s.m, parseTransform(attr(node, 'transform')));
+  let clip = s.clip;
   switch (kind) {
     case 'g':
     case 'a':
       break;
-    case 'svg':
-      matrix = compose(matrix, [1, 0, 0, 1, num(node, 'x'), num(node, 'y')]);
+    case 'svg': {
+      // A nested viewport: stretched delimiters and braces are built from glyph pieces clipped to these.
+      const v = viewport(node, matrix, clip);
+      matrix = v.m;
+      clip = v.clip;
       break;
+    }
     case 'path': {
       const d = attr(node, 'd');
-      if (d !== null) addGlyph(w, attr(node, 'data-c') ?? d, d, parsePath(d), matrix, here, own);
+      if (d !== null) addGlyph(w, attr(node, 'data-c') ?? d, d, parsePath(d), matrix, ids, color, clip);
       return;
     }
     case 'rect': {
@@ -109,7 +168,7 @@ function walk(node: MathJaxNode, m: Affine, ids: string[], color: string | null,
       const height = num(node, 'height');
       if (width <= 0 || height <= 0) return;
       const d = `M${x} ${y}H${x + width}V${y + height}H${x}Z`;
-      addGlyph(w, 'rect', `rect ${width} ${height}`, parsePath(d), matrix, here, own);
+      addGlyph(w, 'rect', `rect ${width} ${height}`, parsePath(d), matrix, ids, color, clip);
       return;
     }
     case 'title':
@@ -129,7 +188,7 @@ function walk(node: MathJaxNode, m: Affine, ids: string[], color: string | null,
         details: { tex, element: kind },
       });
   }
-  for (const child of adaptor.childNodes(node)) walk(child as MathJaxNode, matrix, here, own, w, tex);
+  for (const child of adaptor.childNodes(node)) walk(child as MathJaxNode, { m: matrix, ids, color, clip }, w, tex);
 }
 
 /** Lay out TeX without the cache. */
@@ -138,7 +197,8 @@ export function layoutTexUncached(tex: string, display = true): TexLayout {
   const view = (attr(svg, 'viewBox') ?? '0 0 0 0').split(/[\s,]+/).map(Number);
   const [x = 0, y = 0, width = 0, height = 0] = view;
   const w: Walk = { glyphs: [], terms: [] };
-  for (const child of adaptor.childNodes(svg)) walk(child as MathJaxNode, IDENTITY_AFFINE, [], null, w, tex);
+  const top: Scope = { m: IDENTITY_AFFINE, ids: [], color: null, clip: null };
+  for (const child of adaptor.childNodes(svg)) walk(child as MathJaxNode, top, w, tex);
   return { tex, display, box: { x, y, width, height }, glyphs: w.glyphs, terms: w.terms };
 }
 
