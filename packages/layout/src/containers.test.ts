@@ -143,6 +143,31 @@ describe('containers', () => {
     expect(r.boxes.under?.y).toBeCloseTo((r.boxes.first?.y ?? 0) + 20, 4);
   });
 
+  it('lays out a stack inside a column, and a row inside that stack', () => {
+    const s = scene([
+      column({
+        id: 'outer',
+        x: 500,
+        y: 400,
+        gap: 10,
+        align: 'start',
+        children: [
+          box('above', 80, 20),
+          stack({
+            id: 'card',
+            padding: 8,
+            children: [row({ id: 'inner', gap: 4, children: [box('i0', 30, 30), box('i1', 50, 10)] })],
+          }),
+        ],
+      }),
+    ]);
+    const r = s.at();
+    expect(r.boxes.card).toMatchObject({ width: 30 + 4 + 50 + 16, height: 30 + 16 });
+    expect(r.boxes.inner).toMatchObject({ x: (r.boxes.card?.x ?? 0) + 8, y: (r.boxes.card?.y ?? 0) + 8 });
+    expect(r.boxes.i1?.x).toBeCloseTo((r.boxes.card?.x ?? 0) + 8 + 34, 4);
+    expect(r.boxes.card?.y).toBeCloseTo((r.boxes.above?.y ?? 0) + 30, 4);
+  });
+
   it('follows animated sizes inside a container, and positions follow in local space', () => {
     const s = scene([
       group({

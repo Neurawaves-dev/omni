@@ -154,6 +154,8 @@ export class Flow {
     const flow = snap.flow as Readonly<Record<string, unknown>>;
     this.#styleBox(y, flow);
     if (l.container === 'stack') {
+      // The stack adds its own padding in #stack; Yoga would add it again to a measured leaf.
+      for (const edge of [Edge.Top, Edge.Right, Edge.Bottom, Edge.Left]) y.setPadding(edge, 0);
       y.setMeasureFunc((width, wm, height, hm) => {
         const r = this.#stack(l, { width, widthMode: modeOf(wm), height, heightMode: modeOf(hm) });
         return { width: r.width, height: r.height };

@@ -9,16 +9,14 @@
  *    reported as clamped, nodes that cannot fit as outside.
  * 4. Text and containers whose width (or container height) changed are
  *    re-measured and the frame solved again, up to 4 rounds.
- * 5. The collision pass separates overlapping avoid nodes along their
- *    minimum translation vector, up to 8 passes; what still overlaps is
- *    reported.
+ * 5. The collision pass (collide.ts) separates overlapping avoid nodes; what
+ *    still overlaps is reported.
  */
 import type { LayoutValues, PlanNode, Rect } from '@omni/core';
 import type * as kiwi from 'kiwi.js';
+import { collide } from './collide.ts';
 import {
-  AVOID,
   type BoxExpr,
-  bottom,
   centerX,
   centerY,
   constBox,
@@ -29,7 +27,6 @@ import {
   insideConstraints,
   le,
   relationConstraints,
-  right,
   SAFE_SOFT,
   SIZE,
   Solver,
@@ -38,15 +35,14 @@ import {
   variable,
 } from './constraints.ts';
 import { Flow, type FlowResult, NONE } from './flow.ts';
-import { isAncestor, type LayoutModel, type LNode } from './model.ts';
-import { type Box, type Clamped, type LayoutReport, type Overlap, reportIssues, type Unsatisfiable } from './report.ts';
+import type { LayoutModel, LNode } from './model.ts';
+import { type Box, type Clamped, type LayoutReport, reportIssues, type Unsatisfiable } from './report.ts';
 import type { NodeSnap, Snapshot } from './snapshot.ts';
 
 export type FrameLayout = { values: LayoutValues; report: LayoutReport };
 
 const EPS = 0.01;
 const ROUNDS = 4;
-const PASSES = 8;
 
 type Vars = { L: kiwi.Variable; T: kiwi.Variable; W: kiwi.Variable; H: kiwi.Variable };
 
@@ -299,54 +295,8 @@ class Frame {
     return changed;
   }
 
-  /** Separate overlapping avoid nodes along their minimum translation vector. */
-  collide(): Overlap[] {
-    const avoiders = this.model.nodes.filter((l) => l.role !== 'target' && l.spec.avoid !== null && this.s(l).shown);
-    const related = (a: LNode, b: LNode) => isAncestor(a.plan, b.plan) || isAncestor(b.plan, a.plan);
-    const separated = new Set<string>();
-    const overlaps = (boxes: Map<LNode, Box>, inflate: boolean) => {
-      const out: { a: LNode; b: LNode; ox: number; oy: number }[] = [];
-      for (let i = 0; i < avoiders.length; i++) {
-        for (let j = i + 1; j < avoiders.length; j++) {
-          const a = avoiders[i] as LNode;
-          const b = avoiders[j] as LNode;
-          if (related(a, b)) continue;
-          const gap = inflate ? Math.max(a.spec.avoid as number, b.spec.avoid as number) : 0;
-          const p = boxes.get(a) as Box;
-          const q = boxes.get(b) as Box;
-          const ox = Math.min(p.x + p.width, q.x + q.width) - Math.max(p.x, q.x) + gap;
-          const oy = Math.min(p.y + p.height, q.y + q.height) - Math.max(p.y, q.y) + gap;
-          if (ox > EPS && oy > EPS) out.push({ a, b, ox, oy });
-        }
-      }
-      return out;
-    };
-    for (let pass = 0; pass < PASSES; pass++) {
-      const current = this.boxes();
-      const found = overlaps(current, true);
-      let added = false;
-      for (const { a, b, ox, oy } of found) {
-        const key = `${a.index}:${b.index}`;
-        if (separated.has(key)) continue;
-        separated.add(key);
-        added = true;
-        const gap = Math.max(a.spec.avoid as number, b.spec.avoid as number);
-        const pa = this.box(a);
-        const pb = this.box(b);
-        const ba = current.get(a) as Box;
-        const bb = current.get(b) as Box;
-        if (ox <= oy) {
-          const [first, second] = ba.x + ba.width / 2 <= bb.x + bb.width / 2 ? [pa, pb] : [pb, pa];
-          this.solver.add([le(right(first).plus(gap), second.left, AVOID)]);
-        } else {
-          const [first, second] = ba.y + ba.height / 2 <= bb.y + bb.height / 2 ? [pa, pb] : [pb, pa];
-          this.solver.add([le(bottom(first).plus(gap), second.top, AVOID)]);
-        }
-      }
-      if (!added) break;
-      this.solver.update();
-    }
-    return overlaps(this.boxes(), false).map(({ a, b, ox, oy }) => ({ a: a.id, b: b.id, area: ox * oy }));
+  shown(l: LNode): boolean {
+    return this.s(l).shown;
   }
 
   /** Current boxes of every model node, as numbers. */
@@ -377,7 +327,7 @@ export function solveFrame(model: LayoutModel, snap: Snapshot): FrameLayout {
     // Solve once more with the last measurements, so values and boxes agree.
     safe = frame.safe(frame.round());
   }
-  const overlaps = frame.collide();
+  const overlaps = collide(frame);
   const boxes = frame.boxes();
   const values = new Map<string, Record<string, number>>();
   const origins = new Map<PlanNode, [number, number]>();
