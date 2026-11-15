@@ -60,6 +60,26 @@ describe('@omni/speech', () => {
     }
   });
 
+  it('keeps the core entry free of @omni/text and of side effects', () => {
+    // Walk core.ts and every module it reaches through relative imports.
+    const seen = new Set<string>();
+    const external = new Set<string>();
+    const visit = (file: string) => {
+      if (seen.has(file)) return;
+      seen.add(file);
+      const text = readFileSync(file, 'utf8');
+      for (const m of text.matchAll(/(?:from|import) '([^']+)'/g)) {
+        const spec = m[1] as string;
+        if (spec.startsWith('.')) visit(join(file, '..', spec));
+        else external.add(spec);
+      }
+    };
+    visit(join(SRC, 'core.ts'));
+    expect([...external].filter((s) => s.startsWith('@omni/')).sort()).toEqual(['@omni/audio', '@omni/core']);
+    expect([...seen].some((f) => f.includes('/captions/'))).toBe(false);
+    expect(/registerNodeType\(/.test(readFileSync(join(SRC, 'core.ts'), 'utf8'))).toBe(false);
+  });
+
   it('loads its entry points in plain Node through the package exports', () => {
     const script = `
       const speech = await import('@omni/speech');

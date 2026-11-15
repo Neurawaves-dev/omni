@@ -158,7 +158,10 @@ A player option or call got an invalid value: a time, frame, `from` or `at` that
 The player found no `requestAnimationFrame` (Node, or a worker without one) and was given no `requestFrame`. Fix: create the player in a page or a worker that has `requestAnimationFrame`, or pass `requestFrame` and `cancelFrame` (tests pass a fake).
 
 ### OMNI_PLAYER_DISPOSED
-A player was used after `dispose()`. Fix: create a new player; a disposed one has stopped drawing and dropped its listeners.
+A player or an audio output was used after `dispose()`. Fix: create a new one; a disposed player has stopped drawing and dropped its listeners, and a disposed output has stopped its sources.
+
+### OMNI_PLAYER_AUDIO_DECODE
+An audio asset could not be decoded in the page: a WAV file `decodeWav` cannot read, another format with no AudioContext passed as `context`, or a file the browser's `decodeAudioData` refused (`cause` says why). Fix: serve 16, 24 or 32-bit PCM or float WAV, or pass `context: audioContext` to `fetchAudioAssets` so the browser decodes MP3, Opus or AAC.
 
 ## Text (`@omni/text`)
 

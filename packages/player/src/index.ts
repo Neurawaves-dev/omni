@@ -5,6 +5,29 @@
  * keeps visuals on the audio being heard.
  */
 export {
+  type AudioBufferLike,
+  type AudioContextLike,
+  type AudioNodeLike,
+  type AudioOutput,
+  type AudioOutputOptions,
+  type AudioParamLike,
+  type AudioPlayback,
+  audioPlayback,
+  type BufferSourceLike,
+  createAudioOutput,
+  type FadeResult,
+  type GainNodeLike,
+  type PlayHandle,
+  type PlayOptions as AudioPlayOptions,
+} from './audio.ts';
+export {
+  type AudioAssetOptions,
+  type AudioDecodingContext,
+  decodeAudioBytes,
+  fetchAudioAsset,
+  fetchAudioAssets,
+} from './audio-assets.ts';
+export {
   type AudioClockOptions,
   type AudioClockSource,
   audioContextClock,

@@ -15,8 +15,12 @@ export const PLAYER_ERRORS = {
     hint: 'Run the player in a page or a worker that has requestAnimationFrame, or pass requestFrame and cancelFrame.',
   },
   OMNI_PLAYER_DISPOSED: {
-    summary: 'The player was used after dispose().',
+    summary: 'The player or audio output was used after dispose().',
     hint: 'Create a new player; a disposed one has released its renderer and stopped drawing.',
+  },
+  OMNI_PLAYER_AUDIO_DECODE: {
+    summary: 'An audio asset could not be decoded in the page.',
+    hint: 'Serve PCM or float WAV, or pass `context: audioContext` so the browser decodes other formats.',
   },
 } as const satisfies Record<string, ErrorInfo>;
 
