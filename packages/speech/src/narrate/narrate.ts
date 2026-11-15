@@ -20,7 +20,13 @@ import { parseScript } from '../script/parse.ts';
 import { checkRange, type PlanWord, planScript } from '../script/plan.ts';
 import { printScript } from '../script/print.ts';
 import { planChunks, type SpeechChunk } from './chunks.ts';
-import { NARRATION_VERSION, type NarrationResult, type NarrationTimed, type NarrationWord } from './result.ts';
+import {
+  NARRATION_VERSION,
+  type NarrationRequest,
+  type NarrationResult,
+  type NarrationTimed,
+  type NarrationWord,
+} from './result.ts';
 
 export type NarrateOptions = {
   provider: SpeechProvider;
@@ -58,7 +64,16 @@ export function guardScript(script: Script, options: GuardOptions = {}): GuardIs
   return issues;
 }
 
-type Piece = { chunk: SpeechChunk; samples: Float32Array; rate: number; alignment: Alignment; transcribed: boolean };
+type Piece = {
+  chunk: SpeechChunk;
+  samples: Float32Array;
+  rate: number;
+  alignment: Alignment;
+  transcribed: boolean;
+  voice: string | null;
+  id: string;
+  charged: number | null;
+};
 
 /** Synthesize a cue script and resolve its words, cues and markers. */
 export async function narrate(script: string | Script, options: NarrateOptions): Promise<NarrationResult> {
@@ -134,7 +149,16 @@ export async function narrate(script: string | Script, options: NarrateOptions):
     }
     const texts = plan.words.slice(chunk.firstWord, chunk.endWord).map((w) => w.text);
     const alignment = alignWords(texts, words, { lang, duration });
-    pieces.push({ chunk, samples, rate: decoded.sampleRate, alignment, transcribed });
+    pieces.push({
+      chunk,
+      samples,
+      rate: decoded.sampleRate,
+      alignment,
+      transcribed,
+      voice: voice ?? null,
+      id: synthesis.meta.id,
+      charged: synthesis.charged ?? null,
+    });
     options.onChunk?.(pieces.length, chunks.length);
   }
 
@@ -199,6 +223,20 @@ export async function narrate(script: string | Script, options: NarrateOptions):
     words,
     cues: resolved.filter((r) => r.kind === 'cue').map(withRef),
     marks: resolved.filter((r) => r.kind === 'mark').map(withRef),
+    requests: placed.map(
+      ({ piece, at, samples }): NarrationRequest => ({
+        text: piece.chunk.text,
+        speaker: piece.chunk.speaker,
+        voice: piece.voice,
+        start: at / rate,
+        duration: samples.length / rate,
+        firstWord: piece.chunk.firstWord,
+        endWord: piece.chunk.endWord,
+        timing: piece.transcribed ? 'transcribed' : 'exact',
+        id: piece.id,
+        charged: piece.charged,
+      }),
+    ),
     alignment: { words: words.length, matched, ratio },
     audio: { sampleRate: rate, channels: [audio] },
   };

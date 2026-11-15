@@ -187,7 +187,7 @@ export function buildCaptions(words: readonly CaptionWord[], o: CaptionOptions =
       if (j - i > 1 && natural > maxDuration) break;
       const lay = layout(i, j);
       if (lay === null) break;
-      let cost = (best[i] as number) + 1 + lay.cost + 3 * gaps + 0.8 * inner;
+      let cost = (best[i] as number) + 1 + lay.cost + 3 * gaps + 1.2 * inner;
       if (j < n) cost += last.joinNext ? 4 : last.sentence ? 0 : last.clause ? 0.6 : 1.5;
       if (natural < minDuration) cost += (3 * (minDuration - natural)) / minDuration;
       if (cost < (best[j] as number)) {

@@ -26,6 +26,23 @@ export type NarrationWord = {
 /** A resolved cue or marker. `ref` is the text of the word it fires on ("" when none). */
 export type NarrationTimed = ResolvedTimed & { ref: string };
 
+/** One provider request of a narration, placed on its timeline. */
+export type NarrationRequest = {
+  text: string;
+  speaker: string | null;
+  voice: string | null;
+  /** Seconds from the start of the narration audio. */
+  start: number;
+  duration: number;
+  /** The words it spoke: [firstWord, endWord). */
+  firstWord: number;
+  endWord: number;
+  timing: 'exact' | 'transcribed';
+  /** The provider's request id, and the credits it reported. */
+  id: string;
+  charged: number | null;
+};
+
 export type NarrationData = {
   version: typeof NARRATION_VERSION;
   /** The cue script, printed canonically. */
@@ -44,6 +61,8 @@ export type NarrationData = {
   words: NarrationWord[];
   cues: NarrationTimed[];
   marks: NarrationTimed[];
+  /** The provider requests, in order. */
+  requests: NarrationRequest[];
   alignment: { words: number; matched: number; ratio: number };
   /** SHA-256 of the WAV file, when written by @omni/speech/node. */
   sha256?: string;
@@ -77,7 +96,7 @@ export function parseNarrationData(value: unknown): NarrationData {
     if (typeof d[key] !== 'string') throw bad(`${key} must be a string.`, key);
   }
   if (!isTime(d.duration) || !isTime(d.sampleRate)) throw bad('duration and sampleRate must be numbers.', 'duration');
-  for (const key of ['words', 'cues', 'marks'] as const) {
+  for (const key of ['words', 'cues', 'marks', 'requests'] as const) {
     if (!Array.isArray(d[key])) throw bad(`${key} must be a list.`, key);
   }
   (d.words as unknown[]).forEach((w, i) => {
@@ -225,6 +244,7 @@ export function voiceAnchors(
       words: node.words.map((w) => ({ ...w, speaker: null, source: 'exact' as const })),
       cues: speech.cues ?? [],
       marks: speech.marks ?? [],
+      requests: [],
     } as unknown as NarrationData;
     Object.assign(out, narrationAnchors(data, { start: start - offset, prefix }));
   }

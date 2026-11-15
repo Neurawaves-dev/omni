@@ -8,8 +8,8 @@
 
 export type Token = { text: string; start: number; end: number };
 
-/** A spoken word: its display text (with attached punctuation) and the UTF-16 range of the word itself. */
-export type TextWord = { text: string; start: number; end: number };
+/** A spoken word: its display text (with attached punctuation), the UTF-16 range of the word itself, and where its letters end. */
+export type TextWord = { text: string; start: number; end: number; coreEnd: number };
 
 const GROUP_SPACE = /[\u00A0\u202F\u2009]/;
 const SPACE = /\s/u;
@@ -46,10 +46,15 @@ export function textWords(text: string): TextWord[] {
   let leading = '';
   for (const token of splitTokens(text)) {
     if (isWordToken(token.text)) {
+      // Where the letters, digits and marks end: trailing punctuation does not count.
+      const core = /[\p{L}\p{N}\p{M}][^\p{L}\p{N}\p{M}]*$/u.exec(token.text);
+      const width = (core?.[0].codePointAt(0) ?? 0) > 0xffff ? 2 : 1;
+      const coreEnd = token.start + (core === null ? token.text.length : core.index + width);
       words.push({
         text: leading === '' ? token.text : `${leading} ${token.text}`,
         start: token.start,
         end: token.end,
+        coreEnd,
       });
       leading = '';
     } else {

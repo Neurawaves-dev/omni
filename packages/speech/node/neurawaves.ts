@@ -247,7 +247,24 @@ export function neurawaves(options: NeurawavesOptions = {}): SpeechProvider {
         },
       );
     }
-    yield* neurawavesEvents(parseSse(streamChunks(response.body)));
+    yield* neurawavesEvents(parseSse(guardedChunks(response.body, request.signal)));
+  }
+
+  /** Body chunks, with a connection that breaks off reported as a cut stream. */
+  async function* guardedChunks(body: ReadableStream<Uint8Array>, signal?: AbortSignal): AsyncGenerator<Uint8Array> {
+    try {
+      yield* streamChunks(body);
+    } catch (cause) {
+      if (signal?.aborted === true) throw cause;
+      const name = (cause as Error)?.name;
+      throw speechError(
+        'OMNI_SPEECH_STREAM_CUT',
+        name === 'TimeoutError'
+          ? `The speech stream took longer than ${timeoutMs} ms.`
+          : `The speech stream broke off: ${(cause as Error)?.message ?? 'the connection closed'}.`,
+        { cause, details: { reason: name ?? 'unknown' } },
+      );
+    }
   }
 
   async function transcribe(request: TranscribeRequest): Promise<Transcript> {

@@ -85,6 +85,7 @@ export {
   cueAnchor,
   NARRATION_VERSION,
   type NarrationData,
+  type NarrationRequest,
   type NarrationResult,
   type NarrationTimed,
   type NarrationWord,

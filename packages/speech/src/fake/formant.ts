@@ -66,6 +66,9 @@ export function renderPhones(
   const filters = [new Svf('bandpass'), new Svf('bandpass'), new Svf('bandpass')];
   const hiss = new Svf('highpass');
   const smooth = Math.exp(-1 / (0.01 * rate));
+  // Levels rise in about 6 ms and fall in about 4 ms, so words end crisply.
+  const rise = Math.exp(-1 / (0.006 * rate));
+  const fall = Math.exp(-1 / (0.004 * rate));
   const f: Formants = [500 * shape.formants, 1500 * shape.formants, 2500 * shape.formants];
   let voiced = 0;
   let noisy = 0;
@@ -92,8 +95,8 @@ export function renderPhones(
       else if (p.kind === 'fric') targetNoise = 0.22;
       else if (p.kind === 'stop') targetNoise = u >= p.closure ? 0.3 : 0;
     }
-    voiced = targetVoiced + smooth * (voiced - targetVoiced);
-    noisy = targetNoise + smooth * (noisy - targetNoise);
+    voiced = targetVoiced + (targetVoiced > voiced ? rise : fall) * (voiced - targetVoiced);
+    noisy = targetNoise + (targetNoise > noisy ? rise : fall) * (noisy - targetNoise);
     if (i % CONTROL_EVERY === 0) {
       for (let k = 0; k < 3; k++) {
         const target = (p.f[k] as number) * shape.formants;

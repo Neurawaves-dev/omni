@@ -2,7 +2,8 @@
  * From a script AST to a speech plan: the spoken words in order, the speech
  * segments between pauses and speaker turns, and each cue and marker placed
  * between two words. A cue fires at the start of the next word (a cue inside
- * a word counts as before it); with `@end` it fires at the end of the word
+ * a word counts as before it, one between a word and its trailing
+ * punctuation as after it); with `@end` it fires at the end of the word
  * before it. Browser-safe.
  */
 import { speechError } from '../errors.ts';
@@ -149,8 +150,9 @@ export function planScript(script: Script): SpeechPlan {
   let marks = 0;
   for (const raw of raws) {
     for (const event of raw.events) {
-      // The next word is the first whose end lies after the cue; one inside a word counts as before it.
-      const k = raw.words.findIndex((w) => w.end > event.at);
+      // The next word is the first whose letters end after the cue: a cue inside a word counts as before it,
+      // and one between a word and its trailing punctuation ("line{cue}.") as after it.
+      const k = raw.words.findIndex((w) => w.coreEnd > event.at);
       const after = raw.first + raw.words.length;
       const next = k >= 0 ? raw.first + k : after < words.length ? after : -1;
       const isCue = event.node.type === 'cue';

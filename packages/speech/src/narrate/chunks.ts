@@ -52,29 +52,30 @@ export function planChunks(plan: SpeechPlan, options: { maxBytes: number; direct
   for (const segment of plan.segments) {
     let from = segment.firstWord;
     while (from < segment.endWord) {
-      let to = from + 1;
-      let sentence = -1;
-      let clause = -1;
       const fits = (end: number) =>
         bytesOf(chunkText(segment, plan.words, from, end, options.directions)) <= options.maxBytes;
-      if (!fits(to)) {
+      if (!fits(from + 1)) {
         throw speechError(
           'OMNI_SPEECH_BAD_OPTIONS',
           `The word "${(plan.words[from] as PlanWord).text.slice(0, 40)}" alone is over the provider's limit of ${options.maxBytes} bytes.`,
         );
       }
-      while (to < segment.endWord && fits(to + 1)) {
-        const w = plan.words[to - 1] as PlanWord;
-        if (endsSentence(w.text)) sentence = to;
-        else if (endsClause(w.text)) clause = to;
-        to++;
-      }
-      if (to < segment.endWord) {
-        // Over the limit before the segment ends: cut after the last sentence, else clause, that fits.
-        const last = plan.words[to - 1] as PlanWord;
-        if (endsSentence(last.text)) sentence = to;
-        if (sentence > from) to = sentence;
-        else if (clause > from) to = clause;
+      // The most words that fit (the byte count only grows with more words).
+      let to = segment.endWord;
+      if (!fits(to)) {
+        let lo = from + 1;
+        let hi = to;
+        while (hi - lo > 1) {
+          const mid = (lo + hi) >>> 1;
+          if (fits(mid)) lo = mid;
+          else hi = mid;
+        }
+        to = lo;
+        // Cut after the last sentence that fits, else the last clause.
+        let cut = -1;
+        for (let k = to; k > from && cut < 0; k--) if (endsSentence((plan.words[k - 1] as PlanWord).text)) cut = k;
+        for (let k = to; k > from && cut < 0; k--) if (endsClause((plan.words[k - 1] as PlanWord).text)) cut = k;
+        if (cut > from) to = cut;
       }
       chunks.push({
         segment: segment.index,
