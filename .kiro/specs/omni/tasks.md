@@ -145,7 +145,7 @@
     - Adjust normalization and alignment where the real output differs.
   - Done when: cue error against real word timings is measured and logged (target at most 50 ms at p95), and the fixtures replay in tests.
 - [ ] T8 [OPUS xhigh] Media decoding and editing operations. Covers R12. Depends on T2 and T6.
-- [ ] T9 [OPUS xhigh] Vector graphics, morphing, SVG, Lottie, the effect registry and masks. Covers R7. Depends on T2.
+- [ ] T9 [OPUS xhigh] Vector graphics, morphing, SVG, Lottie, the effect registry and masks. Covers R7. Depends on T2. It also adds the raw drawing level from design section 17: an inline `draw` node, `draw({ id, bounds, deps, paint: (canvas, ctx) => ... })`. `paint` gets the CanvasKit canvas and the frame context, with full access to paths, paints, runtime shaders, paragraphs and images. It runs under the purity guard and is cached by its declared `deps`, so a scene can drop to raw Skia drawing without registering a node type.
 
 ## M3 Packs and themes
 - [ ] T10 [OPUS max] Math pack. Covers R8. Depends on T3, T4 and T9.
