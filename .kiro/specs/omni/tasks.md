@@ -214,7 +214,7 @@
     - A real call is made only if credentials exist in env. Otherwise it is marked blocked.
 
 ## M5 Live mode
-- [ ] T21 [OPUS max] Live runtime with the Omni engine. Covers R15.1 to R15.7. Depends on T5, T7, T18 and T20. Includes audio output in `@omni/player` and a fetch-based audio asset loader, both T5 follow-ups. Defines the engine interface that T21b implements.
+- [x] T21 [OPUS max] Live runtime with the Omni engine. Covers R15.1 to R15.7. Depends on T5, T7, T18 and T20. Includes audio output in `@omni/player` and a fetch-based audio asset loader, both T5 follow-ups. Defines the engine interface that T21b implements.
   - Deliverables:
     - `packages/live` (`@omni/live`), browser-first: a `LiveEngine` interface (start, send text, interrupt, dispose; events for transcript, cue, state and metrics) that T21b's hosted engine also implements, and `omniEngine`, which runs Omni's own cascade.
     - A streaming cue-script parser that is safe in the browser (split out of `@omni/speech` if needed), emitting one unit per sentence with its cues.
