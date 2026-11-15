@@ -19,15 +19,17 @@ result.msPerFrame; result.framesPerSecond; result.peakRssBytes; result.encoder.f
 ```
 
 Main exports:
-- Rendering: `render`, `createFrameRenderer` / `FrameRenderer`, `outputGeometry`, `renderLoop`.
-- Backends: `createNodeBackend` / `NodeRasterBackend` (the `Backend` interface: `createSurface`, `draw`, `readPixels`, `dispose`), `loadCanvasKit`, `loadedCanvasKit`, `canvasKitInfo`.
+- Rendering: `render`, `createFrameRenderer` / `FrameRenderer` (on the shared `FrameRendererCore`: `render(frame)`, `drawFrame`, `drawTime(t)`, `frameAt(t)`, `readPixels`), `outputGeometry`, `renderLoop`.
+- Backends: `createNodeBackend` / `NodeRasterBackend` (the shared `RasterBackend`; the `Backend` and `CanvasKitBackend` interfaces: `createSurface`, `draw`, `readPixels`, `dispose`), `loadCanvasKit`, `loadedCanvasKit`, `canvasKitInfo`.
 - Drawing: `execute`, `OP_HANDLERS`, `DRAWN_OP_TYPES`, `registerCustomDrawer` / `CustomDrawerRegistry` for `custom` op kinds.
 - Caching: `LayerCache`, `planLayers`, `selectLayers`, `LAYER_COSTS`.
 - Encoding: `openEncoder` / `PipeEncoder`, `chooseEncoder`, `trialEncode`, `findFfmpeg`, `CODECS`, `joinChunks`, `paletteGif`.
 - Formats and ranges: `PRESETS`, `getPreset`, `splitRange`, `parseFrameRange`.
-- `frameHash` (SHA-256 of RGBA), `unpremultiply`, `RENDER_ERRORS`.
+- `frameHash` (SHA-256 of RGBA), `frameDigest` (the same through SubtleCrypto, async), `unpremultiply`, `RENDER_ERRORS`.
 
-`src/draw` and `src/cache` never import Node modules (Biome enforces it), so the browser backends in T5 reuse them.
+Browsers: `@omni/render/browser` (also the `browser` export condition of `@omni/render`) has the drawing, caching and preset exports plus `loadCanvasKit({ wasmUrl })`, `createBrowserRenderer(ir, { backend: 'webgl' | 'raster', canvas })` / `BrowserRenderer` (`showFrame`, `showTime`, `present`, async `hash`), `WebGLBackend`, `BrowserRasterBackend` (byte-identical to Node), `fetchImageAssets`, and `exportVideo` (MP4 through WebCodecs and Mediabunny). Its sources are typechecked without Node types (`tsconfig.browser.json`).
+
+`src/draw`, `src/cache`, `src/browser`, `frame-core.ts` and `raster-backend.ts` never import Node modules (Biome enforces it).
 
 Scripts: `node packages/render/scripts/verify-chunks.ts <module.ts> [workers] [a-b]` renders losslessly with 1 and N workers and checks every decoded frame against the renderer's hashes.
 

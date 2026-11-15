@@ -1,8 +1,8 @@
 /**
  * The AudioWorklet processor, driven the way a browser drives it: a fake
  * AudioWorkletGlobalScope, then one process() call per 128-frame render
- * quantum. Its output must equal the offline mix bit for bit. (Running it in
- * a real browser waits for T5's harness.)
+ * quantum. Its output must equal the offline mix bit for bit. The real
+ * browser run is examples/browser/parity.ts (T5).
  */
 import { composition, rect } from '@omni/core';
 import { describe, expect, it } from 'vitest';

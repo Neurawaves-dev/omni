@@ -36,8 +36,10 @@ Fonts: 15 OFL families in `fonts/` (Inter, Source Serif 4, JetBrains Mono, Noto 
 
 Scripts:
 - `pnpm -F @omni/text fonts:verify` (add `--remote` to re-download sources) and `fonts:manifest` to rebuild the manifest.
-- `pnpm -F @omni/text parity:arabic`: CanvasKit against headless Chromium by SSIM, written to `out/parity/`.
+- `pnpm -F @omni/text parity:arabic`: CanvasKit against headless Chromium by SSIM, through `@omni/parity`, written to `out/parity/`.
 - `node packages/text/scripts/sheet.ts <module.ts> <out.png> [frames] [--full]`: a quick frame sheet.
+
+Browsers: `@omni/text/browser` (the `browser` export condition of `@omni/text`) has the same API plus `loadFonts({ baseUrl, families? })`, which fetches font files from a copy of `fonts/` and checks their SHA-256 (`FetchFontSource`).
 
 `src/` is browser-safe except `index.ts` (Node entry), `fonts/node-source.ts` and `fonts/verify.ts`; Biome enforces it.
 
