@@ -23,6 +23,8 @@ export type ReplyStatus =
 
 export type HostedCue = StrippedCue & {
   reply: Reply;
+  /** Position among the turn's cues, in order of arrival (the reply's own index is `index`). */
+  turnIndex: number;
   status: 'pending' | 'scheduled' | 'waiting-asset' | 'done';
   timer: TimerHandle | null;
   /** Session time it belongs to, once its word is heard. */
@@ -64,6 +66,8 @@ export class HostedTurn {
   text: string;
   inputAt: number;
   readonly replies: Reply[] = [];
+  /** Cues received for the turn. */
+  cues = 0;
   /** The platform showed work for this turn (a state change or a reply). */
   active = false;
   ended = false;

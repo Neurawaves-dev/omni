@@ -494,6 +494,12 @@ Voice detection could not start or run: no AudioWorklet in this browser, the tap
 ### OMNI_LIVE_RECORDING
 `compileRecording` cannot make a valid composition: the recording is empty, or the scene's IR fails the checker (`details.problems`). Fix: record at least one turn; a scene that played live compiles unless its node types were not registered where you compile it (import `@omni/text` for text nodes).
 
+### OMNI_LIVE_HOSTED
+The hosted engine could not join the call (`cause`: the room's connect error), the call or the live session ended, the microphone could not be published, a transcript stream broke off, or the platform or the session channel sent a message Omni cannot read. Fix: create a fresh session (the `connection` token expires), check that the page may reach the room's URL (the studio's CSP takes it in `STUDIO_ENGINE_CONNECT_SRC`), and compare the messages with [docs/contracts/hosted-engine.md](../contracts/hosted-engine.md); a platform with other shapes needs `protocol` overrides.
+
+### OMNI_LIVE_TOOL
+A client tool failed, is unknown, or its result did not fit the data channel's 64 KB message limit (`details.tool`, `cause`). The agent got an error result (or a result with `truncated: true`) instead. Fix: pass `snapshot` and `gotoStep` to `hostedEngine` for those tools, register custom tools in `tools`, and keep results compact.
+
 ## Studio (`@omni/studio`)
 
 Every studio error answers `{ error: { code, message, hint, type, status, details? } }` with the HTTP status below. See [studio.md](studio.md).

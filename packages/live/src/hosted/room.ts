@@ -43,7 +43,10 @@ export interface HostedRoom {
     event: 'participantAttributesChanged',
     listener: (changed: Record<string, string>, participant: RoomParticipant) => void,
   ): unknown;
-  on(event: 'trackSubscribed', listener: (track: RoomAudioTrack, publication: unknown, participant: RoomParticipant) => void): unknown;
+  on(
+    event: 'trackSubscribed',
+    listener: (track: RoomAudioTrack, publication: unknown, participant: RoomParticipant) => void,
+  ): unknown;
   on(event: 'disconnected', listener: (reason?: unknown) => void): unknown;
   off(event: string, listener: (...args: never[]) => void): unknown;
 }

@@ -86,7 +86,8 @@ export const DEFAULT_PROTOCOL: HostedProtocol = {
       const raw = message.arguments ?? message.parameters ?? (message.function as Record<string, unknown>)?.arguments;
       return { kind: 'tool_call', id, name, arguments: toolArguments(raw) };
     }
-    if (type === 'interrupted' || type === 'interruption' || type === 'agent_interrupted') return { kind: 'interrupted' };
+    if (type === 'interrupted' || type === 'interruption' || type === 'agent_interrupted')
+      return { kind: 'interrupted' };
     return { kind: 'other', type };
   },
   encodeClientEvent(event) {

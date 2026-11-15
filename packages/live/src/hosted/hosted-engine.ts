@@ -16,25 +16,29 @@
  * generic LiveKit client (`@omni/live/livekit`) and the protocol in
  * protocol.ts.
  */
-import type { AssetRef, Json } from '@omni/core';
+import type { Json } from '@omni/core';
 import type { Clock } from '@omni/player';
 import { isNear, normalizeToken } from '@omni/speech/core';
 import { Emitter } from '../engine/emitter.ts';
 import { cueStats } from '../engine/metrics.ts';
 import type { Recording } from '../engine/omni-engine.ts';
-import { type AssetLoader, loadedInfo } from '../engine/sink.ts';
-import type { CueEvent, InterruptInfo, LiveEngine, LiveEvents, LiveListener, LiveState, TurnMetrics } from '../engine/types.ts';
+import type { AssetLoader } from '../engine/sink.ts';
+import type { InterruptInfo, LiveEngine, LiveEvents, LiveListener, LiveState, TurnMetrics } from '../engine/types.ts';
 import { liveError } from '../errors.ts';
 import { BUILTIN_ACTIONS, type CueActions } from '../scene/actions.ts';
 import type { LiveScene } from '../scene/live-scene.ts';
 import { type SceneSummary, summarize } from '../scene/summary.ts';
 import { realTimers, type Timers } from '../time.ts';
-import { cueTarget, wordsOf } from './align.ts';
+import { wordsOf } from './align.ts';
+import { type Snapshot, ToolRunner } from './client-tools.ts';
+import { CueRunner } from './cues.ts';
 import { type AgentEvent, type ClientEvent, encodeMessage, type HostedProtocol, hostedProtocol } from './protocol.ts';
 import { type HostedCue, HostedTurn, Reply, type Segment } from './reply.ts';
 import type { HostedRoom, RoomAudioTrack, RoomParticipant, RoomTextReader } from './room.ts';
 import type { StrippedCue } from './strip.ts';
-import { type ClientTool, type ClientToolContext, fitToolMessage } from './tools.ts';
+import type { ClientTool, ClientToolContext } from './tools.ts';
+
+export type { Snapshot };
 
 /** Where to join the call: what the studio's session creation returned. */
 export type HostedConnection = { url: string; token: string; expiresAt?: number | string };
@@ -48,15 +52,13 @@ export type HostedChannel = {
   send(message: Record<string, unknown>): void;
 };
 
-export type Snapshot = { mime: string; data: string; width?: number; height?: number };
-
 export type HostedEngineOptions = {
   /** The LiveKit room: `livekitRoom()` from `@omni/live/livekit`, or `fakeRoom()` in tests. */
   room: HostedRoom;
   connection: HostedConnection;
   channel: HostedChannel;
   scene: LiveScene;
-  /** Session time source, in seconds (an AudioContext's clock, or performance.now() / 1000). */
+  /** Session time source, in seconds: an AudioContext's clock, or the page's high-resolution timer in seconds. */
   clock: Clock;
   timers?: Timers;
   /** Cue verbs, merged over the built-ins. */
@@ -86,7 +88,6 @@ export type HostedEngineOptions = {
 
 export type HostedLiveEngine = LiveEngine & { recording(): Recording };
 
-const EPS = 0.0005;
 const MAX_SUMMARY_CHARS = 60_000;
 const SENTENCE_END = /[.!?\u2026\u061F\u06D4\u3002\uFF01\uFF1F]["'\u2019\u201D\u00BB)\]]*$/u;
 
@@ -94,14 +95,11 @@ class HostedEngine implements HostedLiveEngine {
   readonly kind = 'hosted';
   readonly #o: HostedEngineOptions;
   readonly #protocol: HostedProtocol;
-  readonly #actions: CueActions;
-  readonly #tools: Record<string, ClientTool>;
-  readonly #timers: Timers;
+  readonly #cues: CueRunner;
+  readonly #tools: ToolRunner;
   readonly #emitter = new Emitter<LiveEvents>();
   readonly #replies = new Map<string, Reply>();
   readonly #segments = new Map<string, Segment>();
-  readonly #assets = new Map<string, { state: 'loading' | 'ready' | 'failed'; ref: AssetRef }>();
-  readonly #assetWaiters = new Map<string, (() => void)[]>();
   readonly #abort = new AbortController();
   readonly #off: (() => void)[] = [];
   #state: LiveState = 'idle';
@@ -114,22 +112,56 @@ class HostedEngine implements HostedLiveEngine {
   #turnCount = 0;
   #turn: HostedTurn | null = null;
   #spentUsd = 0;
-  #snapshots = 0;
   #summaryQueued = false;
+  /** Seconds per character of the agent's voice, measured from the transcript. */
+  #rate: number;
 
   constructor(options: HostedEngineOptions) {
     if (options.room === undefined) throw liveError('OMNI_LIVE_BAD_OPTIONS', 'hostedEngine needs `room`.');
     if (typeof options.connection?.url !== 'string' || typeof options.connection.token !== 'string') {
-      throw liveError('OMNI_LIVE_BAD_OPTIONS', 'hostedEngine needs `connection: { url, token }` from session creation.');
+      throw liveError(
+        'OMNI_LIVE_BAD_OPTIONS',
+        'hostedEngine needs `connection: { url, token }` from session creation.',
+      );
     }
     if (options.channel === undefined) throw liveError('OMNI_LIVE_BAD_OPTIONS', 'hostedEngine needs `channel`.');
     if (options.scene === undefined) throw liveError('OMNI_LIVE_BAD_OPTIONS', 'hostedEngine needs `scene`.');
     if (options.clock === undefined) throw liveError('OMNI_LIVE_BAD_OPTIONS', 'hostedEngine needs `clock`.');
     this.#o = options;
     this.#protocol = hostedProtocol(options.protocol);
-    this.#actions = { ...BUILTIN_ACTIONS, ...(options.actions ?? {}) };
-    this.#timers = options.timers ?? realTimers;
-    this.#tools = { ...this.#builtinTools(), ...(options.tools ?? {}) };
+    const actions = { ...BUILTIN_ACTIONS, ...(options.actions ?? {}) };
+    const timers = options.timers ?? realTimers;
+    this.#rate = options.charSeconds ?? 0.068;
+    this.#cues = new CueRunner({
+      scene: options.scene,
+      actions,
+      timers,
+      time: () => this.time,
+      loadAsset: options.loadAsset,
+      holdTimeout: options.holdTimeout ?? 10,
+      signal: this.#abort.signal,
+      emit: (event) => this.#emitter.emit('cue', event),
+      error: (error, turn) => this.#emitter.emit('error', { turn, error }),
+      changed: () => this.#queueSummary(),
+    });
+    this.#tools = new ToolRunner({
+      scene: options.scene,
+      actions,
+      protocol: this.#protocol,
+      time: () => this.time,
+      signal: this.#abort.signal,
+      tools: options.tools,
+      snapshot: options.snapshot,
+      gotoStep: options.gotoStep,
+      maxMessageBytes: options.maxMessageBytes,
+      publish: (message) => this.#publish(message),
+      channel: (message) => options.channel.send(message),
+      summary: (values) => this.#summary(values),
+      changed: () => this.#sendSummary(),
+      error: (error) => this.#emitter.emit('error', { turn: this.#turn?.id ?? this.#turnCount, error }),
+      emit: (event) => this.#emitter.emit('tool', event),
+      turn: () => this.#turn?.id ?? this.#turnCount,
+    });
   }
 
   get state(): LiveState {
@@ -210,7 +242,11 @@ class HostedEngine implements HostedLiveEngine {
     this.#alive();
     if (!this.#started) throw liveError('OMNI_LIVE_NOT_STARTED', 'Call start() before sendText().');
     const current = this.#turn;
-    if (current !== null && !current.ended && current.replies.some((r) => r.status === 'speaking' || r.status === 'short'))
+    if (
+      current !== null &&
+      !current.ended &&
+      current.replies.some((r) => r.status === 'speaking' || r.status === 'short')
+    )
       this.interrupt();
     void this.#send({ kind: 'user_text', text });
     return this.#beginTurn(text, this.time).done;
@@ -234,7 +270,7 @@ class HostedEngine implements HostedLiveEngine {
     if (this.#started && this.#turn !== null && !this.#turn.ended) this.#finishTurn(this.#turn);
     this.#disposed = true;
     this.#abort.abort();
-    for (const reply of this.#replies.values()) for (const cue of reply.cues) this.#clearTimer(cue);
+    this.#cues.dispose();
     for (const off of this.#off.splice(0)) off();
     await this.#o.room.disconnect().catch(() => undefined);
     this.#setState('disposed');
@@ -246,7 +282,12 @@ class HostedEngine implements HostedLiveEngine {
   #beginTurn(text: string, inputAt: number): HostedTurn {
     const current = this.#turn;
     // A reply that arrived before the viewer's words were known belongs to those words.
-    if (current !== null && !current.ended && current.text === '' && current.replies.every((r) => r.status === 'waiting')) {
+    if (
+      current !== null &&
+      !current.ended &&
+      current.text === '' &&
+      current.replies.every((r) => r.status === 'waiting')
+    ) {
       current.text = text;
       current.inputAt = Math.min(current.inputAt, inputAt);
       this.#emitter.emit('transcript', { turn: current.id, role: 'user', text, final: true });
@@ -285,8 +326,8 @@ class HostedEngine implements HostedLiveEngine {
   #finishTurn(turn: HostedTurn): void {
     if (turn.ended) return;
     for (const r of turn.replies) {
-      if (r.status === 'waiting') this.#supersede(r);
-      for (const cue of r.cues) if (cue.status !== 'done') this.#drop(cue, 'its word was not reached');
+      if (r.status === 'waiting') this.#cues.supersede(r);
+      for (const cue of r.cues) if (cue.status !== 'done') this.#cues.drop(cue, 'its word was not reached');
     }
     this.#endTurn(turn);
     if (this.#turn === turn && !this.#userSpeaking) this.#setState('idle');
@@ -301,7 +342,7 @@ class HostedEngine implements HostedLiveEngine {
         interruptedAt = turn.firstWord(r) + r.align.reached;
         r.status = 'interrupted';
       } else if (r.status === 'waiting') r.status = 'superseded';
-      for (const cue of r.cues) if (cue.status !== 'done') this.#cancel(cue, at);
+      for (const cue of r.cues) if (cue.status !== 'done') this.#cues.cancel(cue, at);
     }
     turn.interrupted = true;
     turn.interruptedAt = interruptedAt;
@@ -351,19 +392,20 @@ class HostedEngine implements HostedLiveEngine {
     try {
       switch (event.type) {
         case 'say':
-          return this.#onSay(String(event.reply), Number(event.offset), String(event.text ?? ''));
+          this.#onSay(String(event.reply), Number(event.offset), String(event.text ?? ''));
+          return;
         case 'cue':
-          return this.#onCue(String(event.reply), event as unknown as StrippedCue);
+          this.#onCue(String(event.reply), event as unknown as StrippedCue);
+          return;
         case 'reply-end':
-          return this.#onReplyEnd(String(event.reply));
+          this.#onReplyEnd(String(event.reply));
+          return;
         case 'blocked':
           this.#error(
             'OMNI_LIVE_SPEECH',
             'The content guard cut a sentence of the reply before the platform could speak it.',
             undefined,
-            {
-              categories: event.categories ?? [],
-            },
+            { categories: event.categories ?? [] },
           );
           return;
         case 'budget':
@@ -386,7 +428,8 @@ class HostedEngine implements HostedLiveEngine {
       const turn = this.#currentTurn();
       reply = new Reply(id, turn, {
         ...(this.#o.lang === undefined ? {} : { lang: this.#o.lang }),
-        ...(this.#o.charSeconds === undefined ? {} : { charSeconds: this.#o.charSeconds }),
+        // A voice keeps its pace: each reply starts from the rate measured so far.
+        charSeconds: this.#rate,
       });
       this.#replies.set(id, reply);
       turn.replies.push(reply);
@@ -405,8 +448,8 @@ class HostedEngine implements HostedLiveEngine {
     if (from + text.length <= reply.text.length) return;
     reply.text += text.slice(Math.max(0, reply.text.length - from));
     reply.align.setSpoken(reply.text);
-    this.#bindWaitingSegments(reply);
-    this.#evaluate(reply);
+    this.#bindWaitingSegments();
+    this.#cues.evaluate(reply);
   }
 
   #onCue(id: string, cue: StrippedCue): void {
@@ -421,21 +464,22 @@ class HostedEngine implements HostedLiveEngine {
       delay: Number.isFinite(Number(cue.delay)) ? Number(cue.delay) : 0,
       span: cue.span === true,
       reply,
+      turnIndex: reply.turn.cues++,
       status: 'pending',
       timer: null,
       time: null,
     };
     reply.cues.push(entry);
     reply.cues.sort((a, b) => a.offset - b.offset || a.index - b.index);
-    this.#prepare(entry);
-    this.#evaluate(reply);
+    this.#cues.prepare(entry);
+    this.#cues.evaluate(reply);
   }
 
   #onReplyEnd(id: string): void {
     const reply = this.#reply(id);
     reply.complete = true;
     if (reply.status === 'short' && reply.align.reached >= reply.align.spokenWords.length - 1) this.#heard(reply);
-    else this.#evaluate(reply);
+    else this.#cues.evaluate(reply);
   }
 
   // --- Transcripts ----------------------------------------------------------
@@ -516,11 +560,12 @@ class HostedEngine implements HostedLiveEngine {
     if (reply.done) return;
     const turn = reply.turn;
     reply.align.hear(delta, at);
+    this.#rate = reply.align.rate;
     reply.status = 'speaking';
     turn.active = true;
     turn.firstAudio ??= at - turn.inputAt;
     this.#emitter.emit('transcript', { turn: turn.id, role: 'assistant', text: turn.heardText(), final: false });
-    this.#evaluate(reply);
+    this.#cues.evaluate(reply);
   }
 
   /** Bind a segment to the reply it speaks: the first open reply of the turn whose next words match. */
@@ -539,20 +584,15 @@ class HostedEngine implements HostedLiveEngine {
       const next = r.align.spokenWords.slice(from, from + 3);
       return next.some((w) => sameWord(w.text, first, this.#o.lang));
     };
-    const chosen = candidates.find(matches) ?? (candidates[0] as Reply);
+    const chosen = candidates.find(matches) ?? (heard.length >= 4 ? candidates[0] : undefined);
+    // Nothing matches yet: wait for more words or for the reply's text.
+    if (chosen === undefined) return null;
     for (const r of candidates) {
       if (r === chosen) break;
-      if (r.status === 'waiting') this.#supersede(r);
-      else this.#cut(r);
+      if (r.status === 'waiting') this.#cues.supersede(r);
+      else this.#cues.cut(r, this.time);
     }
     return chosen;
-  }
-
-  /** A reply cut short whose turn goes on (the next segment speaks a later reply). */
-  #cut(reply: Reply): void {
-    reply.status = 'interrupted';
-    const at = this.time;
-    for (const cue of reply.cues) if (cue.status !== 'done') this.#cancel(cue, at);
   }
 
   #attach(seg: Segment, reply: Reply): void {
@@ -564,11 +604,11 @@ class HostedEngine implements HostedLiveEngine {
   }
 
   /** A reply's text arrived after its transcript started: bind the waiting segments now. */
-  #bindWaitingSegments(reply: Reply): void {
+  #bindWaitingSegments(): void {
     for (const seg of this.#segments.values()) {
       if (seg.reply !== null || seg.buffered.length === 0) continue;
       const chosen = this.#bind(seg);
-      if (chosen === reply) this.#attach(seg, reply);
+      if (chosen !== null) this.#attach(seg, chosen);
     }
   }
 
@@ -577,7 +617,7 @@ class HostedEngine implements HostedLiveEngine {
     if (reply === null) return;
     reply.segments.delete(seg.id);
     if (reply.done) return;
-    this.#evaluate(reply);
+    this.#cues.evaluate(reply);
     if (reply.complete && reply.align.reached >= reply.align.spokenWords.length - 1) this.#heard(reply);
     else {
       reply.status = 'short';
@@ -587,7 +627,7 @@ class HostedEngine implements HostedLiveEngine {
 
   #heard(reply: Reply): void {
     reply.status = 'heard';
-    this.#evaluate(reply);
+    this.#cues.evaluate(reply);
     this.#checkTurn(reply.turn);
   }
 
@@ -611,193 +651,6 @@ class HostedEngine implements HostedLiveEngine {
     }
   }
 
-  // --- Cues -----------------------------------------------------------------
-
-  /** Fire, schedule or wait for each pending cue of a reply, from what the transcript reached. */
-  #evaluate(reply: Reply): void {
-    if (reply.done && reply.status !== 'heard') return;
-    const a = reply.align;
-    const words = a.spokenWords;
-    const now = this.time;
-    for (const cue of reply.cues) {
-      if (cue.status !== 'pending' && cue.status !== 'scheduled') continue;
-      const target = cueTarget(words, cue.offset, cue.edge);
-      let base: number | null = null;
-      if (target < 0) {
-        if (cue.edge === 'end') base = a.firstHeard;
-        else if (reply.status === 'heard') base = now;
-      } else if (target <= a.reached) base = cue.edge === 'start' ? a.start(target) : a.end(target);
-      else if (reply.status === 'heard') base = now;
-      if (base === null) continue;
-      const due = base + cue.delay;
-      cue.time = due;
-      if (due <= now + EPS) this.#fire(cue);
-      else this.#schedule(cue, due);
-    }
-  }
-
-  #schedule(cue: HostedCue, due: number): void {
-    this.#clearTimer(cue);
-    cue.status = 'scheduled';
-    const delay = Math.max(1, (due - this.time) * 1000);
-    cue.timer = this.#timers.setTimeout(() => {
-      cue.timer = null;
-      if (cue.status === 'scheduled' && (!cue.reply.done || cue.reply.status === 'heard')) this.#fire(cue);
-    }, delay);
-  }
-
-  #clearTimer(cue: HostedCue): void {
-    if (cue.timer !== null) {
-      this.#timers.clearTimeout(cue.timer);
-      cue.timer = null;
-    }
-  }
-
-  #prepare(cue: HostedCue): void {
-    const action = this.#actions[cue.verb];
-    for (const { id, asset } of action?.assets?.(cue.args) ?? []) {
-      if (this.#assets.has(id)) continue;
-      const load = this.#o.loadAsset;
-      if (load === undefined) {
-        this.#assets.set(id, { state: 'ready', ref: asset });
-        continue;
-      }
-      this.#assets.set(id, { state: 'loading', ref: asset });
-      load(asset, id, this.#abort.signal).then(
-        (info) => this.#assetDone(id, { state: 'ready', ref: { ...asset, ...loadedInfo(info) } }),
-        (cause: unknown) => {
-          this.#assetDone(id, { state: 'failed', ref: asset });
-          this.#error('OMNI_LIVE_ASSET', `Asset "${id}" (${asset.src}) failed to load; its cue is dropped.`, cause, {
-            id,
-            src: asset.src,
-          });
-        },
-      );
-    }
-  }
-
-  #assetDone(id: string, entry: { state: 'ready' | 'failed'; ref: AssetRef }): void {
-    this.#assets.set(id, entry);
-    for (const wake of this.#assetWaiters.get(id)?.splice(0) ?? []) wake();
-  }
-
-  #wordOf(cue: HostedCue): number {
-    const target = cueTarget(cue.reply.align.spokenWords, cue.offset, cue.edge);
-    return target < 0 ? -1 : cue.reply.turn.firstWord(cue.reply) + target;
-  }
-
-  #event(cue: HostedCue, at: number): Omit<CueEvent, 'status'> {
-    const time = cue.time ?? at;
-    return {
-      turn: cue.reply.turn.id,
-      index: cue.index,
-      verb: cue.verb,
-      args: cue.args,
-      time,
-      at,
-      error: at - time,
-      word: this.#wordOf(cue),
-    };
-  }
-
-  #fire(cue: HostedCue): void {
-    if (cue.status === 'done' || this.#disposed) return;
-    this.#clearTimer(cue);
-    const action = this.#actions[cue.verb];
-    if (action === undefined) return this.#drop(cue, `unknown verb "${cue.verb}"`);
-    const needed = action.assets?.(cue.args) ?? [];
-    const loading = needed.find((a) => this.#assets.get(a.id)?.state === 'loading');
-    if (loading !== undefined) {
-      if (cue.status === 'waiting-asset') return;
-      cue.status = 'waiting-asset';
-      const timeout = this.#timers.setTimeout(
-        () => {
-          if (cue.status === 'waiting-asset') this.#drop(cue, `asset "${loading.id}" was not ready in time`);
-        },
-        (this.#o.holdTimeout ?? 10) * 1000,
-      );
-      const list = this.#assetWaiters.get(loading.id) ?? [];
-      list.push(() => {
-        this.#timers.clearTimeout(timeout);
-        if (cue.status === 'waiting-asset') {
-          cue.status = 'scheduled';
-          this.#fire(cue);
-        }
-      });
-      this.#assetWaiters.set(loading.id, list);
-      return;
-    }
-    const failed = needed.find((a) => this.#assets.get(a.id)?.state !== 'ready');
-    if (failed !== undefined) return this.#drop(cue, `asset "${failed.id}" is not ready`);
-    const at = this.time;
-    const time = cue.time ?? at;
-    try {
-      const mutations = action.run({
-        scene: this.#o.scene,
-        at: time,
-        end: this.#spanEnd(cue, time),
-        span: cue.span,
-        args: cue.args,
-        asset: (id) => this.#assets.get(id)?.ref,
-      });
-      for (const m of mutations) this.#o.scene.apply(m);
-    } catch (error) {
-      const code = (error as { code?: string }).code;
-      this.#emitter.emit('error', {
-        turn: cue.reply.turn.id,
-        error:
-          code?.startsWith('OMNI_LIVE_') === true
-            ? (error as never)
-            : liveError('OMNI_LIVE_CUE', `{${cue.verb} ${cue.args.join(' ')}} failed.`, { cause: error }),
-      });
-      return this.#drop(cue, (error as Error).message);
-    }
-    cue.status = 'done';
-    cue.reply.turn.errors.push(at - time);
-    this.#emitter.emit('cue', { ...this.#event(cue, at), status: 'fired' });
-    this.#queueSummary();
-  }
-
-  /** A `~` span ends at the next cue: its heard time, else an estimate from the speaking rate. */
-  #spanEnd(cue: HostedCue, time: number): number {
-    if (!cue.span) return time;
-    const reply = cue.reply;
-    const next = reply.cues.find((c) => c.offset > cue.offset || (c.offset === cue.offset && c.index > cue.index));
-    const until = next?.offset ?? reply.text.length;
-    const target = next === undefined ? -1 : cueTarget(reply.align.spokenWords, next.offset, next.edge);
-    const heard = target >= 0 ? reply.align.start(target) : null;
-    if (heard !== null && heard > time) return heard;
-    return time + Math.max(0.3, (until - cue.offset) * reply.align.rate);
-  }
-
-  #drop(cue: HostedCue, reason: string): void {
-    if (cue.status === 'done') return;
-    this.#clearTimer(cue);
-    cue.status = 'done';
-    cue.reply.turn.dropped++;
-    this.#emitter.emit('cue', { ...this.#event(cue, this.time), status: 'dropped', reason });
-  }
-
-  #cancel(cue: HostedCue, at: number): void {
-    if (cue.status === 'done') return;
-    this.#clearTimer(cue);
-    cue.status = 'done';
-    cue.reply.turn.cancelled++;
-    this.#emitter.emit('cue', { ...this.#event(cue, at), status: 'cancelled' });
-  }
-
-  #supersede(reply: Reply): void {
-    if (reply.done) return;
-    reply.status = 'superseded';
-    for (const cue of reply.cues) {
-      if (cue.status === 'done') continue;
-      this.#clearTimer(cue);
-      cue.status = 'done';
-      reply.turn.dropped++;
-      this.#emitter.emit('cue', { ...this.#event(cue, this.time), status: 'dropped', reason: 'its reply was never spoken' });
-    }
-  }
-
   // --- Client tools ---------------------------------------------------------
 
   #onData(payload: Uint8Array, topic?: string): void {
@@ -810,7 +663,7 @@ class HostedEngine implements HostedLiveEngine {
       return;
     }
     if (event === null) return;
-    if (event.kind === 'tool_call') void this.#runTool(event);
+    if (event.kind === 'tool_call') void this.#tools.run(event);
     else if (event.kind === 'interrupted') {
       const turn = this.#turn;
       if (turn !== null && !turn.ended) {
@@ -818,89 +671,6 @@ class HostedEngine implements HostedLiveEngine {
         if (speaking !== undefined) this.#interruptTurn(turn);
       }
     }
-  }
-
-  async #runTool(call: Extract<AgentEvent, { kind: 'tool_call' }>): Promise<void> {
-    const tool = this.#tools[call.name];
-    const turnId = this.#turn?.id ?? this.#turnCount;
-    let result: Json = null;
-    let error: string | undefined;
-    try {
-      if (tool === undefined) throw liveError('OMNI_LIVE_TOOL', `This page has no tool "${call.name}".`);
-      result = await tool(call.arguments, { scene: this.#o.scene, time: this.time, signal: this.#abort.signal });
-    } catch (cause) {
-      error = (cause as Error)?.message ?? String(cause);
-      this.#error('OMNI_LIVE_TOOL', `The ${call.name} tool failed: ${error}`, cause, { tool: call.name });
-    }
-    if (this.#disposed) return;
-    const fit = fitToolMessage(
-      (r, e) =>
-        this.#protocol.encodeClientEvent({
-          kind: 'tool_result',
-          id: call.id,
-          name: call.name,
-          result: r,
-          ...(e === undefined ? {} : { error: e }),
-        }),
-      result,
-      error,
-      this.#o.maxMessageBytes,
-    );
-    if (fit.truncated && error === undefined) {
-      this.#error('OMNI_LIVE_TOOL', `The ${call.name} result was cut to fit the message limit.`, undefined, {
-        tool: call.name,
-        bytes: fit.bytes,
-      });
-    }
-    await this.#publish(fit.message);
-    const errorText = typeof fit.message.error === 'string' ? fit.message.error : error;
-    this.#emitter.emit('tool', {
-      turn: turnId,
-      id: call.id,
-      name: call.name,
-      arguments: call.arguments,
-      bytes: fit.bytes,
-      truncated: fit.truncated,
-      ...(errorText === undefined ? {} : { error: errorText }),
-    });
-  }
-
-  #builtinTools(): Record<string, ClientTool> {
-    return {
-      scene_state: (args) => this.#summary(args.values === true) as unknown as Json,
-      snapshot: async (args) => {
-        const capture = this.#o.snapshot;
-        if (capture === undefined) throw liveError('OMNI_LIVE_TOOL', 'This page cannot take snapshots.');
-        const source = args.source === 'camera' ? 'camera' : 'canvas';
-        const shot = await capture(source);
-        const id = `snap-${++this.#snapshots}`;
-        this.#o.channel.send({ type: 'snapshot', id, mime: shot.mime, data: shot.data });
-        return {
-          snapshot: id,
-          source,
-          mime: shot.mime,
-          ...(shot.width === undefined ? {} : { width: shot.width }),
-          ...(shot.height === undefined ? {} : { height: shot.height }),
-        };
-      },
-      goto_step: async (args, ctx) => {
-        const step = args.step;
-        if (typeof step !== 'string' && typeof step !== 'number')
-          throw liveError('OMNI_LIVE_TOOL', 'goto_step needs `step`, a number or an id.');
-        if (this.#o.gotoStep === undefined) throw liveError('OMNI_LIVE_TOOL', 'This lesson has no steps.');
-        const result = await this.#o.gotoStep(step, ctx);
-        this.#sendSummary();
-        return result;
-      },
-      reset_board: () => {
-        const at = this.time;
-        const clear = this.#actions.clear ?? BUILTIN_ACTIONS.clear;
-        const mutations = clear?.run({ scene: this.#o.scene, at, end: at, span: false, args: [] }) ?? [];
-        for (const m of mutations) this.#o.scene.apply(m);
-        this.#sendSummary();
-        return { cleared: mutations.length };
-      },
-    };
   }
 
   async #send(event: ClientEvent): Promise<void> {

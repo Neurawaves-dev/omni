@@ -61,7 +61,11 @@ export function fakeRoom(options: { identity?: string; agent?: string } = {}): F
       identity,
       async publishData(data, opts) {
         const text = new TextDecoder().decode(data);
-        published.push({ topic: opts.topic, message: JSON.parse(text) as Record<string, unknown>, bytes: data.byteLength });
+        published.push({
+          topic: opts.topic,
+          message: JSON.parse(text) as Record<string, unknown>,
+          bytes: data.byteLength,
+        });
       },
       async setMicrophoneEnabled(enabled) {
         microphone = enabled;
