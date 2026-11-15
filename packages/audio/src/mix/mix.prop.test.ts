@@ -197,6 +197,53 @@ describe('P9: no sample exceeds the true-peak ceiling', () => {
     }),
   );
 
+  type Part = typeof component extends fc.Arbitrary<infer T> ? T : never;
+
+  /** Sum the parts into stereo (odd parts inverted on the right), limit in 128-frame blocks, and return the overshoot in dB. */
+  function limitHot(parts: Part[], ceiling: number, release: number, seconds: number) {
+    const n = Math.round(seconds * SAMPLE_RATE);
+    const latency = TruePeakLimiter.latency;
+    const l = new Float32Array(n + latency);
+    const r = new Float32Array(n + latency);
+    parts.forEach((p, k) => {
+      const a = 10 ** (p.level / 20);
+      if (p.kind === 'sine' || p.kind === 'square') {
+        for (let i = 0; i < n; i++) {
+          const s = Math.sin((2 * Math.PI * p.frequency * i) / SAMPLE_RATE + p.phase);
+          const v = p.kind === 'sine' ? s : Math.sign(s);
+          l[i] = (l[i] as number) + a * v;
+          r[i] = (r[i] as number) + a * v * (k % 2 === 0 ? 1 : -1);
+        }
+      } else if (p.kind === 'noise') {
+        const from = Math.floor(p.start * n);
+        const to = Math.min(n, from + Math.floor(p.length * n));
+        let x = p.seed;
+        for (let i = from; i < to; i++) {
+          x = (Math.imul(x, 1664525) + 1013904223) >>> 0;
+          const v = (x / 4294967296) * 2 - 1;
+          l[i] = (l[i] as number) + a * v;
+          r[i] = (r[i] as number) - a * v;
+        }
+      } else {
+        const i = Math.min(n - 1, Math.floor(p.at * n));
+        l[i] = (l[i] as number) + a;
+        r[i] = (r[i] as number) + a * 0.5;
+      }
+    });
+    const limiter = new TruePeakLimiter({ ceiling, release });
+    withPurityGuard(() => {
+      for (let at = 0; at < l.length; at += 128) {
+        const len = Math.min(128, l.length - at);
+        limiter.process(l.subarray(at, at + len), r.subarray(at, at + len), len);
+      }
+    });
+    const peak = Math.max(channelTruePeak(l), channelTruePeak(r));
+    const over = db(peak) - ceiling;
+    if (over > 0)
+      expect.fail(`true peak ${db(peak).toFixed(4)} dBTP is ${over.toFixed(4)} dB over the ceiling ${ceiling}`);
+    return limiter.minGain < 0.99;
+  }
+
   it('keeps the limiter output at or under the ceiling after 4x oversampling, for random hot signals', () => {
     let limited = 0;
     checkProperty(
@@ -208,47 +255,27 @@ describe('P9: no sample exceeds the true-peak ceiling', () => {
           seconds: fc.double({ min: 0.02, max: 0.15, noNaN: true }),
         }),
         ({ parts, ceiling, release, seconds }) => {
-          const n = Math.round(seconds * SAMPLE_RATE);
-          const latency = TruePeakLimiter.latency;
-          const l = new Float32Array(n + latency);
-          const r = new Float32Array(n + latency);
-          parts.forEach((p, k) => {
-            const a = 10 ** (p.level / 20);
-            if (p.kind === 'sine' || p.kind === 'square') {
-              for (let i = 0; i < n; i++) {
-                const s = Math.sin((2 * Math.PI * p.frequency * i) / SAMPLE_RATE + p.phase);
-                const v = p.kind === 'sine' ? s : Math.sign(s);
-                l[i] = (l[i] as number) + a * v;
-                r[i] = (r[i] as number) + a * v * (k % 2 === 0 ? 1 : -1);
-              }
-            } else if (p.kind === 'noise') {
-              const from = Math.floor(p.start * n);
-              const to = Math.min(n, from + Math.floor(p.length * n));
-              let x = p.seed;
-              for (let i = from; i < to; i++) {
-                x = (Math.imul(x, 1664525) + 1013904223) >>> 0;
-                const v = (x / 4294967296) * 2 - 1;
-                l[i] = (l[i] as number) + a * v;
-                r[i] = (r[i] as number) - a * v;
-              }
-            } else {
-              const i = Math.min(n - 1, Math.floor(p.at * n));
-              l[i] = (l[i] as number) + a;
-              r[i] = (r[i] as number) + a * 0.5;
-            }
-          });
-          const limiter = new TruePeakLimiter({ ceiling, release });
-          withPurityGuard(() => {
-            for (let at = 0; at < l.length; at += 128) {
-              const len = Math.min(128, l.length - at);
-              limiter.process(l.subarray(at, at + len), r.subarray(at, at + len), len);
-            }
-          });
-          const peak = Math.max(channelTruePeak(l), channelTruePeak(r));
-          const over = db(peak) - ceiling;
-          if (over > 0)
-            expect.fail(`true peak ${db(peak).toFixed(4)} dBTP is ${over.toFixed(4)} dB over the ceiling ${ceiling}`);
-          if (limiter.minGain < 0.99) limited++;
+          if (limitHot(parts, ceiling, release, seconds)) limited++;
+        },
+      ),
+    );
+    if (!replaying) expect(limited).toBeGreaterThan(100);
+  });
+
+  it('holds at the fastest releases and lowest ceilings a limiter node accepts', () => {
+    // The node's ranges (compile.ts): ceiling -24..0 dBTP, release from 1 ms. Fast releases
+    // move the gain most inside a peak's interpolation window.
+    let limited = 0;
+    checkProperty(
+      fc.property(
+        fc.record({
+          parts: fc.array(component, { minLength: 1, maxLength: 4 }),
+          ceiling: fc.double({ min: -24, max: 0, noNaN: true }),
+          release: fc.double({ min: 0.001, max: 0.005, noNaN: true }),
+          seconds: fc.double({ min: 0.02, max: 0.15, noNaN: true }),
+        }),
+        ({ parts, ceiling, release, seconds }) => {
+          if (limitHot(parts, ceiling, release, seconds)) limited++;
         },
       ),
     );
