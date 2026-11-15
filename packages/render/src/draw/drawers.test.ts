@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
-  composition,
   type CustomOp,
+  composition,
   createRegistry,
   defaultRegistry,
   evaluate,
@@ -84,7 +84,13 @@ describe('drawer coverage', () => {
       if (!backend.images.has('img')) {
         const ck = backend.ck;
         const img = ck.MakeImage(
-          { width: 2, height: 2, colorType: ck.ColorType.RGBA_8888, alphaType: ck.AlphaType.Unpremul, colorSpace: ck.ColorSpace.SRGB },
+          {
+            width: 2,
+            height: 2,
+            colorType: ck.ColorType.RGBA_8888,
+            alphaType: ck.AlphaType.Unpremul,
+            colorSpace: ck.ColorSpace.SRGB,
+          },
           new Uint8Array(16).fill(255),
           8,
         );
@@ -135,7 +141,9 @@ describe('custom ops', () => {
     const surface = backend.createSurface(20, 20);
     const state = { ...customState('x'), ops: [{ op: 'blur', id: 'b' } as unknown as CustomOp] };
     try {
-      expect(() => backend.draw(state, surface)).toThrowError(expect.objectContaining({ code: 'OMNI_RENDER_NO_DRAWER' }));
+      expect(() => backend.draw(state, surface)).toThrowError(
+        expect.objectContaining({ code: 'OMNI_RENDER_NO_DRAWER' }),
+      );
     } finally {
       backend.disposeSurface(surface);
     }
@@ -180,9 +188,25 @@ describe('custom ops', () => {
     registry.register({
       type: 'test.dot',
       props: {},
-      emit: (ctx) => ({ op: 'custom', kind: 'test.dot', id: ctx.id, matrix: ctx.matrix, opacity: ctx.opacity, blend: ctx.blend, data: {} }),
+      emit: (ctx) => ({
+        op: 'custom',
+        kind: 'test.dot',
+        id: ctx.id,
+        matrix: ctx.matrix,
+        opacity: ctx.opacity,
+        blend: ctx.blend,
+        data: {},
+      }),
     });
-    const ir = composition({ id: 'dot', width: 8, height: 8, fps: 30, duration: 1, registry, children: [node('test.dot')] });
+    const ir = composition({
+      id: 'dot',
+      width: 8,
+      height: 8,
+      fps: 30,
+      duration: 1,
+      registry,
+      children: [node('test.dot')],
+    });
     const state = evaluate(ir, 0, { registry });
     expect(state.ops.map((op) => op.op)).toEqual(['custom']);
   });

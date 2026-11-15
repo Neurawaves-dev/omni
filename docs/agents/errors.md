@@ -80,3 +80,65 @@ A nested composition defines an asset with the same id as the outer composition 
 
 ### OMNI_CORE_IMPURE
 Frame code read the wall clock (`Date.now`, `new Date()`, `performance.now`, `process.hrtime`), used unseeded randomness (`Math.random`, `crypto.getRandomValues`, `crypto.randomUUID`) or scheduled a timer, while running under `withPurityGuard`. The guard records calls even when the code catches the error. Fix: use `ctx.t` or `ctx.frame` for time and `ctx.rng` for randomness.
+
+## Render (`@omni/render`)
+
+### OMNI_RENDER_CANVASKIT
+CanvasKit (`canvaskit-wasm`, the "full" build) is missing or failed to initialize. Fix: run `pnpm install`, and use Node 22.18 or newer.
+
+### OMNI_RENDER_NO_DRAWER
+A draw op has no drawer: a `custom` op whose `kind` no package registered (`details.kind`, `details.registered`), or an op type FrameState does not define. Fix: import the package that calls `registerCustomDrawer` for that kind before rendering.
+
+### OMNI_RENDER_BAD_FRAME
+A FrameState is malformed: an `end` that closes no `begin`, a `begin` without an `end`, or ids that do not match. Fix: draw the FrameState that `evaluate()` returned, unchanged.
+
+### OMNI_RENDER_BAD_PATH
+A path's `d` (or a clip path) is not valid SVG path data. Fix: use SVG path syntax such as `M0 0 L100 0 L100 100 Z`.
+
+### OMNI_RENDER_ASSET_LOAD
+An image asset could not be read or decoded: the file is missing, is a URL (the renderer reads local files only), or is not PNG, JPEG, WebP or GIF. Fix: check the path; relative paths resolve against `assets.baseDir` (the CLI uses the module's directory).
+
+### OMNI_RENDER_ASSET_MISSING
+An image op uses an asset that was not loaded. `createFrameRenderer` loads every `kind: 'image'` asset of the composition; a backend used directly needs `backend.images.add(...)` first. Fix: declare the asset in `composition.assets`.
+
+### OMNI_RENDER_ASSET_SIZE
+The decoded image is not the `width` x `height` its asset declares (fit and source rectangles depend on it). Fix: set the asset's size to the file's real pixel size.
+
+### OMNI_RENDER_ASSET_HASH
+The asset's bytes do not match its `sha256`. Fix: restore the original file, or update `sha256` if the change is intended.
+
+### OMNI_RENDER_SURFACE
+A surface could not be created (size outside 1 to 16384 pixels, or out of memory), or a disposed renderer or backend was used. Fix: render at a supported size, and create a new renderer after `dispose()`.
+
+### OMNI_RENDER_FFMPEG_MISSING
+ffmpeg could not be run. Fix: install ffmpeg and put it on `PATH`, or set `OMNI_FFMPEG` (or the `ffmpeg` option) to its path.
+
+### OMNI_RENDER_ENCODER_UNAVAILABLE
+No encoder for the codec works: ffmpeg does not list it, and the hardware trial (if any) failed with no software fallback listed either. `details.considered` lists each encoder with its reason. Fix: choose another codec or an ffmpeg build with the encoder.
+
+### OMNI_RENDER_ENCODE_FAILED
+ffmpeg exited with an error while encoding, joining chunks or making a GIF palette. `details.stderr` holds ffmpeg's error lines and `details.args` the command. Fix: check the output path, disk space and codec options.
+
+### OMNI_RENDER_BAD_CODEC
+The codec id is unknown, its output extension does not fit (`h264` writes `.mp4`, `.mov` or `.m4v`; `vp9` writes `.webm`; `prores` writes `.mov`; `gif` writes `.gif`; `png` writes a directory or `name-%05d.png`), or a lossless render asked for a codec without a lossless mode. Fix: pick a matching codec and file name.
+
+### OMNI_RENDER_AUDIO
+Audio was given for a format without audio (GIF, PNG sequences), or without the video duration. Fix: mux audio into MP4, MOV or WebM.
+
+### OMNI_RENDER_BAD_RANGE
+`--frames a-b` is malformed or outside `0` to `frameCount - 1`, or a frame index is not an integer. Fix: pass an inclusive range inside the composition, such as `--frames 0-89`.
+
+### OMNI_RENDER_BAD_PRESET
+The preset id is unknown (the message suggests the closest), or a fixed-size composition does not have the preset's aspect ratio. Fix: use an id from `listPresets()`, or export a function that builds the composition for `{ preset, width, height, fps }`.
+
+### OMNI_RENDER_NEEDS_MODULE
+A composition with TS expressions was sent to worker threads. Functions do not cross threads, so workers must import the module that builds it. Fix: render with `omni render <module.ts>` or `source: moduleSource(path)`, or use one worker.
+
+### OMNI_RENDER_BAD_SOURCE
+The module could not be imported, or its export is neither a composition nor a function that returns one. Fix: `export default composition({...})`, or `export default (params) => composition({...})`.
+
+### OMNI_RENDER_WORKER
+A render worker crashed or exited early. `details.cause` or `details.stack` has the worker's error. Fix: rerun with `--workers 1` to see the error in the main thread.
+
+### OMNI_RENDER_BAD_OPTIONS
+A render option is invalid: an output size that changes the aspect ratio, a non-positive frame rate, a bad worker count, or a frame buffer of the wrong size. Fix: correct the option named in the message.

@@ -11,7 +11,7 @@
  * The cache key is a BLAKE3 hash of the ops, the device transform and the
  * canvas size, so equal content shares one image however it was produced.
  */
-import { blake3Hex, type Composition, type DrawOp, type LeafOp, subtreeHasExpressions } from '@omni/core';
+import { blake3Hex, type Composition, type DrawOp, type LeafOp, type Paint, subtreeHasExpressions } from '@omni/core';
 import { isIntegerTranslate, mul } from '../draw/convert.ts';
 import { leafBox } from '../draw/drawers.ts';
 import type { DrawEnv } from '../draw/env.ts';
@@ -91,22 +91,33 @@ export class OpsView {
 }
 
 /**
- * Cost weights, in units of blitting one pixel of a layer image (about 3.5 ns
- * in CanvasKit's WASM raster backend on the dev machine). Shaders (gradients,
- * resampled images) take Skia's per-pixel pipeline, which is slow in WASM;
- * solid fills take fast blitters.
+ * Cost weights, in units of blitting one pixel of a translucent layer image
+ * (3.2 ns in CanvasKit's WASM raster backend on the dev machine, measured in
+ * T2). Shaders (gradients, resampled images) take Skia's per-pixel pipeline,
+ * which is slow in WASM; opaque solid fills take fast blitters.
  */
 export const LAYER_COSTS = {
-  op: 2000,
-  clip: 1000,
-  solidPx: 0.15,
+  /** JS-to-WASM overhead of one leaf op (4.9 us). */
+  op: 1500,
+  clip: 600,
+  /** Opaque solid fills (0.27 ns per pixel). */
+  opaquePx: 0.09,
+  /** Translucent solid fills (2.7 ns per pixel). */
+  translucentPx: 0.85,
+  /** Strokes cover a fraction of their bounds. */
   strokePx: 0.3,
-  shadedPx: 12,
-  sampledImagePx: 12,
-  copiedImagePx: 1.2,
+  /** Gradients (26 ns per pixel). */
+  shadedPx: 8,
+  /** Scaled, rotated or sub-pixel images (55 ns per pixel, bilinear). */
+  sampledImagePx: 18,
+  /** Whole-pixel, unscaled images are copies. */
+  copiedImagePx: 1,
+  /** Unknown custom drawers (text, effects): assume moderately expensive. */
   customPx: 4,
-  layerPx: 1.5,
-  blitOverhead: 2000,
+  /** A nested layer: allocate, clear and composite. */
+  layerPx: 1.2,
+  /** One drawImage call (1.4 us). */
+  blitOverhead: 450,
   /** The drawn cost must exceed the blit cost by this factor. */
   gain: 1.25,
 } as const;
@@ -116,6 +127,12 @@ export type SelectOptions = {
   ignoreCost?: boolean;
 };
 
+function fillCost(paint: Paint | null, opacity: number): number {
+  if (paint === null) return 0;
+  if (isShaded(paint)) return LAYER_COSTS.shadedPx;
+  return paint.type === 'solid' && paint.color[3] * opacity >= 1 ? LAYER_COSTS.opaquePx : LAYER_COSTS.translucentPx;
+}
+
 function leafCost(env: DrawEnv, op: LeafOp, canvas: Box): number {
   const box = leafBox(env, op);
   const area = box === null ? env.width * env.height : boxArea(intersectBox(box, canvas));
@@ -123,7 +140,7 @@ function leafCost(env: DrawEnv, op: LeafOp, canvas: Box): number {
     case 'rect':
     case 'ellipse':
     case 'path': {
-      const fill = op.fill === null ? 0 : isShaded(op.fill) ? LAYER_COSTS.shadedPx : LAYER_COSTS.solidPx;
+      const fill = fillCost(op.fill, op.opacity);
       const stroke = op.stroke === null ? 0 : isShaded(op.stroke.paint) ? LAYER_COSTS.shadedPx : LAYER_COSTS.strokePx;
       const effects = op.stroke !== null && (op.stroke.dash !== null || op.stroke.trim !== null) ? 2 : 0;
       return LAYER_COSTS.op * (1 + effects) + area * (fill + stroke);

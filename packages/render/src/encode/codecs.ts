@@ -150,7 +150,8 @@ export function checkOutput(spec: CodecSpec, output: string): void {
 function yuv(pixFmt: string): string[] {
   return [
     '-vf',
-    `scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd,format=${pixFmt}`,
+    `scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd,format=${pixFmt},` +
+      'setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv',
     '-color_primaries',
     'bt709',
     '-color_trc',

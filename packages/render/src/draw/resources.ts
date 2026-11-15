@@ -53,6 +53,37 @@ export class PathCache {
 
 export type LoadedImage = { image: Image; width: number; height: number; bytes: number };
 
+/** True when every pixel of premultiplied (or unpremultiplied) RGBA bytes has alpha 255. */
+export function isOpaque(rgba: Uint8Array): boolean {
+  for (let i = 3; i < rgba.length; i += 4) if (rgba[i] !== 255) return false;
+  return true;
+}
+
+/**
+ * A raster copy of `image` that is premultiplied, or typed opaque when every
+ * pixel is opaque (opaque images draw as plain copies). The caller owns both.
+ */
+export function premultipliedCopy(ck: CanvasKit, image: Image): Image {
+  const width = image.width();
+  const height = image.height();
+  const info = {
+    width,
+    height,
+    colorType: ck.ColorType.RGBA_8888,
+    alphaType: ck.AlphaType.Premul,
+    colorSpace: ck.ColorSpace.SRGB,
+  };
+  const pixels = image.readPixels(0, 0, info) as Uint8Array | null;
+  if (pixels === null) throw renderError('OMNI_RENDER_ASSET_LOAD', 'CanvasKit could not read back a decoded image.');
+  const copy = ck.MakeImage(
+    { ...info, alphaType: isOpaque(pixels) ? ck.AlphaType.Opaque : ck.AlphaType.Premul },
+    pixels,
+    width * 4,
+  );
+  if (copy === null) throw renderError('OMNI_RENDER_ASSET_LOAD', 'CanvasKit could not create an image from pixels.');
+  return copy;
+}
+
 function checkSize(
   assetId: string,
   src: string,
@@ -84,6 +115,9 @@ export class ImageStore {
   /**
    * Decode encoded bytes (PNG, JPEG, WebP, GIF) for an asset. When the asset
    * declares a size, the decoded image must match it (OMNI_RENDER_ASSET_SIZE).
+   * Images are stored premultiplied, or marked opaque when every pixel is,
+   * because CanvasKit's raster backend draws unpremultiplied images through
+   * a much slower path (about 20 times slower for plain copies).
    */
   add(assetId: string, src: string, encoded: Uint8Array, declared?: { width?: number; height?: number }): LoadedImage {
     const existing = this.#images.get(assetId);
@@ -99,14 +133,15 @@ export class ImageStore {
     }
     const width = decoded.width();
     const height = decoded.height();
+    let prepared: Image;
     try {
       checkSize(assetId, src, width, height, declared);
-    } catch (error) {
+      prepared = premultipliedCopy(this.#ck, decoded);
+    } finally {
       decoded.delete();
-      throw error;
     }
-    const image = decoded.makeCopyWithDefaultMipmaps();
-    decoded.delete();
+    const image = prepared.makeCopyWithDefaultMipmaps();
+    prepared.delete();
     existing?.image.delete();
     const entry = { image, width, height, bytes: Math.ceil((width * height * 4 * 4) / 3), src };
     this.#images.set(assetId, entry);

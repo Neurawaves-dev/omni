@@ -4,23 +4,18 @@
  * chunk, joined afterwards with ffmpeg's concat demuxer. Reports time per
  * frame and peak memory (R3.3).
  */
-
-import { mkdir, mkdtemp, rm } from 'node:fs/promises';
-import { cpus } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
-import { Worker } from 'node:worker_threads';
-import { type ColorInput, type Composition, type Fps, type FrameInputs, OmniError } from '@omni/core';
+import { resolve } from 'node:path';
+import type { ColorInput, Composition, Fps, FrameInputs } from '@omni/core';
 import { type CanvasKitInfo, canvasKitInfo } from './canvaskit.ts';
-import { type CodecId, checkOutput, chunkExtension, codecForOutput, codecSpec, type Quality } from './encode/codecs.ts';
-import { joinChunks } from './encode/concat.ts';
+import { type CodecId, checkOutput, codecForOutput, codecSpec, type Quality } from './encode/codecs.ts';
 import { type AudioInput, type EncodeOptions, openEncoder, pngPattern } from './encode/encoder.ts';
 import { findFfmpeg } from './encode/ffmpeg.ts';
 import { type ChooseOptions, chooseEncoder, type EncoderChoice } from './encode/hardware.ts';
 import { renderError } from './errors.ts';
 import { createFrameRenderer, type LayerCacheOptions, outputGeometry } from './frame-renderer.ts';
-import { checkRange, type FrameRange, splitRange } from './parallel/chunks.ts';
+import { checkRange, type FrameRange } from './parallel/chunks.ts';
 import { type LoopResult, renderLoop } from './parallel/loop.ts';
-import type { WorkerJob, WorkerMessage } from './parallel/worker.ts';
+import { renderInWorkers } from './parallel/pool.ts';
 import { type CompositionSource, loadComposition, sourceFor } from './source.ts';
 import { now, processMaxRss, RssSampler, summarize, type Timing } from './stats.ts';
 
@@ -52,7 +47,7 @@ export type RenderOptions = {
   threads?: number;
   /** ffmpeg binary. Default: OMNI_FFMPEG, then `ffmpeg` on PATH. */
   ffmpeg?: string;
-  /** Where chunks go. Default: a hidden directory next to the output, removed afterwards. */
+  /** Where chunks and intermediates go. Default: a hidden directory next to the output, removed afterwards. */
   workDir?: string;
   onProgress?: (done: number, total: number) => void;
   /** Replace the hardware trial (tests simulate a failing GPU with it). */
@@ -91,51 +86,6 @@ export type RenderResult = {
   canvaskit: CanvasKitInfo | { loadMs: number | null };
 };
 
-function workerUrl(): URL {
-  return new URL('./parallel/worker.ts', import.meta.url);
-}
-
-function runWorker(
-  job: WorkerJob,
-  onProgress: (done: number) => void,
-): { promise: Promise<WorkerMessage & { type: 'done' }>; worker: Worker } {
-  const worker = new Worker(workerUrl(), { workerData: job });
-  const promise = new Promise<WorkerMessage & { type: 'done' }>((resolvePromise, reject) => {
-    let settled = false;
-    worker.on('message', (message: WorkerMessage) => {
-      if (message.type === 'progress') onProgress(message.done);
-      else if (message.type === 'done') {
-        settled = true;
-        resolvePromise(message);
-      } else {
-        settled = true;
-        const e = message.error;
-        reject(
-          e.code !== undefined
-            ? new OmniError(e.code, e.message, {
-                ...(e.hint === undefined ? {} : { hint: e.hint }),
-                details: (e.details ?? {}) as Record<string, unknown>,
-              })
-            : renderError('OMNI_RENDER_WORKER', `A render worker failed: ${e.message}`, {
-                details: { stack: e.stack },
-              }),
-        );
-      }
-    });
-    worker.on('error', (cause) => {
-      if (settled) return;
-      settled = true;
-      reject(renderError('OMNI_RENDER_WORKER', `A render worker crashed: ${cause.message}`, { cause }));
-    });
-    worker.on('exit', (code) => {
-      if (settled) return;
-      settled = true;
-      reject(renderError('OMNI_RENDER_WORKER', `A render worker exited with code ${code} before finishing.`));
-    });
-  });
-  return { promise, worker };
-}
-
 /** Render a composition (or a source that loads one) to a video file or PNG sequence. */
 export async function render(input: Composition | CompositionSource, options: RenderOptions): Promise<RenderResult> {
   const started = now();
@@ -149,6 +99,10 @@ export async function render(input: Composition | CompositionSource, options: Re
     if (options.audio !== undefined && spec.audio === null) {
       throw renderError('OMNI_RENDER_AUDIO', `${codec} output cannot carry audio.`);
     }
+    const requested = options.workers ?? 1;
+    if (!Number.isInteger(requested) || requested < 1) {
+      throw renderError('OMNI_RENDER_BAD_OPTIONS', `workers must be a positive integer, got ${requested}.`);
+    }
     const geometry = outputGeometry(ir, options);
     const range = checkRange(
       options.frames === undefined
@@ -157,10 +111,7 @@ export async function render(input: Composition | CompositionSource, options: Re
       geometry.frameCount,
     );
     const total = range.end - range.start;
-    const workers = Math.max(1, Math.min(options.workers ?? 1, total));
-    if (!Number.isInteger(options.workers ?? 1) || (options.workers ?? 1) < 1) {
-      throw renderError('OMNI_RENDER_BAD_OPTIONS', `workers must be a positive integer, got ${options.workers}.`);
-    }
+    const workers = Math.min(requested, total);
     const background = options.background === undefined ? (spec.alpha ? null : '#000000') : options.background;
     const ffmpeg = await findFfmpeg(options.ffmpeg);
     const choice = await chooseEncoder(ffmpeg, spec, {
@@ -171,14 +122,12 @@ export async function render(input: Composition | CompositionSource, options: Re
       ...(options.trial === undefined ? {} : { trial: options.trial }),
     });
     const output = resolve(options.output);
-    const duration = (total * geometry.fps.den) / geometry.fps.num;
+    const seconds = (frames: number): number => (frames * geometry.fps.den) / geometry.fps.num;
+    const duration = seconds(total);
     const audio =
       options.audio === undefined
         ? undefined
-        : {
-            ...options.audio,
-            offset: (options.audio.offset ?? 0) + (range.start * geometry.fps.den) / geometry.fps.num,
-          };
+        : { ...options.audio, offset: (options.audio.offset ?? 0) + seconds(range.start) };
     const rendererOptions = {
       width: geometry.width,
       height: geometry.height,
@@ -188,7 +137,7 @@ export async function render(input: Composition | CompositionSource, options: Re
       ...(options.assets === undefined ? {} : { assets: options.assets }),
       ...(options.inputs === undefined ? {} : { inputs: options.inputs }),
     };
-    const baseEncode: Omit<EncodeOptions, 'output'> = {
+    const encode: Omit<EncodeOptions, 'output'> = {
       width: geometry.width,
       height: geometry.height,
       fps: geometry.fps,
@@ -196,14 +145,14 @@ export async function render(input: Composition | CompositionSource, options: Re
       ...(options.quality === undefined ? {} : { quality: options.quality }),
     };
     let loops: LoopResult[];
-    let ffmpegPeak: number | null = null;
-    let ffmpegConcurrent: number | null = null;
-    let ckInfo: RenderResult['canvaskit'];
+    let ffmpegPeak: number | null;
+    let ffmpegConcurrent: number | null;
+    let canvaskit: RenderResult['canvaskit'];
     if (workers === 1) {
       const renderer = await createFrameRenderer(ir, rendererOptions);
       try {
         const encoder = await openEncoder({
-          ...baseEncode,
+          ...encode,
           output,
           ffmpeg,
           choice,
@@ -225,72 +174,34 @@ export async function render(input: Composition | CompositionSource, options: Re
       } finally {
         renderer.dispose();
       }
-      ckInfo = canvasKitInfo() ?? { loadMs: null };
+      canvaskit = canvasKitInfo() ?? { loadMs: null };
     } else {
-      const workSource = sourceFor(ir, source);
-      const chunks = splitRange(range, workers);
-      const workDir = options.workDir ?? (await mkdtemp(join(dirname(output), '.omni-chunks-')));
-      await mkdir(workDir, { recursive: true });
-      const threads = options.threads ?? Math.max(1, Math.floor(cpus().length / chunks.length));
-      const chunkFiles = chunks.map((_, i) =>
-        join(workDir, `chunk-${String(i).padStart(3, '0')}${chunkExtension(spec, output)}`),
-      );
-      const progress = chunks.map(() => 0);
-      const running = chunks.map((chunk, i) =>
-        runWorker(
-          {
-            source: workSource,
-            renderer: rendererOptions,
-            range: chunk,
-            encode: {
-              ...baseEncode,
-              output: spec.container === 'png' ? output : (chunkFiles[i] as string),
-              chunk: spec.container !== 'png',
-              threads,
-              ...(spec.container === 'png' ? { startNumber: chunk.start } : {}),
-            },
-            ffmpeg,
-            choice,
-            hashes: options.hashes === true,
-          },
-          (done) => {
-            progress[i] = done;
-            sampler.sample();
-            options.onProgress?.(
-              progress.reduce((s, v) => s + v, 0),
-              total,
-            );
-          },
-        ),
-      );
-      try {
-        const messages = await Promise.all(running.map((r) => r.promise));
-        loops = messages.map((m) => m.result);
-        ckInfo = { loadMs: Math.max(...messages.map((m) => m.result.canvaskitLoadMs ?? 0)) };
-      } catch (error) {
-        await Promise.all(running.map((r) => r.worker.terminate()));
-        throw error;
-      }
-      const peaks = loops.map((l) => l.encode.ffmpegPeakRssBytes ?? 0);
-      ffmpegConcurrent = peaks.reduce((s, v) => s + v, 0) || null;
-      ffmpegPeak = Math.max(...peaks) || null;
-      if (spec.container !== 'png') {
-        const joinPeak = await joinChunks({
-          ffmpeg,
-          spec,
-          chunks: chunkFiles,
-          output,
-          workDir,
-          duration,
-          ...(audio === undefined ? {} : { audio }),
-        });
-        ffmpegPeak = Math.max(ffmpegPeak ?? 0, joinPeak ?? 0) || null;
-      }
-      if (options.workDir === undefined) await rm(workDir, { recursive: true, force: true });
+      const pool = await renderInWorkers({
+        source: sourceFor(ir, source),
+        workers,
+        range,
+        spec,
+        output,
+        renderer: rendererOptions,
+        encode,
+        ffmpeg,
+        choice,
+        hashes: options.hashes === true,
+        duration,
+        ...(audio === undefined ? {} : { audio }),
+        ...(options.threads === undefined ? {} : { threads: options.threads }),
+        ...(options.workDir === undefined ? {} : { workDir: options.workDir }),
+        onProgress: (done) => {
+          sampler.sample();
+          options.onProgress?.(done, total);
+        },
+      });
+      loops = pool.loops;
+      ffmpegPeak = pool.ffmpegPeak;
+      ffmpegConcurrent = pool.ffmpegConcurrent;
+      canvaskit = { loadMs: Math.max(...pool.loops.map((l) => l.canvaskitLoadMs ?? 0)) };
     }
     const wallMs = now() - started;
-    const frameMs = loops.flatMap((l) => l.frameMs);
-    const hashes = options.hashes === true ? loops.flatMap((l) => l.hashes ?? []) : null;
     const cache = loops.reduce(
       (acc, l) => ({
         hits: acc.hits + (l.renderer.cache?.hits ?? 0),
@@ -300,7 +211,6 @@ export async function render(input: Composition | CompositionSource, options: Re
       }),
       { hits: 0, misses: 0, evictions: 0, culled: 0 },
     );
-    const peakRssBytes = sampler.stop();
     return {
       output: spec.container === 'png' ? pngPattern(output) : output,
       codec,
@@ -314,14 +224,14 @@ export async function render(input: Composition | CompositionSource, options: Re
       wallMs,
       msPerFrame: wallMs / total,
       framesPerSecond: (total * 1000) / wallMs,
-      frameMs: summarize(frameMs),
-      peakRssBytes,
+      frameMs: summarize(loops.flatMap((l) => l.frameMs)),
+      peakRssBytes: sampler.stop(),
       processMaxRssBytes: processMaxRss(),
       ffmpegPeakRssBytes: ffmpegPeak,
       ffmpegConcurrentRssBytes: ffmpegConcurrent,
-      hashes,
+      hashes: options.hashes === true ? loops.flatMap((l) => l.hashes ?? []) : null,
       layerCache: cache,
-      canvaskit: ckInfo,
+      canvaskit,
     };
   } finally {
     sampler.stop();

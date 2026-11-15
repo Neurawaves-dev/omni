@@ -59,8 +59,10 @@ export function trimPath(path: Path, trim: Stroke['trim']): Path | null {
   if (span.kind === 'none') return null;
   if (span.kind === 'all') return path;
   // A span that wraps past the end is the complement of the gap between its two ends.
+  // Skia refuses spans that cut nothing (start <= 0 and end >= 1, or an empty gap): those keep the whole path.
+  if (span.wraps ? span.end >= span.start : span.start <= 0 && span.end >= 1) return path;
   const out = span.wraps ? path.makeTrimmed(span.end, span.start, true) : path.makeTrimmed(span.start, span.end, false);
-  if (out === null) return null;
+  if (out === null) return path;
   if (out.isEmpty()) {
     out.delete();
     return null;

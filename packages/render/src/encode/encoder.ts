@@ -236,7 +236,7 @@ export class PipeEncoder {
     if (code !== 0 || this.#error !== undefined) throw this.#failure();
     let peak = parseMaxRss(this.#stderr);
     const o = this.options;
-    if (this.#intermediate !== null) {
+    if (this.#intermediate !== null && o.chunk !== true) {
       const gifPeak = await paletteGif(this.#ffmpeg, ['-i', this.#intermediate], o.output);
       peak = Math.max(peak ?? 0, gifPeak ?? 0) || null;
       if (o.workDir === undefined) await rm(dirname(this.#intermediate), { recursive: true, force: true });

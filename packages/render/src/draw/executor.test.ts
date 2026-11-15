@@ -12,7 +12,13 @@ beforeAll(async () => {
   const ck = backend.ck;
   const px = Uint8Array.of(255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 255, 255);
   const img = ck.MakeImage(
-    { width: 2, height: 2, colorType: ck.ColorType.RGBA_8888, alphaType: ck.AlphaType.Unpremul, colorSpace: ck.ColorSpace.SRGB },
+    {
+      width: 2,
+      height: 2,
+      colorType: ck.ColorType.RGBA_8888,
+      alphaType: ck.AlphaType.Unpremul,
+      colorSpace: ck.ColorSpace.SRGB,
+    },
     px,
     8,
   );
@@ -22,7 +28,8 @@ beforeAll(async () => {
 
 afterAll(() => backend.dispose());
 
-const draw = (ir: Composition, frame = 0, options = {}): Promise<Pixels> => renderFrame(ir, frame, { backend, ...options });
+const draw = (ir: Composition, frame = 0, options = {}): Promise<Pixels> =>
+  renderFrame(ir, frame, { backend, ...options });
 
 /** Draw a hand-made FrameState. */
 function drawState(state: FrameState): Pixels {
@@ -55,7 +62,9 @@ describe('fills and shapes', () => {
   });
 
   it('draws per-corner radii', async () => {
-    const p = await draw(scene([rect({ x: 50, y: 50, width: 60, height: 60, radius: [0, 25, 0, 0], fill: '#ff0000' })]));
+    const p = await draw(
+      scene([rect({ x: 50, y: 50, width: 60, height: 60, radius: [0, 25, 0, 0], fill: '#ff0000' })]),
+    );
     expect(p.at(21, 21)).toEqual(RED);
     expect(p.at(78, 21)[3]).toBe(0);
   });
@@ -113,7 +122,9 @@ describe('strokes', () => {
   });
 
   it('offsets the dash pattern', async () => {
-    const p = await draw(scene([path({ d: 'M0 50 H100', stroke: '#ff0000', strokeWidth: 10, dash: [10, 10], dashOffset: 10 })]));
+    const p = await draw(
+      scene([path({ d: 'M0 50 H100', stroke: '#ff0000', strokeWidth: 10, dash: [10, 10], dashOffset: 10 })]),
+    );
     expect(p.at(5, 50)).toEqual(CLEAR);
     expect(p.at(15, 50)).toEqual(RED);
   });
@@ -126,7 +137,9 @@ describe('strokes', () => {
 
   it('wraps a trim shifted past the end', async () => {
     const p = await draw(
-      scene([path({ d: 'M0 50 H100', stroke: '#ff0000', strokeWidth: 10, trimStart: 0, trimEnd: 0.5, trimOffset: 0.75 })]),
+      scene([
+        path({ d: 'M0 50 H100', stroke: '#ff0000', strokeWidth: 10, trimStart: 0, trimEnd: 0.5, trimOffset: 0.75 }),
+      ]),
     );
     expect(p.at(10, 50)).toEqual(RED);
     expect(p.at(50, 50)).toEqual(CLEAR);
@@ -134,7 +147,9 @@ describe('strokes', () => {
   });
 
   it('starts ellipse trims at 12 o’clock and runs clockwise', async () => {
-    const p = await draw(scene([ellipse({ x: 50, y: 50, width: 80, height: 80, stroke: '#ff0000', strokeWidth: 6, trimEnd: 0.25 })]));
+    const p = await draw(
+      scene([ellipse({ x: 50, y: 50, width: 80, height: 80, stroke: '#ff0000', strokeWidth: 6, trimEnd: 0.25 })]),
+    );
     expect(p.at(56, 10)).toEqual(RED);
     expect(p.at(90, 50)[3]).toBeLessThan(255);
     expect(p.at(80, 22)).toEqual(RED);
@@ -143,13 +158,17 @@ describe('strokes', () => {
   });
 
   it('draws nothing for an empty trim', async () => {
-    const p = await draw(scene([path({ d: 'M0 50 H100', stroke: '#ff0000', strokeWidth: 10, trimStart: 0.4, trimEnd: 0.4 })]));
+    const p = await draw(
+      scene([path({ d: 'M0 50 H100', stroke: '#ff0000', strokeWidth: 10, trimStart: 0.4, trimEnd: 0.4 })]),
+    );
     expect(p.at(40, 50)).toEqual(CLEAR);
   });
 
   it('draws round caps beyond the end of a line', async () => {
     const butt = await draw(scene([path({ d: 'M20 50 H80', stroke: '#ff0000', strokeWidth: 10 })]));
-    const round = await draw(scene([path({ d: 'M20 50 H80', stroke: '#ff0000', strokeWidth: 10, strokeCap: 'round' })]));
+    const round = await draw(
+      scene([path({ d: 'M20 50 H80', stroke: '#ff0000', strokeWidth: 10, strokeCap: 'round' })]),
+    );
     expect(butt.at(16, 50)).toEqual(CLEAR);
     expect(round.at(16, 50)).toEqual(RED);
   });
@@ -160,7 +179,15 @@ describe('gradients', () => {
 
   it('draws a linear gradient across its axis', async () => {
     const p = await draw(
-      full({ type: 'linear', from: [-50, 0], to: [50, 0], stops: [{ offset: 0, color: '#ff0000' }, { offset: 1, color: '#0000ff' }] }),
+      full({
+        type: 'linear',
+        from: [-50, 0],
+        to: [50, 0],
+        stops: [
+          { offset: 0, color: '#ff0000' },
+          { offset: 1, color: '#0000ff' },
+        ],
+      }),
     );
     expect(near(p.at(0, 50), [255, 0, 0, 255], 4)).toBe(true);
     expect(near(p.at(99, 50), [0, 0, 255, 255], 4)).toBe(true);
@@ -169,7 +196,15 @@ describe('gradients', () => {
 
   it('interpolates stops in premultiplied space, as CSS does', async () => {
     const p = await draw(
-      full({ type: 'linear', from: [-50, 0], to: [50, 0], stops: [{ offset: 0, color: '#ff0000' }, { offset: 1, color: 'transparent' }] }),
+      full({
+        type: 'linear',
+        from: [-50, 0],
+        to: [50, 0],
+        stops: [
+          { offset: 0, color: '#ff0000' },
+          { offset: 1, color: 'transparent' },
+        ],
+      }),
     );
     const mid = p.at(50, 50);
     expect(mid[0]).toBeGreaterThanOrEqual(250);
@@ -191,7 +226,15 @@ describe('gradients', () => {
 
   it('draws radial gradients from the center out', async () => {
     const p = await draw(
-      full({ type: 'radial', center: [0, 0], radius: 50, stops: [{ offset: 0, color: '#ffffff' }, { offset: 1, color: '#000000' }] }),
+      full({
+        type: 'radial',
+        center: [0, 0],
+        radius: 50,
+        stops: [
+          { offset: 0, color: '#ffffff' },
+          { offset: 1, color: '#000000' },
+        ],
+      }),
     );
     expect(p.at(50, 50)[0]).toBeGreaterThan(245);
     expect(p.at(50, 1)[0]).toBeLessThan(15);
@@ -223,7 +266,15 @@ describe('gradients', () => {
           width: 100,
           height: 100,
           opacity: 0.5,
-          fill: { type: 'linear', from: [-50, 0], to: [50, 0], stops: [{ offset: 0, color: '#ff0000' }, { offset: 1, color: '#ff0000' }] },
+          fill: {
+            type: 'linear',
+            from: [-50, 0],
+            to: [50, 0],
+            stops: [
+              { offset: 0, color: '#ff0000' },
+              { offset: 1, color: '#ff0000' },
+            ],
+          },
         }),
       ]),
     );
@@ -295,7 +346,18 @@ describe('opacity, layers and blend modes', () => {
 
   it('composites fill and stroke of one leaf together', async () => {
     const p = await draw(
-      scene([rect({ x: 50, y: 50, width: 60, height: 60, fill: '#ff0000', stroke: '#0000ff', strokeWidth: 10, opacity: 0.5 })]),
+      scene([
+        rect({
+          x: 50,
+          y: 50,
+          width: 60,
+          height: 60,
+          fill: '#ff0000',
+          stroke: '#0000ff',
+          strokeWidth: 10,
+          opacity: 0.5,
+        }),
+      ]),
     );
     // Inner half of the stroke, over the fill: blue only, at half opacity.
     expect(near(p.at(22, 50), [0, 0, 255, 128], 1)).toBe(true);
@@ -331,13 +393,17 @@ describe('clips', () => {
   const red = rect({ x: 50, y: 50, width: 100, height: 100, fill: '#ff0000' });
 
   it('clips to a rect in the group’s local space', async () => {
-    const p = await draw(scene([group({ clip: { shape: 'rect', x: 0, y: 0, width: 50, height: 100 }, children: [red] })]));
+    const p = await draw(
+      scene([group({ clip: { shape: 'rect', x: 0, y: 0, width: 50, height: 100 }, children: [red] })]),
+    );
     expect(p.at(25, 50)).toEqual(RED);
     expect(p.at(75, 50)).toEqual(CLEAR);
   });
 
   it('clips to an ellipse', async () => {
-    const p = await draw(scene([group({ clip: { shape: 'ellipse', x: 10, y: 10, width: 80, height: 80 }, children: [red] })]));
+    const p = await draw(
+      scene([group({ clip: { shape: 'ellipse', x: 10, y: 10, width: 80, height: 80 }, children: [red] })]),
+    );
     expect(p.at(50, 50)).toEqual(RED);
     expect(p.at(12, 12)).toEqual(CLEAR);
   });

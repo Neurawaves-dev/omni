@@ -209,6 +209,11 @@ function drawPath(env: DrawEnv, op: PathOp): void {
 const CUBIC_B = 1 / 3;
 const CUBIC_C = 1 / 3;
 
+/**
+ * Images draw with explicit sampling. "linear" is bilinear filtering on the
+ * nearest mipmap level: as fast as plain bilinear, and it does not alias when
+ * an image is shrunk. Skia turns whole-pixel, unscaled draws into copies.
+ */
 function drawImage(env: DrawEnv, op: ImageOp): void {
   const loaded = env.images.get(op.asset, op.id);
   const src = ltrb(op.srcRect ?? { x: 0, y: 0, width: loaded.width, height: loaded.height });
@@ -226,7 +231,7 @@ function drawImage(env: DrawEnv, op: ImageOp): void {
         canvas.drawImageRectCubic(loaded.image, src, dst, CUBIC_B, CUBIC_C, p);
         break;
       default:
-        canvas.drawImageRectOptions(loaded.image, src, dst, ck.FilterMode.Linear, ck.MipmapMode.Linear, p);
+        canvas.drawImageRectOptions(loaded.image, src, dst, ck.FilterMode.Linear, ck.MipmapMode.Nearest, p);
     }
   });
 }
