@@ -25,6 +25,7 @@ Main exports:
 - Caching: `LayerCache`, `planLayers`, `selectLayers`, `LAYER_COSTS`.
 - Encoding: `openEncoder` / `PipeEncoder`, `chooseEncoder`, `trialEncode`, `findFfmpeg`, `CODECS`, `joinChunks`, `paletteGif`.
 - Formats and ranges: `PRESETS`, `getPreset`, `splitRange`, `parseFrameRange`.
+- Worker modules: `registerWorkerModule(import.meta.url)` (every render worker imports the module before drawing; packages that register node types or drawers call it from their entry), `workerModules`, `registerAssetLoader` (Node asset loading in every renderer, workers included), and `workerExpectations` / `checkWorker`, which raise `OMNI_RENDER_WORKER_MODULE` when a worker lacks a node type.
 - `frameHash` (SHA-256 of RGBA), `frameDigest` (the same through SubtleCrypto, async), `unpremultiply`, `RENDER_ERRORS`.
 
 Browsers: `@omni/render/browser` (also the `browser` export condition of `@omni/render`) has the drawing, caching and preset exports plus `loadCanvasKit({ wasmUrl })`, `createBrowserRenderer(ir, { backend: 'webgl' | 'raster', canvas })` / `BrowserRenderer` (`showFrame`, `showTime`, `present`, async `hash`), `WebGLBackend`, `BrowserRasterBackend` (byte-identical to Node), `fetchImageAssets`, and `exportVideo` (MP4 through WebCodecs and Mediabunny). Its sources are typechecked without Node types (`tsconfig.browser.json`).

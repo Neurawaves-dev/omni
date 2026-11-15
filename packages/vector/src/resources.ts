@@ -82,6 +82,11 @@ export function assetBytes(key: string, owner = ''): Uint8Array {
   return bytes;
 }
 
+/** Whether this process has the bytes for an asset `src` (provided, or decoded from its data: URI). */
+export function hasAsset(src: string): boolean {
+  return keyBySrc.has(src);
+}
+
 export function assetText(key: string, owner = ''): string {
   return new TextDecoder().decode(assetBytes(key, owner));
 }

@@ -1,6 +1,6 @@
 # @omni/vector
 
-Vector graphics and effects: path booleans, morphs between arbitrary paths, SVG import, Lottie through Skottie, SkSL effects (grain, vignette, blur, glow, LUT grading, chroma key and your own), adjustment layers, track mattes, transitions between two subtrees, and the inline raw `draw` node. Importing the package registers its node types in `@omni/core`, its drawers in `@omni/render`, and the morph as the interpolator of `path.d` keyframes.
+Vector graphics and effects: path booleans, morphs between arbitrary paths, SVG import, Lottie through Skottie, SkSL effects (grain, vignette, blur, glow, LUT grading, chroma key and your own), adjustment layers, track mattes, transitions between two subtrees, and the inline raw `draw` node. Importing the package registers its node types in `@omni/core`, its drawers in `@omni/render`, the morph as the interpolator of `path.d` keyframes, and itself as a render worker module, so parallel renders of in-memory compositions work.
 
 ```ts
 import { composition, group, keyframes, path, rect } from '@omni/core';
@@ -33,7 +33,7 @@ Main exports:
 - Effects: `registerEffect` (SkSL or native), `effectNames`, `effectDef`, `registerEffectNodes`, `registerVector(registry)` for a registry other than the default one.
 - Errors: `VECTOR_ERRORS`, `vectorError`.
 
-`@omni/vector/node` adds `loadVectorAssets(ir, { baseDir })`, which reads Lottie and LUT assets whose `src` is a file path. Everything else is browser-safe; Biome enforces it.
+`@omni/vector/node` adds `loadVectorAssets(ir, { baseDir })`, which reads Lottie and LUT assets whose `src` is a file path. Importing it also registers an asset loader that does this for every Node renderer (relative to the render's `assets.baseDir`) and adds it to the worker modules, so each render worker reads the files too. Everything else is browser-safe; Biome enforces it.
 
 Reference scene: [`examples/spine/vector.ts`](../../examples/spine/vector.ts), its assets made by `spine/make-vector.ts`.
 

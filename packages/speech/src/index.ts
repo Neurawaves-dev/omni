@@ -7,14 +7,17 @@
  * drawn by @omni/text) and the spoken-text guard.
  *
  * Importing this module registers the `captions` node type in @omni/core's
- * default registry (and, through @omni/text, the `text` node and its drawer).
+ * default registry (and, through @omni/text, the `text` node and its drawer),
+ * and adds this module to @omni/render's worker modules for parallel renders.
  * The Neurawaves adapter and ffmpeg decoding are in @omni/speech/node.
  */
 import { registerNodeType } from '@omni/core';
+import { registerWorkerModule } from '@omni/render';
 import '@omni/text';
 import { CAPTIONS_NODE_TYPE } from './captions/node.ts';
 
 registerNodeType(CAPTIONS_NODE_TYPE);
+registerWorkerModule(import.meta.url);
 
 export {
   ALIGN_COSTS,

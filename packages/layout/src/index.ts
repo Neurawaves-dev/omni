@@ -7,9 +7,11 @@
  *
  * Importing this module registers the container node types and installs the
  * layout pass in @omni/core's default registry (registerLayout() does the
- * same for another registry).
+ * same for another registry), and adds this module to @omni/render's worker
+ * modules, so parallel renders lay out too.
  */
 import { defaultRegistry, type NodeTypeRegistry } from '@omni/core';
+import { registerWorkerModule } from '@omni/render';
 import { CONTAINER_NODE_TYPES } from './containers.ts';
 import { LAYOUT_PASS } from './pass.ts';
 
@@ -20,6 +22,7 @@ export function registerLayout(registry: NodeTypeRegistry = defaultRegistry): vo
 }
 
 registerLayout();
+registerWorkerModule(import.meta.url);
 
 export { layoutIssues, layoutReport } from './api.ts';
 export {

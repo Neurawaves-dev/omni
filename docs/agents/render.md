@@ -64,6 +64,18 @@ A module for the CLI default-exports a composition, or a function `(params) => c
 ## Parallel rendering
 `workers: n` (`--workers n`) splits the range into n contiguous chunks. Each worker thread loads CanvasKit once, loads the composition from its source, renders its chunk and encodes a closed-GOP chunk (MP4 or MOV for MP4-family codecs, whose exact timescales keep frame times uniform; WebM for VP9; FFV1 for GIF). The chunks join with the concat demuxer without re-encoding, and audio is muxed during the join; PNG workers write their own numbered files. A composition with TS expressions must come from a module (`moduleSource(path)` or the CLI), since functions do not cross threads. `scripts/verify-chunks.ts` checks a module renders the same with 1 and n workers.
 
+### Worker modules
+A worker thread starts with nothing registered. Before it loads its composition, each worker imports the **worker modules**, in registration order, then the composition's module when it comes from one. A package that registers node types, drawers, a layout pass or asset loaders adds the module that does it, from its entry:
+```ts
+import { registerWorkerModule } from '@omni/render';
+registerNodeType(MY_TYPE); registerCustomDrawer(MY_DRAWER);
+registerWorkerModule(import.meta.url);   // absolute URL; repeats ignored; a no-op list in browsers
+```
+- `@omni/text`, `@omni/layout`, `@omni/speech`, `@omni/vector` and `@omni/vector/node` do this, so importing a package is enough for `render(ir, { workers: n })` with an in-memory composition. `workerModules()` lists what workers will import.
+- Drawer `prepare` hooks run in every worker's renderer, so data: assets (Lottie) are parsed per worker. Node-side asset loaders (`registerAssetLoader((ir, { baseDir }) => ...)`) run in `createFrameRenderer`, in the main thread and in each worker: `@omni/vector/node` registers one that reads file-backed Lottie and LUT assets (relative to `assets.baseDir`). Bytes given only with `provideAsset` stay in the thread that got them; use a file or a data: asset for parallel renders.
+- Before loading the composition, a worker checks it has every non-built-in node type the composition uses and, when nodes have `layout` input, the layout pass. A missing one throws [`OMNI_RENDER_WORKER_MODULE`](errors.md#omni_render_worker_module), naming the type, the node and the package that registered it in the main thread (core records each registration's module from the call stack: `NodeType.origin`, `registry.layoutPassOrigin`).
+- Still per thread: a `draw()` node's function and an expression language (`@omni/scene` installs "omni" without adding itself yet), so render those from a module.
+
 ## Presets and measurements
 - `PRESETS`: 16:9 at 720p, 1080p (24, 25, 30, 60 fps), 1440p and 4K; 9:16 at 720x1280 and 1080x1920 (30, 60); 1:1 at 720 and 1080; 4:5 at 1080x1350. In an id the number is the short side: `9:16-1080p30` is 1080x1920.
 - Output size and frame rate may differ from the composition's: the size must keep its aspect ratio (it is scaled as vectors), and any frame rate works because time is in seconds.
