@@ -80,3 +80,9 @@ Three make a {show tri ~}triangle, {glow tri @end +0.2s}then {mark proof}four ma
 ## Measurements (i7-10750H, Node 26.8)
 - Reference scene `examples/spine/narration.ts` (English, 11.1 s of narration): narrating both languages with the fake provider takes about 0.2 s; every cue's error against the fake's word starts is 0 ms; in the final mix each word's sound starts within 1 ms of its anchor.
 - Rendering it to MP4 (libx264, 1 worker): 6.3 s for 360 frames (17.4 ms per frame), peak 268 MB node; the Arabic version 5.3 s.
+- The fake voice synthesizes at about 125x realtime (24 kHz); a 1 MB cue script parses in about 70 ms; aligning a 400-word request takes 13 ms for natural text and about 120 ms when every word is distinct.
+
+## Limits
+- `@omni/speech` imports `@omni/text`'s Node entry, so it is Node-only until a browser entry lands (T5, T21); its modules themselves are browser-safe.
+- Words are split at whitespace: scripts without spaces (Chinese, Japanese, Thai) make one long word per run of text.
+- A captions node fades its box and its text separately when its opacity is below 1.

@@ -55,17 +55,15 @@ function editDistanceAtMost(a: readonly string[], b: readonly string[], max: num
 /** Near: one edit apart for parts of 3+ letters, two for 7+ (counted in code points). */
 export function isNear(a: string, b: string): boolean {
   if (a === b) return true;
-  const ca = Array.from(a);
-  const cb = Array.from(b);
+  return nearChars(Array.from(a), Array.from(b));
+}
+
+function nearChars(ca: readonly string[], cb: readonly string[]): boolean {
   const longest = Math.max(ca.length, cb.length);
   if (longest < 3) return false;
   const max = longest >= 7 ? 2 : 1;
+  if (Math.abs(ca.length - cb.length) > max) return false;
   return editDistanceAtMost(ca, cb, max) <= max;
-}
-
-function pairCost(a: string, b: string): number {
-  if (a === b) return ALIGN_COSTS.equal;
-  return isNear(a, b) ? ALIGN_COSTS.near : ALIGN_COSTS.substitute;
 }
 
 const DIAG = 0;
@@ -95,14 +93,29 @@ export function alignParts(narration: readonly string[], provider: readonly stri
     prevRow[j] = j * ALIGN_COSTS.gap;
     trace[cell(0, j)] = LEFT;
   }
-  const near = new Map<string, number>();
-  const cost = (a: string, b: string) => {
-    if (a === b) return 0;
-    const key = `${a}\u0001${b}`;
-    let v = near.get(key);
+  // Parts are interned to ids, so equal parts compare as numbers and near-match costs cache by id pair.
+  const ids = new Map<string, number>();
+  const chars: string[][] = [];
+  const intern = (s: string): number => {
+    let id = ids.get(s);
+    if (id === undefined) {
+      id = chars.length;
+      ids.set(s, id);
+      chars.push(Array.from(s));
+    }
+    return id;
+  };
+  const nIds = narration.map(intern);
+  const pIds = provider.map(intern);
+  const distinct = chars.length;
+  const cache = new Map<number, number>();
+  const cost = (x: number, y: number): number => {
+    if (x === y) return ALIGN_COSTS.equal;
+    const key = x * distinct + y;
+    let v = cache.get(key);
     if (v === undefined) {
-      v = pairCost(a, b);
-      near.set(key, v);
+      v = nearChars(chars[x] as string[], chars[y] as string[]) ? ALIGN_COSTS.near : ALIGN_COSTS.substitute;
+      cache.set(key, v);
     }
     return v;
   };
@@ -110,12 +123,12 @@ export function alignParts(narration: readonly string[], provider: readonly stri
     row.fill(Number.POSITIVE_INFINITY);
     const from = lo(i);
     const to = hi(i);
-    const a = narration[i - 1] as string;
+    const a = nIds[i - 1] as number;
     for (let j = from; j <= to; j++) {
       let best = (prevRow[j] as number) + ALIGN_COSTS.gap;
       let move = UP;
       if (j > 0) {
-        const diag = (prevRow[j - 1] as number) + cost(a, provider[j - 1] as string);
+        const diag = (prevRow[j - 1] as number) + cost(a, pIds[j - 1] as number);
         if (diag <= best) {
           best = diag;
           move = DIAG;
