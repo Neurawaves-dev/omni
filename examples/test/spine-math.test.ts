@@ -37,7 +37,9 @@ describe('reference scene spine/math', () => {
       }).map((p) => p.d);
     // Steps start at 1 s; each morph takes 1.1 s and each step then holds 1.2 s.
     const settled = [0.5, 2.5, 4.8, 7.1, 9.5];
-    settled.forEach((t, i) => expect(quadratic(t), `step ${i}`).toEqual(still(QUADRATIC_STEPS[i] as string)));
+    for (const [i, t] of settled.entries()) {
+      expect(quadratic(t), `step ${i}`).toEqual(still(QUADRATIC_STEPS[i] as string));
+    }
     expect(quadratic(1.55)).not.toEqual(still(QUADRATIC_STEPS[0] as string));
     expect(quadratic(1.55)).not.toEqual(still(QUADRATIC_STEPS[1] as string));
   });
