@@ -50,6 +50,16 @@ export const LIVE_ERRORS = {
     summary: 'A recording cannot be compiled: it is empty, or its IR fails the checker.',
     hint: 'Record at least one turn, and register every node type the scene uses (import @omni/text for text) where you compile it.',
   },
+  OMNI_LIVE_HOSTED: {
+    summary:
+      'The hosted engine could not join the call, the call ended, or the platform or the session channel sent a message Omni cannot read.',
+    hint: 'Check the `connection` from session creation (url and token, not expired), that the page may reach the room, and `cause`; see docs/contracts/hosted-engine.md for the messages.',
+  },
+  OMNI_LIVE_TOOL: {
+    summary:
+      'A client tool failed, is unknown, or its result did not fit the 64 KB message limit; the agent got an error result instead.',
+    hint: 'Read `details.tool` and `cause`. Pass `snapshot` or `gotoStep` to hostedEngine for those tools, and keep tool results compact.',
+  },
 } as const satisfies Record<string, ErrorInfo>;
 
 export type LiveErrorCode = keyof typeof LIVE_ERRORS;

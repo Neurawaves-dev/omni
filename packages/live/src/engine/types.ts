@@ -122,6 +122,21 @@ export type LiveEvents = {
   metrics: TurnMetrics;
   error: { turn: number; error: OmniError };
   interrupt: InterruptInfo;
+  /** A client tool the hosted engine ran for the agent (the Omni engine has none). */
+  tool: ToolEvent;
+};
+
+export type ToolEvent = {
+  turn: number;
+  /** The platform's call id. */
+  id: string;
+  name: string;
+  arguments: Record<string, unknown>;
+  /** UTF-8 bytes of the result message sent back, at most 64 KB. */
+  bytes: number;
+  /** The result was cut to fit, or replaced by an error because it did not. */
+  truncated: boolean;
+  error?: string;
 };
 
 export type LiveListener<K extends keyof LiveEvents> = (event: LiveEvents[K]) => void;

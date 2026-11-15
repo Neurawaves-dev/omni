@@ -7,30 +7,47 @@ Platform-specific binary packages are listed once, with `<platform>` in the name
 
 ## Summary
 
+- (Apache-2.0 AND BSD-3-Clause): 1
 - 0BSD: 1
-- Apache-2.0: 7
-- BSD-3-Clause: 5
+- Apache-2.0: 11
+- BSD-3-Clause: 6
 - BlueOak-1.0.0: 5
 - CC0-1.0: 1
 - ISC: 2
 - MIT OR Apache-2.0: 6
-- MIT: 70
+- MIT: 79
 - MPL-2.0: 3
 
-## Runtime dependencies (8)
+## Runtime dependencies (24)
 
 | Package | Version | License | Homepage |
 |---|---|---|---|
+| @bufbuild/protobuf | 1.10.1 | (Apache-2.0 AND BSD-3-Clause) | https://github.com/bufbuild/protobuf-es#readme |
+| @livekit/mutex | 1.1.1 | Apache-2.0 | https://github.com/livekit/ts-mutex#readme |
+| @livekit/protocol | 1.53.0 | Apache-2.0 | https://github.com/livekit/protocol#readme |
 | @noble/hashes | 2.4.0 | MIT | https://paulmillr.com/noble/ |
+| @types/dom-mediacapture-record | 1.0.22 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/dom-mediacapture-record |
 | @types/dom-mediacapture-transform | 0.1.12 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/dom-mediacapture-transform |
 | @types/dom-webcodecs | 0.1.13 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/dom-webcodecs |
+| @types/sdp-transform | 2.15.0 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/sdp-transform |
 | @webgpu/types | 0.1.21 | BSD-3-Clause | https://github.com/gpuweb/types |
 | canvaskit-wasm | 0.42.0 | BSD-3-Clause | https://github.com/google/skia/tree/main/modules/canvaskit |
+| events | 3.3.0 | MIT | https://github.com/Gozala/events#readme |
+| jose | 6.2.17 | MIT | https://github.com/panva/jose |
 | kiwi.js | 1.1.3 | BSD-3-Clause | https://github.com/IjzerenHein/kiwi.js |
+| livekit-client | 2.24.1 | Apache-2.0 | https://github.com/livekit/client-sdk-js#readme |
+| loglevel | 1.9.2 | MIT | https://github.com/pimterry/loglevel |
+| machina | 7.0.1 | MIT | https://machina-js.org/ |
 | mediabunny | 1.66.0 | MPL-2.0 | https://mediabunny.dev/ |
+| rxjs | 7.8.2 | Apache-2.0 | https://rxjs.dev |
+| sdp | 3.2.3 | MIT | https://github.com/fippo/sdp#readme |
+| sdp-transform | 2.15.0 | MIT | https://github.com/clux/sdp-transform#readme |
+| tslib | 2.8.1, 2.9.1 | 0BSD | https://www.typescriptlang.org/ |
+| typed-emitter | 2.1.0 | MIT | https://github.com/andywer/typed-emitter#readme |
+| webrtc-adapter | 9.0.6 | BSD-3-Clause | https://github.com/webrtchacks/adapter#readme |
 | yoga-layout | 3.2.1 | MIT | https://yogalayout.dev/ |
 
-## Development dependencies (92)
+## Development dependencies (91)
 
 | Package | Version | License | Homepage |
 |---|---|---|---|
@@ -113,7 +130,6 @@ Platform-specific binary packages are listed once, with `<platform>` in the name
 | tinyexec | 1.3.1 | MIT | https://github.com/tinylibs/tinyexec#readme |
 | tinyglobby | 0.2.17 | MIT | https://superchupu.dev/tinyglobby |
 | ts-json-schema-generator | 2.9.0 | MIT | https://github.com/vega/ts-json-schema-generator#readme |
-| tslib | 2.9.1 | 0BSD | https://www.typescriptlang.org/ |
 | typescript | 5.9.3, 7.0.2 | Apache-2.0 | https://www.typescriptlang.org/ |
 | undici | 7.30.1 | MIT | https://undici.nodejs.org |
 | undici-types | 6.21.0 | MIT | https://undici.nodejs.org |
