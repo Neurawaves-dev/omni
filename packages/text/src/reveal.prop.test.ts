@@ -55,7 +55,8 @@ const token = fc.oneof(
 const arabic = fc
   .array(token, { minLength: 1, maxLength: 28 })
   .map((parts) => parts.join(''))
-  .filter((s) => /[\u0621-\u064a]/.test(s));
+  // At least one Arabic letter (the tatweel U+0640 alone is not a letter of the script).
+  .filter((s) => /[\u0621-\u063f\u0641-\u064a]/.test(s));
 
 const scenario = fc.record({
   text: arabic,

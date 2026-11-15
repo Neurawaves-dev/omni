@@ -75,6 +75,7 @@ export {
   unitProgress,
   unitRanks,
 } from './kinetic.ts';
+export { textData } from './layout.ts';
 export { findMissingGlyphs, findMissingGlyphsIn, type MissingGlyphIssue } from './missing.ts';
 export {
   measureText,
@@ -83,7 +84,6 @@ export {
   type TextInput,
   type TextMeasure,
   text,
-  textData,
 } from './node-type.ts';
 export type { TextDrawMode, TextMaskEntry, TextOpData, TextStroke, TextUnitDraw } from './op-data.ts';
 export {

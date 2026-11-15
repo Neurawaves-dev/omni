@@ -67,7 +67,7 @@ export default composition({ id: 'title', width: 1920, height: 1080, fps: 30, du
 `measureText(input)` lays out text without a composition (constant props; animations use their first value) and returns `{ box, ink, size, lines, overflow, data }`. The FrameState op carries the same `data`: `spec`, `origin`, `box`, `ink` (bounds of every pixel it can touch, used for culling and layers), `size`, `fills`, `stroke`, `mode`, units or mask entries.
 
 ## Parity with Chromium
-`pnpm -F @omni/text parity:arabic` draws the reference Arabic and mixed-direction lines with CanvasKit and in headless Chromium (DevTools protocol, one browser, private profile, the same font files through @font-face) and compares crops by SSIM (`test/ssim.ts`). Chromium 156: Arabic 0.9915, mixed line 0.9877, with identical ink widths. Results and images go to `out/parity/`.
+`pnpm -F @omni/text parity:arabic` compares CanvasKit with headless Chromium (DevTools protocol, one browser, private profile, the same font files through @font-face) by SSIM on aligned crops (`test/ssim.ts`): the reference Arabic and mixed-direction lines black on white, and frame 239 of `examples/spine/type.ts`, where Chromium sets the Arabic node's text (font, size, color, position) over the same frame drawn without it. Chromium 156: Arabic line 0.9915, mixed line 0.9877, scene crop 0.9834, all at zero shift. Results and images go to `out/parity/`.
 
 ## Limits
 - JSON sources for worker threads cannot render text yet: workers do not import @omni/text. Use a module source (`omni render <module.ts>`), as for TS expressions.

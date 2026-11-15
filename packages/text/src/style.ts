@@ -173,6 +173,11 @@ export function checkToken(t: Record<string, unknown>, path: string): TextStyleT
     out.wordSpacing = finite(t.wordSpacing, `${path}.wordSpacing`);
   if (t.locale !== undefined && t.locale !== null) {
     if (typeof t.locale !== 'string') bad(`${path}.locale`, `Expected a BCP 47 language tag, got ${show(t.locale)}.`);
+    try {
+      Intl.getCanonicalLocales(t.locale);
+    } catch {
+      bad(`${path}.locale`, `"${t.locale}" is not a valid BCP 47 language tag; use one such as "ar", "fr" or "en-US".`);
+    }
     out.locale = t.locale;
   }
   return out;

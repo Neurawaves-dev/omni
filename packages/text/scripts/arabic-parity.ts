@@ -1,20 +1,24 @@
 /**
- * Arabic parity with a browser: draw the reference lines with CanvasKit and
- * with headless Chromium (the same font files, through @font-face), then
- * compare crops of each line by SSIM after aligning them by whole pixels.
- * One browser runs at a time; its profile lives in $KIROCREW_SCRATCH (or the
- * output folder), never in the user's own profile.
+ * Arabic parity with a browser. Draws text with CanvasKit and with headless
+ * Chromium (the same font files, through @font-face) and compares crops by
+ * SSIM after aligning them by whole pixels:
+ * - lines: the reference Arabic line and the mixed-direction line, black on white;
+ * - scene: a frame of the reference scene against the same frame drawn
+ *   without the Arabic node, with Chromium setting the node's text on top
+ *   (same font, size, color and position), so the crops differ only in text.
+ * One browser runs at a time, with a private profile in $KIROCREW_SCRATCH.
  *
  *   node packages/text/scripts/arabic-parity.ts [--browser /usr/bin/brave] [--threshold 0.98]
+ *        [--scene examples/spine/type.ts] [--frame 239] [--node arabic]
  *
- * Writes out/parity/: canvaskit.png, chromium.png, compare.png, page.html and result.json.
+ * Writes out/parity/: canvaskit-*.png, chromium-*.png, compare.png, the pages and result.json.
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { composition } from '@omni/core';
-import { createFrameRenderer } from '@omni/render';
-import { FONTS_DIR, fontLibrary, text, textReady } from '../src/index.ts';
+import { type Composition, type CustomOp, composition, type Node } from '@omni/core';
+import { createFrameRenderer, loadComposition, moduleSource } from '@omni/render';
+import { FONTS_DIR, fontLibrary, type TextOpData, text, textReady } from '../src/index.ts';
 import { bestAlignedSsim, crop, type Gray, inkBounds, toGray } from '../test/ssim.ts';
 import { type Browser, launch } from './cdp.ts';
 
@@ -23,44 +27,41 @@ const option = (name: string, fallback: string): string => {
   const i = args.indexOf(name);
   return i >= 0 ? (args[i + 1] ?? fallback) : fallback;
 };
+const ROOT = resolve(fileURLToPath(new URL('../../../', import.meta.url)));
 const BROWSER = option('--browser', '/usr/bin/brave');
 const THRESHOLD = Number(option('--threshold', '0.98'));
-const OUT = resolve(fileURLToPath(new URL('../../../out/parity/', import.meta.url)));
+const SCENE = resolve(ROOT, option('--scene', 'examples/spine/type.ts'));
+const FRAME = Number(option('--frame', '239'));
+const NODE = option('--node', 'arabic');
+const OUT = join(ROOT, 'out/parity');
 const PROFILE = join(process.env.KIROCREW_SCRATCH ?? OUT, 'chromium-profile');
-const W = 1400;
-const H = 400;
 
 /** The reference scene's lines: "Motion that speaks with every word" and "Try Omni Studio now, free for 14 days". */
 const ARABIC = 'حركة تنطق مع كل كلمة';
 const MIXED = ['جرّب ', 'Omni Studio', ' الآن مجانًا لمدة 14 يومًا'] as const;
-const LINES = [
-  { id: 'arabic', what: 'Arabic, Noto Naskh Arabic 64 px', top: 0, bottom: 200 },
-  { id: 'mixed', what: 'Mixed direction, Noto Kufi Arabic and Inter 58 px', top: 200, bottom: 400 },
-] as const;
 
 mkdirSync(OUT, { recursive: true });
 const engine = await textReady();
 const ck = engine.ck;
 
-function fontUrl(family: string): string {
-  const face = fontLibrary.require(family).faces[0];
+const fontCss = (alias: string, family: string): string => {
+  const face = fontLibrary.require(family).faces.find((f) => !f.italic);
   if (face?.file == null) throw new Error(`no file for ${family}`);
-  const bytes = readFileSync(join(FONTS_DIR, face.file));
-  return `data:font/ttf;base64,${Buffer.from(bytes).toString('base64')}`;
-}
+  const data = Buffer.from(readFileSync(join(FONTS_DIR, face.file))).toString('base64');
+  const wght = face.axes.find((a) => a.tag === 'wght');
+  const weight = wght === undefined ? '' : ` font-weight: ${wght.min} ${wght.max};`;
+  return `@font-face { font-family: ${alias}; src: url("data:font/ttf;base64,${data}");${weight} }`;
+};
 
 function png(rgba: Uint8Array, width: number, height: number): Uint8Array {
-  const image = ck.MakeImage(
-    {
-      width,
-      height,
-      colorType: ck.ColorType.RGBA_8888,
-      alphaType: ck.AlphaType.Unpremul,
-      colorSpace: ck.ColorSpace.SRGB,
-    },
-    rgba,
-    width * 4,
-  );
+  const info = {
+    width,
+    height,
+    colorType: ck.ColorType.RGBA_8888,
+    alphaType: ck.AlphaType.Unpremul,
+    colorSpace: ck.ColorSpace.SRGB,
+  };
+  const image = ck.MakeImage(info, rgba, width * 4);
   const bytes = image?.encodeToBytes() ?? null;
   image?.delete();
   if (bytes === null) throw new Error('could not encode a PNG');
@@ -72,76 +73,73 @@ function decode(bytes: Uint8Array): { rgba: Uint8Array; width: number; height: n
   if (image === null) throw new Error('could not decode the screenshot');
   const width = image.width();
   const height = image.height();
-  const rgba = image.readPixels(0, 0, {
+  const info = {
     width,
     height,
     colorType: ck.ColorType.RGBA_8888,
     alphaType: ck.AlphaType.Unpremul,
     colorSpace: ck.ColorSpace.SRGB,
-  }) as Uint8Array;
+  };
+  const rgba = image.readPixels(0, 0, info) as Uint8Array;
   image.delete();
   return { rgba, width, height };
 }
 
-// 1. CanvasKit, through the whole pipeline: text nodes, evaluate, the text drawer.
-const ir = composition({
-  id: 'arabic-parity',
-  width: W,
-  height: H,
-  fps: 30,
-  duration: 1,
-  children: [
-    text({
-      id: 'arabic',
-      text: ARABIC,
-      font: 'Noto Naskh Arabic',
-      fallback: [],
-      size: 64,
-      fill: '#000000',
-      anchorX: 1,
-      anchorY: 0,
-      x: W - 60,
-      y: 50,
-    }),
-    text({
-      id: 'mixed',
-      spans: [{ text: MIXED[0] }, { text: MIXED[1], font: 'Inter', weight: 650 }, { text: MIXED[2] }],
-      font: ['Noto Kufi Arabic', 'Inter'],
-      fallback: [],
-      size: 58,
-      fill: '#000000',
-      anchorX: 1,
-      anchorY: 0,
-      x: W - 60,
-      y: 250,
-    }),
-  ],
-});
-const renderer = await createFrameRenderer(ir, { background: '#ffffff' });
-const ours = renderer.render(0).slice();
-renderer.dispose();
-writeFileSync(join(OUT, 'canvaskit.png'), png(ours, W, H));
+async function draw(
+  ir: Composition,
+  frame: number,
+  background: string,
+): Promise<{ rgba: Uint8Array; ops: CustomOp[] }> {
+  const renderer = await createFrameRenderer(ir, { background, assets: { baseDir: ROOT } });
+  try {
+    const rgba = renderer.render(frame).slice();
+    const ops = renderer.frameState(frame).ops.filter((o): o is CustomOp => o.op === 'custom');
+    return { rgba, ops };
+  } finally {
+    renderer.dispose();
+  }
+}
 
-// 2. Headless Chromium with the same font files.
-const page = `<!doctype html>
+const page = (fonts: string[], body: string, extraCss = ''): string => `<!doctype html>
 <html><head><meta charset="utf-8"><style>
-@font-face { font-family: RefNaskh; src: url("${fontUrl('Noto Naskh Arabic')}"); font-weight: 400 700; }
-@font-face { font-family: RefKufi; src: url("${fontUrl('Noto Kufi Arabic')}"); font-weight: 100 900; }
-@font-face { font-family: RefInter; src: url("${fontUrl('Inter')}"); font-weight: 100 900; }
+${fonts.join('\n')}
 html, body { margin: 0; background: #ffffff; }
-.line { position: absolute; right: 60px; white-space: nowrap; direction: rtl; color: #000000; }
-#arabic { top: 50px; font: 64px RefNaskh; }
-#mixed { top: 250px; font: 58px RefKufi, RefInter; }
-#mixed .name { font-family: RefInter; font-weight: 650; }
-</style></head><body>
-<div id="arabic" class="line">${ARABIC}</div>
-<div id="mixed" class="line">${MIXED[0]}<span class="name">${MIXED[1]}</span>${MIXED[2]}</div>
-</body></html>
+.line { position: absolute; white-space: nowrap; direction: rtl; color: #000000; }
+${extraCss}
+</style></head><body>${body}</body></html>
 `;
-const pagePath = join(OUT, 'page.html');
-writeFileSync(pagePath, page);
-const shot = join(OUT, 'chromium.png');
-rmSync(shot, { force: true });
+
+type Comparison = { id: string; what: string; ssim: number; shift: { dx: number; dy: number }; ink: string };
+const results: Comparison[] = [];
+const strips: Gray[] = [];
+
+function compare(
+  id: string,
+  what: string,
+  a: Gray,
+  b: Gray,
+  box: { l: number; t: number; r: number; b: number },
+  range: number,
+) {
+  const ca = crop(a, box.l, box.t, box.r - box.l, box.b - box.t);
+  const best = bestAlignedSsim(ca, crop(b, box.l, box.t, box.r - box.l, box.b - box.t), range);
+  const cb = crop(b, box.l + best.dx, box.t + best.dy, box.r - box.l, box.b - box.t);
+  const diff: Gray = { width: ca.width, height: ca.height, data: new Float64Array(ca.data.length) };
+  for (let i = 0; i < diff.data.length; i++) {
+    diff.data[i] = 255 - Math.min(255, 4 * Math.abs((ca.data[i] as number) - (cb.data[i] as number)));
+  }
+  strips.push(ca, cb, diff);
+  results.push({
+    id,
+    what,
+    ssim: Number(best.ssim.toFixed(5)),
+    shift: { dx: best.dx, dy: best.dy },
+    ink: `${box.r - box.l}x${box.b - box.t}`,
+  });
+}
+
+// Prefer Chromium's sandbox; without a usable one (no root-owned setuid helper, no user
+// namespaces), run unsandboxed: the pages are generated here and load nothing from the network.
 const flags = [
   '--headless=new',
   '--disable-gpu',
@@ -155,8 +153,6 @@ const flags = [
   '--force-device-scale-factor=1',
   '--hide-scrollbars',
 ];
-// Prefer Chromium's sandbox; without a usable one (no root-owned setuid helper, no user
-// namespaces), run unsandboxed: the page is generated here and loads nothing from the network.
 let browser: Browser;
 let sandbox = 'default';
 try {
@@ -165,55 +161,159 @@ try {
   sandbox = '--no-sandbox';
   browser = await launch(BROWSER, PROFILE, [...flags, '--no-sandbox']);
 }
-let fonts: string;
+const fontStatus: string[] = [];
+async function capture(name: string, html: string, width: number, height: number): Promise<Gray> {
+  const path = join(OUT, `${name}.html`);
+  writeFileSync(path, html);
+  const shot = await browser.capture(pathToFileURL(path).href, width, height);
+  fontStatus.push(`${name}: ${shot.fonts}`);
+  writeFileSync(join(OUT, `chromium-${name}.png`), shot.png);
+  const decoded = decode(shot.png);
+  if (decoded.width !== width || decoded.height !== height)
+    throw new Error(`${name}: screenshot is ${decoded.width}x${decoded.height}`);
+  return toGray(decoded.rgba, width, height);
+}
+
 try {
-  const captured = await browser.capture(pathToFileURL(pagePath).href, W, H);
-  fonts = captured.fonts;
-  writeFileSync(shot, captured.png);
+  // 1. The two reference lines, black on white.
+  const W = 1400;
+  const H = 400;
+  const lines = composition({
+    id: 'arabic-parity',
+    width: W,
+    height: H,
+    fps: 30,
+    duration: 1,
+    children: [
+      text({
+        id: 'arabic',
+        text: ARABIC,
+        font: 'Noto Naskh Arabic',
+        fallback: [],
+        size: 64,
+        fill: '#000000',
+        anchorX: 1,
+        anchorY: 0,
+        x: W - 60,
+        y: 50,
+      }),
+      text({
+        id: 'mixed',
+        spans: [{ text: MIXED[0] }, { text: MIXED[1], font: 'Inter', weight: 650 }, { text: MIXED[2] }],
+        font: ['Noto Kufi Arabic', 'Inter'],
+        fallback: [],
+        size: 58,
+        fill: '#000000',
+        anchorX: 1,
+        anchorY: 0,
+        x: W - 60,
+        y: 250,
+      }),
+    ],
+  });
+  const ours = await draw(lines, 0, '#ffffff');
+  writeFileSync(join(OUT, 'canvaskit-lines.png'), png(ours.rgba, W, H));
+  const theirs = await capture(
+    'lines',
+    page(
+      [fontCss('RefNaskh', 'Noto Naskh Arabic'), fontCss('RefKufi', 'Noto Kufi Arabic'), fontCss('RefInter', 'Inter')],
+      `<div id="arabic" class="line">${ARABIC}</div>
+<div id="mixed" class="line">${MIXED[0]}<span class="name">${MIXED[1]}</span>${MIXED[2]}</div>`,
+      `#arabic { right: 60px; top: 50px; font: 64px RefNaskh; }
+#mixed { right: 60px; top: 250px; font: 58px RefKufi, RefInter; }
+#mixed .name { font-family: RefInter; font-weight: 650; }`,
+    ),
+    W,
+    H,
+  );
+  const a = toGray(ours.rgba, W, H);
+  for (const [id, what, top, bottom] of [
+    ['arabic', 'reference Arabic line, Noto Naskh Arabic 64 px, black on white', 0, 200],
+    ['mixed', 'mixed-direction line, Noto Kufi Arabic and Inter 58 px, black on white', 200, 400],
+  ] as const) {
+    const ba = inkBounds(a, top, bottom);
+    const bb = inkBounds(theirs, top, bottom);
+    if (ba === null || bb === null) throw new Error(`no ink for ${id}`);
+    const box = {
+      l: Math.min(ba.l, bb.l) - 10,
+      t: Math.min(ba.t, bb.t) - 10,
+      r: Math.max(ba.r, bb.r) + 10,
+      b: Math.max(ba.b, bb.b) + 10,
+    };
+    compare(id, what, a, theirs, box, 4);
+  }
+
+  // 2. A frame of the reference scene: Chromium sets the node's text over the frame drawn without it.
+  const scene = await loadComposition(moduleSource(SCENE));
+  const sw = scene.width;
+  const sh = scene.height;
+  const full = await draw(scene, FRAME, '#000000');
+  writeFileSync(join(OUT, 'canvaskit-scene.png'), png(full.rgba, sw, sh));
+  const op = full.ops.find((o) => o.id === NODE);
+  if (op === undefined) throw new Error(`node "${NODE}" draws nothing at frame ${FRAME}`);
+  const data = op.data as unknown as TextOpData;
+  const span = data.spec.spans[0];
+  const fill = data.fills[0];
+  if (data.mode !== 'static' || data.spec.spans.length !== 1 || span === undefined || fill?.type !== 'solid') {
+    throw new Error(`node "${NODE}" must be static, one span and a solid fill at frame ${FRAME}`);
+  }
+  const family = span.style.families[0] as string;
+  const nodes: Record<string, Node> = { ...scene.nodes };
+  delete nodes[NODE];
+  const parent = scene.nodes[NODE]?.parent ?? scene.root;
+  const parentNode = scene.nodes[parent] as Node;
+  nodes[parent] = { ...parentNode, children: parentNode.children.filter((c) => c !== NODE) };
+  const without = await draw({ ...scene, nodes }, FRAME, '#000000');
+  const [r, g, bl, al] = fill.color.map((c, i) => (i < 3 ? Math.round(c * 255) : c)) as [
+    number,
+    number,
+    number,
+    number,
+  ];
+  const m = op.matrix;
+  const left = m[4] + data.box.x;
+  const right = sw - (m[4] + data.box.x + data.box.width);
+  const top = m[5] + data.origin[1];
+  const bgData = Buffer.from(png(without.rgba, sw, sh)).toString('base64');
+  const theirsScene = await capture(
+    'scene',
+    page(
+      [fontCss('RefScene', family)],
+      `<div id="node" class="line">${span.text}</div>`,
+      `html, body { background: #000000 url("data:image/png;base64,${bgData}") no-repeat 0 0; }
+#node { left: ${left}px; right: ${right}px; top: ${top}px; text-align: center; color: rgba(${r}, ${g}, ${bl}, ${al});
+  font: ${span.style.size}px RefScene; font-variation-settings: "wght" ${span.style.variations.wght ?? 400}; }`,
+    ),
+    sw,
+    sh,
+  );
+  const ink = data.ink;
+  if (ink === null) throw new Error('the node has no ink');
+  const pad = 14;
+  const box = {
+    l: Math.floor(m[4] + ink.x) - pad,
+    t: Math.floor(m[5] + ink.y) - pad,
+    r: Math.ceil(m[4] + ink.x + ink.width) + pad,
+    b: Math.ceil(m[5] + ink.y + ink.height) + pad,
+  };
+  compare(
+    'scene',
+    `frame ${FRAME} of ${SCENE.slice(ROOT.length)}, node "${NODE}": ${family} ${span.style.size} px over the scene`,
+    toGray(full.rgba, sw, sh),
+    theirsScene,
+    box,
+    8,
+  );
 } finally {
   await browser.close();
 }
-const version = browser.version;
-const theirs = decode(readFileSync(shot));
-if (theirs.width !== W || theirs.height !== H)
-  throw new Error(`screenshot is ${theirs.width}x${theirs.height}, not ${W}x${H}`);
 
-// 3. Compare each line: crops anchored at the ink's top-right corner (RTL), aligned by whole pixels.
-const a = toGray(ours, W, H);
-const b = toGray(theirs.rgba, W, H);
-const MARGIN = 10;
-const results = [];
-const strips: { gray: Gray }[] = [];
-for (const line of LINES) {
-  const ba = inkBounds(a, line.top, line.bottom);
-  const bb = inkBounds(b, line.top, line.bottom);
-  if (ba === null || bb === null) throw new Error(`no ink for ${line.id}`);
-  const cw = Math.max(ba.r - ba.l, bb.r - bb.l) + 2 * MARGIN;
-  const chh = Math.max(ba.b - ba.t, bb.b - bb.t) + 2 * MARGIN;
-  const ca = crop(a, ba.r + MARGIN - cw, ba.t - MARGIN, cw, chh);
-  const cb = crop(b, bb.r + MARGIN - cw, bb.t - MARGIN, cw, chh);
-  const best = bestAlignedSsim(ca, cb, 4);
-  results.push({
-    line: line.id,
-    what: line.what,
-    ssim: Number(best.ssim.toFixed(5)),
-    shift: { dx: best.dx, dy: best.dy },
-    inkWidth: { canvaskit: ba.r - ba.l, chromium: bb.r - bb.l },
-    inkHeight: { canvaskit: ba.b - ba.t, chromium: bb.b - bb.t },
-  });
-  const diff: Gray = { width: cw, height: chh, data: new Float64Array(cw * chh) };
-  for (let i = 0; i < diff.data.length; i++) {
-    diff.data[i] = 255 - Math.min(255, 4 * Math.abs((ca.data[i] as number) - (cb.data[i] as number)));
-  }
-  strips.push({ gray: ca }, { gray: cb }, { gray: diff });
-}
-
-// 4. A comparison sheet: for each line, CanvasKit, Chromium, then 4x the absolute difference.
-const sheetW = Math.max(...strips.map((s) => s.gray.width));
-const sheetH = strips.reduce((n, s) => n + s.gray.height + 6, 0);
+// 3. A comparison sheet: for each comparison, CanvasKit, Chromium, then 4x the absolute difference.
+const sheetW = Math.max(...strips.map((s) => s.width));
+const sheetH = strips.reduce((n, s) => n + s.height + 6, 0);
 const sheet = new Uint8Array(sheetW * sheetH * 4).fill(255);
 let y0 = 0;
-for (const { gray } of strips) {
+for (const gray of strips) {
   for (let y = 0; y < gray.height; y++) {
     for (let x = 0; x < gray.width; x++) {
       const v = Math.round(gray.data[y * gray.width + x] as number);
@@ -223,23 +323,31 @@ for (const { gray } of strips) {
   y0 += gray.height + 6;
 }
 writeFileSync(join(OUT, 'compare.png'), png(sheet, sheetW, sheetH));
+rmSync(PROFILE, { recursive: true, force: true });
 
 const result = {
-  browser: version,
+  browser: browser.version,
   binary: BROWSER,
   sandbox,
   flags,
-  fonts,
+  fonts: fontStatus,
   threshold: THRESHOLD,
-  lines: results,
+  comparisons: results,
 };
 writeFileSync(join(OUT, 'result.json'), `${JSON.stringify(result, null, 2)}\n`);
 process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
-const worst = Math.min(...results.map((r) => r.ssim));
-if (!fonts.split(',').every((f) => f.endsWith(':loaded'))) {
-  process.stderr.write(`The browser did not load every reference font: ${fonts}\n`);
+if (
+  !fontStatus.every((s) =>
+    s
+      .split(': ')[1]
+      ?.split(',')
+      .every((f) => f.endsWith(':loaded')),
+  )
+) {
+  process.stderr.write('The browser did not load every reference font.\n');
   process.exit(1);
 }
+const worst = Math.min(...results.map((c) => c.ssim));
 if (worst < THRESHOLD) {
   process.stderr.write(`SSIM ${worst} is below ${THRESHOLD}.\n`);
   process.exit(1);

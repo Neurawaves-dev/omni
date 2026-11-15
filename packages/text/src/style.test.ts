@@ -16,6 +16,8 @@ describe('type tokens', () => {
     expect(() => resolveToken({ sise: 4 }, 'nodes.t.props.style')).toThrow(/Unknown style field "sise"/);
     expect(() => resolveToken({ weight: 2000 }, 'p')).toThrow(/Weights run from 1 to 1000/);
     expect(() => resolveToken({ features: { lig: 1 } }, 'p')).toThrow(/four-character OpenType tag/);
+    expect(() => resolveToken({ locale: 'not a locale!' }, 'p')).toThrow(/not a valid BCP 47 language tag/);
+    expect(resolveToken({ locale: 'ar-EG' }, 'p')).toEqual({ locale: 'ar-EG' });
   });
 });
 

@@ -16,9 +16,9 @@ describe('SSIM', () => {
   it('is 1 for identical images and lower for different ones', () => {
     const a = pattern(64, 48);
     expect(ssim(a, a)).toBeCloseTo(1, 12);
-    const noisy = { ...a, data: a.data.map((v, i) => Math.min(255, Math.max(0, v + ((i * 7919) % 41) - 20))) };
+    const noisy = { ...a, data: a.data.map((v, i) => Math.min(255, Math.max(0, v + ((i * 7919) % 121) - 60))) };
     const s = ssim(a, noisy);
-    expect(s).toBeLessThan(0.99);
+    expect(s).toBeLessThan(0.98);
     expect(s).toBeGreaterThan(0.5);
     expect(ssim(a, pattern(64, 48, 3))).toBeLessThan(0.5);
   });
