@@ -21,7 +21,7 @@ Main exports:
 - Builders: `composition`, `group`, `rect`, `ellipse`, `path`, `image`, `node`, `nest`; `keyframes`, `tween`, `spring`, `driver`, `constant`, `at`; `delay`, `speed`, `speedRamp`, `loop`, `hold`, `remap`, `stagger`, `sequence`.
 - Evaluation: `evaluate`, `evaluateFrame`, `prepare` (its result also has `layoutAt(t)`), `validateComposition`; the layout hook types `LayoutPass`, `PreparedLayout`, `LayoutReader` (`registry.setLayoutPass`, used by `@omni/layout`).
 - IR: `serialize`, `parse`, `hashIR`, `nodeHash`, `subtreeHash`, `canonicalJson`, `resolveAnchors`, `anchorTable`, `resolveTimeRef`.
-- Building blocks: `compileEasing`, `cubicBezier`, `makeSpring`, `springFromDuration`, `rng`, `parseColor`, `mixColor`, `registerNodeType`, `createRegistry`, `OmniError`.
+- Building blocks: `compileEasing`, `cubicBezier`, `makeSpring`, `springFromDuration`, `rng`, `parseColor`, `mixColor`, `registerNodeType` (with `emit` and, for effect scopes, `scope`), `createRegistry`, `setPathInterpolator`, `OmniError`.
 - `@omni/core/test-utils`: `withPurityGuard`.
 - `@omni/core/schema/ir.schema.json`: the generated JSON Schema (`pnpm -F @omni/core gen:schema`).
 

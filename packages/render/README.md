@@ -21,7 +21,7 @@ result.msPerFrame; result.framesPerSecond; result.peakRssBytes; result.encoder.f
 Main exports:
 - Rendering: `render`, `createFrameRenderer` / `FrameRenderer` (on the shared `FrameRendererCore`: `render(frame)`, `drawFrame`, `drawTime(t)`, `frameAt(t)`, `readPixels`), `outputGeometry`, `renderLoop`.
 - Backends: `createNodeBackend` / `NodeRasterBackend` (the shared `RasterBackend`; the `Backend` and `CanvasKitBackend` interfaces: `createSurface`, `draw`, `readPixels`, `dispose`), `loadCanvasKit`, `loadedCanvasKit`, `canvasKitInfo`.
-- Drawing: `execute`, `OP_HANDLERS`, `DRAWN_OP_TYPES`, `registerCustomDrawer` / `CustomDrawerRegistry` for `custom` op kinds.
+- Drawing: `execute`, `OP_HANDLERS`, `DRAWN_OP_TYPES`, `registerCustomDrawer` / `CustomDrawerRegistry` for `custom` op kinds, `registerScopeDrawer` for `fx` scopes (masks, transitions, effects), and `prepare` hooks that load resources when a renderer is made.
 - Caching: `LayerCache`, `planLayers`, `selectLayers`, `LAYER_COSTS`.
 - Encoding: `openEncoder` / `PipeEncoder`, `chooseEncoder`, `trialEncode`, `findFfmpeg`, `CODECS`, `joinChunks`, `paletteGif`.
 - Formats and ranges: `PRESETS`, `getPreset`, `splitRange`, `parseFrameRange`.
