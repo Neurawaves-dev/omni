@@ -18,6 +18,13 @@ import type { AudioGraph } from '../graph/types.ts';
 import { integratedLoudness } from '../loudness/meter.ts';
 import { mix } from './mix.ts';
 
+/**
+ * True while OMNI_FC_PATH replays one shrunk case. The vacuity guards below
+ * (most cases make sound, duck, or limit) count over a full run, so they are
+ * skipped then, as checkProperty skips its run count.
+ */
+const replaying = process.env.OMNI_FC_PATH !== undefined;
+
 describe('P9: mixing is deterministic', () => {
   it('mixes random graphs to identical bits twice, under the purity guard', () => {
     let nonSilent = 0;
@@ -33,7 +40,7 @@ describe('P9: mixing is deterministic', () => {
       }),
     );
     // Guard against a vacuous pass: most random graphs make sound.
-    expect(nonSilent).toBeGreaterThan(100);
+    if (!replaying) expect(nonSilent).toBeGreaterThan(100);
   });
 });
 
@@ -112,7 +119,7 @@ describe('P9: ducking never raises music above its base', () => {
         },
       ),
     );
-    expect(ducked).toBeGreaterThan(100);
+    if (!replaying) expect(ducked).toBeGreaterThan(100);
   });
 });
 
@@ -245,6 +252,6 @@ describe('P9: no sample exceeds the true-peak ceiling', () => {
         },
       ),
     );
-    expect(limited).toBeGreaterThan(100);
+    if (!replaying) expect(limited).toBeGreaterThan(100);
   });
 });

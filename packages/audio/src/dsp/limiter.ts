@@ -3,17 +3,18 @@
  * signal (the same interpolator as the meter). The required gain at each
  * sample is held over the interpolator's whole support, released slowly,
  * and smoothed by two box filters whose inputs are running minimums, so the
- * applied gain is never above the gain any peak needs, and it is flat across
- * every peak's interpolation window. A second, identical stage trims what
- * the first one's moving gain lets through. The output is the input delayed
- * by `latency` samples times the gains. Processing is per sample, so block
- * sizes never change the result.
+ * applied gain is never above the gain any peak needs anywhere in that
+ * peak's interpolation window. Where the gain still moves inside a window
+ * (next to a deeper peak, or while releasing), the interpolated output can
+ * land a little off the target; a second, identical stage trims that. The
+ * output is the input delayed by `latency` samples times the gains.
+ * Processing is per sample, so block sizes never change the result.
  */
 import { SAMPLE_RATE } from '../constants.ts';
 import { DETECTOR_LATENCY, OVERSAMPLE_TAPS, StereoPeakDetector } from './oversample.ts';
 
 /** Samples in each smoothing stage: the attack takes 2 * (SMOOTH - 1) samples, about 1.3 ms. */
-const SMOOTH = 32;
+export const SMOOTH = 32;
 /** Half-width of the hold window: a peak's gain covers every sample its interpolation reads. */
 const HOLD = OVERSAMPLE_TAPS / 2;
 
@@ -24,8 +25,11 @@ export type LimiterOptions = {
   release?: number;
 };
 
-/** Running minimum over the last `size` values (a monotonic queue, amortized O(1) per push). Values are gains <= 1. */
-class SlidingMin {
+/**
+ * Running minimum over the last `size` values (a monotonic queue, amortized
+ * O(1) per push). Values are gains <= 1. Exported for tests only.
+ */
+export class SlidingMin {
   readonly #size: number;
   readonly #mask: number;
   readonly #values: Float64Array;
@@ -36,9 +40,12 @@ class SlidingMin {
 
   constructor(size: number) {
     this.#size = size;
-    // A power-of-two capacity, so ring indices wrap with a mask.
+    // A power-of-two capacity, so ring indices wrap with a mask. A push appends
+    // before the oldest value leaves, so the queue briefly holds size + 1 values:
+    // while the input rises for a whole window (a release), nothing is dropped
+    // from the back, and a capacity of exactly `size` would overwrite the front.
     let capacity = 1;
-    while (capacity < size) capacity <<= 1;
+    while (capacity < size + 1) capacity <<= 1;
     this.#mask = capacity - 1;
     this.#values = new Float64Array(capacity);
     this.#stamps = new Float64Array(capacity);
@@ -77,8 +84,8 @@ class SlidingMin {
   }
 }
 
-/** Running mean of the last `size` values, re-summed exactly once per lap so rounding never builds up. */
-class SlidingMean {
+/** Running mean of the last `size` values, re-summed exactly once per lap so rounding never builds up. Exported for tests only. */
+export class SlidingMean {
   readonly #values: Float64Array;
   #pos = 0;
   #sum: number;
@@ -195,10 +202,16 @@ const FINE_MARGIN_DB = 0.002;
 
 /**
  * Two stages in series. The first does the limiting, aiming 0.02 dB under
- * the ceiling. Where its gain moves quickly next to signal at the limit, the
- * interpolated output can overshoot by a few hundredths of a dB; the second
- * stage measures the first stage's output the same way and removes that,
- * with gain changes so small that its own error is negligible.
+ * the ceiling. Its gain never exceeds what a peak needs anywhere in that
+ * peak's interpolation window, but where it moves inside a window the
+ * interpolated output can land slightly above its aim (at most 0.0065 dB in
+ * 20,000 adversarial cases with 1 ms releases, T6b). The second stage
+ * measures the first stage's output the same way and removes any residual
+ * that crosses its own aim, 0.002 dB under the ceiling. Its gain only moves
+ * by the size of that residual, so its own error is a tiny fraction of it:
+ * fed residuals up to 1 dB over the ceiling, its output stayed 0.0017 dB
+ * under. When the first stage lands under 0.002 dB below the ceiling, the
+ * second stage's gain is exactly 1 and it passes the samples through.
  */
 export class TruePeakLimiter {
   /** Samples between an input sample and its output (about 3.9 ms). */
