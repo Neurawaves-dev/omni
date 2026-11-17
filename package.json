@@ -18,12 +18,15 @@
     "check:bundle": "pnpm -F @omni/studio guard",
     "omni": "node packages/agent/bin/omni.ts",
     "omni:link": "node scripts/link-omni.ts",
-    "docs:api": "pnpm -F @omni/agent gen:api"
+    "docs:api": "pnpm -F @omni/agent gen:api",
+    "docs:site": "node scripts/docs-site/build.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.7",
+    "@omni/themes": "workspace:*",
     "@types/node": "22.20.5",
     "fast-check": "4.10.2",
+    "markdown-it": "14.3.3",
     "typescript": "7.0.2",
     "vite": "8.3.8",
     "vitest": "5.1.0"
