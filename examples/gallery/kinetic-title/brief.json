@@ -1,0 +1,79 @@
+{
+  "$schema": "https://omni.neurawaves.dev/schema/brief.schema.json",
+  "title": "Kinetic title: Weight, Rhythm, Space",
+  "role": "A motion designer who writes Omni scenes as code, looks at a still of every scene before rendering, and fixes what the stills show.",
+  "objective": "Open a talk with three words that each demonstrate what they name, set in Swiss-style type that grows from the thinnest to the heaviest cut and lands on a 120 BPM beat grid.",
+  "format": {
+    "aspect": "16:9",
+    "durationSeconds": 16,
+    "fps": 30,
+    "sound": "music"
+  },
+  "story": {
+    "audience": "Designers and developers watching the first seconds of a talk about motion and typography.",
+    "structure": "Three single-word beats, each with its own motion idea, then a lockup that stacks them and plays the variable weight one last time.",
+    "beats": [
+      "Weight: the word is revealed letter by letter while its weight swells from 100 to 900.",
+      "Rhythm: the word lands from the middle outward while six bars count the beats under it.",
+      "Space: the word thins to 200 and its letters spread across the page.",
+      "Lockup: the three words stack between thick rules beside a red brand bar, their weights fall into a ladder and then flip over."
+    ],
+    "narration": "None: the type carries the piece. A synthesized pulse and sound effects sit on the beat grid.",
+    "callToAction": "None. The last frame holds the lockup."
+  },
+  "artDirection": {
+    "mood": "Cool, exact and loud: a Swiss poster that moves, black type on white with one red",
+    "theme": "swiss",
+    "typography": "Inter at one huge size per scene, tight tracking, weight as the only emphasis; labels in small letterspaced capitals and a mono readout of the weight axis.",
+    "references": [
+      "International Typographic Style posters: a strict grid, thick rules, flush-left type, one accent color."
+    ]
+  },
+  "motionLanguage": {
+    "rhythm": "Everything lands on the 120 BPM grid: a section every six beats, a tick on every beat, and something new on screen at least every two seconds.",
+    "easing": "Exponential out for entrances and exponential in for exits, as the swiss theme sets them; cubic in and out for the weight sweeps so the thin cuts are seen.",
+    "camera": "Locked: the grid never moves, only the type does.",
+    "transitions": "Each word slides up and out through its baseline clip as the next one rises into it; the lockup replaces the last word the same way."
+  },
+  "bannedCliches": [
+    "random particle bursts",
+    "excessive glow",
+    "lens flares",
+    "gradients with no reason",
+    "RGB split",
+    "constant camera shake",
+    "bouncy easing everywhere",
+    "meaningless 3D rotation",
+    "generic SaaS illustrations"
+  ],
+  "technical": {
+    "constraints": [
+      "Every text pair passes WCAG AA contrast.",
+      "Titles and key shapes stay inside the safe zone of the format.",
+      "Fonts come from the bundled OFL families (Inter, JetBrains Mono); no third-party logos or trademarked names.",
+      "Scenes are deterministic: no wall clock and no unseeded randomness.",
+      "Every color, font and easing is read from the swiss theme; none is typed into the scene.",
+      "Every animation and sound is pinned to a marker or beat anchor on the 120 BPM grid."
+    ],
+    "packs": ["@omni/text", "@omni/audio", "@omni/scene"],
+    "captions": false,
+    "accessibility": "Black on white at 18.6:1 for the words, 6.8:1 for the labels and 4.6:1 for the white OMNI on the red bar; the red accent is never the only carrier of meaning."
+  },
+  "qaLoop": {
+    "steps": [
+      "Write the storyboard and check it against the story beats.",
+      "Draw one still per scene with `omni stills --storyboard`.",
+      "Look at each still and read `omni inspect` for the scenes that look wrong.",
+      "Run `omni check` on every scene and fix what it lists.",
+      "Revise, then render a short range before the whole piece."
+    ],
+    "checks": [
+      "Visual hierarchy: one thing leads in every frame.",
+      "Spacing and alignment on a shared grid.",
+      "Nothing clipped or outside the safe zone.",
+      "Color contrast and a limited palette.",
+      "Type size readable at the target screen."
+    ],
+    "maxRounds": 3
+  }
+}

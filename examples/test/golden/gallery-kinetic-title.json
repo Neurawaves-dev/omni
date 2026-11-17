@@ -1,0 +1,13 @@
+{
+  "scene": "gallery-kinetic-title",
+  "recordedWith": {
+    "node": "v26.8.1",
+    "v8": "14.6.202.34-node.28",
+    "canvaskit": "0.42.0"
+  },
+  "frames": {
+    "60": "128e56d6487a0f0ea37283a8abcdf45c9969a198bf0f52734edc49606af28a8e",
+    "255": "01d4cc19fcb3c7769974b6525d404f9a4cf4396aa492af4eac1300d506bc8198",
+    "465": "363d63559ed10f78b476e7fcffe1da921c2ea3e35e68ef8bacd45c235cc91fbe"
+  }
+}

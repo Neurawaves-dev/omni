@@ -38,6 +38,16 @@ export const GALLERY_A: GalleryExample[] = [
     json: false,
     load: async () => (await import('../gallery/triangle-ar/scene.ts')).default,
   },
+  {
+    name: 'kinetic-title',
+    width: 1920,
+    height: 1080,
+    seconds: 16,
+    frames: [60, 255, 465],
+    narrated: false,
+    json: true,
+    load: async () => (await import('../gallery/kinetic-title/scene.ts')).default,
+  },
 ];
 
 /** The folder of an example: where its assets resolve from. */
