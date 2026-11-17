@@ -1,9 +1,10 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { OmniError } from '@omni/core';
 import { describe, expect, it } from 'vitest';
 import { sampleInput } from '../test/fixtures.ts';
-import { defineTheme, THEME_ERRORS, validateTheme } from './index.ts';
+import { defineTheme, THEME_ERRORS, themeError, validateTheme } from './index.ts';
 
 const ERRORS_MD = readFileSync(fileURLToPath(new URL('../../../docs/agents/errors.md', import.meta.url)), 'utf8');
 
@@ -105,7 +106,29 @@ describe('defineTheme', () => {
   });
 });
 
+const SRC = fileURLToPath(new URL('.', import.meta.url));
+
+function sourceFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) return sourceFiles(full);
+    return entry.name.endsWith('.ts') && !entry.name.endsWith('.test.ts') ? [full] : [];
+  });
+}
+
 describe('theme error catalog', () => {
+  it('lists every code the source raises, with a hint and an anchor', () => {
+    const used = new Set<string>();
+    for (const file of sourceFiles(SRC)) {
+      for (const match of readFileSync(file, 'utf8').matchAll(/'(OMNI_THEME_[A-Z_]+)'/g)) used.add(match[1] as string);
+    }
+    expect(used.size).toBeGreaterThanOrEqual(8);
+    for (const code of used) expect(Object.keys(THEME_ERRORS), `${code} is not in THEME_ERRORS`).toContain(code);
+    const error = themeError('OMNI_THEME_UNKNOWN', 'x', { path: 'theme.id' });
+    expect(error.hint).toContain('registerTheme');
+    expect(error.docAnchor).toBe('docs/agents/errors.md#omni_theme_unknown');
+  });
+
   it('documents every theme code in docs/agents/errors.md', () => {
     for (const code of Object.keys(THEME_ERRORS)) {
       expect(ERRORS_MD, `${code} is missing from errors.md`).toContain(`### ${code}\n`);

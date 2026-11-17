@@ -1,0 +1,82 @@
+import { defineTheme } from '../define.ts';
+
+/** Phosphor green on near-black, all monospace, stepped and instant, with scanlines. */
+export const terminal = defineTheme(
+  {
+    id: 'terminal',
+    name: 'Terminal',
+    description:
+      'A dark console: JetBrains Mono everywhere, phosphor green and amber, sharp corners, scanlines, and motion that snaps.',
+    mode: 'dark',
+    colors: {
+      bg: { oklch: [0.17, 0.012, 150] },
+      surface: { oklch: [0.22, 0.018, 150] },
+      ink: { oklch: [0.93, 0.06, 145] },
+      muted: { oklch: [0.74, 0.08, 150] },
+      accent: { oklch: [0.86, 0.22, 148] },
+      accent2: { oklch: [0.83, 0.16, 80] },
+      positive: { oklch: [0.82, 0.2, 145] },
+      caution: { oklch: [0.84, 0.16, 85] },
+      negative: { oklch: [0.72, 0.19, 25] },
+      grid: { oklch: [0.3, 0.04, 150] },
+    },
+    type: {
+      families: { display: 'JetBrains Mono', body: 'JetBrains Mono', mono: 'JetBrains Mono', math: 'STIX Two Math' },
+      labelFamily: 'mono',
+      scale: { display: 92, headline: 62, title: 44, body: 30, caption: 24, label: 20, code: 28 },
+      weights: { display: 700, headline: 700, title: 600, body: 400, strong: 600 },
+      tracking: { display: -0.03, headline: -0.02, title: -0.01, body: 0, label: 0.06 },
+      lineHeight: { display: 1.1, body: 1.5 },
+      quote: { family: 'body', italic: true },
+    },
+    shape: {
+      radius: { sm: 0, md: 2, lg: 6 },
+      stroke: { thin: 1.5, regular: 2, bold: 3 },
+      corner: 'sharp',
+      dash: [],
+    },
+    texture: { grain: 0.08, scanlines: 0.35 },
+    motion: {
+      easing: { enter: 'quart-out', exit: 'quart-in', move: 'quart-in-out', emphasis: { name: 'steps', count: 4 } },
+      spring: {
+        gentle: { stiffness: 200, damping: 30, mass: 1 },
+        snappy: { stiffness: 500, damping: 45, mass: 1 },
+        bouncy: { stiffness: 300, damping: 20, mass: 1 },
+      },
+      duration: { fast: 0.12, base: 0.25, slow: 0.5 },
+      stagger: 0.03,
+      overshoot: 'none',
+      camera: 'locked',
+    },
+    sound: {
+      gain: -2,
+      sounds: {
+        appear: { preset: 'tick' },
+        click: { preset: 'click' },
+        typing: { preset: 'typing' },
+        transition: { preset: 'swoosh', gain: -3 },
+        swipe: { preset: 'swoosh', pitch: 5 },
+        highlight: { preset: 'tick', pitch: 7 },
+        hit: { preset: 'click', pitch: -7 },
+        build: { preset: 'riser', gain: -3 },
+        success: { preset: 'success' },
+        error: { preset: 'error' },
+        notify: { preset: 'notification' },
+      },
+    },
+    caption: {
+      mode: 'highlight',
+      family: 'mono',
+      size: 44,
+      weight: 500,
+      color: 'ink',
+      highlight: 'accent',
+      background: 'surface',
+      backgroundOpacity: 0.92,
+      padding: [24, 12],
+      radius: 2,
+      outline: 0,
+    },
+  },
+  { aa: true },
+);

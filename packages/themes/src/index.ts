@@ -10,16 +10,32 @@
  */
 import { defaultRegistry, type NodeTypeRegistry } from '@omni/core';
 import { registerWorkerModule } from '@omni/render';
-import { resolveThemeTokens } from './registry.ts';
+import { BUILTIN_THEMES } from './builtin/index.ts';
+import { registerTheme, resolveThemeTokens } from './registry.ts';
 
 /** Install the theme resolver in `registry`, so compositions in it can name a theme. */
 export function installThemes(registry: NodeTypeRegistry = defaultRegistry): void {
   registry.setThemeResolver(resolveThemeTokens);
 }
 
+for (const theme of BUILTIN_THEMES) registerTheme(theme);
 installThemes(defaultRegistry);
 registerWorkerModule(import.meta.url);
 
+export {
+  BUILTIN_THEME_IDS,
+  BUILTIN_THEMES,
+  blueprint,
+  chalk,
+  clay,
+  newsroom,
+  noir,
+  paper,
+  playful,
+  scientific,
+  swiss,
+  terminal,
+} from './builtin/index.ts';
 export {
   AA_BODY,
   AA_LARGE,
