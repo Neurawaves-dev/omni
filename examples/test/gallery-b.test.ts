@@ -7,10 +7,13 @@
  *
  * Re-record after looking at the frames: OMNI_UPDATE_GALLERY_B=1 pnpm -F @omni/examples test -- gallery-b
  */
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { mixComposition, mixHash } from '@omni/audio';
 import { type Composition, serialize } from '@omni/core';
 import { loadScene } from '@omni/scene/node';
 import { textReady } from '@omni/text';
+import { parseCube } from '@omni/vector';
 import { beforeAll, describe, expect, it } from 'vitest';
 import blueprint, {
   ARROWS,
@@ -24,6 +27,7 @@ import blueprint, {
   TOTAL_MS,
 } from '../gallery/blueprint-system/scene.ts';
 import dataStory, { DATA, GROWTH, SHARE_DROP } from '../gallery/data-story/scene.ts';
+import sound, { beatAnalysis, noirGradeCube, anchors as soundAnchors, THUMPS } from '../gallery/sound-logo/scene.ts';
 import terminal, {
   BEATS,
   COMMANDS,
@@ -32,7 +36,7 @@ import terminal, {
   SESSION_END,
   VISIBLE,
 } from '../gallery/terminal-explainer/scene.ts';
-import { environment, hashFrames, readGolden, writeGolden } from './golden.ts';
+import { environment, type Golden, goldenPath, hashFrames, readGolden, writeGolden } from './golden.ts';
 
 const UPDATE = process.env.OMNI_UPDATE_GALLERY_B === '1';
 const dir = (name: string): string => fileURLToPath(new URL(`../gallery/${name}/`, import.meta.url));
@@ -46,6 +50,7 @@ const FRAMES: Record<string, readonly number[]> = {
   'data-story': [120, 255, 396],
   'terminal-explainer': [100, 447, 700],
   'blueprint-system': [150, 345, 480],
+  'sound-logo': [78, 92, 150],
 };
 
 /** Hash the frames twice, the second time in reverse on a fresh renderer, and compare with the committed golden. */
@@ -191,5 +196,97 @@ describe('gallery/blueprint-system', () => {
 
   it('matches the golden frame hashes', async () => {
     await expectGolden('blueprint-system', blueprint);
+  });
+});
+
+type SoundGolden = Golden & {
+  audio: { blake3: string; frames: number; sampleRate: number; channels: number; integrated: number; truePeak: number };
+};
+
+describe('gallery/sound-logo', () => {
+  it('is 8 s at 1080p30 in the noir theme, with an audio graph and one expression, the grain frame counter', () => {
+    expect(sound).toMatchObject({ width: 1920, height: 1080, fps: { num: 30, den: 1 }, durationFrames: 240 });
+    expect(sound.theme).toEqual({ id: 'noir' });
+    expect(Object.keys(sound.audio.nodes as object).length).toBeGreaterThan(10);
+    const exprs = Object.values(sound.nodes).flatMap((n) =>
+      Object.entries(n.props)
+        .filter(([, v]) => typeof v === 'object' && v !== null && (v as { kind?: string }).kind === 'expr')
+        .map(([k, v]) => `${n.id}.${k}=${(v as { src: string }).src}`),
+    );
+    expect(exprs).toEqual(['grain.phase=frame']);
+  });
+
+  it('finds the heartbeat at 120 BPM with a beat every half second, and exposes each as an anchor', () => {
+    expect(Math.abs(beatAnalysis.tempo - 120)).toBeLessThan(1);
+    expect(beatAnalysis.beats).toHaveLength(THUMPS);
+    beatAnalysis.beats.forEach((t, i) => {
+      expect(Math.abs(t - (0.5 + i * 0.5)), `beat ${i}`).toBeLessThan(0.015);
+      expect(soundAnchors[`beat-${i}`]?.kind).toBe('beat');
+    });
+  });
+
+  it('puts the sound effects and the picture changes on beat anchors', () => {
+    const anchorsOf = (value: unknown): string[] => {
+      const found: string[] = [];
+      const walk = (v: unknown): void => {
+        if (Array.isArray(v)) v.forEach(walk);
+        else if (v !== null && typeof v === 'object') {
+          const o = v as Record<string, unknown>;
+          if (typeof o.anchor === 'string') found.push(o.anchor);
+          Object.values(o).forEach(walk);
+        }
+      };
+      walk(value);
+      return found;
+    };
+    const nodes = sound.audio.nodes as Record<string, { start?: unknown; meta?: { sfx?: string } }>;
+    const sfx = Object.entries(nodes).filter(([, n]) => n.meta?.sfx !== undefined);
+    expect(sfx.map(([id]) => id).sort()).toEqual(['chime', 'impact', 'riser', 'swoosh', 'thud', 'whoosh']);
+    for (const [id, n] of sfx) expect(anchorsOf(n.start).length, `${id} start`).toBeGreaterThan(0);
+    for (const id of ['name', 'tagline', 'half-ink', 'flash', 'blackout', 'line-up']) {
+      expect(anchorsOf(sound.nodes[id]?.props).length, `${id} follows an anchor`).toBeGreaterThan(0);
+    }
+  });
+
+  it('writes a 9-point grade LUT in code', () => {
+    expect(parseCube(noirGradeCube()).size).toBe(9);
+    expect(sound.assets.grade?.kind).toBe('lut');
+  });
+
+  it('prints as JSON that compiles to the same IR', async () => {
+    await expectJsonMatches('sound-logo', sound);
+  });
+
+  it('matches the golden frame hashes', async () => {
+    await expectGolden('sound-logo', sound);
+  });
+
+  it('mixes to the golden BLAKE3 twice, at -14 LUFS under the -1 dBTP ceiling', () => {
+    const first = mixComposition(sound, { assets: {} });
+    const second = mixComposition(sound, { assets: {} });
+    expect(mixHash(second.audio)).toBe(mixHash(first.audio));
+    expect(Math.abs((first.loudness?.integrated ?? 0) + 14)).toBeLessThanOrEqual(0.5);
+    expect(first.loudness?.truePeak).toBeLessThanOrEqual(-1);
+    expect(first.normalization).toMatchObject({ platform: 'youtube', target: -14, reached: true });
+    expect(first.frames).toBe(8 * 48_000);
+    const audio = {
+      blake3: mixHash(first.audio),
+      frames: first.frames,
+      sampleRate: first.sampleRate,
+      channels: first.audio.channels.length,
+      integrated: Math.round((first.loudness?.integrated ?? 0) * 1000) / 1000,
+      truePeak: Math.round((first.loudness?.truePeak ?? 0) * 1000) / 1000,
+    };
+    if (UPDATE) {
+      const file = goldenPath('gallery-sound-logo');
+      const golden = JSON.parse(readFileSync(file, 'utf8')) as SoundGolden;
+      writeFileSync(file, `${JSON.stringify({ ...golden, audio }, null, 2)}\n`);
+      return;
+    }
+    const golden = readGolden('gallery-sound-logo') as SoundGolden;
+    expect(
+      audio,
+      `mix (recorded with ${JSON.stringify(golden.recordedWith)}, now ${JSON.stringify(environment())})`,
+    ).toEqual(golden.audio);
   });
 });
