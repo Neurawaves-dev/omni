@@ -1,0 +1,19 @@
+{
+  "id": "glyphs",
+  "width": 640,
+  "height": 360,
+  "fps": 30,
+  "duration": 1,
+  "theme": { "id": "clay" },
+  "children": [
+    {
+      "type": "text",
+      "id": "label",
+      "text": "Runes \u16a0\u16a2\u16a6 and hieroglyph \ud80c\udc00",
+      "style": "title",
+      "x": 320,
+      "y": 180,
+      "width": 600
+    }
+  ]
+}

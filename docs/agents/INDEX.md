@@ -1,6 +1,6 @@
 # Omni topic docs for agents
 
-Short pages, one topic each. Read only the ones your task needs.
+Short pages, one topic each. Read only the ones your task needs. From a shell: `omni docs <topic>`; over MCP: `omni_docs`.
 
 | Topic | Page | Covers |
 |---|---|---|
@@ -18,6 +18,8 @@ Short pages, one topic each. Read only the ones your task needs.
 | Models | [llm.md](llm.md) | `@omni/llm`: `stream` and `complete` over Workers AI (binding and REST), OpenRouter, the Meta Model API, Anthropic and OpenAI-compatible endpoints, the scripted fake, request and event shapes, media parts, capability flags per model, the price table with sources and the cost on every result, structured output with one repair, `createChatCompletionsHandler` with its two hooks, the model-backed re-voicing translator |
 | Live | [live.md](live.md) | `@omni/live`: the `LiveEngine` interface, `omniEngine` (model through @omni/llm, the streaming cue parser, speech per sentence with look-ahead, the audio-clock scheduler, readiness and holds, barge-in), the live scene and its cue verbs, drivers with smoothing, the prompt card, per-turn metrics, recording to a Composition, the speech client and handler and their wire format, energy and Silero VAD, the canvas view, the hosted agent engine (paced-transcript cues, client tools, the cue stripper), test doubles, the demo and its measurements |
 | Studio | [studio.md](studio.md) | `@omni/studio`, the Cloudflare Worker: judge login (PBKDF2, `__Host-` cookies, rate limits, CSRF), the budget ledger under the USD 50 cap (estimate, reserve, settle, refuse; P10), the model proxy over Workers AI, the voice proxy over Neurawaves, live sessions on Durable Objects with a cue WebSocket, hosted-engine minting and the platform's chat route, renders on R2, config vars, the bundle guard and secret scan, the local runtime, the owner's runbook |
+| CLI | [cli.md](cli.md) | The `omni` commands (init, docs, check, stills, sheet, inspect, why, render, scene, theme, voice, captions, new, doctor, mcp), `--json` and exit codes on every command, reading a scene as text with `inspect` and `why`, the `omni new` scaffolds for nodes, effects, transitions, checks, themes, sounds and packs |
+| MCP | [mcp.md](mcp.md) | `omni mcp` over stdio: the ten tools (`omni_docs`, `omni_exec`, `omni_render`, `omni_stills`, `omni_sheet`, `omni_check`, `omni_inspect`, `omni_voice`, `omni_assets`, `omni_project`), the project folder rule, `confirm: true` for anything that spends money, the `omni_exec` worker limits |
 | Errors | [errors.md](errors.md) | Every `OMNI_*` error code with its fix |
 | Contracts | [../contracts/hosted-engine.md](../contracts/hosted-engine.md) | The hosted agent engine: minting, the chat route, the session channel, the room protocol, client tools |
 

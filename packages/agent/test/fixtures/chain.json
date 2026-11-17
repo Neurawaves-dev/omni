@@ -1,0 +1,37 @@
+{
+  "id": "chain",
+  "width": 640,
+  "height": 360,
+  "fps": 30,
+  "duration": 4,
+  "children": [
+    {
+      "type": "group",
+      "id": "outer",
+      "opacity": 0.5,
+      "window": [1, 3],
+      "children": [
+        {
+          "type": "rect",
+          "id": "inner",
+          "x": { "kind": "tween", "from": 100, "to": 300, "start": 0, "duration": 4 },
+          "y": 180,
+          "width": 80,
+          "height": 80,
+          "fill": "#22c55e"
+        }
+      ]
+    },
+    {
+      "type": "rect",
+      "id": "ghost",
+      "x": 320,
+      "y": 100,
+      "width": 40,
+      "height": 40,
+      "fill": "#ef4444",
+      "visible": false
+    },
+    { "type": "rect", "id": "plain", "x": 500, "y": 300, "width": 60, "height": 60, "fill": "#38bdf8", "rotation": 45 }
+  ]
+}
