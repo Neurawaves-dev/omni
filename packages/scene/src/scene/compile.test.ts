@@ -20,6 +20,7 @@ import {
 import { describe, expect, it } from 'vitest';
 import '../index.ts';
 import { audioGraph, bus, sfx, synth } from '@omni/audio';
+import { terminal } from '@omni/themes';
 import { registerScene } from '../index.ts';
 import { compileScene, sceneComposition } from './compile.ts';
 import { printScene } from './print.ts';
@@ -342,6 +343,45 @@ describe('theme', () => {
     expect(issue?.path).toBe('theme.id');
     expect(issue?.message).toContain('clay');
     expect(issue?.hint.length).toBeGreaterThan(10);
+  });
+
+  describe('inline themes', () => {
+    const inline = (id: string): Record<string, unknown> => ({
+      ...JSON.parse(JSON.stringify(terminal)),
+      id,
+      name: 'Inline',
+    });
+
+    it('carries the theme in the IR, uses it instead of the registry lookup, and prints it back', () => {
+      const tokens = inline('inline-demo');
+      const ir = ok({ ...themed('inline-demo'), theme: { id: 'inline-demo', tokens } });
+      expect(ir.theme).toEqual({ id: 'inline-demo', tokens });
+      const card = evaluate(ir, 0).ops.find((o) => o.id === 'card') as unknown as { fill: { color: number[] } };
+      expect(card.fill.color).toBeDefined();
+      expect(printScene(ir).theme).toEqual({ id: 'inline-demo', tokens });
+      expect(serialize(ok(printScene(ir)))).toBe(serialize(ir));
+    });
+
+    it('gives the same frames as the registered theme with the same definition', () => {
+      const fill = (ir: Composition) =>
+        (evaluate(ir, 0).ops.find((o) => o.id === 'card') as unknown as { fill: { color: number[] } }).fill.color;
+      const tokens = JSON.parse(JSON.stringify(terminal)) as Record<string, unknown>;
+      expect(fill(ok({ ...themed('terminal'), theme: { id: 'terminal', tokens } }))).toEqual(
+        fill(ok(themed('terminal'))),
+      );
+    });
+
+    it('reports a problem inside the theme at theme.tokens.<path>', () => {
+      const tokens = inline('inline-demo') as { colors: Record<string, unknown> };
+      tokens.colors.bg = 'not a color';
+      const [issue] = errors({ ...themed('inline-demo'), theme: { id: 'inline-demo', tokens } });
+      expect(issue?.path).toBe('theme.tokens.colors.bg');
+    });
+
+    it('requires tokens.id to equal theme.id, and tokens to be an object', () => {
+      expect(errors({ ...themed('a'), theme: { id: 'a', tokens: inline('b') } })[0]?.path).toBe('theme.tokens.id');
+      expect(errors({ ...themed('a'), theme: { id: 'a', tokens: 'x' } })[0]?.path).toBe('theme');
+    });
   });
 
   it('still rejects a theme that is not { id }', () => {

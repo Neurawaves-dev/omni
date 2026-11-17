@@ -4,7 +4,7 @@ import type { LayoutPass } from './evaluate/layout-pass.ts';
 import type { ExprFn } from './expr.ts';
 import type { BlendMode, LeafOp } from './frame-state.ts';
 import type { AssetRef } from './ir/types.ts';
-import type { Json } from './json.ts';
+import type { Json, JsonObject } from './json.ts';
 import type { Mat2D } from './matrix.ts';
 import { BUILTIN_NODE_TYPES, COMMON_PROPS } from './nodes/builtins.ts';
 import type { PropDef } from './props/kinds.ts';
@@ -50,11 +50,13 @@ export type ScopeSpec = { kind: string; data: Json; mode?: 'wrap' | 'split' | 'b
 export type ThemeTokens = Readonly<Record<string, Json>>;
 
 /**
- * Turns a composition's `theme.id` into its tokens, or throws an OmniError for
- * an id it does not know. @omni/themes installs it in the default registry
- * when imported.
+ * Turns a composition's theme into its tokens, or throws an OmniError: for an
+ * id it does not know, or for inline `tokens` (a theme definition carried in
+ * the composition's `theme: { id, tokens }`) that are not a valid theme. It
+ * gets `inline` only when the composition has it. @omni/themes installs it in
+ * the default registry when imported.
  */
-export type ThemeResolver = (id: string) => ThemeTokens;
+export type ThemeResolver = (id: string, inline?: JsonObject) => ThemeTokens;
 
 export type NodeTypeDef = {
   /** Lower case, with optional "." or "-" separated parts, for example "chart.bar". */

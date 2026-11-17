@@ -154,12 +154,16 @@ export function compile(
       throw error;
     }
   };
-  // The theme: explicit tokens win; otherwise the registry's resolver reads the composition's theme id.
+  // The theme: explicit tokens win; otherwise the registry's resolver reads the composition's theme (its id, or its inline `tokens`).
   const resolveTheme = registry.themeResolver;
   const theme: Readonly<Record<string, Json>> =
     options.theme ??
     (ir.theme !== undefined && resolveTheme !== undefined
-      ? attempt(() => resolveTheme(ir.theme?.id ?? ''))
+      ? attempt(() =>
+          ir.theme?.tokens === undefined
+            ? resolveTheme(ir.theme?.id ?? '')
+            : resolveTheme(ir.theme.id, ir.theme.tokens),
+        )
       : undefined) ??
     {};
   const themed = Object.keys(theme).length > 0;

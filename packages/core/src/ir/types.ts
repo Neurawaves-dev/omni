@@ -196,7 +196,13 @@ export type RemapOp = { op: 'remap'; frames: Keyframe[] };
 
 export type TimeOp = ShiftOp | RateOp | RampOp | LoopOp | HoldOp | RemapOp;
 
-export type ThemeRef = { id: string };
+/**
+ * The composition's theme. With only `id`, the theme resolver looks the id up (the built-ins and registered
+ * themes). With `tokens`, the composition carries its own theme: a theme definition as JSON (what
+ * `defineTheme` returns) that the resolver validates and uses instead of the lookup, so a generated theme
+ * travels with the composition into parallel render workers. `tokens.id` must equal `id`.
+ */
+export type ThemeRef = { id: string; tokens?: JsonObject };
 
 /** The audio graph, owned by @omni/audio. Core stores and hashes it without reading it. */
 export type AudioGraph = JsonObject;

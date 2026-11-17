@@ -97,12 +97,48 @@
       "properties": {
         "id": {
           "type": "string"
+        },
+        "tokens": {
+          "$ref": "#/definitions/JsonObject"
         }
       },
       "required": [
         "id"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "The composition's theme. With only `id`, the theme resolver looks the id up (the built-ins and registered themes). With `tokens`, the composition carries its own theme: a theme definition as JSON (what `defineTheme` returns) that the resolver validates and uses instead of the lookup, so a generated theme travels with the composition into parallel render workers. `tokens.id` must equal `id`."
+    },
+    "JsonObject": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/Json"
+      }
+    },
+    "Json": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Json"
+          }
+        },
+        {
+          "$ref": "#/definitions/JsonObject"
+        }
+      ],
+      "description": "A JSON value."
     },
     "NodeId": {
       "type": "string"
@@ -191,38 +227,6 @@
         }
       ],
       "description": "A prop is a constant JSON value or an animation object. A constant object that itself has a `kind` key must be wrapped in { kind: \"const\", value }."
-    },
-    "Json": {
-      "anyOf": [
-        {
-          "type": "null"
-        },
-        {
-          "type": "boolean"
-        },
-        {
-          "type": "number"
-        },
-        {
-          "type": "string"
-        },
-        {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/Json"
-          }
-        },
-        {
-          "$ref": "#/definitions/JsonObject"
-        }
-      ],
-      "description": "A JSON value."
-    },
-    "JsonObject": {
-      "type": "object",
-      "additionalProperties": {
-        "$ref": "#/definitions/Json"
-      }
     },
     "ConstProp": {
       "type": "object",

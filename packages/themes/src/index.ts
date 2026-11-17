@@ -53,6 +53,7 @@ export {
 export { cssFontStack, toCssText, toCssVariables } from './css.ts';
 export { type DefineOptions, defineTheme, throwIssues } from './define.ts';
 export { THEME_ERRORS, type ThemeErrorCode, themeError } from './errors.ts';
+export { checkInlineTheme, inlineTheme, themeRef } from './inline.ts';
 export {
   contrastRatio,
   hexToOklch,

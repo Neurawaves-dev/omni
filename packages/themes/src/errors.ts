@@ -43,6 +43,19 @@ export const THEME_ERRORS = {
     summary: 'A different theme is already registered under this id.',
     hint: 'Pick another id, or pass { replace: true } to registerTheme to swap it on purpose.',
   },
+  OMNI_THEME_GENERATE_FAILED: {
+    summary:
+      'The model did not return a usable theme: after one repair request its answer still failed the schema or the theme checks.',
+    hint: 'Read details.issues for what is still wrong, shorten or sharpen the brief, or use a stronger model. Nothing was registered.',
+  },
+  OMNI_THEME_NO_VISION: {
+    summary: 'The model cannot read images, so a theme cannot be made from a reference image with it.',
+    hint: 'Pass a vision-capable model (for example muse-ember-1.0 or a Claude model), or tell the provider with `capabilities: { vision: true }` when you know the model reads images.',
+  },
+  OMNI_THEME_BAD_INPUT: {
+    summary: 'The brief is empty, or the reference image is not a { url } or { data, mime } an image model can read.',
+    hint: 'Give a non-empty brief string, or an image as { url } (http, https or a data URL) or { data, mime: "image/png" }.',
+  },
 } as const satisfies Record<string, ErrorInfo>;
 
 export type ThemeErrorCode = keyof typeof THEME_ERRORS;

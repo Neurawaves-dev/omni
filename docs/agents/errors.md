@@ -444,6 +444,15 @@ A composition's `theme: { id }`, `getTheme` or a scene names a theme that is not
 ### OMNI_THEME_DUPLICATE
 A different theme is already registered under this id. Fix: use another id, or `registerTheme(theme, { replace: true })`.
 
+### OMNI_THEME_GENERATE_FAILED
+`generateTheme` or `themeFromReference` could not get a usable theme from the model: the answer still failed the schema or the theme checks (an unknown font, a bad color, a missing field) after the one repair request. `details.issues` lists each problem with its path, `details.attempts` is 2. Nothing is registered. Fix: sharpen or shorten the brief, use a stronger model, or write the theme by hand. Contrast is never the cause: `repairContrast` fixes it locally.
+
+### OMNI_THEME_NO_VISION
+`themeFromReference` was given a model that cannot read images (`provider.capabilities(model).vision` is false), so no call was made. Fix: pass a vision model, or pass `capabilities: { vision: true }` to the provider when you know the model reads images.
+
+### OMNI_THEME_BAD_INPUT
+The brief is empty, or the reference image is not `{ url }` (http, https or a data URL) or `{ data, mime }` with an `image/*` type. No call was made. Fix: give a brief that says what the theme is for, or a readable image.
+
 ## Scene (`@omni/scene`)
 
 `compileScene(scene)` and `omni scene check` return every problem at once. Each has a scene code, a fix hint and `path`, the JSON path of the value at fault (`children[2].fill`, `audio.nodes[0].kind`, `(scene)` for the top level, `(text):3:16` for JSON syntax). Problems another package finds keep their own code in `details.source`. Expression errors give the column and an excerpt with a caret. See [scene.md](scene.md).

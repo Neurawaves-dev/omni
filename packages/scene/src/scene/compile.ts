@@ -21,7 +21,7 @@ import {
   OmniError,
   validateComposition,
 } from '@omni/core';
-import { getTheme } from '@omni/themes';
+import { checkInlineTheme, getTheme } from '@omni/themes';
 import { convertAudio } from './audio.ts';
 import { at, checkKeys, didYouMean, Issues, isObject, show } from './issues.ts';
 import { type BuilderContext, getNarrationKit } from './kit.ts';
@@ -139,13 +139,31 @@ export function convertScene(shared: Shared, raw: unknown, path: string): Conver
     bad('seed', `seed must be a whole number from 0 to 4294967295, got ${show(raw.seed)}.`);
   }
   if (raw.theme !== undefined && !(isObject(raw.theme) && typeof raw.theme.id === 'string')) {
-    bad('theme', `theme must be { "id": "name" }, got ${show(raw.theme)}.`);
+    bad('theme', `theme must be { "id": "name" } or { "id": "name", "tokens": { ... } }, got ${show(raw.theme)}.`);
   } else if (isObject(raw.theme) && typeof raw.theme.id === 'string') {
-    try {
-      getTheme(raw.theme.id);
-    } catch (error) {
-      issues.foreign(error, at(at(path, 'theme'), 'id'));
-      ok = false;
+    const themePath = at(path, 'theme');
+    if (raw.theme.tokens !== undefined) {
+      // An inline theme: checked as a theme definition, and used instead of the registry lookup.
+      const tokensPath = at(themePath, 'tokens');
+      if (!isObject(raw.theme.tokens)) {
+        bad('theme', `theme.tokens must be a theme definition object, got ${show(raw.theme.tokens)}.`);
+      } else {
+        const checked = checkInlineTheme(raw.theme.id, raw.theme.tokens);
+        if (!checked.ok) {
+          for (const issue of checked.issues) {
+            const inner = (issue.path ?? 'theme').replace(/^theme(\.tokens)?/, '');
+            issues.foreign(issue, `${tokensPath}${inner}`);
+          }
+          ok = false;
+        }
+      }
+    } else {
+      try {
+        getTheme(raw.theme.id);
+      } catch (error) {
+        issues.foreign(error, at(themePath, 'id'));
+        ok = false;
+      }
     }
   }
   if (raw.$schema !== undefined && typeof raw.$schema !== 'string') bad('$schema', '$schema must be a URL.');
@@ -421,7 +439,13 @@ export function convertScene(shared: Shared, raw: unknown, path: string): Conver
     ...(Number.isInteger(raw.seed) && (raw.seed as number) >= 0 && (raw.seed as number) <= 0xffffffff
       ? { seed: raw.seed as number }
       : {}),
-    ...(isObject(raw.theme) && typeof raw.theme.id === 'string' ? { theme: { id: raw.theme.id } } : {}),
+    ...(isObject(raw.theme) && typeof raw.theme.id === 'string'
+      ? {
+          theme: isObject(raw.theme.tokens)
+            ? { id: raw.theme.id, tokens: raw.theme.tokens as JsonObject }
+            : { id: raw.theme.id },
+        }
+      : {}),
     anchors,
     assets,
     ...(audio === undefined ? {} : { audio }),

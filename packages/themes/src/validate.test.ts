@@ -81,6 +81,12 @@ describe('defineTheme', () => {
     expect(paths).toContain('theme.type.scale.body');
   });
 
+  it('keeps a very saturated hex as written (it is its own source of truth)', () => {
+    const input = sampleInput();
+    const theme = defineTheme({ ...input, colors: { ...input.colors, accent: '#00009c' } });
+    expect(theme.colors.accent.srgb).toBe('#00009c');
+  });
+
   it('rejects an srgb fallback that disagrees with its oklch value', () => {
     const input = sampleInput();
     input.colors.accent = { oklch: [0.8, 0.13, 210], srgb: '#ff0000' };
