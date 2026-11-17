@@ -23,6 +23,11 @@ export type Scene = {
   durationFrames?: number;
   /** Unsigned 32-bit seed for rng(), noise() and wiggle(). Default 0. */
   seed?: number;
+  /**
+   * The look of the scene: `{ "id": "clay" }`. A built-in (terminal, clay, swiss, blueprint, chalk, noir, newsroom,
+   * playful, scientific, paper) or a theme registered with registerTheme(). Nodes take their colors, type, shapes
+   * and captions from it, and expressions read it with theme('color.accent').
+   */
   theme?: { id: string };
   anchors?: Record<string, SceneAnchor>;
   assets?: Record<string, AssetRef>;

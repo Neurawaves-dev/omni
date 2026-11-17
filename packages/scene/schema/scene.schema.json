@@ -260,7 +260,8 @@
           "required": [
             "id"
           ],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "The look of the scene: `{ \"id\": \"clay\" }`. A built-in (terminal, clay, swiss, blueprint, chalk, noir, newsroom, playful, scientific, paper) or a theme registered with registerTheme(). Nodes take their colors, type, shapes and captions from it, and expressions read it with theme('color.accent')."
         },
         "anchors": {
           "type": "object",
