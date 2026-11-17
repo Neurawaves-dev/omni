@@ -346,3 +346,10 @@ Follow-ups:
 - Conductor's checks: a clean file passed the guard (exit 0) and a scratch file naming the vendor failed it (exit 1, with the reason); the scene hook passed `examples/json/shapes.json` and exited 1 on a broken scene with the problems on STDERR; the save hooks took about 0.1 s (guard) and 1.4 s (scene check).
 - Gates: typecheck, kiro 65, lint, licenses, secret scan and the vendor scan pass.
 - Still to do: load the power and fire the hooks in a real Kiro session. That needs Kiro installed on this machine, so it goes to the owner or T36.
+
+## Conductor, 2026-11-17: accepted T23b; fixed the catalog test after T30
+- T23b (Sonnet xhigh, 73 min) accepted and merged with no conflicts; six commits, nothing blocked, no real calls.
+- Render change read: `trimPath` now compares trim spans in float32 as Skia does, so a write animation ending at 0.9999999999999999 keeps the whole path, and a span thinner than float32 resolves draws nothing instead of the whole path. Render 124 and the example goldens are unchanged.
+- Conductor's own UI run against a fresh `dev:fake` (throwaway password, server stopped by PID afterwards): 164 checks, all scenarios passed, axe 0 issues. Viewed the studio canvas with the inspector at 3 s, the phone inspector, an export saved to the library, library playback, the theme gallery and a contrast table.
+- Found while merging: `@omni/agent`'s error-catalog test had failed on `build` since T30, which introduced the environment variable `OMNI_BIN_DIR`; the conductor had run only `@omni/kiro`'s tests for T30. Added it to the test's list of environment variables. Lesson: run every package's tests whose checks scan the whole repo (agent's catalog, the secret scan) after any merge.
+- Gates: typecheck, studio 126, agent 192, render 124, player 25, examples 68, kiro 65, lint, licenses, secret scan, bundle guard (initial 14.7 KB gzipped) and the vendor scan pass.

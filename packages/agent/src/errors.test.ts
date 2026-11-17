@@ -46,6 +46,7 @@ const NOT_ERROR_CODES = new Map<string, string>([
   ['OMNI_MODEL_PROVIDER', 'environment variable: the default model provider of omni storyboard'],
   ['OMNI_MODEL_BASE_URL', 'environment variable: the endpoint of an openai-compatible model server'],
   ['OMNI_MODEL_API_KEY', 'environment variable: the key of an openai-compatible model server'],
+  ['OMNI_BIN_DIR', 'environment variable: where `pnpm omni:link` writes the omni launcher (T30)'],
   ['OMNI_LIVE_LLM_URL', 'environment variable of the live demo server'],
   ['OMNI_LIVE_LLM_KEY', 'environment variable of the live demo server'],
   ['OMNI_LIVE_LLM_MODEL', 'environment variable of the live demo server'],
