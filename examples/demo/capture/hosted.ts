@@ -98,9 +98,8 @@ try {
       (e) =>
         (e.kind === 'step' && e.id === 'end') || (e.kind === 'tool' && JSON.stringify(e.arguments).includes('end')),
     );
-    const ready = await d.eval<boolean>(
-      `document.querySelector('.state-pill')?.textContent?.includes('Ready') === true`,
-    );
+    // The state attribute, not the label: an Arabic lesson's label is in Arabic.
+    const ready = await d.eval<boolean>(`document.querySelector('.state-pill')?.dataset.state === 'idle'`);
     quietSince = ended && ready ? (quietSince ?? now) : null;
     if (quietSince !== null && now - quietSince >= 3) break;
     if (now - marks.start >= seconds) break;

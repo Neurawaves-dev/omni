@@ -212,7 +212,12 @@ export function footageLayers(
 }
 
 /** The footage window: a soft shadow, the footage clipped to its box, and a hairline border. */
-export function footageWindow(L: Look, layers: NodeSpec[], opens: number): NodeSpec[] {
+export function footageWindow(
+  L: Look,
+  layers: NodeSpec[],
+  opens: number,
+  o: { camera?: CameraMove[]; overlay?: NodeSpec[] } = {},
+): NodeSpec[] {
   const shadow = (i: number) =>
     rect({
       id: `shadow-${i}`,
@@ -223,6 +228,8 @@ export function footageWindow(L: Look, layers: NodeSpec[], opens: number): NodeS
       fill: '#000000',
       opacity: 0.045,
     });
+  // The footage and the marks on it share one camera, so a ring stays on its part of the page while the view zooms.
+  const inner: NodeSpec[] = [...layers, ...(o.overlay ?? [])];
   return [
     shadow(0),
     shadow(1),
@@ -237,7 +244,7 @@ export function footageWindow(L: Look, layers: NodeSpec[], opens: number): NodeS
         width: FRAME.width,
         height: FRAME.height,
       },
-      children: layers,
+      children: o.camera === undefined ? inner : [group({ id: 'camera', ...cameraProps(o.camera), children: inner })],
     }),
     rect({
       id: 'footage-border',
@@ -250,6 +257,55 @@ export function footageWindow(L: Look, layers: NodeSpec[], opens: number): NodeS
       opacity: tween(0, 1, { start: opens, duration: 0.3 }),
     }),
   ];
+}
+
+/**
+ * The part of a footage frame the window shows (frame pixels), as wide as `width`; its height follows the window's
+ * 16:10. `{ left: 0, top: 0, width: 1280 }` is the whole frame at 1:1. A narrower view zooms in, so the page's own
+ * text reads at 720p (audit T36 F12).
+ */
+export type View = { left: number; top: number; width: number };
+
+/** From scene time `at`, ease to `view` over `ease` seconds (the first move holds from the start). */
+export type CameraMove = { at: number; view: View; ease?: number };
+
+/** How much a view zooms. */
+export const zoomOf = (view: View): number => FRAME.width / view.width;
+
+/** A view's zoom and offset: canvas point c of the frame drawn 1:1 lands at `zoom * c + (x, y)`. */
+function placement(view: View): { scale: number; x: number; y: number } {
+  const scale = zoomOf(view);
+  return {
+    scale,
+    x: WINDOW.x - FRAME.width / 2 - scale * frameX(view.left),
+    y: WINDOW.y - FRAME.height / 2 - scale * frameY(view.top),
+  };
+}
+
+/** The camera group's transform, keyframed through the moves. */
+function cameraProps(moves: readonly CameraMove[]): { scale: unknown; x: unknown; y: unknown } {
+  if (moves.length === 0) throw new Error('A camera needs at least one view.');
+  const keys: Record<'scale' | 'x' | 'y', [number, number, ...string[]][]> = { scale: [], x: [], y: [] };
+  const first = placement((moves[0] as CameraMove).view);
+  for (const k of ['scale', 'x', 'y'] as const) keys[k].push([0, first[k]]);
+  let now = first;
+  let last = 0;
+  for (const m of moves.slice(1)) {
+    const next = placement(m.view);
+    const ease = m.ease ?? 0.7;
+    if (m.at < last) throw new Error(`A camera move at ${m.at} s starts before the last one ends (${last} s).`);
+    for (const k of ['scale', 'x', 'y'] as const) {
+      if (m.at > last) keys[k].push([m.at, now[k]]);
+      keys[k].push([m.at + ease, next[k], 'cubic-in-out']);
+    }
+    now = next;
+    last = m.at + ease;
+  }
+  return {
+    scale: keyframes(keys.scale as never),
+    x: keyframes(keys.x as never),
+    y: keyframes(keys.y as never),
+  };
 }
 
 // ----------------------------------------------------------------------------
@@ -266,6 +322,7 @@ export function ring(
   start: TimeRef,
   end: TimeRef,
   color?: string,
+  strokeWidth = 6,
 ): NodeSpec {
   const x0 = frameX(box.left) - 8;
   const y0 = frameY(box.top) - 8;
@@ -275,7 +332,7 @@ export function ring(
     id,
     d: `M ${x0} ${y0} H ${x1} V ${y1} H ${x0} Z`,
     stroke: color ?? L.color('accent'),
-    strokeWidth: 6,
+    strokeWidth,
     strokeJoin: 'round',
     fill: null,
     trimEnd: tween(0, 1, { start, duration: 0.45, easing: L.easing('enter') }),

@@ -3,7 +3,7 @@
  * lesson's own bill from the studio's ledger, so the real cost of this footage is on screen.
  */
 
-import { cueLabel, footageScene, LESSON_BOXES } from '../footage-scene.ts';
+import { cueLabel, footageScene, LESSON_BOXES, LESSON_VIEWS } from '../footage-scene.ts';
 import { clipOf } from '../kit.ts';
 
 const en = LESSON_BOXES.en;
@@ -22,6 +22,11 @@ export default await footageScene({
   segments: [{ from: FROM, to: 40, sceneStart: 0 }],
   kicker: 'LIVE LESSON · ENGLISH',
   headline: 'The board ends complete',
+  // The board while the formula lands, then the whole page for the last step.
+  camera: [
+    { at: 0, view: LESSON_VIEWS.en.board },
+    { at: Math.max(formula.at - FROM + 2.6, end.at - FROM - 0.9), view: LESSON_VIEWS.en.page },
+  ],
   marks: [
     {
       at: formula.at - FROM,
