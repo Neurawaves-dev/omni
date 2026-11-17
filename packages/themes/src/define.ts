@@ -3,6 +3,7 @@
  * problem with every problem in `details.issues`.
  */
 import { OmniError } from '@omni/core';
+import { assertContrast } from './contrast.ts';
 import type { Theme, ThemeInput } from './types.ts';
 import { validateTheme } from './validate.ts';
 
@@ -16,9 +17,15 @@ export function throwIssues(issues: readonly OmniError[]): never {
   });
 }
 
+export type DefineOptions = {
+  /** Also throw OMNI_THEME_CONTRAST unless every text pair passes WCAG AA. Default false. */
+  aa?: boolean;
+};
+
 /** Check a theme written by an author or a model, and return the stored form. Throws the first problem; `details.issues` lists all. */
-export function defineTheme(input: ThemeInput): Theme {
+export function defineTheme(input: ThemeInput, options: DefineOptions = {}): Theme {
   const result = validateTheme(input);
   if (!result.ok) throwIssues(result.issues);
+  if (options.aa === true) assertContrast(result.theme);
   return result.theme;
 }

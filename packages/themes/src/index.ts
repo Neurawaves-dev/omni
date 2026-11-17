@@ -4,7 +4,20 @@
  * that hands tokens to every pack, and CSS variables for the studio.
  * Browser-safe.
  */
-export { defineTheme, throwIssues } from './define.ts';
+export {
+  AA_BODY,
+  AA_LARGE,
+  assertContrast,
+  type ContrastPair,
+  type ContrastReport,
+  type ContrastResult,
+  checkContrast,
+  contrastPairs,
+  type LightnessChange,
+  type RepairResult,
+  repairContrast,
+} from './contrast.ts';
+export { type DefineOptions, defineTheme, throwIssues } from './define.ts';
 export { THEME_ERRORS, type ThemeErrorCode, themeError } from './errors.ts';
 export {
   contrastRatio,
