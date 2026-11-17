@@ -7,7 +7,13 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!**/schema/*.schema.json", "!**/*.md", "!examples/spine/assets/*.json"]
+    "includes": [
+      "**",
+      "!**/schema/*.schema.json",
+      "!**/*.md",
+      "!examples/spine/assets/*.json",
+      "!examples/gallery/*/assets/*.json"
+    ]
   },
   "formatter": {
     "enabled": true,

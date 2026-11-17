@@ -1,0 +1,887 @@
+{
+  "version": 1,
+  "script": "Every {show eq}quadratic equation has three numbers: {show start}a, b and c.{pause 0.25}\n{show divide}Divide everything by a.{pause 0.2}\n{show square}Complete the square on the left.{pause 0.2}\n{show root}Take the square root of both sides.{pause 0.2}\n{show solve}Move one term across, and x stands alone.{pause 0.3}\n{show formula}That is the quadratic formula.{pause 0.3}\n{show try}Try it on x squared, minus three x, plus two. {show numbers}Here a is one, b is minus three, c is two.{pause 0.2}\n{show plug}Substitute, {show simplify}simplify, {show roots}and x is two, or one.{pause 0.15}\n{show check}The curve crosses zero at those points.\n",
+  "lang": "en",
+  "provider": "fake",
+  "model": null,
+  "voice": "narrator",
+  "voices": {},
+  "speed": 1.25,
+  "timing": "exact",
+  "sampleRate": 16000,
+  "duration": 36.372,
+  "words": [
+    {
+      "text": "Every",
+      "start": 0.12,
+      "end": 0.552,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "quadratic",
+      "start": 0.6120000000000001,
+      "end": 1.2200000000000002,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "equation",
+      "start": 1.2800000000000002,
+      "end": 1.9440000000000002,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "has",
+      "start": 2.004,
+      "end": 2.228,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "three",
+      "start": 2.2880000000000003,
+      "end": 2.64,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "numbers:",
+      "start": 2.7,
+      "end": 3.204,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "a,",
+      "start": 3.3920000000000003,
+      "end": 3.5680000000000005,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "b",
+      "start": 3.7560000000000007,
+      "end": 3.956000000000001,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "and",
+      "start": 4.016000000000001,
+      "end": 4.344000000000001,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "c.",
+      "start": 4.404000000000001,
+      "end": 4.604000000000001,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Divide",
+      "start": 5.174,
+      "end": 5.63,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "everything",
+      "start": 5.69,
+      "end": 6.53,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "by",
+      "start": 6.59,
+      "end": 6.79,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "a.",
+      "start": 6.8500000000000005,
+      "end": 7.026,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Complete",
+      "start": 7.546,
+      "end": 8.154,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 8.214,
+      "end": 8.542,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "square",
+      "start": 8.602,
+      "end": 9.162,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "on",
+      "start": 9.222000000000001,
+      "end": 9.422,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 9.482,
+      "end": 9.81,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "left.",
+      "start": 9.870000000000001,
+      "end": 10.222,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Take",
+      "start": 10.741999999999999,
+      "end": 11.07,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 11.129999999999999,
+      "end": 11.458,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "square",
+      "start": 11.518,
+      "end": 12.078,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "root",
+      "start": 12.138,
+      "end": 12.362,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "of",
+      "start": 12.422,
+      "end": 12.622,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "both",
+      "start": 12.682,
+      "end": 13.033999999999999,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "sides.",
+      "start": 13.094,
+      "end": 13.446,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Move",
+      "start": 13.966,
+      "end": 14.294,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "one",
+      "start": 14.354,
+      "end": 14.658,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "term",
+      "start": 14.718,
+      "end": 14.966000000000001,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "across,",
+      "start": 15.026,
+      "end": 15.506,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "and",
+      "start": 15.694,
+      "end": 16.022,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "x",
+      "start": 16.082,
+      "end": 16.282,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "stands",
+      "start": 16.342,
+      "end": 16.95,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "alone.",
+      "start": 17.01,
+      "end": 17.442,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "That",
+      "start": 18.062,
+      "end": 18.414,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "is",
+      "start": 18.474,
+      "end": 18.674,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 18.734,
+      "end": 19.062,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "quadratic",
+      "start": 19.122,
+      "end": 19.73,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "formula.",
+      "start": 19.79,
+      "end": 20.27,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Try",
+      "start": 20.89,
+      "end": 21.114,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "it",
+      "start": 21.174,
+      "end": 21.374,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "on",
+      "start": 21.434,
+      "end": 21.634,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "x",
+      "start": 21.694,
+      "end": 21.894,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "squared,",
+      "start": 21.954,
+      "end": 22.538,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "minus",
+      "start": 22.726,
+      "end": 23.078,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "three",
+      "start": 23.137999999999998,
+      "end": 23.49,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "x,",
+      "start": 23.55,
+      "end": 23.75,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "plus",
+      "start": 23.938,
+      "end": 24.186,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "two.",
+      "start": 24.246,
+      "end": 24.47,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Here",
+      "start": 24.77,
+      "end": 25.098,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "a",
+      "start": 25.158,
+      "end": 25.334,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "is",
+      "start": 25.394,
+      "end": 25.594,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "one,",
+      "start": 25.654,
+      "end": 25.958,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "b",
+      "start": 26.146,
+      "end": 26.346,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "is",
+      "start": 26.406,
+      "end": 26.606,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "minus",
+      "start": 26.666,
+      "end": 27.018,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "three,",
+      "start": 27.078,
+      "end": 27.43,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "c",
+      "start": 27.618,
+      "end": 27.817999999999998,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "is",
+      "start": 27.878,
+      "end": 28.078,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "two.",
+      "start": 28.137999999999998,
+      "end": 28.362,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Substitute,",
+      "start": 28.882,
+      "end": 29.722,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "simplify,",
+      "start": 29.91,
+      "end": 30.518,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "and",
+      "start": 30.706,
+      "end": 31.034,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "x",
+      "start": 31.094,
+      "end": 31.294,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "is",
+      "start": 31.354,
+      "end": 31.554000000000002,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "two,",
+      "start": 31.614,
+      "end": 31.838,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "or",
+      "start": 32.026,
+      "end": 32.226,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "one.",
+      "start": 32.286,
+      "end": 32.59,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "The",
+      "start": 33.059999999999995,
+      "end": 33.388,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "curve",
+      "start": 33.448,
+      "end": 33.8,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "crosses",
+      "start": 33.86,
+      "end": 34.364,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "zero",
+      "start": 34.424,
+      "end": 34.751999999999995,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "at",
+      "start": 34.812,
+      "end": 35.012,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "those",
+      "start": 35.071999999999996,
+      "end": 35.528,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "points.",
+      "start": 35.588,
+      "end": 36.172,
+      "speaker": null,
+      "source": "exact"
+    }
+  ],
+  "cues": [
+    {
+      "kind": "cue",
+      "id": "cue-0",
+      "index": 0,
+      "order": 0,
+      "verb": "show",
+      "args": [
+        "eq"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 1,
+      "start": 0.6120000000000001,
+      "end": 1.2200000000000002,
+      "ref": "quadratic"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-1",
+      "index": 1,
+      "order": 1,
+      "verb": "show",
+      "args": [
+        "start"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 6,
+      "start": 3.3920000000000003,
+      "end": 3.5680000000000005,
+      "ref": "a,"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-2",
+      "index": 2,
+      "order": 2,
+      "verb": "show",
+      "args": [
+        "divide"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 10,
+      "start": 5.174,
+      "end": 5.63,
+      "ref": "Divide"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-3",
+      "index": 3,
+      "order": 3,
+      "verb": "show",
+      "args": [
+        "square"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 14,
+      "start": 7.546,
+      "end": 8.154,
+      "ref": "Complete"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-4",
+      "index": 4,
+      "order": 4,
+      "verb": "show",
+      "args": [
+        "root"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 20,
+      "start": 10.741999999999999,
+      "end": 11.07,
+      "ref": "Take"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-5",
+      "index": 5,
+      "order": 5,
+      "verb": "show",
+      "args": [
+        "solve"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 27,
+      "start": 13.966,
+      "end": 14.294,
+      "ref": "Move"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-6",
+      "index": 6,
+      "order": 6,
+      "verb": "show",
+      "args": [
+        "formula"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 35,
+      "start": 18.062,
+      "end": 18.414,
+      "ref": "That"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-7",
+      "index": 7,
+      "order": 7,
+      "verb": "show",
+      "args": [
+        "try"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 40,
+      "start": 20.89,
+      "end": 21.114,
+      "ref": "Try"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-8",
+      "index": 8,
+      "order": 8,
+      "verb": "show",
+      "args": [
+        "numbers"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 50,
+      "start": 24.77,
+      "end": 25.098,
+      "ref": "Here"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-9",
+      "index": 9,
+      "order": 9,
+      "verb": "show",
+      "args": [
+        "plug"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 61,
+      "start": 28.882,
+      "end": 29.722,
+      "ref": "Substitute,"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-10",
+      "index": 10,
+      "order": 10,
+      "verb": "show",
+      "args": [
+        "simplify"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 62,
+      "start": 29.91,
+      "end": 30.518,
+      "ref": "simplify,"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-11",
+      "index": 11,
+      "order": 11,
+      "verb": "show",
+      "args": [
+        "roots"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 63,
+      "start": 30.706,
+      "end": 31.034,
+      "ref": "and"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-12",
+      "index": 12,
+      "order": 12,
+      "verb": "show",
+      "args": [
+        "check"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 69,
+      "start": 33.059999999999995,
+      "end": 33.388,
+      "ref": "The"
+    }
+  ],
+  "marks": [],
+  "requests": [
+    {
+      "text": "Every quadratic equation has three numbers: a, b and c.",
+      "speaker": null,
+      "voice": "narrator",
+      "start": 0,
+      "duration": 4.804,
+      "firstWord": 0,
+      "endWord": 10,
+      "timing": "exact",
+      "id": "fake_31a8cc91381e7dce",
+      "charged": 0
+    },
+    {
+      "text": "Divide everything by a.",
+      "speaker": null,
+      "voice": "narrator",
+      "start": 5.054,
+      "duration": 2.172,
+      "firstWord": 10,
+      "endWord": 14,
+      "timing": "exact",
+      "id": "fake_f7e9ce90276bdd0c",
+      "charged": 0
+    },
+    {
+      "text": "Complete the square on the left.",
+      "speaker": null,
+      "voice": "narrator",
+      "start": 7.426,
+      "duration": 2.996,
+      "firstWord": 14,
+      "endWord": 20,
+      "timing": "exact",
+      "id": "fake_f4f65c1358790072",
+      "charged": 0
+    },
+    {
+      "text": "Take the square root of both sides.",
+      "speaker": null,
+      "voice": "narrator",
+      "start": 10.622,
+      "duration": 3.024,
+      "firstWord": 20,
+      "endWord": 27,
+      "timing": "exact",
+      "id": "fake_3f7529a3cb26901a",
+      "charged": 0
+    },
+    {
+      "text": "Move one term across, and x stands alone.",
+      "speaker": null,
+      "voice": "narrator",
+      "start": 13.846,
+      "duration": 3.796,
+      "firstWord": 27,
+      "endWord": 35,
+      "timing": "exact",
+      "id": "fake_eddb2a8b0bda9aa2",
+      "charged": 0
+    },
+    {
+      "text": "That is the quadratic formula.",
+      "speaker": null,
+      "voice": "narrator",
+      "start": 17.942,
+      "duration": 2.528,
+      "firstWord": 35,
+      "endWord": 40,
+      "timing": "exact",
+      "id": "fake_6869e1b324e8b43d",
+      "charged": 0
+    },
+    {
+      "text": "Try it on x squared, minus three x, plus two. Here a is one, b is minus three, c is two.",
+      "speaker": null,
+      "voice": "narrator",
+      "start": 20.77,
+      "duration": 7.792,
+      "firstWord": 40,
+      "endWord": 61,
+      "timing": "exact",
+      "id": "fake_247e12a2f345ee33",
+      "charged": 0
+    },
+    {
+      "text": "Substitute, simplify, and x is two, or one.",
+      "speaker": null,
+      "voice": "narrator",
+      "start": 28.762,
+      "duration": 4.028,
+      "firstWord": 61,
+      "endWord": 69,
+      "timing": "exact",
+      "id": "fake_87bcad2201c2016e",
+      "charged": 0
+    },
+    {
+      "text": "The curve crosses zero at those points.",
+      "speaker": null,
+      "voice": "narrator",
+      "start": 32.94,
+      "duration": 3.432,
+      "firstWord": 69,
+      "endWord": 76,
+      "timing": "exact",
+      "id": "fake_9c7f315badfe2f23",
+      "charged": 0
+    }
+  ],
+  "alignment": {
+    "words": 76,
+    "matched": 76,
+    "ratio": 1
+  },
+  "sha256": "dbee7dc544cdeb6f53f5e506edf9d3678d1a36d77f80b92288887f49332f68ea"
+}

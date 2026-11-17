@@ -1,0 +1,596 @@
+{
+  "version": 1,
+  "script": "{show title}مجموع زوايا المثلث ثابت دائما.{pause 0.3}\n{show tri}ارسم مثلثا رؤوسه أ، ب، ج.{pause 0.25}\n{show angles}لكل مثلث ثلاث زوايا، نسميها واحد، واثنان، وثلاثة.{pause 0.25}\n{show parallel}من الرأس أ ارسم مستقيما يوازي الضلع ب ج.{pause 0.25}\n{show alt}الزاويتان المتبادلتان داخليا متساويتان، {show copy}فننقل الزاويتين إلى الرأس أ.{pause 0.25}\n{show straight}الزوايا الثلاث معا تملأ مستقيما كاملا.{pause 0.25}\n{show sum}إذن مجموع زوايا المثلث مئة وثمانون درجة.\n",
+  "lang": "ar",
+  "provider": "fake",
+  "model": null,
+  "voice": "narrator-ar",
+  "voices": {},
+  "speed": 1.1,
+  "timing": "exact",
+  "sampleRate": 16000,
+  "duration": 30.571875,
+  "words": [
+    {
+      "text": "مجموع",
+      "start": 0.12,
+      "end": 0.6654545454545454,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "زوايا",
+      "start": 0.729090909090909,
+      "end": 1.3109090909090908,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "المثلث",
+      "start": 1.3745454545454545,
+      "end": 1.829090909090909,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "ثابت",
+      "start": 1.8927272727272728,
+      "end": 2.292727272727273,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "دائما.",
+      "start": 2.3563636363636364,
+      "end": 2.847272727272727,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "ارسم",
+      "start": 3.46725,
+      "end": 3.86725,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "مثلثا",
+      "start": 3.9308863636363633,
+      "end": 4.358159090909091,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "رؤوسه",
+      "start": 4.421795454545454,
+      "end": 4.821795454545454,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "أ،",
+      "start": 4.885431818181818,
+      "end": 5.085431818181818,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "ب،",
+      "start": 5.294522727272727,
+      "end": 5.521795454545455,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "ج.",
+      "start": 5.730886363636364,
+      "end": 5.95815909090909,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "لكل",
+      "start": 6.5281875000000005,
+      "end": 6.810005681818182,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "مثلث",
+      "start": 6.873642045454546,
+      "end": 7.182732954545455,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "ثلاث",
+      "start": 7.246369318181818,
+      "end": 7.5281875000000005,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "زوايا،",
+      "start": 7.591823863636364,
+      "end": 8.173642045454546,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "نسميها",
+      "start": 8.382732954545455,
+      "end": 9.046369318181819,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "واحد،",
+      "start": 9.110005681818182,
+      "end": 9.600914772727272,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "واثنان،",
+      "start": 9.810005681818183,
+      "end": 10.446369318181818,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "وثلاثة.",
+      "start": 10.655460227272727,
+      "end": 11.200914772727272,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "من",
+      "start": 11.770937499999999,
+      "end": 12.025482954545454,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "الرأس",
+      "start": 12.089119318181817,
+      "end": 12.489119318181817,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "أ",
+      "start": 12.552755681818182,
+      "end": 12.752755681818181,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "ارسم",
+      "start": 12.816392045454545,
+      "end": 13.216392045454544,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "مستقيما",
+      "start": 13.280028409090908,
+      "end": 14.089119318181819,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "يوازي",
+      "start": 14.152755681818181,
+      "end": 14.734573863636363,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "الضلع",
+      "start": 14.798210227272726,
+      "end": 15.107301136363636,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "ب",
+      "start": 15.170937499999999,
+      "end": 15.398210227272727,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "ج.",
+      "start": 15.46184659090909,
+      "end": 15.689119318181817,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "الزاويتان",
+      "start": 16.259125,
+      "end": 17.040943181818182,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "المتبادلتان",
+      "start": 17.104579545454545,
+      "end": 17.995488636363635,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "داخليا",
+      "start": 18.059125,
+      "end": 18.577306818181818,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "متساويتان،",
+      "start": 18.64094318181818,
+      "end": 19.56821590909091,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "فننقل",
+      "start": 19.777306818181817,
+      "end": 20.35003409090909,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "الزاويتين",
+      "start": 20.413670454545453,
+      "end": 21.195488636363635,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "إلى",
+      "start": 21.259124999999997,
+      "end": 21.604579545454545,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "الرأس",
+      "start": 21.668215909090907,
+      "end": 22.06821590909091,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "أ.",
+      "start": 22.131852272727272,
+      "end": 22.33185227272727,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "الزوايا",
+      "start": 22.901875,
+      "end": 23.629147727272727,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "الثلاث",
+      "start": 23.69278409090909,
+      "end": 24.12005681818182,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "معا",
+      "start": 24.18369318181818,
+      "end": 24.438238636363636,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "تملأ",
+      "start": 24.501875,
+      "end": 24.901875,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "مستقيما",
+      "start": 24.965511363636363,
+      "end": 25.77460227272727,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "كاملا.",
+      "start": 25.838238636363634,
+      "end": 26.238238636363636,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "إذن",
+      "start": 26.80825,
+      "end": 27.180977272727272,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "مجموع",
+      "start": 27.244613636363635,
+      "end": 27.79006818181818,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "زوايا",
+      "start": 27.853704545454544,
+      "end": 28.435522727272726,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "المثلث",
+      "start": 28.499159090909092,
+      "end": 28.953704545454546,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "مئة",
+      "start": 29.01734090909091,
+      "end": 29.271886363636362,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "وثمانون",
+      "start": 29.335522727272725,
+      "end": 29.99915909090909,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "درجة.",
+      "start": 30.062795454545455,
+      "end": 30.371886363636364,
+      "speaker": null,
+      "source": "exact"
+    }
+  ],
+  "cues": [
+    {
+      "kind": "cue",
+      "id": "cue-0",
+      "index": 0,
+      "order": 0,
+      "verb": "show",
+      "args": [
+        "title"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 0,
+      "start": 0.12,
+      "end": 0.6654545454545454,
+      "ref": "مجموع"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-1",
+      "index": 1,
+      "order": 1,
+      "verb": "show",
+      "args": [
+        "tri"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 5,
+      "start": 3.46725,
+      "end": 3.86725,
+      "ref": "ارسم"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-2",
+      "index": 2,
+      "order": 2,
+      "verb": "show",
+      "args": [
+        "angles"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 11,
+      "start": 6.5281875000000005,
+      "end": 6.810005681818182,
+      "ref": "لكل"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-3",
+      "index": 3,
+      "order": 3,
+      "verb": "show",
+      "args": [
+        "parallel"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 19,
+      "start": 11.770937499999999,
+      "end": 12.025482954545454,
+      "ref": "من"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-4",
+      "index": 4,
+      "order": 4,
+      "verb": "show",
+      "args": [
+        "alt"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 28,
+      "start": 16.259125,
+      "end": 17.040943181818182,
+      "ref": "الزاويتان"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-5",
+      "index": 5,
+      "order": 5,
+      "verb": "show",
+      "args": [
+        "copy"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 32,
+      "start": 19.777306818181817,
+      "end": 20.35003409090909,
+      "ref": "فننقل"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-6",
+      "index": 6,
+      "order": 6,
+      "verb": "show",
+      "args": [
+        "straight"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 37,
+      "start": 22.901875,
+      "end": 23.629147727272727,
+      "ref": "الزوايا"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-7",
+      "index": 7,
+      "order": 7,
+      "verb": "show",
+      "args": [
+        "sum"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 43,
+      "start": 26.80825,
+      "end": 27.180977272727272,
+      "ref": "إذن"
+    }
+  ],
+  "marks": [],
+  "requests": [
+    {
+      "text": "مجموع زوايا المثلث ثابت دائما.",
+      "speaker": null,
+      "voice": "narrator-ar",
+      "start": 0,
+      "duration": 3.04725,
+      "firstWord": 0,
+      "endWord": 5,
+      "timing": "exact",
+      "id": "fake_c114d0d1f6d5d467",
+      "charged": 0
+    },
+    {
+      "text": "ارسم مثلثا رؤوسه أ، ب، ج.",
+      "speaker": null,
+      "voice": "narrator-ar",
+      "start": 3.34725,
+      "duration": 2.8109375,
+      "firstWord": 5,
+      "endWord": 11,
+      "timing": "exact",
+      "id": "fake_bb2c56d225eaed35",
+      "charged": 0
+    },
+    {
+      "text": "لكل مثلث ثلاث زوايا، نسميها واحد، واثنان، وثلاثة.",
+      "speaker": null,
+      "voice": "narrator-ar",
+      "start": 6.4081875,
+      "duration": 4.99275,
+      "firstWord": 11,
+      "endWord": 19,
+      "timing": "exact",
+      "id": "fake_c5fec119c95e4082",
+      "charged": 0
+    },
+    {
+      "text": "من الرأس أ ارسم مستقيما يوازي الضلع ب ج.",
+      "speaker": null,
+      "voice": "narrator-ar",
+      "start": 11.6509375,
+      "duration": 4.2381875,
+      "firstWord": 19,
+      "endWord": 28,
+      "timing": "exact",
+      "id": "fake_aab13152a58574c3",
+      "charged": 0
+    },
+    {
+      "text": "الزاويتان المتبادلتان داخليا متساويتان، فننقل الزاويتين إلى الرأس أ.",
+      "speaker": null,
+      "voice": "narrator-ar",
+      "start": 16.139125,
+      "duration": 6.39275,
+      "firstWord": 28,
+      "endWord": 37,
+      "timing": "exact",
+      "id": "fake_df9c8d6ed56e79d6",
+      "charged": 0
+    },
+    {
+      "text": "الزوايا الثلاث معا تملأ مستقيما كاملا.",
+      "speaker": null,
+      "voice": "narrator-ar",
+      "start": 22.781875,
+      "duration": 3.656375,
+      "firstWord": 37,
+      "endWord": 43,
+      "timing": "exact",
+      "id": "fake_74fe239d46f9270d",
+      "charged": 0
+    },
+    {
+      "text": "إذن مجموع زوايا المثلث مئة وثمانون درجة.",
+      "speaker": null,
+      "voice": "narrator-ar",
+      "start": 26.68825,
+      "duration": 3.883625,
+      "firstWord": 43,
+      "endWord": 50,
+      "timing": "exact",
+      "id": "fake_74566057fcc1f2e7",
+      "charged": 0
+    }
+  ],
+  "alignment": {
+    "words": 50,
+    "matched": 50,
+    "ratio": 1
+  },
+  "sha256": "d6032e30cb40e4eaaf2e34c7af6a34526c0ae950e9c0dcf5d901bab334166a89"
+}

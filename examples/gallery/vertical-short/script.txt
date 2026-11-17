@@ -1,0 +1,5 @@
+{show tag}Quick quiz! {show title}How long is a million seconds?{pause 0.7}
+{show million}About eleven days.{pause 0.5}
+{show billion}Now a billion seconds?{pause 0.3} {show years}That is almost thirty two years!{pause 0.5}
+{show gap}Same word, one thousand times more.{pause 0.4}
+{show cta}Follow for more numbers that feel fake.

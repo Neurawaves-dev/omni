@@ -1,0 +1,80 @@
+{
+  "$schema": "https://omni.neurawaves.dev/schema/brief.schema.json",
+  "title": "How long is a million seconds? (vertical short)",
+  "role": "A motion designer who writes Omni scenes as code, looks at a still of every scene before rendering, and fixes what the stills show.",
+  "objective": "Make a viewer feel how much bigger a billion is than a million by showing a million seconds as eleven days and a billion seconds as almost thirty-two years, in a short that reads with the sound off.",
+  "format": {
+    "aspect": "9:16",
+    "durationSeconds": 21,
+    "fps": 30,
+    "platform": "tiktok",
+    "sound": "both",
+    "language": "en"
+  },
+  "story": {
+    "audience": "Scrolling viewers on short-video feeds who give a clip two seconds to earn the next ten.",
+    "structure": "Hook with a question, answer it, raise the stakes by a factor of a thousand, close with one line to follow.",
+    "beats": [
+      "A QUICK QUIZ tag and the question, \"How long is a million seconds?\", while a counter races up to 1,000,000.",
+      "The answer, 11.5 days, as a row of eleven violet day-blocks and a half block.",
+      "\"Now a billion seconds?\" The counter races up to 1,000,000,000 and the answer is 31.7 years, drawn as 31 dots and a pink 0.7 dot.",
+      "\"Same word, one thousand times more\": 1,000,000 times 1,000 is 1,000,000,000, with the three extra zeros in pink.",
+      "A pink card says \"Follow for more numbers that feel fake.\""
+    ],
+    "narration": "English cue script in script.txt, spoken by the fake voice in this example, with burned-in karaoke captions.",
+    "callToAction": "Follow for more numbers that feel fake."
+  },
+  "artDirection": {
+    "mood": "Bright, bouncy and friendly, like a sticker sheet that keeps count",
+    "theme": "playful",
+    "typography": "Inter at weight 900 for every number and headline, small letterspaced capitals for labels; numbers use tabular figures while they count.",
+    "references": ["Flat sticker-style cards with a hard offset shadow and a thick ink outline, on butter yellow."]
+  },
+  "motionLanguage": {
+    "rhythm": "Something meaningful changes every 1 to 2 seconds, there is no dead time longer than half a second, and each answer pops on the word that says it.",
+    "easing": "The playful theme's springs: bouncy for the big numbers and cards, snappy for the day-blocks and dots, back-out for text entering.",
+    "camera": "Locked; only the soft background shapes drift.",
+    "transitions": "Each scene shrinks and fades as the next one pops in on its cue; one progress bar of five segments fills across the top."
+  },
+  "bannedCliches": [
+    "random particle bursts",
+    "excessive glow",
+    "lens flares",
+    "gradients with no reason",
+    "RGB split",
+    "constant camera shake",
+    "bouncy easing everywhere",
+    "meaningless 3D rotation",
+    "generic SaaS illustrations"
+  ],
+  "technical": {
+    "constraints": [
+      "Every text pair passes WCAG AA contrast.",
+      "Titles, counters, shapes and captions stay inside the vertical safe zone: x 120 to 780 and y 288 to 1248 on 1080x1920.",
+      "Fonts come from the bundled OFL families (Inter); no third-party logos or trademarked names.",
+      "Scenes are deterministic: no wall clock and no unseeded randomness.",
+      "Every color, font, spring and duration is read from the playful theme.",
+      "The music is synthesized and ducks under the voice."
+    ],
+    "packs": ["@omni/text", "@omni/speech", "@omni/audio", "@omni/layout"],
+    "captions": true,
+    "accessibility": "Burned-in karaoke captions of at most two lines of 15 characters inside the safe zone; the story reads with the sound off."
+  },
+  "qaLoop": {
+    "steps": [
+      "Write the storyboard and check it against the story beats.",
+      "Draw one still per scene with `omni stills --storyboard`.",
+      "Look at each still and read `omni inspect` for the scenes that look wrong.",
+      "Run `omni check` on every scene and fix what it lists.",
+      "Revise, then render a short range before the whole piece."
+    ],
+    "checks": [
+      "Visual hierarchy: one thing leads in every frame.",
+      "Spacing and alignment on a shared grid.",
+      "Nothing clipped or outside the safe zone.",
+      "Color contrast and a limited palette.",
+      "Type size readable at the target screen."
+    ],
+    "maxRounds": 3
+  }
+}

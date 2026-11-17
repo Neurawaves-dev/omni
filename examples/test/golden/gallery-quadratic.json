@@ -1,0 +1,13 @@
+{
+  "scene": "gallery-quadratic",
+  "recordedWith": {
+    "node": "v26.8.1",
+    "v8": "14.6.202.34-node.28",
+    "canvaskit": "0.42.0"
+  },
+  "frames": {
+    "188": "a9410bebac70e9904dcc8641bca3e9908089272690e1663348daebf54e521846",
+    "600": "b144edcec1353a7e9f919623b095477d5626228a21d2f21dd8cb356e68e39115",
+    "1050": "d169c15d18c8c137c366f80013cbdce5c14bb20779f8021922fb51f3828f4408"
+  }
+}
