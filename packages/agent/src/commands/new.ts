@@ -71,17 +71,15 @@ export type NewResult = {
 const BARREL_HEAD = (kind: Kind): string =>
   `// The ${kind} registry: every module \`omni new ${kind}\` made, exported by name.\n// Import this file to load them all.\n`;
 
-/** Write the module and add it to the registry folder's barrel. */
-export async function scaffold(
-  rawKind: string,
-  rawName: string,
+/** Write a module's files into its registry folder and add it to the folder's barrel. Refuses to overwrite without `force`. */
+export async function writeModule(
+  kind: Kind,
+  names: Names,
+  files: Readonly<Record<string, string>>,
   options: { cwd: string; dir?: string; force: boolean },
 ): Promise<NewResult> {
-  const kind = resolveKind(rawKind);
-  const names = checkName(kind, rawName);
   const registryDir = resolve(options.cwd, options.dir ?? REGISTRY_DIRS[kind]);
   const dir = join(registryDir, names.name);
-  const files = scaffoldFiles(kind, names);
   const existing = Object.keys(files).filter((f) => existsSync(join(dir, f)));
   if (existing.length > 0 && !options.force) {
     throw agentError('OMNI_AGENT_EXISTS', `${shown(options.cwd, dir)} already has ${existing.join(', ')}.`);
@@ -105,6 +103,17 @@ export async function scaffold(
     registry: barrel,
     test: `npx vitest run ${shown(options.cwd, join(dir, 'index.test.ts'))}`,
   };
+}
+
+/** Write the module and add it to the registry folder's barrel. */
+export async function scaffold(
+  rawKind: string,
+  rawName: string,
+  options: { cwd: string; dir?: string; force: boolean },
+): Promise<NewResult> {
+  const kind = resolveKind(rawKind);
+  const names = checkName(kind, rawName);
+  return writeModule(kind, names, scaffoldFiles(kind, names), options);
 }
 
 export const newCommand = defineCommand({

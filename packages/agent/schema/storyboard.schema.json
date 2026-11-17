@@ -1,0 +1,216 @@
+{
+  "$id": "https://omni.neurawaves.dev/schema/storyboard.schema.json",
+  "title": "Omni storyboard",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/Storyboard",
+  "definitions": {
+    "Storyboard": {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "type": "string",
+          "description": "The schema, for editors."
+        },
+        "version": {
+          "type": "number",
+          "const": 1
+        },
+        "title": {
+          "type": "string"
+        },
+        "brief": {
+          "type": "string",
+          "description": "The brief file this was made from."
+        },
+        "format": {
+          "type": "object",
+          "properties": {
+            "aspect": {
+              "type": "string",
+              "enum": [
+                "16:9",
+                "9:16",
+                "1:1",
+                "4:5"
+              ]
+            },
+            "durationSeconds": {
+              "type": "number"
+            },
+            "fps": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "aspect",
+            "durationSeconds"
+          ],
+          "additionalProperties": false
+        },
+        "theme": {
+          "type": "string",
+          "description": "The theme the brief names."
+        },
+        "themeProposals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ThemeProposal"
+          },
+          "description": "Three proposals when the brief names no theme. Pick one and set `theme`."
+        },
+        "scenes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/StoryboardScene"
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What the generator noticed, for example a total duration that misses the brief's."
+        }
+      },
+      "required": [
+        "version",
+        "title",
+        "brief",
+        "format",
+        "scenes"
+      ],
+      "additionalProperties": false,
+      "description": "A storyboard as written in `storyboard.json`."
+    },
+    "ThemeProposal": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "A built-in theme id (`omni theme list`)."
+        },
+        "reason": {
+          "type": "string",
+          "description": "One line: why this look fits the brief."
+        }
+      },
+      "required": [
+        "id",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "description": "One of three built-in themes proposed when the brief names none."
+    },
+    "StoryboardScene": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Lower case with hyphens; unique in the storyboard."
+        },
+        "intent": {
+          "type": "string",
+          "description": "What this scene makes the viewer understand or feel, in one sentence."
+        },
+        "duration": {
+          "type": "number",
+          "description": "Length in seconds, 0.5 to 120."
+        },
+        "narration": {
+          "type": "string",
+          "description": "What is said during the scene."
+        },
+        "anchors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/StoryboardAnchor"
+          },
+          "description": "What visuals pin to, in time order. At least one."
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/StoryboardAsset"
+          }
+        },
+        "scene": {
+          "type": "string",
+          "description": "The scene module that draws it, relative to the storyboard file. `omni stills --storyboard` draws a key frame of every scene that names one."
+        },
+        "keyAt": {
+          "type": "number",
+          "description": "The time in seconds, inside the scene module, of its key frame. Default: half the scene's duration."
+        }
+      },
+      "required": [
+        "id",
+        "intent",
+        "duration",
+        "anchors",
+        "assets"
+      ],
+      "additionalProperties": false
+    },
+    "StoryboardAnchor": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "word",
+            "cue",
+            "beat",
+            "marker",
+            "time"
+          ],
+          "description": "`word`: a spoken word; `cue`: a cue-script cue; `beat`: a beat of the music; `marker`: a named marker; `time`: seconds into the scene."
+        },
+        "ref": {
+          "type": "string",
+          "description": "The word or cue text, the beat number, the marker name, or the seconds."
+        },
+        "effect": {
+          "type": "string",
+          "description": "What lands on it, for example \"the title wipes in\"."
+        }
+      },
+      "required": [
+        "kind",
+        "ref",
+        "effect"
+      ],
+      "additionalProperties": false,
+      "description": "What a visual in a scene pins to, so nothing is timed by hand-computed seconds."
+    },
+    "StoryboardAsset": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "image",
+            "video",
+            "audio",
+            "font",
+            "data",
+            "icon"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "description": "What it is, for example \"product screenshot\"."
+        },
+        "source": {
+          "type": "string",
+          "description": "A file path or link, when it exists already."
+        }
+      },
+      "required": [
+        "kind",
+        "name"
+      ],
+      "additionalProperties": false,
+      "description": "Something a scene needs that is not drawn from shapes and text alone."
+    }
+  }
+}

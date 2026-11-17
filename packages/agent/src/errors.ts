@@ -62,6 +62,25 @@ export const AGENT_ERRORS = {
     summary: 'A path given to an MCP tool is outside the project folder.',
     hint: 'Use paths inside the project folder (relative paths resolve against it); the server never touches files elsewhere.',
   },
+  OMNI_AGENT_BAD_BRIEF: {
+    summary: 'The brief file is missing or is not a JSON object.',
+    hint: 'Run `omni brief init` to write a template, then `omni brief check brief.json`.',
+  },
+  OMNI_AGENT_BAD_STORYBOARD: {
+    summary:
+      "The storyboard file is missing or invalid, or a model's storyboard still did not match after one repair request.",
+    hint: 'Run `omni storyboard <brief>` again, or fix the paths the message lists; the schema is packages/agent/schema/storyboard.schema.json.',
+  },
+  OMNI_AGENT_NO_MODEL: {
+    summary:
+      'No model provider could be built: none was chosen, a credential is missing from the environment, or a required flag is missing.',
+    hint: 'Pass --provider (cloudflare, openrouter, meta, anthropic, openai-compatible or fake) and set its environment variables; the message names them.',
+  },
+  OMNI_AGENT_COST: {
+    summary:
+      'The estimate of a paid or heavy step is over the limits (USD 0.50 or 10 minutes of render time by default), or a paid part has no known price.',
+    hint: 'Ask the person, then pass --yes (MCP: confirm: true), or raise --max-usd or --max-render-minutes (environment: OMNI_MAX_USD, OMNI_MAX_RENDER_MINUTES). Nothing was sent or rendered.',
+  },
 } as const satisfies Record<string, ErrorInfo>;
 
 export type AgentErrorCode = keyof typeof AGENT_ERRORS;

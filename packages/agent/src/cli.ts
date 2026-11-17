@@ -3,6 +3,8 @@
  * file and is defined with the command framework (framework/); `omni help`
  * lists them and `omni <command> --help` shows one command's options.
  */
+import { briefCheckCommand, briefInitCommand } from './commands/brief.ts';
+import { cacheClearCommand, cacheInfoCommand } from './commands/cache.ts';
 import { checkCommand } from './commands/check.ts';
 import { docsCommand } from './commands/docs.ts';
 import { doctorCommand } from './commands/doctor.ts';
@@ -13,7 +15,9 @@ import { newCommand } from './commands/new.ts';
 import { scenePrintCommand } from './commands/scene-print.ts';
 import { sheetCommand } from './commands/sheet.ts';
 import { stillsCommand } from './commands/stills.ts';
+import { storyboardCommand } from './commands/storyboard.ts';
 import { themeCheckCommand, themeListCommand, themeShowCommand } from './commands/theme.ts';
+import { themeNewCommand } from './commands/theme-new.ts';
 import { createCli } from './framework/run.ts';
 import type { Command } from './framework/types.ts';
 import { presetsCommand, renderCommand } from './render-command.ts';
@@ -28,6 +32,9 @@ const INTRO = 'omni: programmatic motion, video and audio for coding agents (a N
 export const COMMANDS: readonly Command[] = [
   initCommand,
   docsCommand,
+  briefInitCommand,
+  briefCheckCommand,
+  storyboardCommand,
   checkCommand,
   stillsCommand,
   sheetCommand,
@@ -37,10 +44,13 @@ export const COMMANDS: readonly Command[] = [
   sceneCheckCommand,
   scenePrintCommand,
   newCommand,
+  cacheInfoCommand,
+  cacheClearCommand,
   mcpCommand((argv, io) => cli.main(argv, io)),
   themeListCommand,
   themeShowCommand,
   themeCheckCommand,
+  themeNewCommand,
   voiceCommand,
   captionsCommand,
   presetsCommand,

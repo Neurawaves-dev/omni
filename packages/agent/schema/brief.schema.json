@@ -1,0 +1,282 @@
+{
+  "$id": "https://omni.neurawaves.dev/schema/brief.schema.json",
+  "title": "Omni brief",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/Brief",
+  "definitions": {
+    "Brief": {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "type": "string",
+          "description": "The schema, for editors."
+        },
+        "title": {
+          "type": "string",
+          "description": "A short name for the piece."
+        },
+        "role": {
+          "type": "string",
+          "description": "Layer 1: who the agent is and what it answers for."
+        },
+        "objective": {
+          "type": "string",
+          "description": "Layer 2: what the piece must achieve, for whom."
+        },
+        "format": {
+          "$ref": "#/definitions/BriefFormat"
+        },
+        "story": {
+          "$ref": "#/definitions/BriefStory"
+        },
+        "artDirection": {
+          "$ref": "#/definitions/BriefArtDirection"
+        },
+        "motionLanguage": {
+          "$ref": "#/definitions/BriefMotionLanguage"
+        },
+        "bannedCliches": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Layer 7: looks and moves to avoid, each named so a check can find it. At least three."
+        },
+        "technical": {
+          "$ref": "#/definitions/BriefTechnical"
+        },
+        "qaLoop": {
+          "$ref": "#/definitions/BriefQaLoop"
+        }
+      },
+      "required": [
+        "title",
+        "role",
+        "objective",
+        "format",
+        "story",
+        "artDirection",
+        "motionLanguage",
+        "bannedCliches",
+        "technical",
+        "qaLoop"
+      ],
+      "additionalProperties": false,
+      "description": "A brief as written in `brief.json`."
+    },
+    "BriefFormat": {
+      "type": "object",
+      "properties": {
+        "aspect": {
+          "$ref": "#/definitions/BriefAspect",
+          "description": "The frame shape."
+        },
+        "durationSeconds": {
+          "type": "number",
+          "description": "Length of the finished piece in seconds, 3 to 600."
+        },
+        "fps": {
+          "type": "number",
+          "description": "Frames per second. Default 30."
+        },
+        "platform": {
+          "type": "string",
+          "description": "Where it will be published, for example \"LinkedIn feed\" or \"YouTube Shorts\"."
+        },
+        "preset": {
+          "type": "string",
+          "description": "An output preset id from `omni presets`, for example \"9:16-1080p30\"."
+        },
+        "sound": {
+          "type": "string",
+          "enum": [
+            "narration",
+            "music",
+            "both",
+            "none"
+          ],
+          "description": "The sound: a narration, music, both, or none."
+        },
+        "language": {
+          "type": "string",
+          "description": "BCP-47 language of text and narration. Default \"en\"."
+        }
+      },
+      "required": [
+        "aspect",
+        "durationSeconds"
+      ],
+      "additionalProperties": false,
+      "description": "Layer 3: what file comes out."
+    },
+    "BriefAspect": {
+      "type": "string",
+      "enum": [
+        "16:9",
+        "9:16",
+        "1:1",
+        "4:5"
+      ],
+      "description": "The video shapes Omni has safe-zone presets for."
+    },
+    "BriefStory": {
+      "type": "object",
+      "properties": {
+        "audience": {
+          "type": "string",
+          "description": "Who watches and what they already know."
+        },
+        "structure": {
+          "type": "string",
+          "description": "The shape of the piece, for example \"hook, problem, solution, proof, call to action\"."
+        },
+        "beats": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The beats in order, one plain sentence each. At least three."
+        },
+        "narration": {
+          "type": "string",
+          "description": "The narration text, or the path of its cue script. Leave out for a silent piece."
+        },
+        "callToAction": {
+          "type": "string",
+          "description": "What the viewer should do at the end."
+        }
+      },
+      "required": [
+        "audience",
+        "structure",
+        "beats"
+      ],
+      "additionalProperties": false,
+      "description": "Layer 4: what happens, in order."
+    },
+    "BriefArtDirection": {
+      "type": "object",
+      "properties": {
+        "mood": {
+          "type": "string",
+          "description": "The feeling and look in a sentence or two."
+        },
+        "theme": {
+          "type": "string",
+          "description": "A theme id from `omni theme list`. Leave out and `omni storyboard` proposes three."
+        },
+        "palette": {
+          "type": "string",
+          "description": "Colors in words or hex values."
+        },
+        "typography": {
+          "type": "string",
+          "description": "Type direction: families, weight, scale."
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Reference films, sites or images, as links or file paths."
+        }
+      },
+      "required": [
+        "mood"
+      ],
+      "additionalProperties": false,
+      "description": "Layer 5: how it looks."
+    },
+    "BriefMotionLanguage": {
+      "type": "object",
+      "properties": {
+        "rhythm": {
+          "type": "string",
+          "description": "The rhythm rules, for example \"something changes every 1 to 2 seconds, no dead time over half a second\"."
+        },
+        "easing": {
+          "type": "string",
+          "description": "The easing family and when springs are allowed."
+        },
+        "camera": {
+          "type": "string",
+          "description": "What the camera may do."
+        },
+        "transitions": {
+          "type": "string",
+          "description": "How scenes join."
+        },
+        "bpm": {
+          "type": "number",
+          "description": "Tempo, when key events land on a beat."
+        }
+      },
+      "required": [
+        "rhythm"
+      ],
+      "additionalProperties": false,
+      "description": "Layer 6: how it moves."
+    },
+    "BriefTechnical": {
+      "type": "object",
+      "properties": {
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Hard limits: sizes, safe zones, fonts, licenses, anything a check can test. At least two."
+        },
+        "packs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Packs the scenes may use, for example \"code\" or \"diagram\"."
+        },
+        "captions": {
+          "type": "boolean",
+          "description": "Burn captions into the video."
+        },
+        "accessibility": {
+          "type": "string",
+          "description": "Notes on contrast, motion sensitivity or reading speed."
+        }
+      },
+      "required": [
+        "constraints"
+      ],
+      "additionalProperties": false,
+      "description": "Layer 8: what the scenes must respect."
+    },
+    "BriefQaLoop": {
+      "type": "object",
+      "properties": {
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The steps in order, for example \"storyboard, a still per scene, inspect, check, revise, render\". At least three."
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What to look at in every still: hierarchy, spacing, clipping, color, type. At least three."
+        },
+        "maxRounds": {
+          "type": "number",
+          "description": "Revision rounds before asking a person. Default 3."
+        }
+      },
+      "required": [
+        "steps",
+        "checks"
+      ],
+      "additionalProperties": false,
+      "description": "Layer 9: the loop that makes the work good. The highest-value layer in the research."
+    }
+  }
+}

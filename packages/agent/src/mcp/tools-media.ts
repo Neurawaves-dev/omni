@@ -41,6 +41,16 @@ export const omniRender: Tool = {
       preset: { type: 'string', description: 'Output format, for example 9:16-1080p30 (see omni_assets formats).' },
       workers: { type: 'integer', minimum: 1, maximum: 2, description: 'Worker threads (default 1; at most 2).' },
       noAudio: { type: 'boolean', description: 'Render without sound.' },
+      diskCache: {
+        type: 'boolean',
+        description:
+          'Keep rendered 120-frame chunks in .omni/cache and reuse them: an unchanged scene, or a new voice track, is not drawn again. The reply has chunkCache with the hits and misses.',
+      },
+      confirm: {
+        type: 'boolean',
+        description:
+          'Go on when the render-time estimate is over the limit (10 minutes by default, OMNI_MAX_RENDER_MINUTES). Without it a long render stops before it starts and the error carries the estimate: ask the person, then call again with confirm: true.',
+      },
     },
     required: ['scene'],
     additionalProperties: false,
@@ -53,6 +63,8 @@ export const omniRender: Tool = {
     if (args.preset !== undefined) argv.push('--preset', args.preset as string);
     argv.push('--workers', String((args.workers as number | undefined) ?? 1));
     if (args.noAudio === true) argv.push('--no-audio');
+    if (args.diskCache === true) argv.push('--disk-cache');
+    if (args.confirm === true) argv.push('--yes');
     await mkdir(dirname(output), { recursive: true });
     const result = await runJson(ctx.run, ctx.project, argv);
     const text =
@@ -210,7 +222,8 @@ export const omniVoice: Tool = {
       await mkdir(dirname(scriptPath), { recursive: true });
       await writeFile(scriptPath, args.script as string);
     }
-    const argv = ['voice', scriptPath, '-o', output];
+    // `confirm: true` is the person's yes to this call, price included, so the cost gate of the CLI is let through.
+    const argv = ['voice', scriptPath, '-o', output, '--yes'];
     if (args.provider !== undefined) argv.push('--provider', args.provider as string);
     if (args.voice !== undefined) argv.push('--voice', args.voice as string);
     if (args.lang !== undefined) argv.push('--lang', args.lang as string);

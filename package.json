@@ -16,7 +16,8 @@
     "check:licenses": "node scripts/licenses.mjs",
     "check:secrets": "node scripts/secret-scan.ts",
     "check:bundle": "pnpm -F @omni/studio guard",
-    "omni": "node packages/agent/bin/omni.ts"
+    "omni": "node packages/agent/bin/omni.ts",
+    "docs:api": "pnpm -F @omni/agent gen:api"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.7",
