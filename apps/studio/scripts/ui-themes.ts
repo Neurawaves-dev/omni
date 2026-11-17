@@ -8,7 +8,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { BUILTIN_THEMES, clay, defineTheme, type Theme, toCssVariables } from '@omni/themes';
+import { BUILTIN_THEMES, checkContrast, clay, defineTheme, type Theme, toCssVariables } from '@omni/themes';
 
 /** Clay's tokens with a warm dark ground. Every text pair is checked against WCAG AA by `defineTheme`. */
 export const clayNight: Theme = defineTheme(
@@ -109,3 +109,37 @@ export function tokensCss(): string {
     themes,
   ].join('');
 }
+
+/** What the theme gallery shows about one built-in theme. */
+export type ThemeReport = {
+  id: string;
+  name: string;
+  description: string;
+  mode: 'light' | 'dark';
+  /** The families the theme sets for display, body, mono and math, without repeats. */
+  fonts: string[];
+  /** Every text pair the theme is checked on: what it is for, the ratio it reached and the one it needs. */
+  contrast: { use: string; pair: string; ratio: number; min: number; pass: boolean }[];
+  swatch: { role: string; color: string }[];
+};
+
+/** The ten built-ins, with their contrast results from `checkContrast` (the same check `omni theme check` runs). */
+export const themeReports = (): ThemeReport[] =>
+  BUILTIN_THEMES.map((t) => ({
+    id: t.id,
+    name: t.name,
+    description: t.description,
+    mode: t.mode,
+    fonts: [...new Set(Object.values(t.type.families))],
+    contrast: checkContrast(t).results.map((r) => ({
+      use: r.use,
+      pair: r.id,
+      ratio: Math.round(r.ratio * 100) / 100,
+      min: r.min,
+      pass: r.pass,
+    })),
+    swatch: (['bg', 'surface', 'ink', 'muted', 'accent', 'accent2'] as const).map((role) => ({
+      role,
+      color: t.colors[role].srgb,
+    })),
+  }));

@@ -5,8 +5,8 @@
  * `classify` reads through the wrapping, and `describe` writes the message. Pure
  * text and numbers, so a test checks every case.
  */
-import type { Budget } from '../session.ts';
-import { formatCap, formatUsd, remainingUsd } from '../session.ts';
+import { formatCap, formatLeftUsd, formatUsd } from '../money.ts';
+import { type Budget, remainingUsd } from '../session.ts';
 
 export type ProblemKind = 'budget' | 'connection' | 'rate' | 'unavailable' | 'turn' | 'mic' | 'start' | 'config';
 
@@ -66,7 +66,7 @@ function whoseBudget(budget: Budget | null): string {
     return `The studio's total budget of ${formatUsd(budget.studio.capUsd)} is spent. The owner can raise it.`;
   }
   if (budget.session !== undefined && budget.session.remainingUsd <= 0) {
-    return `This lesson reached its own limit of ${formatUsd(budget.session.capUsd)}. A new lesson starts fresh, with ${formatUsd(remainingUsd(budget))} left.`;
+    return `This lesson reached its own limit of ${formatUsd(budget.session.capUsd)}. A new lesson starts fresh, with ${formatLeftUsd(remainingUsd(budget))} left.`;
   }
   const left = remainingUsd(budget);
   return `The next turn would cost more than the ${formatCap(left)} you have left.`;

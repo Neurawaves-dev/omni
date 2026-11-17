@@ -1,5 +1,6 @@
 /** The budget left, in the top bar: the amount at a glance, the detail in a panel. */
-import { budgetStore, formatLeft, formatPrecise, formatUsd, remainingShare, remainingUsd } from '../session.ts';
+import { formatCap, formatLeftUsd, formatSpentUsd } from '../money.ts';
+import { budgetStore, formatLeft, remainingShare, remainingUsd } from '../session.ts';
 import { useStore } from '../store.ts';
 import { WalletIcon } from './icons.tsx';
 import { Popover } from './popover.tsx';
@@ -39,7 +40,7 @@ export function BudgetChip() {
           <div class="budget-row">
             <span>Your limit</span>
             <span class="num">
-              {formatPrecise(budget.user.spentUsd, budget.user.spentUsd)} of {formatUsd(budget.user.capUsd)}
+              {formatSpentUsd(budget.user.spentUsd)} of {formatCap(budget.user.capUsd)}
             </span>
           </div>
           <span class="meter" data-low={low} data-empty={empty} style={{ '--fill': `${(share * 100).toFixed(1)}%` }}>
@@ -47,7 +48,7 @@ export function BudgetChip() {
           </span>
           <div class="budget-row">
             <span>Whole studio</span>
-            <span class="num">{formatUsd(budget.studio.remainingUsd)} left</span>
+            <span class="num">{formatLeftUsd(budget.studio.remainingUsd)} left</span>
           </div>
           <p class="hint">
             Every lesson turn costs a little: the tutor's words and the voice. The limit is enforced on the server.

@@ -16,8 +16,14 @@ export function Notice({ kind, title, children, actions, id }: NoticeProps) {
     <div class="notice" data-kind={kind} role={kind === 'info' ? 'status' : 'alert'} id={id}>
       <span class="notice-icon">{kind === 'info' ? <InfoIcon /> : <AlertIcon />}</span>
       <div class="notice-body">
-        <p class="notice-title">{title}</p>
-        {children !== undefined && <p>{children}</p>}
+        <p class="notice-title">
+          <bdi>{title}</bdi>
+        </p>
+        {children !== undefined && (
+          <p>
+            <bdi>{children}</bdi>
+          </p>
+        )}
         {actions !== undefined && <div class="notice-actions">{actions}</div>}
       </div>
     </div>

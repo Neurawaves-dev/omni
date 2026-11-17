@@ -1,4 +1,4 @@
-/** The main navigation. Studio, Library and Themes are the next pages, so they say so. */
+/** The main navigation. */
 import { onLinkClick, PAGES, type PagePath } from '../router.ts';
 
 export function Nav({ page }: { page: PagePath }) {
@@ -13,7 +13,6 @@ export function Nav({ page }: { page: PagePath }) {
           onClick={onLinkClick(p.path)}
         >
           {p.label}
-          {!p.ready && <span class="nav-soon">Soon</span>}
         </a>
       ))}
     </nav>

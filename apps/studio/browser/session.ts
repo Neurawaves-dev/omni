@@ -4,6 +4,7 @@
  * the page returns to sign-in with a notice that says so.
  */
 import { api, setCsrf, setSessionLostHandler } from './api.ts';
+import { formatLeftUsd } from './money.ts';
 import { createStore } from './store.ts';
 
 export type User = { id: string; username: string; role: 'judge' | 'owner' };
@@ -85,40 +86,8 @@ export function remainingShare(b: Budget): number {
   return scope.capUsd <= 0 ? 0 : Math.max(0, Math.min(1, scope.remainingUsd / scope.capUsd));
 }
 
-export const formatUsd = (usd: number): string =>
-  new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(usd);
-
-/**
- * An amount, with more digits while little has been spent, so each turn of a lesson visibly changes what is left
- * ($9.9988 after the first turn, $9.972 after a few, $9.12 once a dollar is gone).
- */
-export function formatPrecise(usd: number, spentUsd: number): string {
-  const small = usd > 0 && usd < 0.01;
-  const digits = small ? 4 : spentUsd <= 0 ? 2 : spentUsd < 0.01 ? 4 : spentUsd < 1 ? 3 : 2;
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  }).format(usd);
-}
-
-/** What the user can still spend, with the digits that show what has been spent. */
+/** What the user can still spend, in dollars and cents (rounded down). */
 export function formatLeft(b: Budget): string {
   const scope = b.user.remainingUsd <= b.studio.remainingUsd ? b.user : b.studio;
-  return formatPrecise(scope.remainingUsd, scope.spentUsd);
+  return formatLeftUsd(scope.remainingUsd);
 }
-
-/** A limit: two decimals, or four when it is under a cent (a test account's limit would read as $0.00). */
-export const formatCap = (usd: number): string =>
-  new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: usd < 0.01 ? 4 : 2,
-    maximumFractionDigits: usd < 0.01 ? 4 : 2,
-  }).format(usd);

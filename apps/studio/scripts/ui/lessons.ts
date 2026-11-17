@@ -29,6 +29,10 @@ const where = (ui: Ui) =>
     `JSON.stringify({ pill: document.querySelector('.state-pill')?.textContent, notice: document.querySelector('.notice')?.textContent, tutor: document.querySelectorAll('.line[data-role=assistant]').length, you: document.querySelectorAll('.line[data-role=user]').length, marks: document.querySelectorAll('.mark').length })`,
   );
 
+/** What the signed-in user has spent so far, read from the ledger itself. */
+const ledgerSpent = (ui: Ui) =>
+  ui.page.evaluate<number>(`fetch('/api/budget').then((r) => r.json()).then((b) => b.user.spentUsd)`);
+
 const live = (ui: Ui) => ui.page.waitFor(`document.querySelector('.state-pill') !== null`, 90_000);
 const idle = (ui: Ui) =>
   ui.page.waitFor(`document.querySelector('.state-pill')?.textContent?.includes('Ready')`, 90_000);
@@ -65,14 +69,18 @@ scenario('lesson-en', async (open) => {
   await ui.shot('16-live-setup-1440-light');
   await ui.axe('live-setup');
   await ui.keyboard('live setup');
-  const before = await ui.text('.budget-amount');
+  const spentBefore = await ledgerSpent(ui);
   await pick(ui, 'triangle', 'en');
   await ui.click('.setup button[type=submit]');
   if (await ui.has('.stage-step')) await ui.shot('17-live-preparing-1440-light');
   await live(ui);
   await firstTurn(ui, 'English', '18-lesson-en-mid-1440-light', 5);
+  // The ledger is read again once the turn settles. The chip shows whole cents, so a turn that costs a fraction of
+  // a cent may leave it unchanged: the check reads the ledger itself.
   const after = await ui.text('.budget-amount');
-  check(before !== after, `the budget left changes after a turn (${before.trim()} -> ${after.trim()})`);
+  const spentAfter = await ledgerSpent(ui);
+  check(spentAfter > spentBefore, `the ledger records the turn (${spentBefore} -> ${spentAfter} USD spent)`);
+  check(/^\$[\d,]+\.\d\d\s+left$/.test(after.trim()), `the budget shows dollars and cents (${after.trim()})`);
   check(
     (await count(ui, '.line[data-role="user"]')) === 0,
     'the opening request is not shown as something the viewer said',
@@ -136,6 +144,13 @@ scenario('lesson-ar', async (open) => {
     'the tutor’s words are marked as Arabic',
   );
   check(await ui.eval<boolean>(`document.querySelector('.live').dir === 'rtl'`), 'the lesson stays right to left');
+  const count = await ui.eval<string>(
+    `(() => { const e = document.querySelector('.strip-head bdi'); return getComputedStyle(e).direction + ':' + e.textContent; })()`,
+  );
+  check(
+    /^ltr:\d+ so far · \d+:\d\d$/.test(count),
+    `English labels in the Arabic lesson keep their own order (${count})`,
+  );
   await ui.shot('23-lesson-ar-done-1440-light');
   await ui.axe('lesson-ar');
   check(ui.problems().length === 0, `no console errors or CSP violations (${ui.problems().join(' | ')})`);

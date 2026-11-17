@@ -5,8 +5,10 @@ import { BudgetChip } from './components/budget-chip.tsx';
 import { Mark } from './components/icons.tsx';
 import { Nav } from './components/nav.tsx';
 import { ThemeMenu } from './components/theme-menu.tsx';
+import { LibraryPage } from './pages/library.tsx';
 import { LivePage } from './pages/live.tsx';
-import { Soon } from './pages/soon.tsx';
+import { StudioPage } from './pages/studio.tsx';
+import { ThemesPage } from './pages/themes.tsx';
 import { onLinkClick, PAGES, usePage } from './router.ts';
 
 const toHome = onLinkClick('/live');
@@ -45,7 +47,10 @@ export function Shell() {
         </div>
       </header>
       <main id="main" class="page" ref={main} tabIndex={-1}>
-        {page === '/live' ? <LivePage /> : <Soon page={page} />}
+        {page === '/live' && <LivePage />}
+        {page === '/studio' && <StudioPage />}
+        {page === '/library' && <LibraryPage />}
+        {page === '/themes' && <ThemesPage />}
       </main>
     </>
   );

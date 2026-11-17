@@ -1,0 +1,109 @@
+{
+  "$schema": "https://omni.neurawaves.dev/schema/scene.schema.json",
+  "id": "json-anchors",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 4,
+  "seed": 3,
+  "theme": { "id": "clay" },
+  "anchors": {
+    "intro": { "kind": "marker", "ref": "intro", "time": 0.3 },
+    "reveal": { "kind": "marker", "ref": "reveal", "time": 1.2 },
+    "pop": { "kind": "event", "ref": "pop", "time": 2.1 },
+    "outro": { "kind": "marker", "ref": "outro", "time": 3 }
+  },
+  "children": [
+    {
+      "type": "rect",
+      "id": "ground",
+      "x": 960,
+      "y": 540,
+      "width": 1920,
+      "height": 1080,
+      "fill": { "kind": "expr", "src": "theme('color.bg')" }
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "text": "ANCHORS",
+      "style": "label",
+      "fill": { "kind": "expr", "src": "theme('color.accent')" },
+      "x": 140,
+      "y": 190,
+      "anchorX": 0,
+      "opacity": { "kind": "tween", "from": 0, "to": 1, "duration": 0.4, "start": { "anchor": "intro" } }
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "text": "Pinned to moments, not seconds",
+      "style": "display",
+      "x": 140,
+      "width": 1300,
+      "height": 300,
+      "valign": "bottom",
+      "fit": "shrink",
+      "anchorX": 0,
+      "anchorY": 0,
+      "opacity": { "kind": "tween", "from": 0, "to": 1, "duration": 0.6, "start": { "anchor": "intro" } },
+      "y": {
+        "kind": "tween",
+        "from": 280,
+        "to": 240,
+        "duration": 0.6,
+        "easing": "cubic-out",
+        "start": { "anchor": "intro" }
+      }
+    },
+    {
+      "type": "text",
+      "id": "body",
+      "text": "Each visual starts on a named anchor. Move an anchor and everything pinned to it moves too.",
+      "style": "body",
+      "fill": { "kind": "expr", "src": "theme('color.muted')" },
+      "x": 140,
+      "y": 600,
+      "width": 1100,
+      "anchorX": 0,
+      "anchorY": 0,
+      "opacity": { "kind": "tween", "from": 0, "to": 1, "duration": 0.5, "start": { "anchor": "reveal" } }
+    },
+    {
+      "type": "ellipse",
+      "id": "dot",
+      "x": 1560,
+      "y": 420,
+      "width": 220,
+      "height": 220,
+      "fill": { "kind": "expr", "src": "theme('color.accent')" },
+      "scale": { "kind": "spring", "from": 0, "to": 1, "start": { "anchor": "pop" }, "duration": 0.7, "bounce": 0.4 }
+    },
+    {
+      "type": "rect",
+      "id": "track",
+      "x": 1560,
+      "y": 700,
+      "width": 460,
+      "height": 24,
+      "radius": 12,
+      "fill": { "kind": "expr", "src": "theme('color.surface')" }
+    },
+    {
+      "type": "ellipse",
+      "id": "runner",
+      "y": 700,
+      "width": 56,
+      "height": 56,
+      "fill": { "kind": "expr", "src": "theme('color.accent2')" },
+      "x": {
+        "kind": "tween",
+        "from": 1360,
+        "to": 1760,
+        "duration": 0.9,
+        "easing": "cubic-in-out",
+        "start": { "anchor": "outro" }
+      }
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 /** Render metadata in D1 and files in R2, on the local runtime. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { LocalStudio } from '../scripts/local-runtime.ts';
-import { parseRange } from '../src/renders/routes.ts';
-import { signedIn, start } from './client.ts';
+import { downloadName, parseRange } from '../src/renders/routes.ts';
+import { type Client, signedIn, start } from './client.ts';
 
 let studio: LocalStudio;
 beforeAll(async () => {
@@ -104,4 +104,114 @@ describe('renders', () => {
     expect(parseRange('bytes=0-1,4-5', 10)).toBe('invalid');
     expect(parseRange('items=0-1', 10)).toBe('invalid');
   });
+
+  it("lists only the signed-in user's renders for ?mine=1, even for the owner", async () => {
+    const judge = await signedIn(studio, 'l1');
+    const owner = await signedIn(studio, 'boss2', { role: 'owner' });
+    const theirs = await saved(judge.client, 'Theirs');
+    const mine = await saved(owner.client, 'Boss');
+    const everything = ids(await owner.client.request('GET', '/api/renders'));
+    expect(await everything).toEqual(expect.arrayContaining([theirs, mine]));
+    expect(await ids(owner.client.request('GET', '/api/renders?mine=1'))).toEqual([mine]);
+    expect(await ids(judge.client.request('GET', '/api/renders?mine=1'))).toEqual([theirs]);
+  });
+
+  it("deletes the user's own render: the file, the row, and nothing else", async () => {
+    const { client, id: userId } = await signedIn(studio, 'd1');
+    const id = await saved(client, 'Gone soon');
+    const bucket = await studio.mf.getR2Bucket('RENDERS');
+    const key = `renders/${userId}/${id}`;
+    expect(await bucket.head(key)).not.toBeNull();
+    const spent = await (await client.request('GET', '/api/budget')).json();
+    const res = await client.request('DELETE', `/api/renders/${id}`);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true, id });
+    expect(await bucket.head(key)).toBeNull();
+    expect((await client.request('GET', `/api/renders/${id}`)).status).toBe(404);
+    expect((await client.request('GET', `/api/renders/${id}/content`)).status).toBe(404);
+    expect(await ids(client.request('GET', '/api/renders?mine=1'))).toEqual([]);
+    // Deleting twice is a render that is not there.
+    expect((await client.request('DELETE', `/api/renders/${id}`)).status).toBe(404);
+    // The budget ledger is not touched by a render being removed.
+    expect(await (await client.request('GET', '/api/budget')).json()).toEqual(spent);
+  });
+
+  it('deletes a render whose file never arrived', async () => {
+    const { client } = await signedIn(studio, 'd2');
+    const created = await client.request('POST', '/api/renders', {
+      title: 'Half made',
+      contentType: 'video/mp4',
+      bytes: 10,
+    });
+    const { id } = (await created.json()) as { id: string };
+    expect((await client.request('DELETE', `/api/renders/${id}`)).status).toBe(200);
+    expect((await client.request('GET', `/api/renders/${id}`)).status).toBe(404);
+  });
+
+  it("makes another user's render look missing, and leaves it alone", async () => {
+    const a = await signedIn(studio, 'd3');
+    const b = await signedIn(studio, 'd4');
+    const owner = await signedIn(studio, 'boss3', { role: 'owner' });
+    const id = await saved(a.client, 'Not yours');
+    const missing = await b.client.request('DELETE', `/api/renders/${'0'.repeat(32)}`);
+    for (const who of [b, owner]) {
+      const res = await who.client.request('DELETE', `/api/renders/${id}`);
+      expect(res.status).toBe(404);
+      // The same answer, word for word, as for an id that does not exist: nothing says the render is there.
+      expect(await res.text()).toBe(await missing.clone().text());
+    }
+    expect((await b.client.request('DELETE', '/api/renders/not-an-id')).status).toBe(404);
+    expect((await a.client.request('GET', `/api/renders/${id}/content`)).status).toBe(200);
+    expect(await ids(a.client.request('GET', '/api/renders?mine=1'))).toEqual([id]);
+    expect((await b.client.request('GET', `/api/renders/${id}`)).status).toBe(404);
+  });
+
+  it('needs a session, and a CSRF token and origin from this studio, to delete', async () => {
+    const { client } = await signedIn(studio, 'd5');
+    const id = await saved(client, 'Protected');
+    expect((await studio.fetch(`/api/renders/${id}`, { method: 'DELETE' })).status).toBe(401);
+    const noToken = await client.request('DELETE', `/api/renders/${id}`, undefined, { 'x-csrf-token': '' });
+    expect(noToken.status).toBe(403);
+    expect(((await noToken.json()) as { error: { code: string } }).error.code).toBe('OMNI_STUDIO_CSRF');
+    expect((await client.request('DELETE', `/api/renders/${id}`, undefined, { 'x-csrf-token': 'wrong' })).status).toBe(
+      403,
+    );
+    const elsewhere = await client.request('DELETE', `/api/renders/${id}`, undefined, {
+      origin: 'https://evil.example',
+    });
+    expect(elsewhere.status).toBe(403);
+    expect((await client.request('GET', `/api/renders/${id}/content`)).status).toBe(200);
+  });
+
+  it('serves a file inline by default and as a named download with ?download=1', async () => {
+    const { client } = await signedIn(studio, 'd6');
+    const id = await saved(client, 'Anchored timing in clay!');
+    const inline = await client.request('GET', `/api/renders/${id}/content`);
+    expect(inline.headers.get('content-disposition')).toBe('inline; filename="anchored-timing-in-clay.mp4"');
+    await inline.arrayBuffer();
+    const attached = await client.request('GET', `/api/renders/${id}/content?download=1`);
+    expect(attached.headers.get('content-disposition')).toBe('attachment; filename="anchored-timing-in-clay.mp4"');
+    await attached.arrayBuffer();
+  });
+
+  it('names downloads from the title, in plain letters', () => {
+    expect(downloadName('Theme gallery in noir', 'video/mp4')).toBe('theme-gallery-in-noir.mp4');
+    expect(downloadName('  Ünïcode — "quotes" \\ slash  ', 'image/png')).toBe('unicode-quotes-slash.png');
+    expect(downloadName('!!!', 'audio/wav')).toBe('render.wav');
+    expect(downloadName('x'.repeat(200), 'video/webm').length).toBe(85);
+  });
 });
+
+/** Create a 12-byte MP4 render for a client and upload it; returns its id. */
+async function saved(client: Client, title: string): Promise<string> {
+  const created = await client.request('POST', '/api/renders', { title, contentType: 'video/mp4', bytes: 12 });
+  const { id } = (await created.json()) as { id: string };
+  const put = await client.request('PUT', `/api/renders/${id}/content`, new Uint8Array(12), {
+    'content-type': 'video/mp4',
+  });
+  expect(put.status).toBe(200);
+  return id;
+}
+
+const ids = async (res: Response | Promise<Response>): Promise<string[]> =>
+  ((await (await res).json()) as { renders: { id: string }[] }).renders.map((r) => r.id);

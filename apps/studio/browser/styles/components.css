@@ -320,6 +320,17 @@
   transform-origin: top left;
 }
 
+.pop[data-placement="above"] {
+  inset-block: auto calc(100% + var(--s2));
+  transform-origin: bottom right;
+}
+
+@starting-style {
+  .pop[data-placement="above"] {
+    transform: scale(0.96) translateY(4px);
+  }
+}
+
 .pop-title {
   padding: var(--s2) var(--s3);
   color: var(--muted);
@@ -486,5 +497,18 @@
 
   .pop {
     transition-property: opacity;
+  }
+}
+
+/* A button for something that cannot be undone. The label sits on the negative color pulled toward the ink, as the
+   accent button does, so the contrast holds in every theme. */
+.btn-danger {
+  background: color-mix(in oklab, var(--bad) 62%, var(--ink));
+  color: var(--on-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-danger:hover:not(:disabled, [aria-disabled="true"]) {
+    background: color-mix(in oklab, var(--bad) 52%, var(--ink));
   }
 }

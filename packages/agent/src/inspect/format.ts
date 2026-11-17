@@ -6,7 +6,7 @@
  */
 import type { Composition, LayoutSpec } from '@omni/core';
 import type { LayoutIssue } from '@omni/layout';
-import type { NodeState, SceneState } from './state.ts';
+import type { NodeState, SceneState } from './resolve.ts';
 
 /** Props shown in the tree, in this order, when a node sets them. */
 const SHOWN = [
@@ -284,8 +284,8 @@ export function whyReport(state: SceneState, id: string, ir: Composition): WhyRe
   };
 }
 
-/** Why the node is hidden, in a phrase: `outer is outside its window [1, 3)`. */
-function blocker(report: WhyReport): string {
+/** Why the node is hidden, in a phrase: `outer is outside its window [1, 3) at its local t=0.4`; empty when it is shown. */
+export function blocker(report: WhyReport): string {
   const by = report.hiddenBy;
   if (by === null) return '';
   const link = report.chain.find((c) => c.id === by.id);

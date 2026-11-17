@@ -10,7 +10,7 @@
  *   node scripts/ui-check.ts --password <p> [--origin http://127.0.0.1:8788] [--out out/t23] [--only name,name]
  *
  * The scenarios are in scripts/ui/: pages.ts (sign-in, the shell, themes) and
- * lessons.ts (live lessons in both languages and every error state).
+ * lessons.ts (live lessons in both languages and every error state) and studio.ts (the studio canvas), library.ts and themes.ts (the render library and the theme gallery).
  * Exits 1 when a scenario fails or axe reports a serious or critical issue.
  */
 import { writeFileSync } from 'node:fs';
@@ -19,6 +19,9 @@ import { findChromium, gpuModes, launch, type Page } from '@omni/parity';
 import { axeIssues, failures, ONLY, ORIGIN, OUT, report, say, scenarios, Ui } from './ui/harness.ts';
 import './ui/pages.ts';
 import './ui/lessons.ts';
+import './ui/studio.ts';
+import './ui/library.ts';
+import './ui/themes.ts';
 
 async function main(): Promise<void> {
   const mode = gpuModes().find((m) => m.id === 'swiftshader') ?? (gpuModes()[0] as ReturnType<typeof gpuModes>[number]);

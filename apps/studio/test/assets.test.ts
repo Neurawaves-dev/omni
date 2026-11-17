@@ -10,6 +10,18 @@ beforeAll(async () => {
 afterAll(() => studio.dispose());
 
 const PAGES = ['/', '/live', '/studio', '/library', '/themes'];
+const BUILT_INS = [
+  'terminal',
+  'clay',
+  'swiss',
+  'blueprint',
+  'chalk',
+  'noir',
+  'newsroom',
+  'playful',
+  'scientific',
+  'paper',
+];
 
 describe('static assets', () => {
   it('serves the app shell at every page route, with a strict CSP and no cache', async () => {
@@ -67,6 +79,27 @@ describe('static assets', () => {
     const tap = await studio.fetch('/ptt-tap.js');
     expect(tap.status).toBe(200);
     expect(await tap.text()).toContain('registerProcessor');
+  });
+
+  it('serves the example scenes and the gallery stills the studio canvas and the Themes page open', async () => {
+    for (const id of ['anchors', 'shapes', 'layout', 'layout-vertical']) {
+      const scene = await studio.fetch(`/scenes/json/${id}.json`);
+      expect(scene.status, id).toBe(200);
+      expect(scene.headers.get('content-type'), id).toContain('json');
+      expect(((await scene.json()) as { id: string }).id, id).toBeTruthy();
+    }
+    // The image a JSON scene names, at the relative path the scene writes it.
+    const tile = await studio.fetch('/scenes/spine/assets/tile.png');
+    expect(tile.status).toBe(200);
+    expect(tile.headers.get('content-type')).toBe('image/png');
+    await tile.arrayBuffer();
+    for (const id of BUILT_INS) {
+      const still = await studio.fetch(`/gallery/themes/${id}.png`);
+      expect(still.status, id).toBe(200);
+      expect(still.headers.get('content-type'), id).toBe('image/png');
+      expect(still.headers.get('content-security-policy'), id).toContain("default-src 'none'");
+      expect((await still.arrayBuffer()).byteLength, id).toBeGreaterThan(10_000);
+    }
   });
 
   it('answers HEAD for a page, and refuses other methods on static paths', async () => {

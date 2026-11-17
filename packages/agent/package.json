@@ -11,6 +11,7 @@
   },
   "exports": {
     ".": "./src/index.ts",
+    "./inspect": "./src/inspect/index.ts",
     "./package.json": "./package.json"
   },
   "files": [

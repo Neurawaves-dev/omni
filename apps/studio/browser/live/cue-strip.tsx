@@ -35,9 +35,10 @@ export function CueStrip({ cues, elapsed }: { cues: readonly CueMark[]; elapsed:
         <h2 id="strip-title" class="rail-title">
           Cues
         </h2>
-        <span class="num muted">
+        {/* English words and numbers: in a right-to-left lesson they keep their own order. */}
+        <bdi class="num muted" dir="ltr">
           {cues.length === 0 ? 'None yet' : `${cues.length} so far`} · {clock(elapsed)}
-        </span>
+        </bdi>
       </div>
       <ol class="track" aria-label="Cues in the order they fired">
         {shown.map((c) => (
@@ -54,12 +55,14 @@ export function CueStrip({ cues, elapsed }: { cues: readonly CueMark[]; elapsed:
         ))}
       </ol>
       <p class="strip-latest muted">
-        {latest === undefined ? 'Each picture or highlight the tutor makes lands here.' : `Latest: ${label(latest)}`}
+        <bdi>
+          {latest === undefined ? 'Each picture or highlight the tutor makes lands here.' : `Latest: ${label(latest)}`}
+        </bdi>
         {odd && (
-          <span class="strip-key" aria-hidden="true">
+          <bdi class="strip-key" aria-hidden="true">
             {' '}
             ◆ dropped · ○ cancelled
-          </span>
+          </bdi>
         )}
       </p>
     </section>

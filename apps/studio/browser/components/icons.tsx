@@ -71,6 +71,29 @@ export const WalletIcon = icon(
 );
 export const SignOutIcon = icon(<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h10" />);
 
+export const PlayIcon = icon(<path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor" />);
+export const PauseIcon = icon(
+  <>
+    <rect x="7" y="5" width="3.6" height="14" rx="1" fill="currentColor" stroke="none" />
+    <rect x="13.4" y="5" width="3.6" height="14" rx="1" fill="currentColor" stroke="none" />
+  </>,
+);
+export const StepBackIcon = icon(<path d="M7 5v14M18 6.5v11L10 12l8-5.5Z" />);
+export const StepForwardIcon = icon(<path d="M17 5v14M6 6.5v11L14 12 6 6.5Z" />);
+export const RepeatIcon = icon(
+  <path d="M4 11V9.5A2.5 2.5 0 0 1 6.5 7H19m0 0-3-3m3 3-3 3M20 13v1.5a2.5 2.5 0 0 1-2.5 2.5H5m0 0 3 3m-3-3 3-3" />,
+);
+export const DownloadIcon = icon(<path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" />);
+export const TrashIcon = icon(<path d="M5 7h14M10 7V5h4v2m-8 0 .8 12h8.4L18 7M10 11v5m4-5v5" />);
+export const FilmIcon = icon(
+  <>
+    <rect x="3" y="5" width="18" height="14" rx="3" />
+    <path d="M10.2 9.4v5.2l4.3-2.6-4.3-2.6Z" fill="currentColor" />
+  </>,
+);
+export const UploadIcon = icon(<path d="M12 16V5m0 0-4 4m4-4 4 4M5 19h14" />);
+export const CloseIcon = icon(<path d="M6 6l12 12M18 6 6 18" />);
+
 /** The product mark: a ring with a bright spot, in the accent. */
 export function Mark({ size = 28 }: IconProps) {
   return (

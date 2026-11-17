@@ -149,23 +149,10 @@ export class Ui {
     check(missing.length === 0, `${label}: Tab reaches all ${total} controls (${missing.length} missed)`);
     check(noRing.length === 0, `${label}: every focused control shows a ring (${noRing.join(', ') || 'none without'})`);
   }
-  /**
-   * Console messages the page logged that point at a problem (errors, CSP violations). Skia's own note that a stroke
-   * trim came out a hair past 1.0 ("Invalid args to trim()") is reported once as an engine warning: the frame still
-   * draws, and clamping it belongs to @omni/render.
-   */
+  /** Console messages the page logged that point at a problem: errors, CSP violations and Skia's own complaints. */
   problems(): string[] {
-    const bad = this.page.log.filter((l) => /^(error|exception)/.test(l) || /Content Security Policy/i.test(l));
-    const noted = bad.filter((l) => /Invalid args to trim\(\)/.test(l));
-    if (noted.length > 0 && !this.warned) {
-      this.warned = true;
-      say(
-        `engine warning (not a failure): Skia logged ${noted.length}x "Invalid args to trim()", a stroke trim just past 1.0`,
-      );
-    }
-    return bad.filter((l) => !noted.includes(l));
+    return this.page.log.filter((l) => /^(error|exception)/.test(l) || /Content Security Policy/i.test(l));
   }
-  private warned = false;
 }
 
 export type Scenario = {
