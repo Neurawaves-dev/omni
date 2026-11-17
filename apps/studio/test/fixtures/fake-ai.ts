@@ -19,6 +19,9 @@ export type FakeReply = {
 
 type Control = { fetch(input: string, init?: RequestInit): Promise<Response> };
 
+/** How long a hanging reply waits before it drops, as a provider's idle connection would. */
+const HANG_MS = 1000;
+
 const sse = (body: Record<string, unknown>, event?: string) =>
   `${event === undefined ? '' : `event: ${event}\n`}data: ${JSON.stringify(body)}\n\n`;
 
@@ -86,6 +89,12 @@ export function fakeAi(control: Control) {
       const frames = Array.isArray(inputs.messages) ? chatFrames(reply) : responsesFrames(reply);
       const encoder = new TextEncoder();
       let i = 0;
+      // A hanging reply waits for the abort signal or for the reader to cancel the stream, as the real binding stops
+      // when its connection closes. The local runtime does not pass a client's disconnect on to the Worker, so the
+      // wait also ends after HANG_MS, like a provider that drops the connection; without that bound the runtime
+      // reports the Worker as hung (audit T36 F13).
+      let stop: (() => void) | undefined;
+      let cancelled = false;
       return new ReadableStream<Uint8Array>({
         async pull(controller) {
           if (reply.delayMs !== undefined) await new Promise((r) => setTimeout(r, reply.delayMs));
@@ -100,14 +109,19 @@ export function fakeAi(control: Control) {
           }
           if (reply.hang === true) {
             await new Promise<void>((resolve) => {
-              if (signal === undefined) return;
-              if (signal.aborted) resolve();
-              else signal.addEventListener('abort', () => resolve(), { once: true });
+              stop = resolve;
+              if (cancelled || signal?.aborted === true) resolve();
+              else signal?.addEventListener('abort', () => resolve(), { once: true });
+              setTimeout(resolve, HANG_MS);
             });
-            controller.error(new DOMException('aborted', 'AbortError'));
+            if (!cancelled) controller.error(new DOMException('aborted', 'AbortError'));
             return;
           }
           controller.close();
+        },
+        cancel() {
+          cancelled = true;
+          stop?.();
         },
       });
     },
