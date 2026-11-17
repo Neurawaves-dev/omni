@@ -329,3 +329,12 @@ Follow-ups:
 - License: TypeDoc (Apache-2.0) pulls `argparse` (Python-2.0, PSF) through markdown-it. Python-2.0 is OSI-approved and permissive, and this is a dev dependency for generating `docs/api/`; accepted like BlueOak and CC0, for owner review.
 - A root `.pnpmfile.cjs` gives TypeDoc its own TypeScript 5.9, because TypeScript 7 has no compiler API. A frozen-lockfile install applies it cleanly.
 - The chunk cache is opt-in because a chunked render's container bytes differ from a single-pass render (frames are identical).
+
+## Conductor, 2026-11-17: accepted T23; T23b and T30 detailed
+- T23 (Sonnet xhigh, 114 min) accepted and merged. Four commits, nothing blocked in scope, no real calls, nothing deployed. The only conflict was the generated `THIRD_PARTY_LICENSES.md`, regenerated with `pnpm check:licenses`.
+- After the merge, T19's error-catalog test caught two codes T23's browser API client uses (`OMNI_STUDIO_OFFLINE`, `OMNI_STUDIO_UNKNOWN`); the conductor added both entries.
+- Conductor's own UI run: a fresh `dev:fake` on 127.0.0.1:8788 with a throwaway password, then `node apps/studio/scripts/ui-check.ts`. Every scenario passed (sign-in errors, shell, themes, lessons in English and Arabic, budget spent, no microphone, a dropped connection and recovery, the hosted agent's lazy LiveKit chunk and its no-call message), axe 0 issues. Viewed: sign-in, lesson setup, an English lesson mid-turn with the spoken word marked and two cues on the strip, an Arabic lesson laid out right to left, and four 375 px dark screens.
+- Seen in review, for T23b: the budget shows four decimals (`$9.9923 left`); in the Arabic lesson the English cue counter reorders ("so far · 0:03 2"); the page chrome stays English in Arabic lessons (T23 follow-up).
+- T23's changes outside the studio: `@omni/live` no longer keeps an empty assistant message after a failed turn (it broke every later turn; a test fails without the fix); a speech error hint that named a Worker secret was reworded so the browser bundle stays clean; `@omni/parity` gained key, text, mouse and media-emulation methods.
+- Follow-ups kept: subset the fonts to WOFF2 (a lesson loads about 10 MB of fonts once), a real hosted run once the relay is deployed.
+- T30 detailed from Kiro's current docs (powers follow the Agent Plugins format with `plugin.json`, `mcp.json` and `skills/`; hooks are `.kiro/hooks/*.json` with `version: "v1"` and PascalCase triggers). Copies of the pages are in the conductor's scratch notes for the T30 agent.
