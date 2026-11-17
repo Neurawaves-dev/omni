@@ -1,6 +1,8 @@
 # Tasks: Omni
 
-**Routing:** `OPUS` means Claude Opus 5.5 and `SONNET` means Claude Sonnet 5.5, each at the effort shown (xhigh or max). Critical or complex work goes to OPUS (decision D8). **From 2026-11-15 (owner):** every building task runs on Sonnet 5.5. A `max` tag means max effort and an `xhigh` tag means xhigh effort, whatever the model named in the tag. The tags stay as a record of each task's difficulty.
+**Routing:** `OPUS` means Claude Opus 5.5 and `SONNET` means Claude Sonnet 5.5, each at the effort shown (xhigh or max). Critical or complex work goes to OPUS (decision D8). **From 2026-11-17 (owner, D8's third change):** every task runs on Sonnet 5.5, at xhigh for complex or long work and high for small, well-bounded work, whatever its tag. The tags stay as a record of each task's difficulty.
+
+**Submission path (owner, 2026-11-17):** the tasks the Devpost entry needs go first, in this order: T7c and T15 (in parallel), T15b and T19, T23, T30, T34 trimmed to 6 to 8 examples, T35, then T36 audits. The studio deploy and the repo going public wait for the owner. Every other task waits until this path is done.
 
 **Format:** each task lists its dependencies, the requirements and correctness properties it covers, its deliverables, and "Done when" lines that must all be true. The conductor fills in the full details of each task after M1 just before dispatching it, based on what has been built by then. How to work: `.kiro/steering/agent-loop.md`.
 
@@ -148,7 +150,14 @@
     - Adjust normalization and alignment where the real output differs.
   - Done when: cue error against real word timings is measured and logged (target at most 50 ms at p95), and the fixtures replay in tests.
 - [ ] T8 [OPUS xhigh] Media decoding and editing operations. Covers R12. Depends on T2 and T6.
-- [ ] T7c [OPUS xhigh] Cue timing that holds against real voices. Depends on T7b. Snap each word's start to the nearest speech onset in the decoded audio when the provider's timing and the onset disagree by more than a bound, as an option in `narrate` with the onset clock from T7b; write numbers as words for Arabic scripts before synthesis; trim the MP3 priming delay on the browser decode path too; apply the bridge's final-timing fix to the Neurawaves stream decoder. Done when the recorded fixtures replay with cue error at most 50 ms at p95 in English and Arabic against the onset clock, with no regression on the fake provider.
+- [ ] T7c [SONNET xhigh] Cue timing that holds against real voices. Depends on T7b. Covers R14.2, R14.3.
+  - Deliverables, in this order, one commit each:
+    1. Move the onset detector from `packages/speech/test/onsets.ts` into the library (browser-safe, pure PCM in, onset times out) and keep its tests.
+    2. `narrate(..., { snapToOnsets: { maxShiftMs } })`: when a word's provider start and the nearest onset disagree by more than a bound, move the start to the onset. Off by default; the reference narration scene turns it on. Deterministic for the same audio.
+    3. Arabic-script numbers written as words before synthesis (Western and Arabic-Indic digits, decimals, percent, dates and times as T7b's table lists), with the display text and captions unchanged and word ids mapped back to the written tokens.
+    4. The MP3 priming trim from `packages/speech/node/ffmpeg-decode.ts` applied on the browser decode path (`packages/player/src/audio-assets.ts` and the live audio loader), shared as one pure function.
+    5. The bridge's final-timing fix (keep each chunk's last alignment snapshot) in `packages/speech/node/neurawaves.ts`.
+  - Done when: the recorded fixtures replay with cue error at most 50 ms at p95 in English and Arabic against the onset clock; the fake provider's results are unchanged; the golden hashes are unchanged unless the entry explains each change. Real calls go only through the private bridge, within a USD 0.30 budget, and only to record new Arabic fixtures with numbers.
 - [x] T9 [OPUS xhigh] Vector graphics, morphing, SVG, Lottie, effects, masks and the raw draw node
   - Depends on: T2, T5. Covers: R7, R2.1 (masks, mattes, adjustment layers).
   - Deliverables:
@@ -193,7 +202,18 @@
 - [ ] T12 [SONNET xhigh] Code pack. Covers R10.1. Depends on T3 and T9.
 - [ ] T13 [SONNET xhigh] Data pack. Covers R10.2. Depends on T4 and T9.
 - [ ] T14 [SONNET xhigh] Diagram, UI, kinetic and formats packs. Covers R10.3 to R10.5. Depends on T4 and T9.
-- [ ] T15 [SONNET max] Themes: the schema, ten built-ins with gallery renders, the generator and contrast checks. Covers R11. Depends on T3, T6 and T9.
+- [ ] T15 [SONNET xhigh] Themes: schema, ten built-ins, contrast checks and pack wiring. Covers R11.1, R11.2, R11.4 and R11.5. Depends on T3, T6, T9 and T10.
+  - Deliverables, in this order, one commit each:
+    1. `packages/themes` (`@omni/themes`): the token schema from design section 18 as TS types plus a generated JSON Schema (as core's is), a validator that collects every error with a path, an `OMNI_THEME_*` code and a fix hint, and `defineTheme`.
+    2. Contrast checks: WCAG 2.x ratios for every text-on-background role pair (AA: 4.5 for body, 3 for large text), a report of failures, and `repairContrast` that moves OKLCH lightness only until each pair passes.
+    3. Resolution: theme tokens, then pack defaults, then node overrides. A composition's `theme: { id }` (already in core's IR) resolves to tokens handed to `ctx.theme`, and a registry lets other packages look tokens up. `toCssVariables(theme)` for the studio UI (T23).
+    4. Ten built-ins: terminal, clay, swiss, blueprint, chalk, noir, newsroom, playful, scientific and paper. Fonts only from `@omni/text`'s bundled OFL families; sound palettes from `@omni/audio`'s presets; a caption style each. Each one distinct and passing its own contrast check.
+    5. Pack wiring: text, captions, math and vector defaults read the active theme, so the same scene renders in any theme. Node props still win.
+    6. JSON scenes accept `theme` through `@omni/scene`'s schema.
+    7. Gallery: `examples/spine/themes.ts`, one short scene (title, body, a formula, a shape, a caption) rendered under each theme; one PNG still per theme committed under `examples/gallery/themes/`, kept small. Golden hashes for the scene under two themes.
+    8. `docs/agents/themes.md` and an INDEX line.
+  - Done when: all ten built-ins validate and pass AA; a property test shows `repairContrast` always ends at a passing theme and changes only lightness; existing scenes with no theme render byte-identical to their golden hashes; the gallery stills, viewed as a frame sheet, look distinct and read correctly.
+- [ ] T15b [SONNET high] Theme generator. Covers R11.3. Depends on T15 and T20. From a brief: a model fills the schema through `@omni/llm` structured output, then the validator and `repairContrast` fix it. From a reference image: a vision model describes palette, type and motion, which map to tokens. `omni theme new --brief "..."` in the CLI. Done when both paths produce valid AA themes against the scripted fake provider, with no real calls in tests.
 - [ ] T16 [OPUS xhigh] 3D and web layers, plus the HyperFrames composition adapter. Covers R10.6 and R10.7. Depends on T5.
 
 ## M4 Agent surface and quality
