@@ -143,6 +143,7 @@ export { cardinalAr } from './text/numbers-ar.ts';
 export { cardinalEn, ordinalEn, yearEn } from './text/numbers-en.ts';
 export { cardinalFr, ordinalFr } from './text/numbers-fr.ts';
 export { graphemeCount, graphemes, isRtlLanguage, textDirection } from './text/script-info.ts';
+export { AR_MONTHS, spellArabicNumbers, spokenText } from './text/spoken-ar.ts';
 export {
   endsClause,
   endsSentence,

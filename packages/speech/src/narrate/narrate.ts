@@ -19,6 +19,7 @@ import { type Script, stripLocs } from '../script/ast.ts';
 import { parseScript } from '../script/parse.ts';
 import { checkRange, type PlanWord, planScript } from '../script/plan.ts';
 import { printScript } from '../script/print.ts';
+import { spokenText } from '../text/spoken-ar.ts';
 import { planChunks, type SpeechChunk } from './chunks.ts';
 import {
   NARRATION_VERSION,
@@ -119,6 +120,7 @@ export async function narrate(script: string | Script, options: NarrateOptions):
   const chunks = planChunks(plan, {
     maxBytes: provider.capabilities.maxTextBytes,
     directions: provider.capabilities.directions,
+    speak: (text) => spokenText(text, lang),
   });
 
   const pieces: Piece[] = [];

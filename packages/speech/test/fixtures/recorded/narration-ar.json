@@ -1,6 +1,6 @@
 {
-  "about": "Recorded on 2026-11-15 from a Neurawaves house voice for T7b: speech with word timings (MP3, 44.1 kHz, 64 kb/s) and a transcription of each request's audio. Replayed offline by node/recorded.test.ts.",
-  "recorded": "2026-11-15",
+  "about": "Recorded on 2026-11-17 from a Neurawaves house voice for T7c: speech with word timings (MP3, 44.1 kHz, 64 kb/s) and a transcription of each request's audio, with the numbers of the script sent as Arabic words. Replayed offline by node/recorded.test.ts.",
+  "recorded": "2026-11-17",
   "lang": "ar",
   "speed": 1.2,
   "script": "{mark intro}كل شكل يبدأ من {show dot}نقطة. نقطتان ترسمان {show line}خطا. {pause 0.3}ثلاث تصنع {show tri ~}مثلثا. ٤ تصنع {show square}مربعا. {show title @end +0.2s}الهندسة، كلمة بكلمة.",
@@ -12,8 +12,8 @@
       "mime": "audio/mpeg",
       "sampleRate": 44100,
       "audio": "narration-ar-0.mp3",
-      "audioSha256": "411b4810e55610734be1b471d7cef02d137e87b47aae9205d3cd76f2e38537d0",
-      "durationMs": 3120,
+      "audioSha256": "d8c68a31ea5e7a50a3fb51833663b65e986af988e2f5810626d18bff156f2262",
+      "durationMs": 3040,
       "words": [
         {
           "text": "كل",
@@ -27,184 +27,184 @@
         },
         {
           "text": "يبدأ",
-          "start": 0.64,
-          "end": 0.96
+          "start": 0.56,
+          "end": 0.8
         },
         {
           "text": "من",
-          "start": 0.96,
-          "end": 1.12
+          "start": 0.8,
+          "end": 1.04
         },
         {
           "text": "نقطة",
-          "start": 1.12,
-          "end": 1.68
+          "start": 1.04,
+          "end": 1.6
         },
         {
           "text": "نقطتان",
-          "start": 2.24,
-          "end": 2.24
+          "start": 1.6,
+          "end": 2.16
         },
         {
           "text": "ترسمان",
-          "start": 2.24,
-          "end": 2.72
+          "start": 2.16,
+          "end": 2.64
         },
         {
           "text": "خطا",
-          "start": 2.72,
-          "end": 3.12
+          "start": 2.64,
+          "end": 3.04
         }
       ],
       "transcript": {
-        "text": "كل شكل يبدأ من نقطة. نقطتان ترسمان خط.",
+        "text": "كل شكل يبدأ من نقطة، نقطتان ترسمان خطأ.",
         "words": [
           {
             "text": "كل",
             "start": 0.16,
-            "end": 0.32
+            "end": 0.24
           },
           {
             "text": "شكل",
-            "start": 0.32,
+            "start": 0.24,
             "end": 0.56
           },
           {
             "text": "يبدأ",
-            "start": 0.56,
-            "end": 0.96
+            "start": 0.64,
+            "end": 0.8
           },
           {
             "text": "من",
-            "start": 0.96,
-            "end": 1.12
+            "start": 0.88,
+            "end": 1.04
           },
           {
-            "text": "نقطة.",
-            "start": 1.12,
-            "end": 1.76
+            "text": "نقطة،",
+            "start": 1.04,
+            "end": 1.68
           },
           {
             "text": "نقطتان",
-            "start": 1.76,
+            "start": 1.68,
             "end": 2.24
           },
           {
             "text": "ترسمان",
             "start": 2.24,
-            "end": 2.8
+            "end": 2.72
           },
           {
-            "text": "خط.",
-            "start": 2.8,
-            "end": 3.12
+            "text": "خطأ.",
+            "start": 2.72,
+            "end": 3.04
           }
         ]
       }
     },
     {
-      "text": "ثلاث تصنع مثلثا. ٤ تصنع مربعا. الهندسة، كلمة بكلمة.",
+      "text": "ثلاث تصنع مثلثا. أربعة تصنع مربعا. الهندسة، كلمة بكلمة.",
       "model": "standard",
       "format": "mp3",
       "mime": "audio/mpeg",
       "sampleRate": 44100,
       "audio": "narration-ar-1.mp3",
-      "audioSha256": "d3663540690eb485336ad1681af585cfd9e08231208fc35e157042c663d50319",
-      "durationMs": 4511,
+      "audioSha256": "913bd4a900c152f0e3889932fa57255e177595bbe5f893cdc9221169ff2da061",
+      "durationMs": 4704,
       "words": [
         {
           "text": "ثلاث",
-          "start": 0.08,
-          "end": 0.32
+          "start": 0,
+          "end": 0.24
         },
         {
           "text": "تصنع",
-          "start": 0.32,
-          "end": 0.64
+          "start": 0.24,
+          "end": 0.56
         },
         {
           "text": "مثلثا",
-          "start": 0.72,
-          "end": 0.72
+          "start": 0.56,
+          "end": 1.6
         },
         {
-          "text": "٤",
-          "start": 0.96,
-          "end": 1.12
+          "text": "أربعة",
+          "start": 1.6,
+          "end": 2
         },
         {
           "text": "تصنع",
-          "start": 1.12,
-          "end": 1.12
-        },
-        {
-          "text": "مربعا",
-          "start": 2.32,
+          "start": 2,
           "end": 2.32
         },
         {
+          "text": "مربعا",
+          "start": 2.56,
+          "end": 3.2
+        },
+        {
           "text": "الهندسة",
-          "start": 2.32,
-          "end": 3.52
+          "start": 3.2,
+          "end": 3.92
         },
         {
           "text": "كلمة",
-          "start": 3.76,
-          "end": 4.48
+          "start": 3.92,
+          "end": 4.32
         },
         {
           "text": "بكلمة",
-          "start": 4.48,
-          "end": 4.48
+          "start": 4.32,
+          "end": 4.64
         }
       ],
       "transcript": {
-        "text": "ثلاث تصنع مسلسا، أربعة تصنع مربعا، الهندسة كلمة بكلمة.",
+        "text": "ثلاثة تصنع مثلثا، أربعة تصنع مربعا، الهندسة كلمة بكلمة.",
         "words": [
           {
-            "text": "ثلاث",
-            "start": 0.16,
-            "end": 0.32
+            "text": "ثلاثة",
+            "start": 0,
+            "end": 0.48
           },
           {
             "text": "تصنع",
-            "start": 0.32,
-            "end": 0.64
-          },
-          {
-            "text": "مسلسا،",
-            "start": 0.64,
+            "start": 0.48,
             "end": 0.88
           },
           {
+            "text": "مثلثا،",
+            "start": 0.88,
+            "end": 1.68
+          },
+          {
             "text": "أربعة",
-            "start": 1.6,
-            "end": 1.92
+            "start": 1.7,
+            "end": 1.72
           },
           {
             "text": "تصنع",
-            "start": 1.92,
-            "end": 2.16
+            "start": 1.74,
+            "end": 1.76
           },
           {
             "text": "مربعا،",
-            "start": 2.32,
-            "end": 3.04
+            "start": 1.76,
+            "end": 1.76
           },
           {
             "text": "الهندسة",
-            "start": 3.04,
-            "end": 3.6
+            "start": 2.08,
+            "end": 4
           },
           {
             "text": "كلمة",
-            "start": 3.76,
-            "end": 4.16
+            "start": 4,
+            "end": 4.32
           },
           {
             "text": "بكلمة.",
-            "start": 4.16,
-            "end": 4.56
+            "start": 4.32,
+            "end": 4.72
           }
         ]
       }

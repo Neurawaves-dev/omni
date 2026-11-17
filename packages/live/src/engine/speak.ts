@@ -14,6 +14,7 @@ import {
   resolveTimed,
   type SpeechProvider,
   type SpokenWord,
+  spokenText,
   toMono,
 } from '@omni/speech/core';
 import { liveError } from '../errors.ts';
@@ -52,7 +53,7 @@ export async function speakUnit(unit: CueUnit, options: SpeakOptions): Promise<U
   let synthesis: Awaited<ReturnType<SpeechProvider['synthesize']>>;
   try {
     synthesis = await speech.synthesize({
-      text: unit.speech,
+      text: spokenText(unit.speech, options.lang),
       lang: options.lang,
       wordTiming: true,
       signal,

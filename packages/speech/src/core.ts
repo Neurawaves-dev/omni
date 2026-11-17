@@ -57,6 +57,7 @@ export {
 } from './script/plan.ts';
 export { printArg, printScript } from './script/print.ts';
 export { foldText, normalizeText, normalizeToken } from './text/normalize.ts';
+export { AR_MONTHS, spellArabicNumbers, spokenText } from './text/spoken-ar.ts';
 export {
   endsClause,
   endsSentence,

@@ -43,6 +43,7 @@ export const RECORDED = [
   'corpus-ar',
   'numbers-en',
   'numbers-ar',
+  'numbers-cues-ar',
   'directions-plain',
   'directions-warmly',
   'directions-whispers',
