@@ -17,6 +17,7 @@
     "check:secrets": "node scripts/secret-scan.ts",
     "check:bundle": "pnpm -F @omni/studio guard",
     "omni": "node packages/agent/bin/omni.ts",
+    "omni:link": "node scripts/link-omni.ts",
     "docs:api": "pnpm -F @omni/agent gen:api"
   },
   "devDependencies": {

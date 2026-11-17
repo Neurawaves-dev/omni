@@ -3,6 +3,7 @@ packages:
   - packages/packs/*
   - apps/*
   - examples
+  - kiro
 
 # Run recursive scripts one package at a time, so `pnpm -r test` never runs
 # more than one Vitest (capped at 2 workers) on this 3 GB-free machine.

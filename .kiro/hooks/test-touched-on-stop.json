@@ -1,0 +1,20 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run tests of touched packages",
+      "description": "When the agent stops, asks, then runs the tests of every workspace package with uncommitted changes, one at a time. Asks nothing when no package is touched.",
+      "trigger": "Stop",
+      "action": { "type": "command", "command": "node scripts/hooks/test-touched.ts" },
+      "timeout": 900,
+      "confirm": {
+        "question": "Run the tests of the packages you changed?",
+        "confirmCommand": "node scripts/hooks/test-touched.ts --confirm",
+        "options": [
+          { "id": "run", "label": "Yes, run them", "run": true },
+          { "id": "skip", "label": "Not now", "run": false }
+        ]
+      }
+    }
+  ]
+}
