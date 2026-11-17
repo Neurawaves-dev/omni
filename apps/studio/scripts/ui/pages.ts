@@ -62,6 +62,30 @@ scenario('shell', async (open) => {
   check(ui.problems().length === 0, `no console errors or CSP violations (${ui.problems().join(' | ')})`);
 });
 
+// T36a F14: a mistyped address opens the app (it used to answer with raw JSON); the API and missing files stay JSON.
+scenario('unknown-route', async (open) => {
+  const ui = await open(1440, 900, '/nope');
+  await ui.see('#username, .topbar');
+  check(
+    (await ui.eval<string>('document.contentType')) === 'text/html',
+    'an unknown page route answers with HTML, not JSON',
+  );
+  await login(ui);
+  check((await ui.text('main h1')) === 'Live lessons', 'the app opens on an unknown route and shows the live page');
+  await ui.shot('70-unknown-route-1440-light');
+  await ui.axe('unknown-route');
+  const asked = (path: string) =>
+    ui.page.evaluate<string>(
+      `fetch(${JSON.stringify(path)}).then((r) => r.status + ' ' + r.headers.get('content-type'))`,
+    );
+  const api = await asked('/api/nope');
+  check(/^404 application\/json/.test(api), `/api/nope stays JSON (${api})`);
+  const file = await asked('/assets/missing.js');
+  check(/^404 application\/json/.test(file), `a missing file stays JSON (${file})`);
+  const page = await asked('/nope');
+  check(/^404 text\/html/.test(page), `the unknown page route is HTML with a 404 status (${page})`);
+});
+
 scenario('narrow', async (open) => {
   const ui = await open(375, 740, '/live');
   await login(ui);

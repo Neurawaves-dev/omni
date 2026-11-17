@@ -271,6 +271,11 @@
   min-inline-size: 0;
 }
 
+/* The paper plane points the way the line reads. */
+[dir="rtl"] .send svg {
+  transform: scaleX(-1);
+}
+
 /* The transcript. */
 .transcript-wrap {
   display: grid;

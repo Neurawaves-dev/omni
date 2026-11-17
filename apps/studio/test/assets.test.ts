@@ -110,16 +110,30 @@ describe('static assets', () => {
     expect(post.headers.get('allow')).toBe('GET, HEAD');
   });
 
-  it('keeps unknown paths closed: no shell for them, no redirects, and /api never falls through to files', async () => {
-    for (const path of ['/nope', '/assets/missing.js', '/index.html', '/fonts/', '/live/extra']) {
+  it('keeps missing files and the API closed with a JSON 404, and opens the app for a path someone typed', async () => {
+    for (const path of ['/assets/missing.js', '/index.html', '/favicon.ico', '/scenes/json/none.json']) {
       const response = await studio.fetch(path);
       expect(response.status, path).toBe(404);
+      expect(response.headers.get('content-type'), path).toContain('json');
       const body = (await response.json()) as { error: { code: string } };
       expect(body.error.code, path).toBe('OMNI_STUDIO_NOT_FOUND');
     }
     const api = await studio.fetch('/api/nope');
     expect(api.status).toBe(404);
+    expect(api.headers.get('content-type')).toContain('json');
     expect(((await api.json()) as { error: { code: string } }).error.code).toBe('OMNI_STUDIO_NOT_FOUND');
+    // F14: an unknown page route answers with the app shell (status 404, so a link checker still sees a miss).
+    const shell = await (await studio.fetch('/')).text();
+    for (const path of ['/nope', '/live/extra', '/live/', '/apix']) {
+      const response = await studio.fetch(path);
+      expect(response.status, path).toBe(404);
+      expect(response.headers.get('content-type'), path).toContain('text/html');
+      expect(response.headers.get('cache-control'), path).toBe('no-cache');
+      expect(response.headers.get('content-security-policy'), path).toContain("script-src 'self' 'wasm-unsafe-eval'");
+      expect(await response.text(), path).toBe(shell);
+    }
+    const post = await studio.fetch('/nope', { method: 'POST', body: '{}' });
+    expect(post.status).toBe(405);
   });
 
   it('adds the hosted engine room origins to the CSP for pages and files', async () => {

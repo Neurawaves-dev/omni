@@ -110,7 +110,8 @@ describe('model proxy', () => {
     const reader = (res.body as ReadableStream<Uint8Array>).getReader();
     await reader.read();
     await reader.cancel();
-    await eventually(async () => (await rows(id)).length === 1);
+    // The call settles once the stream ends; its cost is unknown, so the whole reservation is charged.
+    await eventually(async () => (await rows(id))[0]?.status === 'settled');
     const [row] = await rows(id);
     expect(row?.charge_micros).toBe(row?.reserved_micros);
   });

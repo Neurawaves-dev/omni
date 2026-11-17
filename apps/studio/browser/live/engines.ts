@@ -24,6 +24,7 @@ import type { ThemeColors } from '../theme.ts';
 import { boardFor } from './boards.ts';
 import type { HostedLesson } from './hosted-session.ts';
 import { createMic, type Mic, type MicStatus } from './mic.ts';
+import { words } from './strings.ts';
 import type { Lang, Topic } from './topics.ts';
 import { trackWords, type VoiceWord } from './words.ts';
 
@@ -76,7 +77,8 @@ export async function openLesson(o: OpenOptions): Promise<Opened> {
   // The permission prompt appears while the canvas loads.
   void mic.request();
 
-  o.onProgress('Loading the canvas and fonts (about 10 MB, once)…');
+  const progress = words(o.lang).progress;
+  o.onProgress(progress.canvas);
   await loadCanvasKit({ wasmUrl: WASM });
   await loadFonts({ baseUrl: '/fonts/', families: CANVAS_FONTS });
   await textReady();
@@ -92,14 +94,14 @@ export async function openLesson(o: OpenOptions): Promise<Opened> {
       backend: webgl2() ? 'webgl' : 'raster',
     });
 
-  o.onProgress('Starting the tutor…');
+  o.onProgress(progress.tutor);
   if (o.engine === 'hosted') {
     const clock = performanceClock();
     const live = await view(clock);
     try {
       // Chosen on purpose: this is the only place the hosted engine, and with it the LiveKit client, is downloaded.
       const { joinHosted } = await import('./hosted-session.ts');
-      o.onProgress('Joining the hosted agent…');
+      o.onProgress(progress.hosted);
       // The platform's own model gets the lesson plan and the words that show each part of the board; the studio's
       // model (custom mode) gets the cue card with the board's ids instead.
       const platform = o.hostedModel === 'platform';

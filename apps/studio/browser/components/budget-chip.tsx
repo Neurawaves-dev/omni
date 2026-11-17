@@ -1,12 +1,12 @@
 /** The budget left, in the top bar: the amount at a glance, the detail in a panel. */
-import { formatCap, formatLeftUsd, formatSpentUsd } from '../money.ts';
+import { formatCap, formatLeftUsd, formatSpentUsd, formatUsd } from '../money.ts';
 import { budgetStore, formatLeft, remainingShare, remainingUsd } from '../session.ts';
 import { useStore } from '../store.ts';
 import { WalletIcon } from './icons.tsx';
 import { Popover } from './popover.tsx';
 
 export function BudgetChip() {
-  const { budget } = useStore(budgetStore);
+  const { budget, hold } = useStore(budgetStore);
   if (budget === null) {
     return (
       <span class="btn btn-ghost budget-chip" aria-hidden="true">
@@ -50,6 +50,12 @@ export function BudgetChip() {
             <span>Whole studio</span>
             <span class="num">{formatLeftUsd(budget.studio.remainingUsd)} left</span>
           </div>
+          {hold !== null && (
+            <p class="hint">
+              {formatUsd(hold)} of your limit is held for the call that is open. What it does not use is given back when
+              it ends.
+            </p>
+          )}{' '}
           <p class="hint">
             Every lesson turn costs a little: the tutor's words and the voice. The limit is enforced on the server.
           </p>

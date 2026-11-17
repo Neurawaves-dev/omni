@@ -15,6 +15,7 @@ import {
 } from '@omni/live/hosted';
 import type { livekitRoom } from '@omni/live/livekit';
 import { ApiError, apiErrorFrom, studioFetch } from '../api.ts';
+import { budgetStore, refreshBudget } from '../session.ts';
 
 export type HostedLesson = {
   id: string;
@@ -28,6 +29,10 @@ type Created = {
   id: string;
   websocket: string;
   connection?: { url: string; token: string; expiresAt: number };
+  /** The session's spend so far: for a call metered by time, the hold. */
+  budget?: { spentUsd: number; capUsd: number };
+  /** Present when the call is metered by time. */
+  call?: { seconds: number; microsPerMinute: number };
   error?: { code?: string; message?: string };
 };
 
@@ -107,6 +112,10 @@ export async function endCall(id: string): Promise<void> {
     body: '{}',
     keepalive: true,
   }).catch(() => undefined);
+  // The studio gave back what the call did not use: the budget the page shows must say so, whether the call ended or
+  // never began.
+  budgetStore.set({ hold: null });
+  await refreshBudget();
 }
 
 /** Create a hosted session and join its call. Throws the studio's ApiError when the session cannot be made. */
@@ -144,6 +153,10 @@ export async function joinHosted(options: {
   if (!response.ok || created.connection === undefined) {
     throw apiErrorFrom(response.status || 502, created.error, response.headers.get('retry-after'));
   }
+  // A call metered by time holds its longest duration from the budget while it runs: the page shows the hold as what
+  // it is, from now until the call ends (or fails to begin) and `endCall` reads the ledger again.
+  if (created.call !== undefined) budgetStore.set({ hold: created.budget?.spentUsd ?? null });
+  void refreshBudget();
   const socketUrl = new URL(created.websocket, location.href);
   socketUrl.protocol = socketUrl.protocol === 'http:' ? 'ws:' : 'wss:';
   const channel = socketChannel(socketUrl.toString(), options.onConnection);

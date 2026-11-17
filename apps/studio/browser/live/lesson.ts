@@ -13,7 +13,8 @@ import { createStore } from '../store.ts';
 import { themeColors } from '../theme.ts';
 import type { Opened } from './engines.ts';
 import type { MicStatus } from './mic.ts';
-import { describe, micProblem, type Problem, statusOf } from './problems.ts';
+import { describe, lessonWords, micProblem, type Problem, statusOf } from './problems.ts';
+import { words } from './strings.ts';
 import type { Lang, Topic } from './topics.ts';
 import { addedText, type SpokenUnit, splitWords, wordAt } from './words.ts';
 
@@ -129,14 +130,17 @@ export class Lesson {
     if (this.#state.phase !== 'setup') return;
     const { topic, lang } = options;
     if (options.engine === 'omni' && options.model === null) {
-      this.#set({ ...INITIAL, problem: this.#startProblem(new ApiError(503, { code: 'OMNI_STUDIO_NOT_CONFIGURED' })) });
+      this.#set({
+        ...INITIAL,
+        problem: this.#startProblem(new ApiError(503, { code: 'OMNI_STUDIO_NOT_CONFIGURED' }), lang),
+      });
       return;
     }
     this.#kind = options.engine;
     this.#set({
       ...INITIAL,
       phase: 'preparing',
-      step: 'Opening the lesson…',
+      step: words(lang).progress.opening,
       engine: options.engine,
       lang,
       topicId: topic.id,
@@ -163,7 +167,7 @@ export class Lesson {
         onMic: (mic) => {
           this.#set({ mic });
           if (mic === 'blocked' || mic === 'missing' || mic === 'unsupported') {
-            if (this.#state.problem === null) this.#set({ problem: micProblem(mic) });
+            if (this.#state.problem === null) this.#set({ problem: micProblem(mic, lang) });
           }
         },
         onLevel: (level) => this.#set({ level }),
@@ -186,20 +190,14 @@ export class Lesson {
       this.#ask(topic.opening[lang], true);
     } catch (error) {
       await this.#teardown();
-      this.#set({ ...INITIAL, problem: this.#startProblem(error) });
+      this.#set({ ...INITIAL, problem: this.#startProblem(error, lang) });
     }
   }
 
   #onConnection(up: boolean): void {
     if (!this.#alive) return;
     if (!up) {
-      this.#set({
-        problem: {
-          kind: 'connection',
-          title: 'The connection dropped',
-          body: 'The lesson lost its link to the studio and is trying again. Cues that arrive late are applied when it is back.',
-        },
-      });
+      this.#set({ problem: { kind: 'connection', ...lessonWords(this.#state.lang).reconnecting } });
     } else if (this.#state.problem?.kind === 'connection') this.#set({ problem: null });
   }
 
@@ -338,7 +336,7 @@ export class Lesson {
     await refreshBudget(this.#opened?.sessionId);
     // The lesson may have ended while the ledger was read (a failed start reports its own problem).
     if (!this.#alive) return;
-    const problem = describe(error, budgetStore.get().budget);
+    const problem = describe(error, budgetStore.get().budget, this.#state.lang);
     // The console keeps what the page does not say, for whoever is debugging a lesson (no keys: errors never hold them).
     console.debug(
       'lesson error',
@@ -353,56 +351,23 @@ export class Lesson {
     this.#set({ problem, busy: false });
   }
 
-  #startProblem(error: unknown): Problem {
+  #startProblem(error: unknown, lang: Lang): Problem {
+    const w = lessonWords(lang);
     if (error instanceof ApiError) {
-      if (error.code === 'OMNI_STUDIO_NOT_CONFIGURED') {
-        return {
-          kind: 'start',
-          title: 'This engine is not set up on the studio',
-          body: 'The owner has not finished setting it up. Choose the other engine, or try again later.',
-        };
-      }
-      if (error.code === 'OMNI_STUDIO_ENGINE') {
-        return {
-          kind: 'start',
-          title: 'The hosted agent could not start the call',
-          body: 'It refused or did not answer in time. Try again in a moment, or run the lesson with Omni’s own engine.',
-        };
-      }
-      if (error.code === 'OMNI_STUDIO_BUDGET' || error.status === 402) {
-        return { kind: 'budget', title: 'The budget is used up', body: 'There is not enough left to start a lesson.' };
-      }
-      if (error.status === 0) {
-        return {
-          kind: 'connection',
-          title: 'The studio cannot be reached',
-          body: 'Check your connection, then start the lesson again.',
-        };
-      }
+      if (error.code === 'OMNI_STUDIO_NOT_CONFIGURED') return { kind: 'start', ...w.notSetUp };
+      if (error.code === 'OMNI_STUDIO_ENGINE') return { kind: 'start', ...w.engineRefused };
+      if (error.code === 'OMNI_STUDIO_BUDGET' || error.status === 402) return { kind: 'budget', ...w.startBudget };
+      if (error.status === 0) return { kind: 'connection', ...w.unreachable };
     }
     const text = String((error as { message?: unknown } | undefined)?.message ?? '');
     if (/livekit|room|websocket|connect/i.test(text) || (error as { code?: string }).code === 'OMNI_LIVE_HOSTED') {
-      return {
-        kind: 'connection',
-        title: 'Could not join the hosted agent',
-        body: 'The call did not connect. Check your network and try again, or run the lesson with Omni’s own engine.',
-      };
+      return { kind: 'connection', ...w.noJoin };
     }
-    return {
-      kind: 'start',
-      title: 'The lesson did not start',
-      body: 'Something went wrong while it was being prepared. Try again; if it keeps happening, tell the owner.',
-    };
+    return { kind: 'start', ...w.noStart };
   }
 
   #onOffline = (): void => {
-    this.#set({
-      problem: {
-        kind: 'connection',
-        title: 'You are offline',
-        body: 'The lesson cannot reach the studio. It carries on when your network is back.',
-      },
-    });
+    this.#set({ problem: { kind: 'connection', ...lessonWords(this.#state.lang).offline } });
   };
 
   #onOnline = (): void => {
@@ -451,7 +416,7 @@ export class Lesson {
     const status = opened.mic.status();
     if (status !== 'ready') {
       if (status === 'blocked' || status === 'missing' || status === 'unsupported') {
-        this.#set({ problem: micProblem(status) });
+        this.#set({ problem: micProblem(status, this.#state.lang) });
       }
       return;
     }

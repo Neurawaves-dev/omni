@@ -1,6 +1,7 @@
 /** The transcript: what the tutor says, with the word being spoken marked, and what the viewer asked. */
 import { useEffect, useRef } from 'preact/hooks';
 import type { Line } from './lesson.ts';
+import { words } from './strings.ts';
 import type { Lang } from './topics.ts';
 import { splitWords } from './words.ts';
 
@@ -13,6 +14,7 @@ type Props = {
 const reduced = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function Transcript({ lines, active, lang }: Props) {
+  const t = words(lang).transcript;
   const box = useRef<HTMLDivElement>(null);
   const last = lines[lines.length - 1];
   // New words keep the end of the transcript in view, unless the reader scrolled up to read.
@@ -26,15 +28,15 @@ export function Transcript({ lines, active, lang }: Props) {
   return (
     <section class="transcript-wrap" aria-labelledby="transcript-title">
       <h2 id="transcript-title" class="rail-title">
-        Transcript
+        {t.title}
       </h2>
       {/* Not a live region: the tutor is speaking these words aloud. It takes focus so the keyboard can scroll it. */}
       {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be reachable by keyboard (WCAG 2.1.1) */}
       <div class="transcript" ref={box} role="log" aria-live="off" tabIndex={0}>
-        {lines.length === 0 && <p class="muted transcript-empty">The tutor’s words appear here as they are spoken.</p>}
+        {lines.length === 0 && <p class="muted transcript-empty">{t.empty}</p>}
         {lines.map((line) => (
           <div key={line.id} class="line" data-role={line.role}>
-            <span class="who">{line.role === 'assistant' ? 'Tutor' : 'You'}</span>
+            <span class="who">{line.role === 'assistant' ? t.tutor : t.you}</span>
             {line.role === 'assistant' ? (
               <p class="said" lang={lang}>
                 {splitWords(line.text).map((word, i) => (
@@ -45,7 +47,9 @@ export function Transcript({ lines, active, lang }: Props) {
                 ))}
               </p>
             ) : (
-              <p class="asked">{line.text}</p>
+              <p class="asked" dir="auto">
+                {line.text}
+              </p>
             )}
           </div>
         ))}
