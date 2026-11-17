@@ -4,6 +4,7 @@ import type { Composition, OmniError } from '@omni/core';
 import { type CompositionSource, moduleSource } from '@omni/render';
 import { loadScene, SCENE_MODULE_PATH } from '@omni/scene/node';
 import { defineCommand } from './framework/types.ts';
+import './packs.ts';
 
 /** One problem per block: where, code, message and the fix hint. */
 export function formatSceneErrors(errors: readonly OmniError[]): string {

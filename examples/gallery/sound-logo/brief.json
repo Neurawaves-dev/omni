@@ -2,7 +2,7 @@
   "$schema": "https://omni.neurawaves.dev/schema/brief.schema.json",
   "title": "Sound logo: a logo sting cut to synthesized sound",
   "role": "A motion designer and sound designer who writes Omni scenes as code, looks at a still of every beat before rendering, and checks the loudness of the mix.",
-  "objective": "Open a short film with an eight second logo sting for an invented film company, where every visual change lands on a beat of a synthesized score and the mix sits at the platform loudness.",
+  "objective": "Open a short film with an eight second logo sting for the Neurawaves name, where every visual change lands on a beat of a synthesized score and the mix sits at the platform loudness.",
   "format": {
     "aspect": "16:9",
     "durationSeconds": 8,
@@ -53,7 +53,7 @@
     "constraints": [
       "Every text pair passes WCAG AA contrast.",
       "The name and tagline stay inside the 16:9 safe zone.",
-      "Everything is drawn or synthesized in code: no image, font, music or sample from outside, and the studio is invented.",
+      "Everything is drawn or synthesized in code: no image, font, music or sample from outside, and the only name shown is Neurawaves, the owner's own.",
       "The mix measures -14 LUFS within 0.5 LU with the true peak at or under -1 dBTP.",
       "Scenes are deterministic: noise comes from seeded generators and the grain's phase is the frame number."
     ],

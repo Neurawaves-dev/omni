@@ -1,0 +1,1700 @@
+{
+  "$schema": "https://omni.neurawaves.dev/schema/scene.schema.json",
+  "id": "gallery-triangle-ar",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 33,
+  "seed": 35,
+  "theme": { "id": "paper" },
+  "anchors": {
+    "cue-0": { "kind": "word", "ref": "مجموع", "time": 0.72, "end": 1.2654545454545454 },
+    "cue-1": { "kind": "word", "ref": "ارسم", "time": 4.06725, "end": 4.46725 },
+    "cue-2": { "kind": "word", "ref": "لكل", "time": 7.1281875, "end": 7.410005681818181 },
+    "cue-3": { "kind": "word", "ref": "من", "time": 12.370937499999998, "end": 12.625482954545454 },
+    "cue-4": { "kind": "word", "ref": "الزاويتان", "time": 16.859125000000002, "end": 17.640943181818184 },
+    "cue-5": { "kind": "word", "ref": "فننقل", "time": 20.377306818181818, "end": 20.950034090909092 },
+    "cue-6": { "kind": "word", "ref": "الزوايا", "time": 23.501875000000002, "end": 24.22914772727273 },
+    "cue-7": { "kind": "word", "ref": "إذن", "time": 27.408250000000002, "end": 27.780977272727274 },
+    "word-0": { "kind": "word", "ref": "مجموع", "time": 0.72, "end": 1.2654545454545454 },
+    "word-1": { "kind": "word", "ref": "زوايا", "time": 1.329090909090909, "end": 1.9109090909090907 },
+    "word-2": { "kind": "word", "ref": "المثلث", "time": 1.9745454545454546, "end": 2.429090909090909 },
+    "word-3": { "kind": "word", "ref": "ثابت", "time": 2.4927272727272727, "end": 2.892727272727273 },
+    "word-4": { "kind": "word", "ref": "دائما.", "time": 2.9563636363636365, "end": 3.4472727272727273 },
+    "word-5": { "kind": "word", "ref": "ارسم", "time": 4.06725, "end": 4.46725 },
+    "word-6": { "kind": "word", "ref": "مثلثا", "time": 4.530886363636363, "end": 4.95815909090909 },
+    "word-7": { "kind": "word", "ref": "رؤوسه", "time": 5.021795454545454, "end": 5.421795454545454 },
+    "word-8": { "kind": "word", "ref": "أ،", "time": 5.485431818181818, "end": 5.685431818181818 },
+    "word-9": { "kind": "word", "ref": "ب،", "time": 5.894522727272727, "end": 6.121795454545454 },
+    "word-10": { "kind": "word", "ref": "ج.", "time": 6.330886363636363, "end": 6.55815909090909 },
+    "word-11": { "kind": "word", "ref": "لكل", "time": 7.1281875, "end": 7.410005681818181 },
+    "word-12": { "kind": "word", "ref": "مثلث", "time": 7.473642045454546, "end": 7.782732954545454 },
+    "word-13": { "kind": "word", "ref": "ثلاث", "time": 7.846369318181818, "end": 8.128187500000001 },
+    "word-14": { "kind": "word", "ref": "زوايا،", "time": 8.191823863636364, "end": 8.773642045454546 },
+    "word-15": { "kind": "word", "ref": "نسميها", "time": 8.982732954545455, "end": 9.646369318181819 },
+    "word-16": { "kind": "word", "ref": "واحد،", "time": 9.710005681818181, "end": 10.200914772727272 },
+    "word-17": { "kind": "word", "ref": "واثنان،", "time": 10.410005681818182, "end": 11.046369318181817 },
+    "word-18": { "kind": "word", "ref": "وثلاثة.", "time": 11.255460227272726, "end": 11.800914772727271 },
+    "word-19": { "kind": "word", "ref": "من", "time": 12.370937499999998, "end": 12.625482954545454 },
+    "word-20": { "kind": "word", "ref": "الرأس", "time": 12.689119318181817, "end": 13.089119318181817 },
+    "word-21": { "kind": "word", "ref": "أ", "time": 13.152755681818181, "end": 13.35275568181818 },
+    "word-22": { "kind": "word", "ref": "ارسم", "time": 13.416392045454545, "end": 13.816392045454544 },
+    "word-23": { "kind": "word", "ref": "مستقيما", "time": 13.880028409090908, "end": 14.689119318181818 },
+    "word-24": { "kind": "word", "ref": "يوازي", "time": 14.752755681818181, "end": 15.334573863636363 },
+    "word-25": { "kind": "word", "ref": "الضلع", "time": 15.398210227272726, "end": 15.707301136363636 },
+    "word-26": { "kind": "word", "ref": "ب", "time": 15.770937499999999, "end": 15.998210227272727 },
+    "word-27": { "kind": "word", "ref": "ج.", "time": 16.06184659090909, "end": 16.289119318181818 },
+    "word-28": { "kind": "word", "ref": "الزاويتان", "time": 16.859125000000002, "end": 17.640943181818184 },
+    "word-29": { "kind": "word", "ref": "المتبادلتان", "time": 17.704579545454546, "end": 18.595488636363637 },
+    "word-30": { "kind": "word", "ref": "داخليا", "time": 18.659125000000003, "end": 19.17730681818182 },
+    "word-31": { "kind": "word", "ref": "متساويتان،", "time": 19.24094318181818, "end": 20.16821590909091 },
+    "word-32": { "kind": "word", "ref": "فننقل", "time": 20.377306818181818, "end": 20.950034090909092 },
+    "word-33": { "kind": "word", "ref": "الزاويتين", "time": 21.013670454545455, "end": 21.795488636363636 },
+    "word-34": { "kind": "word", "ref": "إلى", "time": 21.859125, "end": 22.204579545454546 },
+    "word-35": { "kind": "word", "ref": "الرأس", "time": 22.26821590909091, "end": 22.66821590909091 },
+    "word-36": { "kind": "word", "ref": "أ.", "time": 22.731852272727274, "end": 22.931852272727273 },
+    "word-37": { "kind": "word", "ref": "الزوايا", "time": 23.501875000000002, "end": 24.22914772727273 },
+    "word-38": { "kind": "word", "ref": "الثلاث", "time": 24.29278409090909, "end": 24.72005681818182 },
+    "word-39": { "kind": "word", "ref": "معا", "time": 24.783693181818183, "end": 25.038238636363637 },
+    "word-40": { "kind": "word", "ref": "تملأ", "time": 25.101875, "end": 25.501875000000002 },
+    "word-41": { "kind": "word", "ref": "مستقيما", "time": 25.565511363636364, "end": 26.374602272727273 },
+    "word-42": { "kind": "word", "ref": "كاملا.", "time": 26.438238636363636, "end": 26.838238636363638 },
+    "word-43": { "kind": "word", "ref": "إذن", "time": 27.408250000000002, "end": 27.780977272727274 },
+    "word-44": { "kind": "word", "ref": "مجموع", "time": 27.844613636363636, "end": 28.390068181818183 },
+    "word-45": { "kind": "word", "ref": "زوايا", "time": 28.453704545454546, "end": 29.035522727272728 },
+    "word-46": { "kind": "word", "ref": "المثلث", "time": 29.099159090909094, "end": 29.553704545454547 },
+    "word-47": { "kind": "word", "ref": "مئة", "time": 29.61734090909091, "end": 29.871886363636364 },
+    "word-48": { "kind": "word", "ref": "وثمانون", "time": 29.935522727272726, "end": 30.59915909090909 },
+    "word-49": { "kind": "word", "ref": "درجة.", "time": 30.662795454545456, "end": 30.971886363636365 }
+  },
+  "assets": {
+    "voice": {
+      "kind": "audio",
+      "src": "assets/narration.wav",
+      "duration": 30.571875,
+      "sha256": "d6032e30cb40e4eaaf2e34c7af6a34526c0ae950e9c0dcf5d901bab334166a89"
+    }
+  },
+  "audio": {
+    "nodes": [
+      {
+        "kind": "bus",
+        "id": "master",
+        "inputs": [
+          "voice",
+          "sfx-title",
+          "sfx-a",
+          "sfx-b",
+          "sfx-c",
+          "sfx-one",
+          "sfx-two",
+          "sfx-three",
+          "sfx-parallel",
+          "sfx-alt",
+          "sfx-copy",
+          "sfx-straight",
+          "sfx-sum"
+        ]
+      },
+      {
+        "kind": "synth",
+        "id": "sfx-a",
+        "start": { "anchor": "word-8" },
+        "gain": -4,
+        "meta": { "palette": "paper", "sfx": "appear" },
+        "pitch": -3,
+        "recipe": "tick"
+      },
+      {
+        "kind": "synth",
+        "id": "sfx-alt",
+        "start": { "anchor": "cue-4" },
+        "gain": -13,
+        "meta": { "palette": "paper", "sfx": "highlight" },
+        "pitch": -5,
+        "recipe": "chime"
+      },
+      {
+        "kind": "synth",
+        "id": "sfx-b",
+        "start": { "anchor": "word-9" },
+        "gain": -4,
+        "meta": { "palette": "paper", "sfx": "appear" },
+        "pitch": -1,
+        "recipe": "tick"
+      },
+      {
+        "kind": "synth",
+        "id": "sfx-c",
+        "start": { "anchor": "word-10" },
+        "gain": -4,
+        "meta": { "palette": "paper", "sfx": "appear" },
+        "pitch": 1,
+        "recipe": "tick"
+      },
+      {
+        "kind": "synth",
+        "id": "sfx-copy",
+        "start": { "anchor": "cue-5" },
+        "gain": -4,
+        "meta": { "palette": "paper", "sfx": "appear" },
+        "pitch": -3,
+        "recipe": "tick"
+      },
+      {
+        "kind": "synth",
+        "id": "sfx-one",
+        "start": { "anchor": "word-16" },
+        "gain": -6,
+        "meta": { "palette": "paper", "sfx": "click" },
+        "pitch": -2,
+        "recipe": "click"
+      },
+      {
+        "kind": "synth",
+        "id": "sfx-parallel",
+        "start": { "anchor": "word-22" },
+        "gain": -6,
+        "meta": { "palette": "paper", "sfx": "swipe" },
+        "pitch": -2,
+        "recipe": "swoosh"
+      },
+      {
+        "kind": "synth",
+        "id": "sfx-straight",
+        "start": { "anchor": "cue-6" },
+        "gain": -14,
+        "meta": { "palette": "paper", "sfx": "transition" },
+        "pitch": 0,
+        "recipe": "swoosh"
+      },
+      {
+        "kind": "synth",
+        "id": "sfx-sum",
+        "start": { "anchor": "word-47" },
+        "gain": -10,
+        "meta": { "palette": "paper", "sfx": "success" },
+        "pitch": -2,
+        "recipe": "chime"
+      },
+      {
+        "kind": "synth",
+        "id": "sfx-three",
+        "start": { "anchor": "word-18" },
+        "gain": -6,
+        "meta": { "palette": "paper", "sfx": "click" },
+        "pitch": 2,
+        "recipe": "click"
+      },
+      {
+        "kind": "synth",
+        "id": "sfx-title",
+        "start": { "anchor": "cue-0" },
+        "gain": -4,
+        "meta": { "palette": "paper", "sfx": "typing" },
+        "pitch": 0,
+        "recipe": "typing"
+      },
+      {
+        "kind": "synth",
+        "id": "sfx-two",
+        "start": { "anchor": "word-17" },
+        "gain": -6,
+        "meta": { "palette": "paper", "sfx": "click" },
+        "pitch": 0,
+        "recipe": "click"
+      },
+      {
+        "kind": "voice",
+        "id": "voice",
+        "start": 0.6,
+        "asset": "voice",
+        "meta": {
+          "speech": {
+            "cues": [
+              {
+                "kind": "cue",
+                "id": "cue-0",
+                "start": 0.12,
+                "args": ["title"],
+                "edge": "start",
+                "end": 0.6654545454545454,
+                "index": 0,
+                "offset": 0,
+                "order": 0,
+                "ref": "مجموع",
+                "span": false,
+                "verb": "show",
+                "word": 0
+              },
+              {
+                "kind": "cue",
+                "id": "cue-1",
+                "start": 3.46725,
+                "args": ["tri"],
+                "edge": "start",
+                "end": 3.86725,
+                "index": 1,
+                "offset": 0,
+                "order": 1,
+                "ref": "ارسم",
+                "span": false,
+                "verb": "show",
+                "word": 5
+              },
+              {
+                "kind": "cue",
+                "id": "cue-2",
+                "start": 6.5281875000000005,
+                "args": ["angles"],
+                "edge": "start",
+                "end": 6.810005681818182,
+                "index": 2,
+                "offset": 0,
+                "order": 2,
+                "ref": "لكل",
+                "span": false,
+                "verb": "show",
+                "word": 11
+              },
+              {
+                "kind": "cue",
+                "id": "cue-3",
+                "start": 11.770937499999999,
+                "args": ["parallel"],
+                "edge": "start",
+                "end": 12.025482954545454,
+                "index": 3,
+                "offset": 0,
+                "order": 3,
+                "ref": "من",
+                "span": false,
+                "verb": "show",
+                "word": 19
+              },
+              {
+                "kind": "cue",
+                "id": "cue-4",
+                "start": 16.259125,
+                "args": ["alt"],
+                "edge": "start",
+                "end": 17.040943181818182,
+                "index": 4,
+                "offset": 0,
+                "order": 4,
+                "ref": "الزاويتان",
+                "span": false,
+                "verb": "show",
+                "word": 28
+              },
+              {
+                "kind": "cue",
+                "id": "cue-5",
+                "start": 19.777306818181817,
+                "args": ["copy"],
+                "edge": "start",
+                "end": 20.35003409090909,
+                "index": 5,
+                "offset": 0,
+                "order": 5,
+                "ref": "فننقل",
+                "span": false,
+                "verb": "show",
+                "word": 32
+              },
+              {
+                "kind": "cue",
+                "id": "cue-6",
+                "start": 22.901875,
+                "args": ["straight"],
+                "edge": "start",
+                "end": 23.629147727272727,
+                "index": 6,
+                "offset": 0,
+                "order": 6,
+                "ref": "الزوايا",
+                "span": false,
+                "verb": "show",
+                "word": 37
+              },
+              {
+                "kind": "cue",
+                "id": "cue-7",
+                "start": 26.80825,
+                "args": ["sum"],
+                "edge": "start",
+                "end": 27.180977272727272,
+                "index": 7,
+                "offset": 0,
+                "order": 7,
+                "ref": "إذن",
+                "span": false,
+                "verb": "show",
+                "word": 43
+              }
+            ],
+            "lang": "ar",
+            "marks": [],
+            "provider": "fake",
+            "script": "{show title}مجموع زوايا المثلث ثابت دائما.{pause 0.3}\n{show tri}ارسم مثلثا رؤوسه أ، ب، ج.{pause 0.25}\n{show angles}لكل مثلث ثلاث زوايا، نسميها واحد، واثنان، وثلاثة.{pause 0.25}\n{show parallel}من الرأس أ ارسم مستقيما يوازي الضلع ب ج.{pause 0.25}\n{show alt}الزاويتان المتبادلتان داخليا متساويتان، {show copy}فننقل الزاويتين إلى الرأس أ.{pause 0.25}\n{show straight}الزوايا الثلاث معا تملأ مستقيما كاملا.{pause 0.25}\n{show sum}إذن مجموع زوايا المثلث مئة وثمانون درجة.\n"
+          }
+        },
+        "text": "مجموع زوايا المثلث ثابت دائما. ارسم مثلثا رؤوسه أ، ب، ج. لكل مثلث ثلاث زوايا، نسميها واحد، واثنان، وثلاثة. من الرأس أ ارسم مستقيما يوازي الضلع ب ج. الزاويتان المتبادلتان داخليا متساويتان، فننقل الزاويتين إلى الرأس أ. الزوايا الثلاث معا تملأ مستقيما كاملا. إذن مجموع زوايا المثلث مئة وثمانون درجة.",
+        "words": [
+          { "start": 0.12, "end": 0.6654545454545454, "text": "مجموع" },
+          { "start": 0.729090909090909, "end": 1.3109090909090908, "text": "زوايا" },
+          { "start": 1.3745454545454545, "end": 1.829090909090909, "text": "المثلث" },
+          { "start": 1.8927272727272728, "end": 2.292727272727273, "text": "ثابت" },
+          { "start": 2.3563636363636364, "end": 2.847272727272727, "text": "دائما." },
+          { "start": 3.46725, "end": 3.86725, "text": "ارسم" },
+          { "start": 3.9308863636363633, "end": 4.358159090909091, "text": "مثلثا" },
+          { "start": 4.421795454545454, "end": 4.821795454545454, "text": "رؤوسه" },
+          { "start": 4.885431818181818, "end": 5.085431818181818, "text": "أ،" },
+          { "start": 5.294522727272727, "end": 5.521795454545455, "text": "ب،" },
+          { "start": 5.730886363636364, "end": 5.95815909090909, "text": "ج." },
+          { "start": 6.5281875000000005, "end": 6.810005681818182, "text": "لكل" },
+          { "start": 6.873642045454546, "end": 7.182732954545455, "text": "مثلث" },
+          { "start": 7.246369318181818, "end": 7.5281875000000005, "text": "ثلاث" },
+          { "start": 7.591823863636364, "end": 8.173642045454546, "text": "زوايا،" },
+          { "start": 8.382732954545455, "end": 9.046369318181819, "text": "نسميها" },
+          { "start": 9.110005681818182, "end": 9.600914772727272, "text": "واحد،" },
+          { "start": 9.810005681818183, "end": 10.446369318181818, "text": "واثنان،" },
+          { "start": 10.655460227272727, "end": 11.200914772727272, "text": "وثلاثة." },
+          { "start": 11.770937499999999, "end": 12.025482954545454, "text": "من" },
+          { "start": 12.089119318181817, "end": 12.489119318181817, "text": "الرأس" },
+          { "start": 12.552755681818182, "end": 12.752755681818181, "text": "أ" },
+          { "start": 12.816392045454545, "end": 13.216392045454544, "text": "ارسم" },
+          { "start": 13.280028409090908, "end": 14.089119318181819, "text": "مستقيما" },
+          { "start": 14.152755681818181, "end": 14.734573863636363, "text": "يوازي" },
+          { "start": 14.798210227272726, "end": 15.107301136363636, "text": "الضلع" },
+          { "start": 15.170937499999999, "end": 15.398210227272727, "text": "ب" },
+          { "start": 15.46184659090909, "end": 15.689119318181817, "text": "ج." },
+          { "start": 16.259125, "end": 17.040943181818182, "text": "الزاويتان" },
+          { "start": 17.104579545454545, "end": 17.995488636363635, "text": "المتبادلتان" },
+          { "start": 18.059125, "end": 18.577306818181818, "text": "داخليا" },
+          { "start": 18.64094318181818, "end": 19.56821590909091, "text": "متساويتان،" },
+          { "start": 19.777306818181817, "end": 20.35003409090909, "text": "فننقل" },
+          { "start": 20.413670454545453, "end": 21.195488636363635, "text": "الزاويتين" },
+          { "start": 21.259124999999997, "end": 21.604579545454545, "text": "إلى" },
+          { "start": 21.668215909090907, "end": 22.06821590909091, "text": "الرأس" },
+          { "start": 22.131852272727272, "end": 22.33185227272727, "text": "أ." },
+          { "start": 22.901875, "end": 23.629147727272727, "text": "الزوايا" },
+          { "start": 23.69278409090909, "end": 24.12005681818182, "text": "الثلاث" },
+          { "start": 24.18369318181818, "end": 24.438238636363636, "text": "معا" },
+          { "start": 24.501875, "end": 24.901875, "text": "تملأ" },
+          { "start": 24.965511363636363, "end": 25.77460227272727, "text": "مستقيما" },
+          { "start": 25.838238636363634, "end": 26.238238636363636, "text": "كاملا." },
+          { "start": 26.80825, "end": 27.180977272727272, "text": "إذن" },
+          { "start": 27.244613636363635, "end": 27.79006818181818, "text": "مجموع" },
+          { "start": 27.853704545454544, "end": 28.435522727272726, "text": "زوايا" },
+          { "start": 28.499159090909092, "end": 28.953704545454546, "text": "المثلث" },
+          { "start": 29.01734090909091, "end": 29.271886363636362, "text": "مئة" },
+          { "start": 29.335522727272725, "end": 29.99915909090909, "text": "وثمانون" },
+          { "start": 30.062795454545455, "end": 30.371886363636364, "text": "درجة." }
+        ]
+      }
+    ],
+    "output": "master",
+    "master": { "normalize": { "platform": "youtube" } }
+  },
+  "children": [
+    {
+      "type": "group",
+      "id": "page",
+      "children": [
+        {
+          "type": "group",
+          "id": "paper",
+          "children": [
+            { "type": "rect", "id": "sheet", "x": 960, "y": 540, "width": 1920, "height": 1080, "fill": "#f5f0e0" },
+            { "type": "adjust.grain", "id": "paper-grain", "amount": 0.048, "size": 3, "phase": 0 }
+          ]
+        },
+        {
+          "type": "path",
+          "id": "ruled",
+          "d": "M 0 144 H 1920 M 0 198 H 1920 M 0 252 H 1920 M 0 306 H 1920 M 0 360 H 1920 M 0 414 H 1920 M 0 468 H 1920 M 0 522 H 1920 M 0 576 H 1920 M 0 630 H 1920 M 0 684 H 1920 M 0 738 H 1920 M 0 792 H 1920 M 0 846 H 1920 M 0 900 H 1920 M 0 954 H 1920 M 0 1008 H 1920",
+          "fill": null,
+          "stroke": "#b2cfe180",
+          "strokeWidth": 2
+        },
+        {
+          "type": "path",
+          "id": "margin",
+          "d": "M 1752 0 V 1080",
+          "fill": null,
+          "stroke": "#be241f80",
+          "strokeWidth": 3
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "x": 1660,
+      "y": 150,
+      "text": "مجموع زوايا المثلث",
+      "font": ["Noto Kufi Arabic", "Source Serif 4"],
+      "fallback": [],
+      "size": 96,
+      "weight": 800,
+      "fill": "#172135",
+      "direction": "rtl",
+      "anchorX": 1,
+      "kinetic": { "by": "grapheme", "easing": "sine-out", "stagger": 0.3 },
+      "progress": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "cue-0" },
+        "duration": 1.6,
+        "easing": "linear"
+      }
+    },
+    {
+      "type": "path",
+      "id": "title-rule",
+      "d": "M 1660.0 222.8 C 1455.4 220.0 1238.4 225.2 1040.0 223.8",
+      "fill": null,
+      "stroke": "#be241f",
+      "strokeWidth": 6,
+      "strokeCap": "round",
+      "trimEnd": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "cue-0", "offset": 1 },
+        "duration": 0.9,
+        "easing": "sine-out"
+      }
+    },
+    {
+      "type": "group",
+      "id": "question",
+      "opacity": {
+        "kind": "keyframes",
+        "frames": [[0, 1], [{ "anchor": "cue-1" }, 1], [{ "anchor": "cue-1", "offset": 0.7 }, 0, "sine-in"]]
+      },
+      "children": [
+        {
+          "type": "row",
+          "id": "question-row",
+          "x": 560,
+          "y": 560,
+          "gap": 34,
+          "direction": "rtl",
+          "align": "center",
+          "children": [
+            {
+              "type": "text",
+              "id": "question-0",
+              "scale": {
+                "kind": "tween",
+                "from": 0.8,
+                "to": 1,
+                "start": { "anchor": "cue-0", "offset": 1.9 },
+                "duration": 0.8,
+                "easing": "quad-out"
+              },
+              "opacity": {
+                "kind": "tween",
+                "from": 0,
+                "to": 1,
+                "start": { "anchor": "cue-0", "offset": 1.9 },
+                "duration": 0.8,
+                "easing": "sine-out"
+              },
+              "text": "١",
+              "font": ["Noto Kufi Arabic", "Source Serif 4"],
+              "fallback": [],
+              "size": 150,
+              "weight": 800,
+              "fill": "#224fa7",
+              "direction": "rtl"
+            },
+            {
+              "type": "text",
+              "id": "question-1",
+              "scale": {
+                "kind": "tween",
+                "from": 0.8,
+                "to": 1,
+                "start": { "anchor": "cue-0", "offset": 2.12 },
+                "duration": 0.8,
+                "easing": "quad-out"
+              },
+              "opacity": {
+                "kind": "tween",
+                "from": 0,
+                "to": 1,
+                "start": { "anchor": "cue-0", "offset": 2.12 },
+                "duration": 0.8,
+                "easing": "sine-out"
+              },
+              "text": "+",
+              "font": ["Noto Kufi Arabic", "Source Serif 4"],
+              "fallback": [],
+              "size": 150,
+              "weight": 800,
+              "fill": "#172135",
+              "direction": "rtl"
+            },
+            {
+              "type": "text",
+              "id": "question-2",
+              "scale": {
+                "kind": "tween",
+                "from": 0.8,
+                "to": 1,
+                "start": { "anchor": "cue-0", "offset": 2.34 },
+                "duration": 0.8,
+                "easing": "quad-out"
+              },
+              "opacity": {
+                "kind": "tween",
+                "from": 0,
+                "to": 1,
+                "start": { "anchor": "cue-0", "offset": 2.34 },
+                "duration": 0.8,
+                "easing": "sine-out"
+              },
+              "text": "٢",
+              "font": ["Noto Kufi Arabic", "Source Serif 4"],
+              "fallback": [],
+              "size": 150,
+              "weight": 800,
+              "fill": "#be241f",
+              "direction": "rtl"
+            },
+            {
+              "type": "text",
+              "id": "question-3",
+              "scale": {
+                "kind": "tween",
+                "from": 0.8,
+                "to": 1,
+                "start": { "anchor": "cue-0", "offset": 2.56 },
+                "duration": 0.8,
+                "easing": "quad-out"
+              },
+              "opacity": {
+                "kind": "tween",
+                "from": 0,
+                "to": 1,
+                "start": { "anchor": "cue-0", "offset": 2.56 },
+                "duration": 0.8,
+                "easing": "sine-out"
+              },
+              "text": "+",
+              "font": ["Noto Kufi Arabic", "Source Serif 4"],
+              "fallback": [],
+              "size": 150,
+              "weight": 800,
+              "fill": "#172135",
+              "direction": "rtl"
+            },
+            {
+              "type": "text",
+              "id": "question-4",
+              "scale": {
+                "kind": "tween",
+                "from": 0.8,
+                "to": 1,
+                "start": { "anchor": "cue-0", "offset": 2.78 },
+                "duration": 0.8,
+                "easing": "quad-out"
+              },
+              "opacity": {
+                "kind": "tween",
+                "from": 0,
+                "to": 1,
+                "start": { "anchor": "cue-0", "offset": 2.78 },
+                "duration": 0.8,
+                "easing": "sine-out"
+              },
+              "text": "٣",
+              "font": ["Noto Kufi Arabic", "Source Serif 4"],
+              "fallback": [],
+              "size": 150,
+              "weight": 800,
+              "fill": "#266739",
+              "direction": "rtl"
+            },
+            {
+              "type": "text",
+              "id": "question-5",
+              "scale": {
+                "kind": "tween",
+                "from": 0.8,
+                "to": 1,
+                "start": { "anchor": "cue-0", "offset": 3 },
+                "duration": 0.8,
+                "easing": "quad-out"
+              },
+              "opacity": {
+                "kind": "tween",
+                "from": 0,
+                "to": 1,
+                "start": { "anchor": "cue-0", "offset": 3 },
+                "duration": 0.8,
+                "easing": "sine-out"
+              },
+              "text": "=",
+              "font": ["Noto Kufi Arabic", "Source Serif 4"],
+              "fallback": [],
+              "size": 150,
+              "weight": 800,
+              "fill": "#172135",
+              "direction": "rtl"
+            },
+            {
+              "type": "text",
+              "id": "question-6",
+              "scale": {
+                "kind": "tween",
+                "from": 0.8,
+                "to": 1,
+                "start": { "anchor": "cue-0", "offset": 3.2199999999999998 },
+                "duration": 0.8,
+                "easing": "quad-out"
+              },
+              "opacity": {
+                "kind": "tween",
+                "from": 0,
+                "to": 1,
+                "start": { "anchor": "cue-0", "offset": 3.2199999999999998 },
+                "duration": 0.8,
+                "easing": "sine-out"
+              },
+              "text": "؟",
+              "font": ["Noto Kufi Arabic", "Source Serif 4"],
+              "fallback": [],
+              "size": 150,
+              "weight": 800,
+              "fill": "#be241f",
+              "direction": "rtl"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "step-digit-1",
+      "x": 1708,
+      "y": 340,
+      "scale": {
+        "kind": "tween",
+        "from": 0.6,
+        "to": 1,
+        "start": { "anchor": "cue-1" },
+        "duration": 0.8,
+        "easing": "quad-out"
+      },
+      "opacity": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "cue-1" },
+        "duration": 0.35,
+        "easing": "cubic-in-out"
+      },
+      "text": "١",
+      "font": ["Noto Kufi Arabic", "Source Serif 4"],
+      "fallback": [],
+      "size": 50,
+      "weight": 800,
+      "fill": "#be241f",
+      "direction": "rtl"
+    },
+    {
+      "type": "text",
+      "id": "step-1",
+      "x": 1660,
+      "y": 340,
+      "text": "نرسم المثلث أ ب ج",
+      "font": ["Noto Naskh Arabic", "Source Serif 4"],
+      "fallback": [],
+      "size": 50,
+      "weight": 600,
+      "fill": {
+        "kind": "keyframes",
+        "frames": [
+          [0, "#172135"],
+          [{ "anchor": "cue-2" }, "#172135"],
+          [{ "anchor": "cue-2", "offset": 0.8 }, "#4f5b72", "sine-in-out"]
+        ]
+      },
+      "direction": "rtl",
+      "anchorX": 1,
+      "kinetic": { "from": { "opacity": 0, "x": 40 }, "by": "word", "easing": "quad-out", "stagger": 0.4 },
+      "progress": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "cue-1" },
+        "duration": 1.1199999999999999,
+        "easing": "linear"
+      }
+    },
+    {
+      "type": "text",
+      "id": "step-digit-2",
+      "x": 1708,
+      "y": 436,
+      "scale": {
+        "kind": "tween",
+        "from": 0.6,
+        "to": 1,
+        "start": { "anchor": "cue-2" },
+        "duration": 0.8,
+        "easing": "quad-out"
+      },
+      "opacity": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "cue-2" },
+        "duration": 0.35,
+        "easing": "cubic-in-out"
+      },
+      "text": "٢",
+      "font": ["Noto Kufi Arabic", "Source Serif 4"],
+      "fallback": [],
+      "size": 50,
+      "weight": 800,
+      "fill": "#be241f",
+      "direction": "rtl"
+    },
+    {
+      "type": "text",
+      "id": "step-2",
+      "x": 1660,
+      "y": 436,
+      "text": "نرقم زواياه: ١ و ٢ و ٣",
+      "font": ["Noto Naskh Arabic", "Source Serif 4"],
+      "fallback": [],
+      "size": 50,
+      "weight": 600,
+      "fill": {
+        "kind": "keyframes",
+        "frames": [
+          [0, "#172135"],
+          [{ "anchor": "cue-3" }, "#172135"],
+          [{ "anchor": "cue-3", "offset": 0.8 }, "#4f5b72", "sine-in-out"]
+        ]
+      },
+      "direction": "rtl",
+      "anchorX": 1,
+      "kinetic": { "from": { "opacity": 0, "x": 40 }, "by": "word", "easing": "quad-out", "stagger": 0.4 },
+      "progress": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "cue-2" },
+        "duration": 1.1199999999999999,
+        "easing": "linear"
+      }
+    },
+    {
+      "type": "text",
+      "id": "step-digit-3",
+      "x": 1708,
+      "y": 532,
+      "scale": {
+        "kind": "tween",
+        "from": 0.6,
+        "to": 1,
+        "start": { "anchor": "cue-3" },
+        "duration": 0.8,
+        "easing": "quad-out"
+      },
+      "opacity": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "cue-3" },
+        "duration": 0.35,
+        "easing": "cubic-in-out"
+      },
+      "text": "٣",
+      "font": ["Noto Kufi Arabic", "Source Serif 4"],
+      "fallback": [],
+      "size": 50,
+      "weight": 800,
+      "fill": "#be241f",
+      "direction": "rtl"
+    },
+    {
+      "type": "text",
+      "id": "step-3",
+      "x": 1660,
+      "y": 532,
+      "text": "من أ نرسم موازيا لـ ب ج",
+      "font": ["Noto Naskh Arabic", "Source Serif 4"],
+      "fallback": [],
+      "size": 50,
+      "weight": 600,
+      "fill": {
+        "kind": "keyframes",
+        "frames": [
+          [0, "#172135"],
+          [{ "anchor": "cue-4" }, "#172135"],
+          [{ "anchor": "cue-4", "offset": 0.8 }, "#4f5b72", "sine-in-out"]
+        ]
+      },
+      "direction": "rtl",
+      "anchorX": 1,
+      "kinetic": { "from": { "opacity": 0, "x": 40 }, "by": "word", "easing": "quad-out", "stagger": 0.4 },
+      "progress": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "cue-3" },
+        "duration": 1.1199999999999999,
+        "easing": "linear"
+      }
+    },
+    {
+      "type": "text",
+      "id": "step-digit-4",
+      "x": 1708,
+      "y": 628,
+      "scale": {
+        "kind": "tween",
+        "from": 0.6,
+        "to": 1,
+        "start": { "anchor": "cue-4" },
+        "duration": 0.8,
+        "easing": "quad-out"
+      },
+      "opacity": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "cue-4" },
+        "duration": 0.35,
+        "easing": "cubic-in-out"
+      },
+      "text": "٤",
+      "font": ["Noto Kufi Arabic", "Source Serif 4"],
+      "fallback": [],
+      "size": 50,
+      "weight": 800,
+      "fill": "#be241f",
+      "direction": "rtl"
+    },
+    {
+      "type": "text",
+      "id": "step-4",
+      "x": 1660,
+      "y": 628,
+      "text": "المتبادلتان داخليا متساويتان",
+      "font": ["Noto Naskh Arabic", "Source Serif 4"],
+      "fallback": [],
+      "size": 50,
+      "weight": 600,
+      "fill": {
+        "kind": "keyframes",
+        "frames": [
+          [0, "#172135"],
+          [{ "anchor": "cue-6" }, "#172135"],
+          [{ "anchor": "cue-6", "offset": 0.8 }, "#4f5b72", "sine-in-out"]
+        ]
+      },
+      "direction": "rtl",
+      "anchorX": 1,
+      "kinetic": { "from": { "opacity": 0, "x": 40 }, "by": "word", "easing": "quad-out", "stagger": 0.4 },
+      "progress": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "cue-4" },
+        "duration": 1.1199999999999999,
+        "easing": "linear"
+      }
+    },
+    {
+      "type": "text",
+      "id": "step-digit-5",
+      "x": 1708,
+      "y": 724,
+      "scale": {
+        "kind": "tween",
+        "from": 0.6,
+        "to": 1,
+        "start": { "anchor": "cue-6" },
+        "duration": 0.8,
+        "easing": "quad-out"
+      },
+      "opacity": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "cue-6" },
+        "duration": 0.35,
+        "easing": "cubic-in-out"
+      },
+      "text": "٥",
+      "font": ["Noto Kufi Arabic", "Source Serif 4"],
+      "fallback": [],
+      "size": 50,
+      "weight": 800,
+      "fill": "#be241f",
+      "direction": "rtl"
+    },
+    {
+      "type": "text",
+      "id": "step-5",
+      "x": 1660,
+      "y": 724,
+      "text": "ثلاث زوايا تملأ مستقيما",
+      "font": ["Noto Naskh Arabic", "Source Serif 4"],
+      "fallback": [],
+      "size": 50,
+      "weight": 600,
+      "fill": {
+        "kind": "keyframes",
+        "frames": [
+          [0, "#172135"],
+          [{ "anchor": "cue-7" }, "#172135"],
+          [{ "anchor": "cue-7", "offset": 0.8 }, "#4f5b72", "sine-in-out"]
+        ]
+      },
+      "direction": "rtl",
+      "anchorX": 1,
+      "kinetic": { "from": { "opacity": 0, "x": 40 }, "by": "word", "easing": "quad-out", "stagger": 0.4 },
+      "progress": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "cue-6" },
+        "duration": 1.1199999999999999,
+        "easing": "linear"
+      }
+    },
+    {
+      "type": "geometry",
+      "id": "figure",
+      "elements": [
+        { "kind": "point", "id": "A", "at": [640, 340], "step": 0 },
+        { "kind": "point", "id": "B", "at": [170, 790], "step": 1 },
+        { "kind": "point", "id": "C", "at": [930, 790], "step": 2 },
+        { "kind": "point", "id": "L", "at": [340, 340], "hidden": true, "step": 0 },
+        { "kind": "point", "id": "R", "at": [940, 340], "hidden": true, "step": 0 },
+        { "kind": "segment", "id": "AB", "from": "A", "to": "B", "step": 3 },
+        { "kind": "segment", "id": "BC", "from": "B", "to": "C", "step": 4 },
+        { "kind": "segment", "id": "CA", "from": "C", "to": "A", "step": 5 },
+        { "kind": "polygon", "id": "tri", "fill": "#224fa712", "points": ["A", "B", "C"], "step": 6, "width": 0 },
+        {
+          "kind": "angle",
+          "id": "ang1",
+          "from": "B",
+          "to": "C",
+          "at": "A",
+          "fill": "#224fa738",
+          "marks": 1,
+          "radius": 92,
+          "step": 7,
+          "stroke": "#224fa7",
+          "width": 5
+        },
+        {
+          "kind": "angle",
+          "id": "ang2",
+          "from": "C",
+          "to": "A",
+          "at": "B",
+          "fill": "#be241f38",
+          "marks": 2,
+          "radius": 92,
+          "step": 8,
+          "stroke": "#be241f",
+          "width": 5
+        },
+        {
+          "kind": "angle",
+          "id": "ang3",
+          "from": "A",
+          "to": "B",
+          "at": "C",
+          "fill": "#26673938",
+          "marks": 3,
+          "radius": 92,
+          "step": 9,
+          "stroke": "#266739",
+          "width": 5
+        },
+        {
+          "kind": "parallel",
+          "id": "par",
+          "to": "BC",
+          "dash": [14, 10],
+          "step": 10,
+          "stroke": "#4f5b72",
+          "through": "A",
+          "width": 4
+        },
+        {
+          "kind": "angle",
+          "id": "copy2",
+          "from": "L",
+          "to": "B",
+          "at": "A",
+          "fill": "#be241f38",
+          "marks": 2,
+          "radius": 92,
+          "step": 11,
+          "stroke": "#be241f",
+          "width": 5
+        },
+        {
+          "kind": "angle",
+          "id": "copy3",
+          "from": "C",
+          "to": "R",
+          "at": "A",
+          "fill": "#26673938",
+          "marks": 3,
+          "radius": 92,
+          "step": 12,
+          "stroke": "#266739",
+          "width": 5
+        },
+        {
+          "kind": "arc",
+          "id": "straight",
+          "start": 0,
+          "center": "A",
+          "dash": [2, 12],
+          "end": 180,
+          "radius": 172,
+          "step": 13,
+          "stroke": "#172135",
+          "width": 5
+        }
+      ],
+      "build": {
+        "kind": "keyframes",
+        "frames": [
+          [0, 0],
+          [{ "anchor": "word-8" }, 0],
+          [{ "anchor": "word-8", "offset": 0.35 }, 1, "sine-out"],
+          [{ "anchor": "word-9" }, 1],
+          [{ "anchor": "word-9", "offset": 0.35 }, 2, "sine-out"],
+          [{ "anchor": "word-10" }, 2],
+          [{ "anchor": "word-10", "offset": 0.35 }, 3, "sine-out"],
+          [{ "anchor": "word-10", "offset": 0.7 }, 3],
+          [{ "anchor": "word-10", "offset": 2.2 }, 6, "sine-in-out"],
+          [{ "anchor": "word-10", "offset": 2.9 }, 7, "sine-out"],
+          [{ "anchor": "word-16" }, 7],
+          [{ "anchor": "word-16", "offset": 0.7 }, 8, "sine-out"],
+          [{ "anchor": "word-17" }, 8],
+          [{ "anchor": "word-17", "offset": 0.7 }, 9, "sine-out"],
+          [{ "anchor": "word-18" }, 9],
+          [{ "anchor": "word-18", "offset": 0.7 }, 10, "sine-out"],
+          [{ "anchor": "word-22" }, 10],
+          [{ "anchor": "word-22", "offset": 1.6 }, 11, "sine-in-out"],
+          [{ "anchor": "cue-4" }, 11],
+          [{ "anchor": "cue-4", "offset": 0.9 }, 13, "sine-in-out"],
+          [{ "anchor": "cue-6" }, 13],
+          [{ "anchor": "cue-6", "offset": 1.5 }, 14, "sine-in-out"]
+        ]
+      },
+      "extent": [96, 200, 1010, 900],
+      "stroke": "#172135",
+      "strokeWidth": 6,
+      "pointRadius": 10,
+      "pointFill": "#172135"
+    },
+    {
+      "type": "text",
+      "id": "name-a",
+      "x": 640,
+      "y": 284,
+      "scale": {
+        "kind": "tween",
+        "from": 0.7,
+        "to": 1,
+        "start": { "anchor": "word-8" },
+        "duration": 0.5599999999999999,
+        "easing": "quad-out"
+      },
+      "opacity": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "word-8" },
+        "duration": 0.35,
+        "easing": "sine-out"
+      },
+      "text": "أ",
+      "font": ["Noto Naskh Arabic", "Source Serif 4"],
+      "fallback": [],
+      "size": 66,
+      "weight": 700,
+      "fill": "#172135",
+      "direction": "rtl"
+    },
+    {
+      "type": "text",
+      "id": "name-b",
+      "x": 126,
+      "y": 832,
+      "scale": {
+        "kind": "tween",
+        "from": 0.7,
+        "to": 1,
+        "start": { "anchor": "word-9" },
+        "duration": 0.5599999999999999,
+        "easing": "quad-out"
+      },
+      "opacity": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "word-9" },
+        "duration": 0.35,
+        "easing": "sine-out"
+      },
+      "text": "ب",
+      "font": ["Noto Naskh Arabic", "Source Serif 4"],
+      "fallback": [],
+      "size": 66,
+      "weight": 700,
+      "fill": "#172135",
+      "direction": "rtl"
+    },
+    {
+      "type": "text",
+      "id": "name-c",
+      "x": 974,
+      "y": 832,
+      "scale": {
+        "kind": "tween",
+        "from": 0.7,
+        "to": 1,
+        "start": { "anchor": "word-10" },
+        "duration": 0.5599999999999999,
+        "easing": "quad-out"
+      },
+      "opacity": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "word-10" },
+        "duration": 0.35,
+        "easing": "sine-out"
+      },
+      "text": "ج",
+      "font": ["Noto Naskh Arabic", "Source Serif 4"],
+      "fallback": [],
+      "size": 66,
+      "weight": 700,
+      "fill": "#172135",
+      "direction": "rtl"
+    },
+    {
+      "type": "text",
+      "id": "num-1",
+      "x": 623.8446208907673,
+      "y": 477.0510989588809,
+      "scale": {
+        "kind": "tween",
+        "from": 0.7,
+        "to": 1,
+        "start": { "anchor": "word-16" },
+        "duration": 0.5599999999999999,
+        "easing": "quad-out"
+      },
+      "opacity": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "word-16" },
+        "duration": 0.35,
+        "easing": "sine-out"
+      },
+      "text": "١",
+      "font": ["Noto Naskh Arabic", "Source Serif 4"],
+      "fallback": [],
+      "size": 54,
+      "weight": 800,
+      "fill": "#224fa7",
+      "direction": "rtl"
+    },
+    {
+      "type": "text",
+      "id": "num-2",
+      "x": 303.62967278915175,
+      "y": 736.3426561385654,
+      "scale": {
+        "kind": "tween",
+        "from": 0.7,
+        "to": 1,
+        "start": { "anchor": "word-17" },
+        "duration": 0.5599999999999999,
+        "easing": "quad-out"
+      },
+      "opacity": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "word-17" },
+        "duration": 0.35,
+        "easing": "sine-out"
+      },
+      "text": "٢",
+      "font": ["Noto Naskh Arabic", "Source Serif 4"],
+      "fallback": [],
+      "size": 54,
+      "weight": 800,
+      "fill": "#be241f",
+      "direction": "rtl"
+    },
+    {
+      "type": "text",
+      "id": "num-3",
+      "x": 803.5707334986016,
+      "y": 721.067855307423,
+      "scale": {
+        "kind": "tween",
+        "from": 0.7,
+        "to": 1,
+        "start": { "anchor": "word-18" },
+        "duration": 0.5599999999999999,
+        "easing": "quad-out"
+      },
+      "opacity": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "word-18" },
+        "duration": 0.35,
+        "easing": "sine-out"
+      },
+      "text": "٣",
+      "font": ["Noto Naskh Arabic", "Source Serif 4"],
+      "fallback": [],
+      "size": 54,
+      "weight": 800,
+      "fill": "#266739",
+      "direction": "rtl"
+    },
+    {
+      "type": "text",
+      "id": "copy-2",
+      "x": 506.37032721084825,
+      "y": 393.65734386143464,
+      "scale": {
+        "kind": "tween",
+        "from": 0.7,
+        "to": 1,
+        "start": { "anchor": "cue-5" },
+        "duration": 0.5599999999999999,
+        "easing": "quad-out"
+      },
+      "opacity": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "cue-5" },
+        "duration": 0.35,
+        "easing": "sine-out"
+      },
+      "text": "٢",
+      "font": ["Noto Naskh Arabic", "Source Serif 4"],
+      "fallback": [],
+      "size": 54,
+      "weight": 800,
+      "fill": "#be241f",
+      "direction": "rtl"
+    },
+    {
+      "type": "text",
+      "id": "copy-3",
+      "x": 761.1613803971735,
+      "y": 406.059971997053,
+      "scale": {
+        "kind": "tween",
+        "from": 0.7,
+        "to": 1,
+        "start": { "anchor": "cue-5", "offset": 0.35 },
+        "duration": 0.5599999999999999,
+        "easing": "quad-out"
+      },
+      "opacity": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "cue-5", "offset": 0.35 },
+        "duration": 0.35,
+        "easing": "sine-out"
+      },
+      "text": "٣",
+      "font": ["Noto Naskh Arabic", "Source Serif 4"],
+      "fallback": [],
+      "size": 54,
+      "weight": 800,
+      "fill": "#266739",
+      "direction": "rtl"
+    },
+    {
+      "type": "text",
+      "id": "straight-180",
+      "x": 640,
+      "y": 595,
+      "scale": {
+        "kind": "tween",
+        "from": 0.7,
+        "to": 1,
+        "start": { "anchor": "cue-6", "offset": 1.2 },
+        "duration": 0.5599999999999999,
+        "easing": "quad-out"
+      },
+      "opacity": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "cue-6", "offset": 1.2 },
+        "duration": 0.35,
+        "easing": "sine-out"
+      },
+      "text": "١٨٠°",
+      "font": ["Noto Naskh Arabic", "Source Serif 4"],
+      "fallback": [],
+      "size": 78,
+      "weight": 800,
+      "fill": "#172135",
+      "direction": "rtl"
+    },
+    {
+      "type": "group",
+      "id": "sum",
+      "children": [
+        {
+          "type": "row",
+          "id": "sum-row",
+          "x": 1352,
+          "y": 846,
+          "gap": 22,
+          "direction": "rtl",
+          "align": "center",
+          "children": [
+            {
+              "type": "text",
+              "id": "sum-0",
+              "opacity": {
+                "kind": "tween",
+                "from": 0,
+                "to": 1,
+                "start": { "anchor": "cue-7", "offset": 0 },
+                "duration": 0.35,
+                "easing": "sine-out"
+              },
+              "text": "١",
+              "font": ["Noto Kufi Arabic", "Source Serif 4"],
+              "fallback": [],
+              "size": 80,
+              "weight": 800,
+              "fill": "#224fa7",
+              "direction": "rtl"
+            },
+            {
+              "type": "text",
+              "id": "sum-1",
+              "opacity": {
+                "kind": "tween",
+                "from": 0,
+                "to": 1,
+                "start": { "anchor": "cue-7", "offset": 0.28 },
+                "duration": 0.35,
+                "easing": "sine-out"
+              },
+              "text": "+",
+              "font": ["Noto Kufi Arabic", "Source Serif 4"],
+              "fallback": [],
+              "size": 80,
+              "weight": 800,
+              "fill": "#172135",
+              "direction": "rtl"
+            },
+            {
+              "type": "text",
+              "id": "sum-2",
+              "opacity": {
+                "kind": "tween",
+                "from": 0,
+                "to": 1,
+                "start": { "anchor": "cue-7", "offset": 0.56 },
+                "duration": 0.35,
+                "easing": "sine-out"
+              },
+              "text": "٢",
+              "font": ["Noto Kufi Arabic", "Source Serif 4"],
+              "fallback": [],
+              "size": 80,
+              "weight": 800,
+              "fill": "#be241f",
+              "direction": "rtl"
+            },
+            {
+              "type": "text",
+              "id": "sum-3",
+              "opacity": {
+                "kind": "tween",
+                "from": 0,
+                "to": 1,
+                "start": { "anchor": "cue-7", "offset": 0.8400000000000001 },
+                "duration": 0.35,
+                "easing": "sine-out"
+              },
+              "text": "+",
+              "font": ["Noto Kufi Arabic", "Source Serif 4"],
+              "fallback": [],
+              "size": 80,
+              "weight": 800,
+              "fill": "#172135",
+              "direction": "rtl"
+            },
+            {
+              "type": "text",
+              "id": "sum-4",
+              "opacity": {
+                "kind": "tween",
+                "from": 0,
+                "to": 1,
+                "start": { "anchor": "cue-7", "offset": 1.12 },
+                "duration": 0.35,
+                "easing": "sine-out"
+              },
+              "text": "٣",
+              "font": ["Noto Kufi Arabic", "Source Serif 4"],
+              "fallback": [],
+              "size": 80,
+              "weight": 800,
+              "fill": "#266739",
+              "direction": "rtl"
+            },
+            {
+              "type": "text",
+              "id": "sum-5",
+              "opacity": {
+                "kind": "tween",
+                "from": 0,
+                "to": 1,
+                "start": { "anchor": "cue-7", "offset": 1.4000000000000001 },
+                "duration": 0.35,
+                "easing": "sine-out"
+              },
+              "text": "=",
+              "font": ["Noto Kufi Arabic", "Source Serif 4"],
+              "fallback": [],
+              "size": 80,
+              "weight": 800,
+              "fill": "#172135",
+              "direction": "rtl"
+            },
+            {
+              "type": "text",
+              "id": "sum-6",
+              "opacity": {
+                "kind": "tween",
+                "from": 0,
+                "to": 1,
+                "start": { "anchor": "word-47" },
+                "duration": 0.35,
+                "easing": "sine-out"
+              },
+              "text": "١٨٠°",
+              "font": ["Noto Kufi Arabic", "Source Serif 4"],
+              "fallback": [],
+              "size": 80,
+              "weight": 800,
+              "fill": "#172135",
+              "direction": "rtl"
+            }
+          ]
+        },
+        {
+          "type": "path",
+          "id": "sum-rule",
+          "d": "M 1650.0 917.7 C 1445.4 917.6 1228.4 916.1 1030.0 917.1 M 1630.0 932.3 C 1441.9 933.4 1242.4 933.6 1060.0 931.4",
+          "fill": null,
+          "stroke": "#be241f",
+          "strokeWidth": 5,
+          "strokeCap": "round",
+          "trimEnd": {
+            "kind": "tween",
+            "from": 0,
+            "to": 1,
+            "start": { "anchor": "word-47", "offset": 0.4 },
+            "duration": 0.9,
+            "easing": "sine-out"
+          }
+        }
+      ]
+    },
+    {
+      "type": "captions",
+      "id": "captions",
+      "x": 960,
+      "y": 1012,
+      "captions": [
+        {
+          "dir": "rtl",
+          "lines": [[[0, "مجموع", 0], [1, "زوايا", 0], [2, "المثلث", 0], [3, "ثابت", 0], [4, "دائما.", 0]]]
+        },
+        {
+          "dir": "rtl",
+          "lines": [[[5, "ارسم", 0], [6, "مثلثا", 0], [7, "رؤوسه", 0], [8, "أ،", 0], [9, "ب،", 0], [10, "ج.", 0]]]
+        },
+        {
+          "dir": "rtl",
+          "lines": [
+            [
+              [11, "لكل", 0],
+              [12, "مثلث", 0],
+              [13, "ثلاث", 0],
+              [14, "زوايا،", 0],
+              [15, "نسميها", 0],
+              [16, "واحد،", 0],
+              [17, "واثنان،", 0],
+              [18, "وثلاثة.", 0]
+            ]
+          ]
+        },
+        {
+          "dir": "rtl",
+          "lines": [
+            [
+              [19, "من", 0],
+              [20, "الرأس", 0],
+              [21, "أ", 0],
+              [22, "ارسم", 0],
+              [23, "مستقيما", 0],
+              [24, "يوازي", 0],
+              [25, "الضلع", 0],
+              [26, "ب", 0],
+              [27, "ج.", 0]
+            ]
+          ]
+        },
+        {
+          "dir": "rtl",
+          "lines": [[[28, "الزاويتان", 0], [29, "المتبادلتان", 0], [30, "داخليا", 0], [31, "متساويتان،", 0]]]
+        },
+        {
+          "dir": "rtl",
+          "lines": [[[32, "فننقل", 0], [33, "الزاويتين", 0], [34, "إلى", 0], [35, "الرأس", 0], [36, "أ.", 0]]]
+        },
+        {
+          "dir": "rtl",
+          "lines": [
+            [
+              [37, "الزوايا", 0],
+              [38, "الثلاث", 0],
+              [39, "معا", 0],
+              [40, "تملأ", 0],
+              [41, "مستقيما", 0],
+              [42, "كاملا.", 0]
+            ]
+          ]
+        },
+        {
+          "dir": "rtl",
+          "lines": [
+            [
+              [43, "إذن", 0],
+              [44, "مجموع", 0],
+              [45, "زوايا", 0],
+              [46, "المثلث", 0],
+              [47, "مئة", 0],
+              [48, "وثمانون", 0],
+              [49, "درجة.", 0]
+            ]
+          ]
+        }
+      ],
+      "caption": {
+        "kind": "keyframes",
+        "frames": [
+          [0, -1],
+          [{ "anchor": "word-0" }, 0, "hold"],
+          [{ "anchor": "word-4", "edge": "end", "offset": 0.2999999999999998 }, -1, "hold"],
+          [{ "anchor": "word-5" }, 1, "hold"],
+          [{ "anchor": "word-10", "edge": "end", "offset": 0.2999999999999998 }, -1, "hold"],
+          [{ "anchor": "word-11" }, 2, "hold"],
+          [{ "anchor": "word-18", "edge": "end", "offset": 0.3000000000000007 }, -1, "hold"],
+          [{ "anchor": "word-19" }, 3, "hold"],
+          [{ "anchor": "word-27", "edge": "end", "offset": 0.3000000000000007 }, -1, "hold"],
+          [{ "anchor": "word-28" }, 4, "hold"],
+          [{ "anchor": "word-32" }, 5, "hold"],
+          [{ "anchor": "word-36", "edge": "end", "offset": 0.3000000000000007 }, -1, "hold"],
+          [{ "anchor": "word-37" }, 6, "hold"],
+          [{ "anchor": "word-42", "edge": "end", "offset": 0.3000000000000007 }, -1, "hold"],
+          [{ "anchor": "word-43" }, 7, "hold"],
+          [{ "anchor": "word-49", "edge": "end", "offset": 0.3000000000000007 }, -1, "hold"]
+        ]
+      },
+      "word": {
+        "kind": "keyframes",
+        "frames": [
+          [0, -1],
+          [{ "anchor": "word-0" }, 0, "hold"],
+          [{ "anchor": "word-1" }, 1, "hold"],
+          [{ "anchor": "word-2" }, 2, "hold"],
+          [{ "anchor": "word-3" }, 3, "hold"],
+          [{ "anchor": "word-4" }, 4, "hold"],
+          [{ "anchor": "word-5" }, 5, "hold"],
+          [{ "anchor": "word-6" }, 6, "hold"],
+          [{ "anchor": "word-7" }, 7, "hold"],
+          [{ "anchor": "word-8" }, 8, "hold"],
+          [{ "anchor": "word-9" }, 9, "hold"],
+          [{ "anchor": "word-10" }, 10, "hold"],
+          [{ "anchor": "word-11" }, 11, "hold"],
+          [{ "anchor": "word-12" }, 12, "hold"],
+          [{ "anchor": "word-13" }, 13, "hold"],
+          [{ "anchor": "word-14" }, 14, "hold"],
+          [{ "anchor": "word-15" }, 15, "hold"],
+          [{ "anchor": "word-16" }, 16, "hold"],
+          [{ "anchor": "word-17" }, 17, "hold"],
+          [{ "anchor": "word-18" }, 18, "hold"],
+          [{ "anchor": "word-19" }, 19, "hold"],
+          [{ "anchor": "word-20" }, 20, "hold"],
+          [{ "anchor": "word-21" }, 21, "hold"],
+          [{ "anchor": "word-22" }, 22, "hold"],
+          [{ "anchor": "word-23" }, 23, "hold"],
+          [{ "anchor": "word-24" }, 24, "hold"],
+          [{ "anchor": "word-25" }, 25, "hold"],
+          [{ "anchor": "word-26" }, 26, "hold"],
+          [{ "anchor": "word-27" }, 27, "hold"],
+          [{ "anchor": "word-28" }, 28, "hold"],
+          [{ "anchor": "word-29" }, 29, "hold"],
+          [{ "anchor": "word-30" }, 30, "hold"],
+          [{ "anchor": "word-31" }, 31, "hold"],
+          [{ "anchor": "word-32" }, 32, "hold"],
+          [{ "anchor": "word-33" }, 33, "hold"],
+          [{ "anchor": "word-34" }, 34, "hold"],
+          [{ "anchor": "word-35" }, 35, "hold"],
+          [{ "anchor": "word-36" }, 36, "hold"],
+          [{ "anchor": "word-37" }, 37, "hold"],
+          [{ "anchor": "word-38" }, 38, "hold"],
+          [{ "anchor": "word-39" }, 39, "hold"],
+          [{ "anchor": "word-40" }, 40, "hold"],
+          [{ "anchor": "word-41" }, 41, "hold"],
+          [{ "anchor": "word-42" }, 42, "hold"],
+          [{ "anchor": "word-43" }, 43, "hold"],
+          [{ "anchor": "word-44" }, 44, "hold"],
+          [{ "anchor": "word-45" }, 45, "hold"],
+          [{ "anchor": "word-46" }, 46, "hold"],
+          [{ "anchor": "word-47" }, 47, "hold"],
+          [{ "anchor": "word-48" }, 48, "hold"],
+          [{ "anchor": "word-49" }, 49, "hold"]
+        ]
+      },
+      "font": ["Noto Naskh Arabic", "Source Serif 4"],
+      "size": 50
+    }
+  ]
+}

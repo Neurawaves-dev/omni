@@ -9,6 +9,7 @@ import { type Composition, isOmniError, type Json, OmniError } from '@omni/core'
 import { type CompositionSource, loadComposition, moduleSource } from '@omni/render';
 import { loadScene, SCENE_MODULE_PATH } from '@omni/scene/node';
 import { agentError } from './errors.ts';
+import './packs.ts';
 
 export const MODULE_EXTENSIONS = ['.ts', '.mts', '.js', '.mjs'] as const;
 

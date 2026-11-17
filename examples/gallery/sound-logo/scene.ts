@@ -1,6 +1,6 @@
 /**
  * Sound logo (T34b): an eight second logo sting for an invented film company
- * (VESPER LANE PICTURES), in the noir theme. A synthesized score (a heartbeat
+ * (NEURAWAVES PRESENTS, the owner's own name, so no third-party mark), in the noir theme. A synthesized score (a heartbeat
  * pulse and a low drone) is analyzed for beats; the beats become anchors; the
  * riser, whoosh, impact, chime and closing thud are theme sound effects placed
  * on those anchors, and every picture change lands on the same anchors. The
@@ -282,7 +282,7 @@ function mark(): NodeSpec {
 function name(): NodeSpec {
   return text({
     id: 'name',
-    text: 'VESPER LANE',
+    text: 'NEURAWAVES',
     style: 'display',
     fill: C.ink,
     x: CX,
@@ -309,7 +309,7 @@ function tagline(): NodeSpec[] {
   return [
     text({
       id: 'tagline',
-      text: 'PICTURES',
+      text: 'PRESENTS',
       style: 'label',
       size: 24,
       letterSpacing: 16,

@@ -1,0 +1,1789 @@
+{
+  "$schema": "https://omni.neurawaves.dev/schema/scene.schema.json",
+  "id": "gallery-quadratic",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 39,
+  "seed": 34,
+  "theme": { "id": "chalk" },
+  "anchors": {
+    "cue-0": { "kind": "word", "ref": "quadratic", "time": 1.2120000000000002, "end": 1.8200000000000003 },
+    "cue-1": { "kind": "word", "ref": "a,", "time": 3.9920000000000004, "end": 4.168 },
+    "cue-2": { "kind": "word", "ref": "Divide", "time": 5.774, "end": 6.2299999999999995 },
+    "cue-3": { "kind": "word", "ref": "Complete", "time": 8.146, "end": 8.754 },
+    "cue-4": { "kind": "word", "ref": "Take", "time": 11.341999999999999, "end": 11.67 },
+    "cue-5": { "kind": "word", "ref": "Move", "time": 14.565999999999999, "end": 14.894 },
+    "cue-6": { "kind": "word", "ref": "That", "time": 18.662000000000003, "end": 19.014000000000003 },
+    "cue-7": { "kind": "word", "ref": "Try", "time": 21.490000000000002, "end": 21.714000000000002 },
+    "cue-8": { "kind": "word", "ref": "Here", "time": 25.37, "end": 25.698 },
+    "cue-9": { "kind": "word", "ref": "Substitute,", "time": 29.482000000000003, "end": 30.322000000000003 },
+    "cue-10": { "kind": "word", "ref": "simplify,", "time": 30.51, "end": 31.118000000000002 },
+    "cue-11": { "kind": "word", "ref": "and", "time": 31.306, "end": 31.634 },
+    "cue-12": { "kind": "word", "ref": "The", "time": 33.66, "end": 33.988 },
+    "word-0": { "kind": "word", "ref": "Every", "time": 0.72, "end": 1.1520000000000001 },
+    "word-1": { "kind": "word", "ref": "quadratic", "time": 1.2120000000000002, "end": 1.8200000000000003 },
+    "word-2": { "kind": "word", "ref": "equation", "time": 1.8800000000000003, "end": 2.544 },
+    "word-3": { "kind": "word", "ref": "has", "time": 2.604, "end": 2.8280000000000003 },
+    "word-4": { "kind": "word", "ref": "three", "time": 2.8880000000000003, "end": 3.24 },
+    "word-5": { "kind": "word", "ref": "numbers:", "time": 3.3000000000000003, "end": 3.8040000000000003 },
+    "word-6": { "kind": "word", "ref": "a,", "time": 3.9920000000000004, "end": 4.168 },
+    "word-7": { "kind": "word", "ref": "b", "time": 4.356000000000001, "end": 4.556000000000001 },
+    "word-8": { "kind": "word", "ref": "and", "time": 4.6160000000000005, "end": 4.944000000000001 },
+    "word-9": { "kind": "word", "ref": "c.", "time": 5.0040000000000004, "end": 5.204000000000001 },
+    "word-10": { "kind": "word", "ref": "Divide", "time": 5.774, "end": 6.2299999999999995 },
+    "word-11": { "kind": "word", "ref": "everything", "time": 6.29, "end": 7.13 },
+    "word-12": { "kind": "word", "ref": "by", "time": 7.1899999999999995, "end": 7.39 },
+    "word-13": { "kind": "word", "ref": "a.", "time": 7.45, "end": 7.6259999999999994 },
+    "word-14": { "kind": "word", "ref": "Complete", "time": 8.146, "end": 8.754 },
+    "word-15": { "kind": "word", "ref": "the", "time": 8.814, "end": 9.142 },
+    "word-16": { "kind": "word", "ref": "square", "time": 9.202, "end": 9.762 },
+    "word-17": { "kind": "word", "ref": "on", "time": 9.822000000000001, "end": 10.022 },
+    "word-18": { "kind": "word", "ref": "the", "time": 10.081999999999999, "end": 10.41 },
+    "word-19": { "kind": "word", "ref": "left.", "time": 10.47, "end": 10.822 },
+    "word-20": { "kind": "word", "ref": "Take", "time": 11.341999999999999, "end": 11.67 },
+    "word-21": { "kind": "word", "ref": "the", "time": 11.729999999999999, "end": 12.058 },
+    "word-22": { "kind": "word", "ref": "square", "time": 12.118, "end": 12.677999999999999 },
+    "word-23": { "kind": "word", "ref": "root", "time": 12.738, "end": 12.962 },
+    "word-24": { "kind": "word", "ref": "of", "time": 13.022, "end": 13.222 },
+    "word-25": { "kind": "word", "ref": "both", "time": 13.282, "end": 13.633999999999999 },
+    "word-26": { "kind": "word", "ref": "sides.", "time": 13.693999999999999, "end": 14.046 },
+    "word-27": { "kind": "word", "ref": "Move", "time": 14.565999999999999, "end": 14.894 },
+    "word-28": { "kind": "word", "ref": "one", "time": 14.953999999999999, "end": 15.258 },
+    "word-29": { "kind": "word", "ref": "term", "time": 15.318, "end": 15.566 },
+    "word-30": { "kind": "word", "ref": "across,", "time": 15.626, "end": 16.106 },
+    "word-31": { "kind": "word", "ref": "and", "time": 16.294, "end": 16.622 },
+    "word-32": { "kind": "word", "ref": "x", "time": 16.682000000000002, "end": 16.882 },
+    "word-33": { "kind": "word", "ref": "stands", "time": 16.942, "end": 17.55 },
+    "word-34": { "kind": "word", "ref": "alone.", "time": 17.610000000000003, "end": 18.042 },
+    "word-35": { "kind": "word", "ref": "That", "time": 18.662000000000003, "end": 19.014000000000003 },
+    "word-36": { "kind": "word", "ref": "is", "time": 19.074, "end": 19.274 },
+    "word-37": { "kind": "word", "ref": "the", "time": 19.334000000000003, "end": 19.662000000000003 },
+    "word-38": { "kind": "word", "ref": "quadratic", "time": 19.722, "end": 20.330000000000002 },
+    "word-39": { "kind": "word", "ref": "formula.", "time": 20.39, "end": 20.87 },
+    "word-40": { "kind": "word", "ref": "Try", "time": 21.490000000000002, "end": 21.714000000000002 },
+    "word-41": { "kind": "word", "ref": "it", "time": 21.774, "end": 21.974 },
+    "word-42": { "kind": "word", "ref": "on", "time": 22.034000000000002, "end": 22.234 },
+    "word-43": { "kind": "word", "ref": "x", "time": 22.294, "end": 22.494 },
+    "word-44": { "kind": "word", "ref": "squared,", "time": 22.554000000000002, "end": 23.138 },
+    "word-45": { "kind": "word", "ref": "minus", "time": 23.326, "end": 23.678 },
+    "word-46": { "kind": "word", "ref": "three", "time": 23.738, "end": 24.09 },
+    "word-47": { "kind": "word", "ref": "x,", "time": 24.150000000000002, "end": 24.35 },
+    "word-48": { "kind": "word", "ref": "plus", "time": 24.538, "end": 24.786 },
+    "word-49": { "kind": "word", "ref": "two.", "time": 24.846, "end": 25.07 },
+    "word-50": { "kind": "word", "ref": "Here", "time": 25.37, "end": 25.698 },
+    "word-51": { "kind": "word", "ref": "a", "time": 25.758000000000003, "end": 25.934 },
+    "word-52": { "kind": "word", "ref": "is", "time": 25.994, "end": 26.194000000000003 },
+    "word-53": { "kind": "word", "ref": "one,", "time": 26.254, "end": 26.558 },
+    "word-54": { "kind": "word", "ref": "b", "time": 26.746000000000002, "end": 26.946 },
+    "word-55": { "kind": "word", "ref": "is", "time": 27.006, "end": 27.206000000000003 },
+    "word-56": { "kind": "word", "ref": "minus", "time": 27.266000000000002, "end": 27.618000000000002 },
+    "word-57": { "kind": "word", "ref": "three,", "time": 27.678, "end": 28.03 },
+    "word-58": { "kind": "word", "ref": "c", "time": 28.218, "end": 28.418 },
+    "word-59": { "kind": "word", "ref": "is", "time": 28.478, "end": 28.678 },
+    "word-60": { "kind": "word", "ref": "two.", "time": 28.738, "end": 28.962 },
+    "word-61": { "kind": "word", "ref": "Substitute,", "time": 29.482000000000003, "end": 30.322000000000003 },
+    "word-62": { "kind": "word", "ref": "simplify,", "time": 30.51, "end": 31.118000000000002 },
+    "word-63": { "kind": "word", "ref": "and", "time": 31.306, "end": 31.634 },
+    "word-64": { "kind": "word", "ref": "x", "time": 31.694000000000003, "end": 31.894000000000002 },
+    "word-65": { "kind": "word", "ref": "is", "time": 31.954, "end": 32.154 },
+    "word-66": { "kind": "word", "ref": "two,", "time": 32.214, "end": 32.438 },
+    "word-67": { "kind": "word", "ref": "or", "time": 32.626000000000005, "end": 32.826 },
+    "word-68": { "kind": "word", "ref": "one.", "time": 32.886, "end": 33.190000000000005 },
+    "word-69": { "kind": "word", "ref": "The", "time": 33.66, "end": 33.988 },
+    "word-70": { "kind": "word", "ref": "curve", "time": 34.048, "end": 34.4 },
+    "word-71": { "kind": "word", "ref": "crosses", "time": 34.46, "end": 34.964 },
+    "word-72": { "kind": "word", "ref": "zero", "time": 35.024, "end": 35.352 },
+    "word-73": { "kind": "word", "ref": "at", "time": 35.412, "end": 35.612 },
+    "word-74": { "kind": "word", "ref": "those", "time": 35.672, "end": 36.128 },
+    "word-75": { "kind": "word", "ref": "points.", "time": 36.188, "end": 36.772 }
+  },
+  "assets": {
+    "voice": {
+      "kind": "audio",
+      "src": "assets/narration.wav",
+      "duration": 36.372,
+      "sha256": "dbee7dc544cdeb6f53f5e506edf9d3678d1a36d77f80b92288887f49332f68ea"
+    }
+  },
+  "audio": {
+    "nodes": [
+      {
+        "kind": "bus",
+        "id": "master",
+        "inputs": [
+          "voice",
+          "sfx-eq",
+          "sfx-start",
+          "sfx-divide",
+          "sfx-square",
+          "sfx-root",
+          "sfx-solve",
+          "sfx-formula",
+          "sfx-try",
+          "sfx-numbers",
+          "sfx-plug",
+          "sfx-simplify",
+          "sfx-roots",
+          "sfx-check"
+        ]
+      },
+      {
+        "kind": "synth",
+        "id": "sfx-check",
+        "start": { "anchor": "cue-12" },
+        "gain": -8,
+        "meta": { "palette": "chalk", "sfx": "highlight" },
+        "pitch": 3,
+        "recipe": "chime"
+      },
+      {
+        "kind": "synth",
+        "id": "sfx-divide",
+        "start": { "anchor": "cue-2" },
+        "gain": -2,
+        "meta": { "palette": "chalk", "sfx": "appear" },
+        "pitch": -5,
+        "recipe": "tick"
+      },
+      {
+        "kind": "synth",
+        "id": "sfx-eq",
+        "start": { "anchor": "cue-0" },
+        "gain": -2,
+        "meta": { "palette": "chalk", "sfx": "appear" },
+        "pitch": -5,
+        "recipe": "tick"
+      },
+      {
+        "kind": "synth",
+        "id": "sfx-formula",
+        "start": { "anchor": "cue-6" },
+        "gain": -6,
+        "meta": { "palette": "chalk", "sfx": "success" },
+        "pitch": 0,
+        "recipe": "success"
+      },
+      {
+        "kind": "synth",
+        "id": "sfx-numbers",
+        "start": { "anchor": "cue-8" },
+        "gain": -2,
+        "meta": { "palette": "chalk", "sfx": "appear" },
+        "pitch": -5,
+        "recipe": "tick"
+      },
+      {
+        "kind": "synth",
+        "id": "sfx-plug",
+        "start": { "anchor": "cue-9" },
+        "gain": -2,
+        "meta": { "palette": "chalk", "sfx": "appear" },
+        "pitch": -5,
+        "recipe": "tick"
+      },
+      {
+        "kind": "synth",
+        "id": "sfx-root",
+        "start": { "anchor": "cue-4" },
+        "gain": -2,
+        "meta": { "palette": "chalk", "sfx": "appear" },
+        "pitch": -3,
+        "recipe": "tick"
+      },
+      {
+        "kind": "synth",
+        "id": "sfx-roots",
+        "start": { "anchor": "cue-11" },
+        "gain": -6,
+        "meta": { "palette": "chalk", "sfx": "success" },
+        "pitch": 0,
+        "recipe": "success"
+      },
+      {
+        "kind": "synth",
+        "id": "sfx-simplify",
+        "start": { "anchor": "cue-10" },
+        "gain": -2,
+        "meta": { "palette": "chalk", "sfx": "appear" },
+        "pitch": -3,
+        "recipe": "tick"
+      },
+      {
+        "kind": "synth",
+        "id": "sfx-solve",
+        "start": { "anchor": "cue-5" },
+        "gain": -2,
+        "meta": { "palette": "chalk", "sfx": "appear" },
+        "pitch": -2,
+        "recipe": "tick"
+      },
+      {
+        "kind": "synth",
+        "id": "sfx-square",
+        "start": { "anchor": "cue-3" },
+        "gain": -2,
+        "meta": { "palette": "chalk", "sfx": "appear" },
+        "pitch": -4,
+        "recipe": "tick"
+      },
+      {
+        "kind": "synth",
+        "id": "sfx-start",
+        "start": { "anchor": "cue-1" },
+        "gain": -8,
+        "meta": { "palette": "chalk", "sfx": "highlight" },
+        "pitch": 3,
+        "recipe": "chime"
+      },
+      {
+        "kind": "synth",
+        "id": "sfx-try",
+        "start": { "anchor": "cue-7" },
+        "gain": -12,
+        "meta": { "palette": "chalk", "sfx": "transition" },
+        "pitch": 0,
+        "recipe": "swoosh"
+      },
+      {
+        "kind": "voice",
+        "id": "voice",
+        "start": 0.6,
+        "asset": "voice",
+        "meta": {
+          "speech": {
+            "cues": [
+              {
+                "kind": "cue",
+                "id": "cue-0",
+                "start": 0.6120000000000001,
+                "args": ["eq"],
+                "edge": "start",
+                "end": 1.2200000000000002,
+                "index": 0,
+                "offset": 0,
+                "order": 0,
+                "ref": "quadratic",
+                "span": false,
+                "verb": "show",
+                "word": 1
+              },
+              {
+                "kind": "cue",
+                "id": "cue-1",
+                "start": 3.3920000000000003,
+                "args": ["start"],
+                "edge": "start",
+                "end": 3.5680000000000005,
+                "index": 1,
+                "offset": 0,
+                "order": 1,
+                "ref": "a,",
+                "span": false,
+                "verb": "show",
+                "word": 6
+              },
+              {
+                "kind": "cue",
+                "id": "cue-2",
+                "start": 5.174,
+                "args": ["divide"],
+                "edge": "start",
+                "end": 5.63,
+                "index": 2,
+                "offset": 0,
+                "order": 2,
+                "ref": "Divide",
+                "span": false,
+                "verb": "show",
+                "word": 10
+              },
+              {
+                "kind": "cue",
+                "id": "cue-3",
+                "start": 7.546,
+                "args": ["square"],
+                "edge": "start",
+                "end": 8.154,
+                "index": 3,
+                "offset": 0,
+                "order": 3,
+                "ref": "Complete",
+                "span": false,
+                "verb": "show",
+                "word": 14
+              },
+              {
+                "kind": "cue",
+                "id": "cue-4",
+                "start": 10.741999999999999,
+                "args": ["root"],
+                "edge": "start",
+                "end": 11.07,
+                "index": 4,
+                "offset": 0,
+                "order": 4,
+                "ref": "Take",
+                "span": false,
+                "verb": "show",
+                "word": 20
+              },
+              {
+                "kind": "cue",
+                "id": "cue-5",
+                "start": 13.966,
+                "args": ["solve"],
+                "edge": "start",
+                "end": 14.294,
+                "index": 5,
+                "offset": 0,
+                "order": 5,
+                "ref": "Move",
+                "span": false,
+                "verb": "show",
+                "word": 27
+              },
+              {
+                "kind": "cue",
+                "id": "cue-6",
+                "start": 18.062,
+                "args": ["formula"],
+                "edge": "start",
+                "end": 18.414,
+                "index": 6,
+                "offset": 0,
+                "order": 6,
+                "ref": "That",
+                "span": false,
+                "verb": "show",
+                "word": 35
+              },
+              {
+                "kind": "cue",
+                "id": "cue-7",
+                "start": 20.89,
+                "args": ["try"],
+                "edge": "start",
+                "end": 21.114,
+                "index": 7,
+                "offset": 0,
+                "order": 7,
+                "ref": "Try",
+                "span": false,
+                "verb": "show",
+                "word": 40
+              },
+              {
+                "kind": "cue",
+                "id": "cue-8",
+                "start": 24.77,
+                "args": ["numbers"],
+                "edge": "start",
+                "end": 25.098,
+                "index": 8,
+                "offset": 0,
+                "order": 8,
+                "ref": "Here",
+                "span": false,
+                "verb": "show",
+                "word": 50
+              },
+              {
+                "kind": "cue",
+                "id": "cue-9",
+                "start": 28.882,
+                "args": ["plug"],
+                "edge": "start",
+                "end": 29.722,
+                "index": 9,
+                "offset": 0,
+                "order": 9,
+                "ref": "Substitute,",
+                "span": false,
+                "verb": "show",
+                "word": 61
+              },
+              {
+                "kind": "cue",
+                "id": "cue-10",
+                "start": 29.91,
+                "args": ["simplify"],
+                "edge": "start",
+                "end": 30.518,
+                "index": 10,
+                "offset": 0,
+                "order": 10,
+                "ref": "simplify,",
+                "span": false,
+                "verb": "show",
+                "word": 62
+              },
+              {
+                "kind": "cue",
+                "id": "cue-11",
+                "start": 30.706,
+                "args": ["roots"],
+                "edge": "start",
+                "end": 31.034,
+                "index": 11,
+                "offset": 0,
+                "order": 11,
+                "ref": "and",
+                "span": false,
+                "verb": "show",
+                "word": 63
+              },
+              {
+                "kind": "cue",
+                "id": "cue-12",
+                "start": 33.059999999999995,
+                "args": ["check"],
+                "edge": "start",
+                "end": 33.388,
+                "index": 12,
+                "offset": 0,
+                "order": 12,
+                "ref": "The",
+                "span": false,
+                "verb": "show",
+                "word": 69
+              }
+            ],
+            "lang": "en",
+            "marks": [],
+            "provider": "fake",
+            "script": "Every {show eq}quadratic equation has three numbers: {show start}a, b and c.{pause 0.25}\n{show divide}Divide everything by a.{pause 0.2}\n{show square}Complete the square on the left.{pause 0.2}\n{show root}Take the square root of both sides.{pause 0.2}\n{show solve}Move one term across, and x stands alone.{pause 0.3}\n{show formula}That is the quadratic formula.{pause 0.3}\n{show try}Try it on x squared, minus three x, plus two. {show numbers}Here a is one, b is minus three, c is two.{pause 0.2}\n{show plug}Substitute, {show simplify}simplify, {show roots}and x is two, or one.{pause 0.15}\n{show check}The curve crosses zero at those points.\n"
+          }
+        },
+        "text": "Every quadratic equation has three numbers: a, b and c. Divide everything by a. Complete the square on the left. Take the square root of both sides. Move one term across, and x stands alone. That is the quadratic formula. Try it on x squared, minus three x, plus two. Here a is one, b is minus three, c is two. Substitute, simplify, and x is two, or one. The curve crosses zero at those points.",
+        "words": [
+          { "start": 0.12, "end": 0.552, "text": "Every" },
+          { "start": 0.6120000000000001, "end": 1.2200000000000002, "text": "quadratic" },
+          { "start": 1.2800000000000002, "end": 1.9440000000000002, "text": "equation" },
+          { "start": 2.004, "end": 2.228, "text": "has" },
+          { "start": 2.2880000000000003, "end": 2.64, "text": "three" },
+          { "start": 2.7, "end": 3.204, "text": "numbers:" },
+          { "start": 3.3920000000000003, "end": 3.5680000000000005, "text": "a," },
+          { "start": 3.7560000000000007, "end": 3.956000000000001, "text": "b" },
+          { "start": 4.016000000000001, "end": 4.344000000000001, "text": "and" },
+          { "start": 4.404000000000001, "end": 4.604000000000001, "text": "c." },
+          { "start": 5.174, "end": 5.63, "text": "Divide" },
+          { "start": 5.69, "end": 6.53, "text": "everything" },
+          { "start": 6.59, "end": 6.79, "text": "by" },
+          { "start": 6.8500000000000005, "end": 7.026, "text": "a." },
+          { "start": 7.546, "end": 8.154, "text": "Complete" },
+          { "start": 8.214, "end": 8.542, "text": "the" },
+          { "start": 8.602, "end": 9.162, "text": "square" },
+          { "start": 9.222000000000001, "end": 9.422, "text": "on" },
+          { "start": 9.482, "end": 9.81, "text": "the" },
+          { "start": 9.870000000000001, "end": 10.222, "text": "left." },
+          { "start": 10.741999999999999, "end": 11.07, "text": "Take" },
+          { "start": 11.129999999999999, "end": 11.458, "text": "the" },
+          { "start": 11.518, "end": 12.078, "text": "square" },
+          { "start": 12.138, "end": 12.362, "text": "root" },
+          { "start": 12.422, "end": 12.622, "text": "of" },
+          { "start": 12.682, "end": 13.033999999999999, "text": "both" },
+          { "start": 13.094, "end": 13.446, "text": "sides." },
+          { "start": 13.966, "end": 14.294, "text": "Move" },
+          { "start": 14.354, "end": 14.658, "text": "one" },
+          { "start": 14.718, "end": 14.966000000000001, "text": "term" },
+          { "start": 15.026, "end": 15.506, "text": "across," },
+          { "start": 15.694, "end": 16.022, "text": "and" },
+          { "start": 16.082, "end": 16.282, "text": "x" },
+          { "start": 16.342, "end": 16.95, "text": "stands" },
+          { "start": 17.01, "end": 17.442, "text": "alone." },
+          { "start": 18.062, "end": 18.414, "text": "That" },
+          { "start": 18.474, "end": 18.674, "text": "is" },
+          { "start": 18.734, "end": 19.062, "text": "the" },
+          { "start": 19.122, "end": 19.73, "text": "quadratic" },
+          { "start": 19.79, "end": 20.27, "text": "formula." },
+          { "start": 20.89, "end": 21.114, "text": "Try" },
+          { "start": 21.174, "end": 21.374, "text": "it" },
+          { "start": 21.434, "end": 21.634, "text": "on" },
+          { "start": 21.694, "end": 21.894, "text": "x" },
+          { "start": 21.954, "end": 22.538, "text": "squared," },
+          { "start": 22.726, "end": 23.078, "text": "minus" },
+          { "start": 23.137999999999998, "end": 23.49, "text": "three" },
+          { "start": 23.55, "end": 23.75, "text": "x," },
+          { "start": 23.938, "end": 24.186, "text": "plus" },
+          { "start": 24.246, "end": 24.47, "text": "two." },
+          { "start": 24.77, "end": 25.098, "text": "Here" },
+          { "start": 25.158, "end": 25.334, "text": "a" },
+          { "start": 25.394, "end": 25.594, "text": "is" },
+          { "start": 25.654, "end": 25.958, "text": "one," },
+          { "start": 26.146, "end": 26.346, "text": "b" },
+          { "start": 26.406, "end": 26.606, "text": "is" },
+          { "start": 26.666, "end": 27.018, "text": "minus" },
+          { "start": 27.078, "end": 27.43, "text": "three," },
+          { "start": 27.618, "end": 27.817999999999998, "text": "c" },
+          { "start": 27.878, "end": 28.078, "text": "is" },
+          { "start": 28.137999999999998, "end": 28.362, "text": "two." },
+          { "start": 28.882, "end": 29.722, "text": "Substitute," },
+          { "start": 29.91, "end": 30.518, "text": "simplify," },
+          { "start": 30.706, "end": 31.034, "text": "and" },
+          { "start": 31.094, "end": 31.294, "text": "x" },
+          { "start": 31.354, "end": 31.554000000000002, "text": "is" },
+          { "start": 31.614, "end": 31.838, "text": "two," },
+          { "start": 32.026, "end": 32.226, "text": "or" },
+          { "start": 32.286, "end": 32.59, "text": "one." },
+          { "start": 33.059999999999995, "end": 33.388, "text": "The" },
+          { "start": 33.448, "end": 33.8, "text": "curve" },
+          { "start": 33.86, "end": 34.364, "text": "crosses" },
+          { "start": 34.424, "end": 34.751999999999995, "text": "zero" },
+          { "start": 34.812, "end": 35.012, "text": "at" },
+          { "start": 35.071999999999996, "end": 35.528, "text": "those" },
+          { "start": 35.588, "end": 36.172, "text": "points." }
+        ]
+      }
+    ],
+    "output": "master",
+    "master": { "normalize": { "platform": "youtube" } }
+  },
+  "children": [
+    {
+      "type": "group",
+      "id": "board",
+      "children": [
+        { "type": "rect", "id": "slate", "x": 960, "y": 540, "width": 1920, "height": 1080, "fill": "#1b372b" },
+        {
+          "type": "ellipse",
+          "id": "smudge-0",
+          "x": 291.73027969619307,
+          "y": 409.6719611216762,
+          "rotation": -12.003756601780255,
+          "width": 561.899876498441,
+          "height": 124.61575876648836,
+          "fill": {
+            "type": "radial",
+            "center": [0, 0],
+            "radius": 1,
+            "stops": [{ "color": "#f3f2e90d", "offset": 0 }, { "color": "#f3f2e900", "offset": 1 }]
+          }
+        },
+        {
+          "type": "ellipse",
+          "id": "smudge-1",
+          "x": 794.7735024845507,
+          "y": 179.0414662974473,
+          "rotation": -0.4219249959096061,
+          "width": 1041.3704434353172,
+          "height": 180.4464617618943,
+          "fill": {
+            "type": "radial",
+            "center": [0, 0],
+            "radius": 1,
+            "stops": [{ "color": "#f3f2e90d", "offset": 0 }, { "color": "#f3f2e900", "offset": 1 }]
+          }
+        },
+        {
+          "type": "ellipse",
+          "id": "smudge-2",
+          "x": 607.3804935085091,
+          "y": 295.46799596082155,
+          "rotation": 0.042699855015712274,
+          "width": 871.9543250984188,
+          "height": 142.12096485268074,
+          "fill": {
+            "type": "radial",
+            "center": [0, 0],
+            "radius": 1,
+            "stops": [{ "color": "#f3f2e90d", "offset": 0 }, { "color": "#f3f2e900", "offset": 1 }]
+          }
+        },
+        {
+          "type": "ellipse",
+          "id": "smudge-3",
+          "x": 1753.3526512633855,
+          "y": 911.5815978227645,
+          "rotation": -5.6114704282951,
+          "width": 982.9911781599436,
+          "height": 251.33102601581948,
+          "fill": {
+            "type": "radial",
+            "center": [0, 0],
+            "radius": 1,
+            "stops": [{ "color": "#f3f2e90d", "offset": 0 }, { "color": "#f3f2e900", "offset": 1 }]
+          }
+        },
+        {
+          "type": "ellipse",
+          "id": "smudge-4",
+          "x": 1221.1389218906097,
+          "y": 563.6014426665051,
+          "rotation": 19.135864745423234,
+          "width": 741.1089566175269,
+          "height": 204.93014079992392,
+          "fill": {
+            "type": "radial",
+            "center": [0, 0],
+            "radius": 1,
+            "stops": [{ "color": "#f3f2e90d", "offset": 0 }, { "color": "#f3f2e900", "offset": 1 }]
+          }
+        },
+        {
+          "type": "ellipse",
+          "id": "smudge-5",
+          "x": 630.9437329467452,
+          "y": 70.71930332137043,
+          "rotation": 18.865585303228116,
+          "width": 549.222653951978,
+          "height": 203.6048061116024,
+          "fill": {
+            "type": "radial",
+            "center": [0, 0],
+            "radius": 1,
+            "stops": [{ "color": "#f3f2e90d", "offset": 0 }, { "color": "#f3f2e900", "offset": 1 }]
+          }
+        },
+        {
+          "type": "ellipse",
+          "id": "smudge-6",
+          "x": 382.5391641725772,
+          "y": 639.2003353311097,
+          "rotation": -0.34284208606831257,
+          "width": 559.069891480101,
+          "height": 200.25993385235557,
+          "fill": {
+            "type": "radial",
+            "center": [0, 0],
+            "radius": 1,
+            "stops": [{ "color": "#f3f2e90d", "offset": 0 }, { "color": "#f3f2e900", "offset": 1 }]
+          }
+        },
+        {
+          "type": "ellipse",
+          "id": "smudge-7",
+          "x": 1365.1037660752268,
+          "y": 897.5417004574667,
+          "rotation": -13.993631369683287,
+          "width": 960.1835636074242,
+          "height": 124.42578026447278,
+          "fill": {
+            "type": "radial",
+            "center": [0, 0],
+            "radius": 1,
+            "stops": [{ "color": "#f3f2e90d", "offset": 0 }, { "color": "#f3f2e900", "offset": 1 }]
+          }
+        },
+        {
+          "type": "ellipse",
+          "id": "smudge-8",
+          "x": 735.1403565358924,
+          "y": 298.5276351087932,
+          "rotation": -9.128916774672323,
+          "width": 736.3638475591555,
+          "height": 227.3534319402173,
+          "fill": {
+            "type": "radial",
+            "center": [0, 0],
+            "radius": 1,
+            "stops": [{ "color": "#f3f2e90d", "offset": 0 }, { "color": "#f3f2e900", "offset": 1 }]
+          }
+        },
+        {
+          "type": "path",
+          "id": "dust-fine",
+          "d": "M 908 316 l 0.1 0 M 1877 355 l 0.1 0 M 1193 1008 l 0.1 0 M 400 347 l 0.1 0 M 1134 354 l 0.1 0 M 861 111 l 0.1 0 M 1215 332 l 0.1 0 M 1820 392 l 0.1 0 M 848 534 l 0.1 0 M 131 291 l 0.1 0 M 481 607 l 0.1 0 M 158 645 l 0.1 0 M 264 160 l 0.1 0 M 867 692 l 0.1 0 M 839 170 l 0.1 0 M 839 514 l 0.1 0 M 183 228 l 0.1 0 M 724 384 l 0.1 0 M 1919 485 l 0.1 0 M 630 437 l 0.1 0 M 699 773 l 0.1 0 M 714 843 l 0.1 0 M 642 917 l 0.1 0 M 841 710 l 0.1 0 M 278 958 l 0.1 0 M 1633 263 l 0.1 0 M 1086 464 l 0.1 0 M 261 542 l 0.1 0 M 193 170 l 0.1 0 M 1208 192 l 0.1 0 M 1528 688 l 0.1 0 M 1303 460 l 0.1 0 M 1597 325 l 0.1 0 M 737 936 l 0.1 0 M 150 474 l 0.1 0 M 79 360 l 0.1 0 M 921 1046 l 0.1 0 M 1498 883 l 0.1 0 M 778 874 l 0.1 0 M 925 368 l 0.1 0 M 478 195 l 0.1 0 M 326 838 l 0.1 0 M 1646 894 l 0.1 0 M 1042 1023 l 0.1 0 M 60 552 l 0.1 0 M 1896 825 l 0.1 0 M 1454 1066 l 0.1 0 M 1626 143 l 0.1 0 M 843 159 l 0.1 0 M 99 326 l 0.1 0 M 1060 666 l 0.1 0 M 1054 207 l 0.1 0 M 1337 688 l 0.1 0 M 158 747 l 0.1 0 M 716 9 l 0.1 0 M 640 797 l 0.1 0 M 1885 217 l 0.1 0 M 1863 422 l 0.1 0 M 1664 638 l 0.1 0 M 1066 108 l 0.1 0 M 689 256 l 0.1 0 M 1085 949 l 0.1 0 M 1279 940 l 0.1 0 M 365 105 l 0.1 0 M 245 542 l 0.1 0 M 927 1068 l 0.1 0 M 945 21 l 0.1 0 M 87 311 l 0.1 0 M 1607 204 l 0.1 0 M 797 269 l 0.1 0 M 1891 529 l 0.1 0 M 532 22 l 0.1 0 M 903 688 l 0.1 0 M 453 442 l 0.1 0 M 1456 571 l 0.1 0 M 20 573 l 0.1 0 M 1006 533 l 0.1 0 M 127 848 l 0.1 0 M 1804 571 l 0.1 0 M 77 573 l 0.1 0 M 432 672 l 0.1 0 M 58 801 l 0.1 0 M 1898 385 l 0.1 0 M 132 1047 l 0.1 0 M 321 977 l 0.1 0 M 406 64 l 0.1 0 M 1796 898 l 0.1 0 M 599 385 l 0.1 0 M 1766 972 l 0.1 0 M 1361 890 l 0.1 0 M 519 660 l 0.1 0 M 1374 756 l 0.1 0 M 1764 943 l 0.1 0 M 871 965 l 0.1 0 M 226 208 l 0.1 0 M 1586 452 l 0.1 0 M 1480 574 l 0.1 0 M 72 343 l 0.1 0 M 1875 545 l 0.1 0 M 1868 404 l 0.1 0 M 759 941 l 0.1 0 M 842 966 l 0.1 0 M 293 97 l 0.1 0 M 582 98 l 0.1 0 M 187 280 l 0.1 0 M 1890 432 l 0.1 0 M 1019 486 l 0.1 0 M 491 770 l 0.1 0 M 825 380 l 0.1 0 M 1166 860 l 0.1 0 M 1705 841 l 0.1 0 M 1841 435 l 0.1 0 M 737 261 l 0.1 0 M 1590 710 l 0.1 0 M 381 570 l 0.1 0 M 185 960 l 0.1 0 M 1406 400 l 0.1 0 M 1866 120 l 0.1 0 M 682 538 l 0.1 0 M 489 955 l 0.1 0 M 1845 1013 l 0.1 0 M 777 730 l 0.1 0 M 71 1015 l 0.1 0 M 1405 1067 l 0.1 0 M 841 407 l 0.1 0 M 645 1012 l 0.1 0 M 1912 848 l 0.1 0 M 1580 205 l 0.1 0 M 158 153 l 0.1 0 M 579 795 l 0.1 0 M 1634 620 l 0.1 0 M 1895 244 l 0.1 0 M 1393 381 l 0.1 0 M 1536 1065 l 0.1 0 M 696 835 l 0.1 0 M 1298 534 l 0.1 0 M 1250 201 l 0.1 0 M 1279 244 l 0.1 0 M 1711 710 l 0.1 0 M 1467 47 l 0.1 0 M 1005 555 l 0.1 0 M 169 698 l 0.1 0 M 1816 993 l 0.1 0 M 1229 33 l 0.1 0 M 1843 931 l 0.1 0 M 1576 1016 l 0.1 0 M 96 647 l 0.1 0 M 1848 1017 l 0.1 0 M 1015 239 l 0.1 0 M 1713 108 l 0.1 0 M 955 594 l 0.1 0 M 44 896 l 0.1 0 M 456 402 l 0.1 0 M 1260 474 l 0.1 0 M 1826 257 l 0.1 0 M 2 763 l 0.1 0 M 19 548 l 0.1 0 M 1039 962 l 0.1 0 M 146 797 l 0.1 0 M 1537 348 l 0.1 0 M 76 462 l 0.1 0 M 989 1075 l 0.1 0 M 1774 498 l 0.1 0 M 1073 681 l 0.1 0 M 1157 393 l 0.1 0 M 986 843 l 0.1 0 M 1380 876 l 0.1 0 M 442 910 l 0.1 0 M 1385 32 l 0.1 0 M 477 307 l 0.1 0 M 1904 770 l 0.1 0 M 1426 361 l 0.1 0 M 1904 284 l 0.1 0 M 1397 53 l 0.1 0 M 969 427 l 0.1 0 M 315 874 l 0.1 0 M 1509 934 l 0.1 0 M 1731 661 l 0.1 0 M 803 82 l 0.1 0 M 134 158 l 0.1 0 M 1887 533 l 0.1 0 M 190 634 l 0.1 0 M 1612 455 l 0.1 0 M 236 78 l 0.1 0 M 123 46 l 0.1 0 M 916 1072 l 0.1 0 M 273 362 l 0.1 0 M 1830 87 l 0.1 0 M 1169 993 l 0.1 0 M 1291 832 l 0.1 0 M 98 899 l 0.1 0 M 1090 642 l 0.1 0 M 181 844 l 0.1 0 M 206 904 l 0.1 0 M 874 971 l 0.1 0 M 1287 257 l 0.1 0 M 496 283 l 0.1 0 M 147 915 l 0.1 0 M 1910 520 l 0.1 0 M 230 367 l 0.1 0 M 758 605 l 0.1 0 M 1370 819 l 0.1 0 M 306 55 l 0.1 0 M 1396 828 l 0.1 0 M 1708 727 l 0.1 0 M 1737 771 l 0.1 0 M 1646 879 l 0.1 0 M 23 819 l 0.1 0 M 1874 966 l 0.1 0 M 972 19 l 0.1 0 M 249 343 l 0.1 0 M 1728 458 l 0.1 0 M 1446 624 l 0.1 0 M 756 350 l 0.1 0 M 387 143 l 0.1 0 M 166 1026 l 0.1 0 M 1019 421 l 0.1 0 M 1686 38 l 0.1 0 M 1721 1018 l 0.1 0 M 57 77 l 0.1 0 M 798 495 l 0.1 0 M 642 260 l 0.1 0 M 978 702 l 0.1 0 M 267 48 l 0.1 0 M 271 811 l 0.1 0 M 384 571 l 0.1 0 M 1342 13 l 0.1 0 M 228 59 l 0.1 0 M 350 263 l 0.1 0 M 125 780 l 0.1 0 M 517 402 l 0.1 0 M 308 691 l 0.1 0 M 1541 74 l 0.1 0 M 1148 1047 l 0.1 0 M 342 395 l 0.1 0 M 350 534 l 0.1 0 M 213 191 l 0.1 0 M 1442 32 l 0.1 0 M 1589 727 l 0.1 0 M 1471 501 l 0.1 0 M 1048 722 l 0.1 0 M 893 166 l 0.1 0 M 1525 862 l 0.1 0 M 1323 28 l 0.1 0 M 1910 566 l 0.1 0 M 1472 888 l 0.1 0 M 1141 992 l 0.1 0 M 665 305 l 0.1 0 M 965 104 l 0.1 0 M 1472 765 l 0.1 0 M 1714 944 l 0.1 0 M 1452 785 l 0.1 0 M 1865 1005 l 0.1 0 M 257 18 l 0.1 0 M 1095 62 l 0.1 0 M 1763 21 l 0.1 0 M 690 280 l 0.1 0 M 129 452 l 0.1 0 M 1717 147 l 0.1 0 M 1538 469 l 0.1 0 M 1878 699 l 0.1 0 M 1660 1051 l 0.1 0 M 1333 623 l 0.1 0 M 1127 1029 l 0.1 0 M 243 328 l 0.1 0 M 26 603 l 0.1 0 M 288 1054 l 0.1 0 M 717 133 l 0.1 0 M 1555 542 l 0.1 0 M 1285 84 l 0.1 0 M 1044 15 l 0.1 0 M 1871 841 l 0.1 0 M 1097 381 l 0.1 0 M 1516 764 l 0.1 0 M 791 584 l 0.1 0 M 558 368 l 0.1 0 M 1003 626 l 0.1 0 M 948 581 l 0.1 0 M 1155 947 l 0.1 0 M 218 797 l 0.1 0 M 1369 338 l 0.1 0 M 136 419 l 0.1 0 M 1117 944 l 0.1 0 M 1775 930 l 0.1 0 M 119 787 l 0.1 0 M 287 191 l 0.1 0 M 481 78 l 0.1 0 M 1429 954 l 0.1 0 M 463 169 l 0.1 0 M 1384 57 l 0.1 0 M 321 65 l 0.1 0 M 1068 237 l 0.1 0 M 276 404 l 0.1 0 M 737 680 l 0.1 0 M 1615 170 l 0.1 0 M 1079 586 l 0.1 0 M 940 115 l 0.1 0 M 54 610 l 0.1 0 M 1654 26 l 0.1 0 M 1180 938 l 0.1 0 M 1793 306 l 0.1 0 M 741 356 l 0.1 0 M 101 219 l 0.1 0 M 973 315 l 0.1 0 M 55 239 l 0.1 0 M 1650 985 l 0.1 0 M 1897 828 l 0.1 0 M 868 714 l 0.1 0 M 902 699 l 0.1 0 M 1538 591 l 0.1 0 M 49 420 l 0.1 0 M 1256 119 l 0.1 0 M 1109 617 l 0.1 0 M 958 836 l 0.1 0 M 919 929 l 0.1 0 M 1822 413 l 0.1 0 M 1108 475 l 0.1 0 M 168 859 l 0.1 0 M 101 554 l 0.1 0 M 905 713 l 0.1 0 M 965 228 l 0.1 0 M 234 315 l 0.1 0 M 1252 504 l 0.1 0 M 1388 847 l 0.1 0 M 1604 556 l 0.1 0 M 1854 1028 l 0.1 0 M 1425 606 l 0.1 0 M 723 20 l 0.1 0 M 1508 535 l 0.1 0 M 1350 103 l 0.1 0 M 1690 897 l 0.1 0 M 1146 86 l 0.1 0 M 915 1045 l 0.1 0 M 1626 179 l 0.1 0 M 332 646 l 0.1 0 M 501 1007 l 0.1 0 M 440 958 l 0.1 0 M 1382 776 l 0.1 0 M 175 19 l 0.1 0 M 1322 39 l 0.1 0 M 170 594 l 0.1 0 M 1107 787 l 0.1 0 M 832 771 l 0.1 0 M 1846 677 l 0.1 0 M 1170 544 l 0.1 0 M 1480 211 l 0.1 0 M 244 945 l 0.1 0 M 1476 490 l 0.1 0 M 511 582 l 0.1 0 M 1061 625 l 0.1 0 M 1315 342 l 0.1 0 M 1839 80 l 0.1 0 M 1528 1061 l 0.1 0 M 1456 648 l 0.1 0 M 1018 322 l 0.1 0 M 1562 190 l 0.1 0 M 839 984 l 0.1 0 M 305 780 l 0.1 0 M 298 945 l 0.1 0 M 89 22 l 0.1 0 M 763 728 l 0.1 0 M 903 287 l 0.1 0 M 1641 642 l 0.1 0 M 1825 460 l 0.1 0 M 1578 470 l 0.1 0 M 588 634 l 0.1 0 M 1235 269 l 0.1 0 M 631 927 l 0.1 0 M 1578 949 l 0.1 0 M 424 532 l 0.1 0 M 785 601 l 0.1 0 M 146 591 l 0.1 0 M 1710 667 l 0.1 0 M 687 69 l 0.1 0 M 203 912 l 0.1 0 M 1665 520 l 0.1 0 M 359 136 l 0.1 0 M 1335 30 l 0.1 0 M 1607 650 l 0.1 0 M 1354 554 l 0.1 0 M 853 123 l 0.1 0 M 557 159 l 0.1 0 M 422 760 l 0.1 0 M 553 506 l 0.1 0 M 776 90 l 0.1 0 M 729 428 l 0.1 0 M 20 474 l 0.1 0 M 1646 496 l 0.1 0 M 1410 858 l 0.1 0 M 87 855 l 0.1 0 M 378 913 l 0.1 0 M 950 315 l 0.1 0 M 222 516 l 0.1 0 M 1823 41 l 0.1 0 M 1364 161 l 0.1 0 M 1850 694 l 0.1 0 M 474 252 l 0.1 0 M 1556 963 l 0.1 0 M 1600 867 l 0.1 0 M 569 482 l 0.1 0 M 1920 585 l 0.1 0 M 205 273 l 0.1 0 M 229 71 l 0.1 0 M 16 940 l 0.1 0 M 128 385 l 0.1 0 M 1516 559 l 0.1 0 M 826 366 l 0.1 0 M 426 982 l 0.1 0 M 4 57 l 0.1 0 M 1273 47 l 0.1 0 M 1324 210 l 0.1 0 M 1436 756 l 0.1 0 M 1889 643 l 0.1 0 M 191 601 l 0.1 0 M 845 1071 l 0.1 0 M 1666 577 l 0.1 0 M 1174 678 l 0.1 0 M 1695 894 l 0.1 0 M 1425 974 l 0.1 0 M 548 47 l 0.1 0 M 1011 282 l 0.1 0 M 671 875 l 0.1 0 M 1606 194 l 0.1 0 M 722 157 l 0.1 0 M 1480 130 l 0.1 0 M 842 329 l 0.1 0 M 1633 952 l 0.1 0 M 866 758 l 0.1 0 M 1355 753 l 0.1 0 M 640 903 l 0.1 0 M 1713 705 l 0.1 0 M 686 597 l 0.1 0 M 703 762 l 0.1 0 M 193 533 l 0.1 0 M 890 6 l 0.1 0 M 1507 84 l 0.1 0 M 1051 332 l 0.1 0 M 656 900 l 0.1 0 M 647 412 l 0.1 0 M 89 1050 l 0.1 0 M 94 681 l 0.1 0 M 108 738 l 0.1 0 M 1524 1073 l 0.1 0 M 457 197 l 0.1 0 M 1102 510 l 0.1 0 M 1656 822 l 0.1 0 M 918 156 l 0.1 0 M 195 442 l 0.1 0 M 1135 682 l 0.1 0 M 806 869 l 0.1 0 M 19 758 l 0.1 0 M 14 730 l 0.1 0 M 1039 880 l 0.1 0 M 285 58 l 0.1 0 M 945 516 l 0.1 0 M 965 357 l 0.1 0 M 1773 247 l 0.1 0 M 1276 699 l 0.1 0 M 389 167 l 0.1 0 M 157 369 l 0.1 0 M 1539 1027 l 0.1 0 M 195 297 l 0.1 0 M 632 612 l 0.1 0 M 974 575 l 0.1 0 M 1376 165 l 0.1 0 M 915 301 l 0.1 0 M 1466 690 l 0.1 0 M 1532 47 l 0.1 0 M 953 625 l 0.1 0 M 239 1054 l 0.1 0 M 265 980 l 0.1 0 M 430 175 l 0.1 0 M 1005 484 l 0.1 0 M 1202 813 l 0.1 0 M 771 432 l 0.1 0 M 930 1004 l 0.1 0 M 921 369 l 0.1 0 M 216 452 l 0.1 0 M 43 246 l 0.1 0 M 226 745 l 0.1 0 M 1071 80 l 0.1 0 M 24 910 l 0.1 0 M 1045 610 l 0.1 0 M 1076 126 l 0.1 0 M 1352 609 l 0.1 0 M 1668 129 l 0.1 0 M 1850 220 l 0.1 0 M 304 976 l 0.1 0 M 1120 849 l 0.1 0 M 763 281 l 0.1 0 M 1601 1017 l 0.1 0 M 1257 1017 l 0.1 0 M 17 518 l 0.1 0 M 1132 648 l 0.1 0 M 270 846 l 0.1 0 M 695 768 l 0.1 0 M 1180 43 l 0.1 0 M 1460 632 l 0.1 0 M 1206 815 l 0.1 0 M 1629 524 l 0.1 0 M 1237 137 l 0.1 0 M 1863 908 l 0.1 0 M 461 228 l 0.1 0 M 1812 882 l 0.1 0 M 1365 746 l 0.1 0 M 196 117 l 0.1 0 M 473 992 l 0.1 0 M 1630 763 l 0.1 0 M 841 20 l 0.1 0 M 575 145 l 0.1 0 M 1832 224 l 0.1 0 M 1199 176 l 0.1 0 M 196 503 l 0.1 0 M 506 763 l 0.1 0 M 731 8 l 0.1 0 M 324 677 l 0.1 0 M 673 368 l 0.1 0 M 1112 640 l 0.1 0 M 1555 363 l 0.1 0 M 1698 43 l 0.1 0 M 421 109 l 0.1 0 M 1104 390 l 0.1 0 M 1397 543 l 0.1 0 M 850 179 l 0.1 0 M 1364 651 l 0.1 0 M 219 889 l 0.1 0 M 1228 537 l 0.1 0 M 439 732 l 0.1 0 M 794 140 l 0.1 0 M 1025 878 l 0.1 0 M 83 117 l 0.1 0 M 410 313 l 0.1 0 M 1717 645 l 0.1 0 M 1313 15 l 0.1 0 M 800 1077 l 0.1 0 M 1482 308 l 0.1 0 M 814 438 l 0.1 0 M 382 1063 l 0.1 0 M 1411 311 l 0.1 0 M 239 957 l 0.1 0 M 671 1037 l 0.1 0 M 1332 376 l 0.1 0 M 590 311 l 0.1 0 M 1706 136 l 0.1 0 M 1819 44 l 0.1 0 M 1279 249 l 0.1 0 M 292 949 l 0.1 0 M 183 688 l 0.1 0 M 1267 1079 l 0.1 0 M 1896 1049 l 0.1 0 M 158 958 l 0.1 0 M 1661 632 l 0.1 0 M 147 520 l 0.1 0 M 1868 669 l 0.1 0 M 7 545 l 0.1 0 M 1842 678 l 0.1 0 M 866 808 l 0.1 0 M 1012 1044 l 0.1 0 M 1600 570 l 0.1 0 M 1795 204 l 0.1 0 M 1526 291 l 0.1 0 M 1215 657 l 0.1 0 M 103 970 l 0.1 0 M 622 481 l 0.1 0 M 1384 1045 l 0.1 0 M 1605 129 l 0.1 0 M 878 933 l 0.1 0 M 400 745 l 0.1 0 M 1295 985 l 0.1 0 M 1152 786 l 0.1 0 M 298 478 l 0.1 0 M 1802 231 l 0.1 0 M 1581 115 l 0.1 0 M 839 887 l 0.1 0 M 7 1038 l 0.1 0 M 1028 684 l 0.1 0 M 1459 938 l 0.1 0 M 783 416 l 0.1 0 M 386 673 l 0.1 0 M 165 188 l 0.1 0 M 718 460 l 0.1 0 M 543 888 l 0.1 0 M 1300 531 l 0.1 0 M 150 806 l 0.1 0 M 586 383 l 0.1 0 M 1258 115 l 0.1 0 M 996 956 l 0.1 0 M 199 927 l 0.1 0 M 998 550 l 0.1 0 M 368 672 l 0.1 0 M 1350 990 l 0.1 0 M 1535 271 l 0.1 0 M 653 253 l 0.1 0 M 679 983 l 0.1 0 M 47 151 l 0.1 0 M 1449 366 l 0.1 0 M 1090 423 l 0.1 0 M 1796 903 l 0.1 0 M 121 227 l 0.1 0 M 1797 609 l 0.1 0 M 931 563 l 0.1 0 M 627 350 l 0.1 0 M 246 686 l 0.1 0 M 451 30 l 0.1 0 M 1514 956 l 0.1 0 M 1037 193 l 0.1 0 M 1497 97 l 0.1 0 M 1440 722 l 0.1 0 M 1654 741 l 0.1 0 M 1417 909 l 0.1 0 M 1808 120 l 0.1 0 M 1331 727 l 0.1 0 M 1323 900 l 0.1 0 M 828 1012 l 0.1 0 M 54 338 l 0.1 0 M 275 613 l 0.1 0 M 1738 49 l 0.1 0 M 1287 278 l 0.1 0 M 718 390 l 0.1 0 M 1772 767 l 0.1 0 M 275 537 l 0.1 0 M 1328 1026 l 0.1 0 M 1667 365 l 0.1 0 M 1891 524 l 0.1 0 M 767 128 l 0.1 0 M 1637 225 l 0.1 0 M 1870 300 l 0.1 0 M 1827 753 l 0.1 0 M 1458 770 l 0.1 0 M 878 555 l 0.1 0 M 102 1048 l 0.1 0 M 420 482 l 0.1 0 M 312 802 l 0.1 0 M 405 866 l 0.1 0 M 110 236 l 0.1 0 M 785 995 l 0.1 0 M 1795 455 l 0.1 0 M 1583 0 l 0.1 0 M 866 116 l 0.1 0 M 1818 371 l 0.1 0 M 1542 865 l 0.1 0 M 629 286 l 0.1 0 M 141 108 l 0.1 0 M 834 990 l 0.1 0 M 1906 721 l 0.1 0 M 1206 610 l 0.1 0 M 145 626 l 0.1 0 M 750 139 l 0.1 0 M 1574 1012 l 0.1 0 M 737 86 l 0.1 0 M 436 584 l 0.1 0 M 1490 747 l 0.1 0 M 866 303 l 0.1 0 M 269 328 l 0.1 0 M 1881 195 l 0.1 0 M 1594 607 l 0.1 0 M 1903 977 l 0.1 0 M 1039 473 l 0.1 0 M 1782 915 l 0.1 0 M 1526 1018 l 0.1 0 M 401 428 l 0.1 0 M 610 174 l 0.1 0 M 1218 399 l 0.1 0 M 322 1017 l 0.1 0 M 1696 554 l 0.1 0 M 125 471 l 0.1 0 M 622 496 l 0.1 0 M 1048 622 l 0.1 0 M 1555 728 l 0.1 0 M 462 280 l 0.1 0 M 149 691 l 0.1 0 M 488 1036 l 0.1 0 M 159 57 l 0.1 0 M 1147 971 l 0.1 0 M 1687 923 l 0.1 0 M 1159 616 l 0.1 0 M 820 95 l 0.1 0 M 1015 693 l 0.1 0 M 623 1056 l 0.1 0 M 1877 581 l 0.1 0 M 998 176 l 0.1 0 M 366 959 l 0.1 0 M 1497 925 l 0.1 0 M 148 175 l 0.1 0 M 297 733 l 0.1 0 M 1064 476 l 0.1 0 M 742 784 l 0.1 0 M 961 1035 l 0.1 0 M 21 405 l 0.1 0 M 117 455 l 0.1 0 M 1104 581 l 0.1 0 M 1632 910 l 0.1 0 M 293 7 l 0.1 0 M 1223 158 l 0.1 0 M 446 61 l 0.1 0 M 279 174 l 0.1 0 M 53 624 l 0.1 0 M 1151 55 l 0.1 0 M 1817 725 l 0.1 0 M 39 709 l 0.1 0 M 426 515 l 0.1 0 M 352 992 l 0.1 0 M 1480 542 l 0.1 0 M 1370 320 l 0.1 0 M 71 342 l 0.1 0 M 888 696 l 0.1 0 M 1764 1015 l 0.1 0 M 881 238 l 0.1 0 M 1335 326 l 0.1 0 M 294 987 l 0.1 0 M 332 739 l 0.1 0 M 266 1028 l 0.1 0 M 1624 541 l 0.1 0 M 676 265 l 0.1 0 M 855 435 l 0.1 0 M 689 1061 l 0.1 0 M 524 429 l 0.1 0 M 943 640 l 0.1 0 M 1559 282 l 0.1 0 M 1768 402 l 0.1 0 M 357 446 l 0.1 0 M 979 861 l 0.1 0 M 157 332 l 0.1 0 M 931 617 l 0.1 0 M 1341 986 l 0.1 0 M 1774 844 l 0.1 0 M 124 553 l 0.1 0 M 4 1074 l 0.1 0 M 1121 369 l 0.1 0 M 420 755 l 0.1 0 M 189 276 l 0.1 0 M 1350 14 l 0.1 0 M 1460 527 l 0.1 0 M 1053 1010 l 0.1 0 M 572 181 l 0.1 0 M 690 343 l 0.1 0 M 135 425 l 0.1 0 M 167 175 l 0.1 0 M 474 177 l 0.1 0 M 386 715 l 0.1 0 M 51 438 l 0.1 0 M 1237 565 l 0.1 0 M 1131 742 l 0.1 0 M 100 666 l 0.1 0 M 337 938 l 0.1 0 M 538 588 l 0.1 0 M 519 84 l 0.1 0 M 738 248 l 0.1 0 M 130 1030 l 0.1 0 M 1753 712 l 0.1 0 M 39 87 l 0.1 0 M 181 244 l 0.1 0 M 1897 998 l 0.1 0 M 1134 781 l 0.1 0 M 696 75 l 0.1 0 M 930 508 l 0.1 0 M 709 812 l 0.1 0 M 1778 260 l 0.1 0 M 751 839 l 0.1 0 M 1718 213 l 0.1 0 M 1486 624 l 0.1 0 M 1056 92 l 0.1 0 M 1621 51 l 0.1 0 M 1507 250 l 0.1 0 M 940 55 l 0.1 0 M 1195 1049 l 0.1 0 M 1153 415 l 0.1 0 M 284 820 l 0.1 0 M 1818 843 l 0.1 0 M 979 396 l 0.1 0 M 1483 854 l 0.1 0 M 334 569 l 0.1 0 M 1042 669 l 0.1 0 M 530 120 l 0.1 0 M 636 1071 l 0.1 0 M 1376 777 l 0.1 0 M 1603 946 l 0.1 0 M 1270 19 l 0.1 0 M 1762 439 l 0.1 0 M 1064 632 l 0.1 0 M 1271 530 l 0.1 0 M 993 710 l 0.1 0 M 376 771 l 0.1 0 M 1267 190 l 0.1 0 M 464 70 l 0.1 0 M 905 60 l 0.1 0 M 1170 686 l 0.1 0 M 1350 90 l 0.1 0 M 1206 230 l 0.1 0 M 42 509 l 0.1 0 M 1233 141 l 0.1 0 M 12 922 l 0.1 0 M 1339 788 l 0.1 0 M 905 148 l 0.1 0 M 1840 146 l 0.1 0 M 672 882 l 0.1 0 M 963 572 l 0.1 0 M 296 305 l 0.1 0 M 280 167 l 0.1 0 M 657 916 l 0.1 0 M 622 882 l 0.1 0 M 224 250 l 0.1 0 M 1223 833 l 0.1 0 M 1200 615 l 0.1 0 M 1352 1005 l 0.1 0 M 1510 994 l 0.1 0 M 1629 994 l 0.1 0 M 733 631 l 0.1 0 M 13 443 l 0.1 0 M 1069 484 l 0.1 0 M 874 325 l 0.1 0 M 321 668 l 0.1 0 M 1868 789 l 0.1 0 M 687 834 l 0.1 0 M 902 287 l 0.1 0 M 42 539 l 0.1 0 M 1225 556 l 0.1 0 M 1162 282 l 0.1 0 M 974 343 l 0.1 0 M 1449 1009 l 0.1 0 M 82 655 l 0.1 0 M 408 676 l 0.1 0 M 120 110 l 0.1 0 M 1079 979 l 0.1 0 M 908 548 l 0.1 0 M 29 237 l 0.1 0 M 1006 730 l 0.1 0 M 1220 210 l 0.1 0 M 675 674 l 0.1 0 M 1113 197 l 0.1 0 M 1671 60 l 0.1 0 M 290 6 l 0.1 0 M 1514 367 l 0.1 0 M 468 563 l 0.1 0 M 1844 1042 l 0.1 0 M 1625 759 l 0.1 0 M 619 203 l 0.1 0 M 95 751 l 0.1 0 M 486 1043 l 0.1 0 M 383 228 l 0.1 0 M 414 191 l 0.1 0 M 1354 902 l 0.1 0 M 1690 1015 l 0.1 0 M 925 224 l 0.1 0 M 1418 635 l 0.1 0 M 967 762 l 0.1 0 M 724 788 l 0.1 0 M 611 966 l 0.1 0 M 1531 779 l 0.1 0 M 399 102 l 0.1 0 M 975 294 l 0.1 0 M 1611 528 l 0.1 0 M 1603 931 l 0.1 0 M 1756 386 l 0.1 0 M 1381 351 l 0.1 0 M 708 157 l 0.1 0 M 867 1004 l 0.1 0 M 441 908 l 0.1 0 M 725 186 l 0.1 0 M 1799 800 l 0.1 0 M 239 933 l 0.1 0 M 1207 596 l 0.1 0 M 554 807 l 0.1 0 M 1103 897 l 0.1 0 M 1835 190 l 0.1 0 M 621 870 l 0.1 0 M 163 182 l 0.1 0 M 814 332 l 0.1 0 M 1216 299 l 0.1 0 M 1502 674 l 0.1 0 M 1485 659 l 0.1 0 M 425 698 l 0.1 0 M 1457 920 l 0.1 0 M 1714 570 l 0.1 0 M 1109 69 l 0.1 0 M 31 1018 l 0.1 0 M 580 426 l 0.1 0 M 44 736 l 0.1 0 M 1145 744 l 0.1 0 M 132 828 l 0.1 0 M 1592 822 l 0.1 0 M 1768 1049 l 0.1 0 M 766 320 l 0.1 0 M 1850 781 l 0.1 0 M 1863 365 l 0.1 0 M 1375 238 l 0.1 0 M 558 445 l 0.1 0 M 1325 690 l 0.1 0 M 1232 615 l 0.1 0 M 467 810 l 0.1 0 M 209 1060 l 0.1 0 M 1022 719 l 0.1 0 M 1912 502 l 0.1 0 M 1911 1023 l 0.1 0 M 1489 899 l 0.1 0 M 859 1056 l 0.1 0 M 379 998 l 0.1 0 M 993 884 l 0.1 0 M 214 759 l 0.1 0 M 402 975 l 0.1 0 ",
+          "fill": null,
+          "stroke": "#f3f2e929",
+          "strokeWidth": 1.6,
+          "strokeCap": "round"
+        },
+        {
+          "type": "path",
+          "id": "dust-mid",
+          "d": "M 385 371 l 0.1 0 M 1747 1066 l 0.1 0 M 830 330 l 0.1 0 M 1695 983 l 0.1 0 M 598 898 l 0.1 0 M 1362 477 l 0.1 0 M 709 317 l 0.1 0 M 1443 1055 l 0.1 0 M 1838 426 l 0.1 0 M 670 586 l 0.1 0 M 1310 698 l 0.1 0 M 805 974 l 0.1 0 M 693 559 l 0.1 0 M 1129 118 l 0.1 0 M 1395 946 l 0.1 0 M 1326 198 l 0.1 0 M 1212 542 l 0.1 0 M 920 843 l 0.1 0 M 438 895 l 0.1 0 M 1342 115 l 0.1 0 M 332 524 l 0.1 0 M 730 397 l 0.1 0 M 129 513 l 0.1 0 M 1246 567 l 0.1 0 M 1865 975 l 0.1 0 M 1339 85 l 0.1 0 M 1454 392 l 0.1 0 M 1446 1080 l 0.1 0 M 1453 198 l 0.1 0 M 586 677 l 0.1 0 M 278 463 l 0.1 0 M 361 209 l 0.1 0 M 813 908 l 0.1 0 M 370 1020 l 0.1 0 M 1003 585 l 0.1 0 M 1205 411 l 0.1 0 M 843 620 l 0.1 0 M 994 964 l 0.1 0 M 1425 970 l 0.1 0 M 133 356 l 0.1 0 M 771 403 l 0.1 0 M 941 391 l 0.1 0 M 1157 112 l 0.1 0 M 1430 63 l 0.1 0 M 1535 218 l 0.1 0 M 108 793 l 0.1 0 M 1058 264 l 0.1 0 M 22 45 l 0.1 0 M 1087 105 l 0.1 0 M 684 1062 l 0.1 0 M 404 887 l 0.1 0 M 1130 946 l 0.1 0 M 421 524 l 0.1 0 M 1206 526 l 0.1 0 M 861 562 l 0.1 0 M 1232 817 l 0.1 0 M 367 730 l 0.1 0 M 753 487 l 0.1 0 M 419 29 l 0.1 0 M 1660 437 l 0.1 0 M 1217 1050 l 0.1 0 M 1001 594 l 0.1 0 M 571 7 l 0.1 0 M 33 888 l 0.1 0 M 1721 322 l 0.1 0 M 179 1005 l 0.1 0 M 1584 219 l 0.1 0 M 1457 382 l 0.1 0 M 1158 5 l 0.1 0 M 1882 490 l 0.1 0 M 1322 964 l 0.1 0 M 923 924 l 0.1 0 M 1235 151 l 0.1 0 M 1888 727 l 0.1 0 M 931 812 l 0.1 0 M 90 338 l 0.1 0 M 1108 490 l 0.1 0 M 872 1051 l 0.1 0 M 560 580 l 0.1 0 M 1219 132 l 0.1 0 M 558 274 l 0.1 0 M 519 88 l 0.1 0 M 1631 1063 l 0.1 0 M 430 68 l 0.1 0 M 1583 20 l 0.1 0 M 808 653 l 0.1 0 M 218 770 l 0.1 0 M 505 920 l 0.1 0 M 1578 1001 l 0.1 0 M 1016 593 l 0.1 0 M 468 661 l 0.1 0 M 1556 230 l 0.1 0 M 1670 373 l 0.1 0 M 1743 374 l 0.1 0 M 331 772 l 0.1 0 M 1243 716 l 0.1 0 M 1528 1073 l 0.1 0 M 368 975 l 0.1 0 M 50 523 l 0.1 0 M 1240 401 l 0.1 0 M 912 967 l 0.1 0 M 540 201 l 0.1 0 M 919 141 l 0.1 0 M 366 858 l 0.1 0 M 1707 867 l 0.1 0 M 1329 410 l 0.1 0 M 728 883 l 0.1 0 M 1087 299 l 0.1 0 M 1231 919 l 0.1 0 M 1159 462 l 0.1 0 M 1383 153 l 0.1 0 M 682 447 l 0.1 0 M 1370 505 l 0.1 0 M 1882 1057 l 0.1 0 M 863 25 l 0.1 0 M 1820 1064 l 0.1 0 M 1451 673 l 0.1 0 M 1364 259 l 0.1 0 M 99 742 l 0.1 0 M 1166 1000 l 0.1 0 M 71 348 l 0.1 0 M 1486 577 l 0.1 0 M 1079 511 l 0.1 0 M 1577 674 l 0.1 0 M 935 953 l 0.1 0 M 937 176 l 0.1 0 M 1360 89 l 0.1 0 M 1916 173 l 0.1 0 M 279 983 l 0.1 0 M 1233 728 l 0.1 0 M 1871 305 l 0.1 0 M 1785 677 l 0.1 0 M 451 1078 l 0.1 0 M 1031 202 l 0.1 0 M 204 87 l 0.1 0 M 579 832 l 0.1 0 M 1375 505 l 0.1 0 M 1710 474 l 0.1 0 M 457 804 l 0.1 0 M 127 965 l 0.1 0 M 964 537 l 0.1 0 M 1177 808 l 0.1 0 M 276 741 l 0.1 0 M 648 481 l 0.1 0 M 318 384 l 0.1 0 M 652 739 l 0.1 0 M 1312 807 l 0.1 0 M 1780 640 l 0.1 0 M 889 190 l 0.1 0 M 497 424 l 0.1 0 M 293 389 l 0.1 0 M 103 842 l 0.1 0 M 1285 880 l 0.1 0 M 565 695 l 0.1 0 M 1682 348 l 0.1 0 M 1381 670 l 0.1 0 M 435 769 l 0.1 0 M 1860 475 l 0.1 0 M 1451 1063 l 0.1 0 M 1789 944 l 0.1 0 M 1383 125 l 0.1 0 M 1458 544 l 0.1 0 M 547 366 l 0.1 0 M 842 91 l 0.1 0 M 343 101 l 0.1 0 M 1775 713 l 0.1 0 M 701 668 l 0.1 0 M 956 105 l 0.1 0 M 547 222 l 0.1 0 M 792 176 l 0.1 0 M 1890 273 l 0.1 0 M 1289 793 l 0.1 0 M 1534 859 l 0.1 0 M 50 995 l 0.1 0 M 881 438 l 0.1 0 M 953 790 l 0.1 0 M 437 658 l 0.1 0 M 909 617 l 0.1 0 M 1187 486 l 0.1 0 M 483 1065 l 0.1 0 M 1289 481 l 0.1 0 M 412 813 l 0.1 0 M 1684 416 l 0.1 0 M 1810 764 l 0.1 0 M 1480 50 l 0.1 0 M 197 782 l 0.1 0 M 1053 783 l 0.1 0 M 1297 1045 l 0.1 0 M 833 326 l 0.1 0 M 665 554 l 0.1 0 M 1426 635 l 0.1 0 M 1841 780 l 0.1 0 M 1428 392 l 0.1 0 M 356 839 l 0.1 0 M 74 334 l 0.1 0 M 851 284 l 0.1 0 M 802 96 l 0.1 0 M 805 833 l 0.1 0 M 465 179 l 0.1 0 M 1705 1008 l 0.1 0 M 473 912 l 0.1 0 M 1260 543 l 0.1 0 M 486 392 l 0.1 0 M 1604 912 l 0.1 0 M 1078 531 l 0.1 0 M 104 347 l 0.1 0 M 40 764 l 0.1 0 M 21 676 l 0.1 0 M 276 170 l 0.1 0 M 1773 423 l 0.1 0 M 1428 365 l 0.1 0 M 417 87 l 0.1 0 M 1310 281 l 0.1 0 M 1343 724 l 0.1 0 M 1568 687 l 0.1 0 M 1697 171 l 0.1 0 M 1722 700 l 0.1 0 M 755 466 l 0.1 0 M 1229 613 l 0.1 0 M 705 1015 l 0.1 0 M 115 965 l 0.1 0 M 1186 899 l 0.1 0 M 394 80 l 0.1 0 M 1538 12 l 0.1 0 M 129 572 l 0.1 0 M 1796 540 l 0.1 0 M 54 389 l 0.1 0 M 905 555 l 0.1 0 M 492 913 l 0.1 0 M 801 651 l 0.1 0 M 1861 254 l 0.1 0 M 277 340 l 0.1 0 M 374 739 l 0.1 0 M 811 63 l 0.1 0 M 1559 729 l 0.1 0 M 173 535 l 0.1 0 M 118 1078 l 0.1 0 M 1703 875 l 0.1 0 M 854 759 l 0.1 0 M 147 412 l 0.1 0 M 773 505 l 0.1 0 M 1248 982 l 0.1 0 M 753 935 l 0.1 0 M 934 307 l 0.1 0 M 888 791 l 0.1 0 M 628 727 l 0.1 0 M 1395 332 l 0.1 0 M 528 489 l 0.1 0 M 1483 879 l 0.1 0 M 1260 181 l 0.1 0 M 916 932 l 0.1 0 M 277 49 l 0.1 0 M 134 456 l 0.1 0 M 1218 639 l 0.1 0 M 682 619 l 0.1 0 M 482 932 l 0.1 0 M 1016 686 l 0.1 0 M 1499 95 l 0.1 0 M 724 300 l 0.1 0 M 847 405 l 0.1 0 M 831 1023 l 0.1 0 M 1128 609 l 0.1 0 M 1158 26 l 0.1 0 M 1802 380 l 0.1 0 M 174 524 l 0.1 0 M 1603 718 l 0.1 0 M 514 18 l 0.1 0 M 1341 882 l 0.1 0 M 1797 1067 l 0.1 0 M 1601 761 l 0.1 0 M 1109 13 l 0.1 0 M 393 234 l 0.1 0 M 1360 903 l 0.1 0 M 65 617 l 0.1 0 M 1679 483 l 0.1 0 M 1663 502 l 0.1 0 M 393 277 l 0.1 0 M 688 571 l 0.1 0 M 1305 905 l 0.1 0 M 1606 1003 l 0.1 0 M 1529 61 l 0.1 0 M 1247 506 l 0.1 0 M 1536 475 l 0.1 0 M 1262 1003 l 0.1 0 M 1348 937 l 0.1 0 M 1326 473 l 0.1 0 M 518 840 l 0.1 0 M 876 136 l 0.1 0 M 1642 704 l 0.1 0 M 1755 698 l 0.1 0 M 321 195 l 0.1 0 M 1477 366 l 0.1 0 M 289 850 l 0.1 0 M 1674 19 l 0.1 0 M 368 201 l 0.1 0 M 1616 82 l 0.1 0 M 274 103 l 0.1 0 M 1497 417 l 0.1 0 M 267 914 l 0.1 0 M 366 200 l 0.1 0 M 214 342 l 0.1 0 M 1644 517 l 0.1 0 M 1185 531 l 0.1 0 M 191 1023 l 0.1 0 M 291 10 l 0.1 0 M 907 139 l 0.1 0 M 1062 893 l 0.1 0 M 29 1080 l 0.1 0 M 790 725 l 0.1 0 M 2 64 l 0.1 0 M 1263 270 l 0.1 0 M 284 553 l 0.1 0 M 1564 1007 l 0.1 0 M 1357 389 l 0.1 0 M 347 1008 l 0.1 0 M 1830 860 l 0.1 0 M 195 433 l 0.1 0 M 1089 36 l 0.1 0 M 31 536 l 0.1 0 M 1538 66 l 0.1 0 M 1756 108 l 0.1 0 M 757 213 l 0.1 0 M 857 1051 l 0.1 0 M 1114 1015 l 0.1 0 M 1190 1051 l 0.1 0 M 803 965 l 0.1 0 M 626 207 l 0.1 0 M 227 634 l 0.1 0 M 740 722 l 0.1 0 M 560 421 l 0.1 0 M 773 712 l 0.1 0 M 519 170 l 0.1 0 M 1255 79 l 0.1 0 M 550 1030 l 0.1 0 M 695 312 l 0.1 0 M 1227 983 l 0.1 0 M 751 1038 l 0.1 0 M 693 20 l 0.1 0 M 963 1044 l 0.1 0 M 345 517 l 0.1 0 M 440 1058 l 0.1 0 M 717 934 l 0.1 0 M 1717 322 l 0.1 0 M 1275 22 l 0.1 0 M 474 168 l 0.1 0 M 801 257 l 0.1 0 M 1824 510 l 0.1 0 M 80 161 l 0.1 0 M 1734 5 l 0.1 0 M 791 589 l 0.1 0 M 1094 1022 l 0.1 0 M 967 531 l 0.1 0 M 697 80 l 0.1 0 M 326 414 l 0.1 0 M 1405 863 l 0.1 0 M 1346 749 l 0.1 0 M 33 587 l 0.1 0 M 629 502 l 0.1 0 M 101 804 l 0.1 0 M 122 952 l 0.1 0 M 269 1030 l 0.1 0 M 1871 635 l 0.1 0 M 192 214 l 0.1 0 M 1792 954 l 0.1 0 M 897 200 l 0.1 0 M 1116 503 l 0.1 0 M 872 1007 l 0.1 0 M 610 264 l 0.1 0 M 1130 1027 l 0.1 0 M 1768 884 l 0.1 0 M 1580 937 l 0.1 0 M 780 48 l 0.1 0 M 372 750 l 0.1 0 M 317 1043 l 0.1 0 M 1694 1061 l 0.1 0 M 1494 971 l 0.1 0 M 90 976 l 0.1 0 M 1624 723 l 0.1 0 M 338 340 l 0.1 0 M 331 421 l 0.1 0 ",
+          "fill": null,
+          "stroke": "#f3f2e91a",
+          "strokeWidth": 2.6,
+          "strokeCap": "round"
+        },
+        {
+          "type": "path",
+          "id": "dust-coarse",
+          "d": "M 28 472 l 0.1 0 M 1616 849 l 0.1 0 M 1190 607 l 0.1 0 M 1216 801 l 0.1 0 M 707 217 l 0.1 0 M 320 1034 l 0.1 0 M 1442 776 l 0.1 0 M 452 371 l 0.1 0 M 93 411 l 0.1 0 M 742 989 l 0.1 0 M 1624 716 l 0.1 0 M 674 752 l 0.1 0 M 46 625 l 0.1 0 M 1284 129 l 0.1 0 M 1294 419 l 0.1 0 M 1659 128 l 0.1 0 M 899 287 l 0.1 0 M 1173 496 l 0.1 0 M 992 525 l 0.1 0 M 1157 643 l 0.1 0 M 422 496 l 0.1 0 M 229 1028 l 0.1 0 M 1338 14 l 0.1 0 M 992 212 l 0.1 0 M 1183 207 l 0.1 0 M 776 600 l 0.1 0 M 398 630 l 0.1 0 M 1349 722 l 0.1 0 M 957 426 l 0.1 0 M 334 241 l 0.1 0 M 1363 919 l 0.1 0 M 1362 605 l 0.1 0 M 1580 17 l 0.1 0 M 1313 416 l 0.1 0 M 526 692 l 0.1 0 M 428 360 l 0.1 0 M 957 431 l 0.1 0 M 617 850 l 0.1 0 M 187 756 l 0.1 0 M 13 844 l 0.1 0 M 1515 545 l 0.1 0 M 1533 424 l 0.1 0 M 493 358 l 0.1 0 M 161 604 l 0.1 0 M 1617 430 l 0.1 0 M 885 23 l 0.1 0 M 788 603 l 0.1 0 M 911 479 l 0.1 0 M 141 233 l 0.1 0 M 663 817 l 0.1 0 M 1568 1004 l 0.1 0 M 1567 111 l 0.1 0 M 1291 633 l 0.1 0 M 483 3 l 0.1 0 M 384 6 l 0.1 0 M 319 497 l 0.1 0 M 77 859 l 0.1 0 M 1618 123 l 0.1 0 M 754 64 l 0.1 0 M 424 1011 l 0.1 0 M 941 616 l 0.1 0 M 861 579 l 0.1 0 M 259 1020 l 0.1 0 M 1514 733 l 0.1 0 M 1087 86 l 0.1 0 M 1076 333 l 0.1 0 M 213 966 l 0.1 0 M 720 678 l 0.1 0 M 1485 792 l 0.1 0 M 193 23 l 0.1 0 M 469 914 l 0.1 0 M 1494 565 l 0.1 0 M 1403 21 l 0.1 0 M 856 407 l 0.1 0 M 416 330 l 0.1 0 M 288 632 l 0.1 0 M 1227 1053 l 0.1 0 M 719 349 l 0.1 0 M 382 132 l 0.1 0 M 537 966 l 0.1 0 M 713 966 l 0.1 0 M 376 96 l 0.1 0 M 1848 175 l 0.1 0 M 1660 641 l 0.1 0 M 1395 447 l 0.1 0 M 296 198 l 0.1 0 M 1246 566 l 0.1 0 M 1226 235 l 0.1 0 M 1606 262 l 0.1 0 M 1330 510 l 0.1 0 M 492 46 l 0.1 0 M 54 346 l 0.1 0 M 91 128 l 0.1 0 M 24 1015 l 0.1 0 M 1595 268 l 0.1 0 M 1334 55 l 0.1 0 M 1396 363 l 0.1 0 M 254 323 l 0.1 0 M 1542 633 l 0.1 0 M 1354 1057 l 0.1 0 M 1201 414 l 0.1 0 M 548 771 l 0.1 0 M 713 171 l 0.1 0 M 912 540 l 0.1 0 M 315 807 l 0.1 0 M 236 466 l 0.1 0 M 458 492 l 0.1 0 M 468 608 l 0.1 0 M 899 316 l 0.1 0 M 1873 459 l 0.1 0 ",
+          "fill": null,
+          "stroke": "#f3f2e90f",
+          "strokeWidth": 4.2,
+          "strokeCap": "round"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "x": 140,
+      "y": 128,
+      "text": "The quadratic formula",
+      "style": "headline",
+      "anchorX": 0,
+      "kinetic": { "from": { "opacity": 0, "y": 16 }, "by": "grapheme", "easing": "sine-out", "stagger": 0.55 },
+      "progress": { "kind": "tween", "from": 0, "to": 1, "start": 0.2, "duration": 1.4, "easing": "linear" }
+    },
+    {
+      "type": "path",
+      "id": "title-rule",
+      "d": "M 140.1 185.7 C 368.6 186.2 610.5 185.8 828.2 187.7",
+      "fill": null,
+      "stroke": "#f9df5c",
+      "strokeWidth": 5,
+      "strokeCap": "round",
+      "trimEnd": { "kind": "tween", "from": 0, "to": 1, "start": 1.3, "duration": 0.7, "easing": "sine-out" }
+    },
+    {
+      "type": "group",
+      "id": "tracker",
+      "opacity": {
+        "kind": "keyframes",
+        "frames": [[0, 1], [{ "anchor": "cue-7" }, 1], [{ "anchor": "cue-7", "offset": 0.55 }, 0, "sine-out"]]
+      },
+      "children": [
+        {
+          "type": "group",
+          "id": "step-1",
+          "x": 1476,
+          "y": 128,
+          "children": [
+            {
+              "type": "ellipse",
+              "scale": {
+                "kind": "spring",
+                "from": 0,
+                "to": 1,
+                "start": { "anchor": "cue-2" },
+                "stiffness": 157.91367041742973,
+                "damping": 17.59291886010284,
+                "mass": 1
+              },
+              "width": 56,
+              "height": 56,
+              "fill": "#f9df5c"
+            },
+            {
+              "type": "path",
+              "d": "M 15.4 -24.2 C 19.9 -21.6 25.1 -17.6 27.4 -12.9 C 29.7 -8.2 30.1 -1.6 29.3 3.7 C 28.5 9.0 26.0 14.7 22.6 18.7 C 19.2 22.7 13.9 25.7 8.9 27.5 C 3.9 29.3 -2.5 30.5 -7.5 29.3 C -12.6 28.1 -17.7 24.1 -21.5 20.2 C -25.4 16.3 -29.5 11.0 -30.5 5.8 C -31.6 0.6 -29.9 -5.8 -28.0 -11.1 C -26.1 -16.4 -23.3 -22.6 -18.9 -26.0 C -14.6 -29.5 -7.7 -31.8 -2.0 -32.0 C 3.7 -32.3 9.9 -30.2 15.1 -27.5 C 20.3 -24.9 26.2 -21.0 29.2 -16.1",
+              "fill": null,
+              "stroke": "#f3f2e9b3",
+              "strokeWidth": 4,
+              "strokeCap": "round",
+              "trimEnd": { "kind": "tween", "from": 0, "to": 1, "start": 0.5, "duration": 0.5, "easing": "sine-out" }
+            },
+            {
+              "type": "text",
+              "y": 2,
+              "text": "1",
+              "style": "body",
+              "size": 38,
+              "fill": {
+                "kind": "keyframes",
+                "frames": [
+                  [0, "#f3f2e9"],
+                  [{ "anchor": "cue-2" }, "#f3f2e9"],
+                  [{ "anchor": "cue-2", "offset": 0.2 }, "#1b372b", "sine-out"]
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "id": "step-2",
+          "x": 1560,
+          "y": 128,
+          "children": [
+            {
+              "type": "ellipse",
+              "scale": {
+                "kind": "spring",
+                "from": 0,
+                "to": 1,
+                "start": { "anchor": "cue-3" },
+                "stiffness": 157.91367041742973,
+                "damping": 17.59291886010284,
+                "mass": 1
+              },
+              "width": 56,
+              "height": 56,
+              "fill": "#f9df5c"
+            },
+            {
+              "type": "path",
+              "d": "M 14.7 -23.2 C 19.3 -20.6 25.0 -17.4 27.4 -12.9 C 29.8 -8.4 29.9 -1.6 29.0 3.7 C 28.2 8.9 25.6 14.3 22.3 18.5 C 19.1 22.6 14.3 26.6 9.3 28.5 C 4.3 30.5 -2.3 31.3 -7.7 30.1 C -13.2 29.0 -19.4 25.9 -23.3 21.9 C -27.1 17.8 -30.1 11.4 -30.9 5.9 C -31.8 0.4 -30.6 -6.1 -28.6 -11.3 C -26.5 -16.5 -22.9 -22.0 -18.4 -25.4 C -14.0 -28.7 -7.6 -31.1 -2.0 -31.5 C 3.6 -31.9 10.1 -30.4 15.3 -27.9 C 20.6 -25.3 26.4 -21.2 29.5 -16.2",
+              "fill": null,
+              "stroke": "#f3f2e9b3",
+              "strokeWidth": 4,
+              "strokeCap": "round",
+              "trimEnd": { "kind": "tween", "from": 0, "to": 1, "start": 0.62, "duration": 0.5, "easing": "sine-out" }
+            },
+            {
+              "type": "text",
+              "y": 2,
+              "text": "2",
+              "style": "body",
+              "size": 38,
+              "fill": {
+                "kind": "keyframes",
+                "frames": [
+                  [0, "#f3f2e9"],
+                  [{ "anchor": "cue-3" }, "#f3f2e9"],
+                  [{ "anchor": "cue-3", "offset": 0.2 }, "#1b372b", "sine-out"]
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "id": "step-3",
+          "x": 1644,
+          "y": 128,
+          "children": [
+            {
+              "type": "ellipse",
+              "scale": {
+                "kind": "spring",
+                "from": 0,
+                "to": 1,
+                "start": { "anchor": "cue-4" },
+                "stiffness": 157.91367041742973,
+                "damping": 17.59291886010284,
+                "mass": 1
+              },
+              "width": 56,
+              "height": 56,
+              "fill": "#f9df5c"
+            },
+            {
+              "type": "path",
+              "d": "M 14.7 -23.2 C 19.1 -20.4 23.7 -16.8 26.2 -12.3 C 28.7 -7.8 30.5 -1.3 29.8 3.8 C 29.1 8.9 25.4 14.0 22.0 18.2 C 18.6 22.5 14.4 27.6 9.5 29.3 C 4.6 31.0 -1.9 29.7 -7.3 28.5 C -12.7 27.2 -19.1 25.4 -23.0 21.6 C -27.0 17.9 -30.2 11.5 -31.2 5.9 C -32.2 0.4 -31.1 -6.3 -29.0 -11.5 C -26.8 -16.7 -22.8 -21.9 -18.3 -25.1 C -13.8 -28.4 -7.7 -30.3 -2.0 -31.1 C 3.8 -31.8 11.0 -32.2 16.3 -29.7 C 21.6 -27.3 27.0 -21.7 29.8 -16.4",
+              "fill": null,
+              "stroke": "#f3f2e9b3",
+              "strokeWidth": 4,
+              "strokeCap": "round",
+              "trimEnd": { "kind": "tween", "from": 0, "to": 1, "start": 0.74, "duration": 0.5, "easing": "sine-out" }
+            },
+            {
+              "type": "text",
+              "y": 2,
+              "text": "3",
+              "style": "body",
+              "size": 38,
+              "fill": {
+                "kind": "keyframes",
+                "frames": [
+                  [0, "#f3f2e9"],
+                  [{ "anchor": "cue-4" }, "#f3f2e9"],
+                  [{ "anchor": "cue-4", "offset": 0.2 }, "#1b372b", "sine-out"]
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "id": "step-4",
+          "x": 1728,
+          "y": 128,
+          "children": [
+            {
+              "type": "ellipse",
+              "scale": {
+                "kind": "spring",
+                "from": 0,
+                "to": 1,
+                "start": { "anchor": "cue-5" },
+                "stiffness": 157.91367041742973,
+                "damping": 17.59291886010284,
+                "mass": 1
+              },
+              "width": 56,
+              "height": 56,
+              "fill": "#f9df5c"
+            },
+            {
+              "type": "path",
+              "d": "M 15.4 -24.3 C 19.9 -21.7 24.8 -17.5 27.3 -12.8 C 29.7 -8.2 30.8 -1.5 30.1 3.8 C 29.3 9.1 26.2 14.6 22.7 18.8 C 19.3 23.0 14.4 27.1 9.4 28.9 C 4.3 30.7 -2.1 30.6 -7.6 29.5 C -13.0 28.3 -19.5 25.9 -23.3 21.9 C -27.2 18.0 -29.7 11.4 -30.7 5.8 C -31.6 0.3 -31.1 -6.4 -29.0 -11.5 C -26.9 -16.6 -22.6 -21.6 -18.1 -24.9 C -13.6 -28.2 -7.5 -30.7 -2.0 -31.2 C 3.6 -31.7 10.1 -30.5 15.4 -28.0 C 20.7 -25.5 26.7 -21.4 29.8 -16.4",
+              "fill": null,
+              "stroke": "#f3f2e9b3",
+              "strokeWidth": 4,
+              "strokeCap": "round",
+              "trimEnd": { "kind": "tween", "from": 0, "to": 1, "start": 0.86, "duration": 0.5, "easing": "sine-out" }
+            },
+            {
+              "type": "text",
+              "y": 2,
+              "text": "4",
+              "style": "body",
+              "size": 38,
+              "fill": {
+                "kind": "keyframes",
+                "frames": [
+                  [0, "#f3f2e9"],
+                  [{ "anchor": "cue-5" }, "#f3f2e9"],
+                  [{ "anchor": "cue-5", "offset": 0.2 }, "#1b372b", "sine-out"]
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "note-start",
+      "x": 960,
+      "y": 305,
+      "opacity": {
+        "kind": "keyframes",
+        "frames": [
+          [0, 0],
+          [{ "anchor": "cue-1" }, 0],
+          [{ "anchor": "cue-1", "offset": 0.35 }, 1, "sine-out"],
+          [{ "anchor": "cue-2" }, 1],
+          [{ "anchor": "cue-2", "offset": 0.25 }, 0, "sine-in"]
+        ]
+      },
+      "text": "start with this",
+      "style": "title",
+      "fill": "#c4cfbb",
+      "kinetic": {
+        "from": { "opacity": 0, "y": 18 },
+        "by": "word",
+        "easing": { "name": "back-out", "overshoot": 1.2 },
+        "stagger": 0.4
+      },
+      "progress": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "cue-1" },
+        "duration": 0.55,
+        "easing": "linear"
+      }
+    },
+    {
+      "type": "text",
+      "id": "note-divide",
+      "x": 960,
+      "y": 305,
+      "opacity": {
+        "kind": "keyframes",
+        "frames": [
+          [0, 0],
+          [{ "anchor": "cue-2" }, 0],
+          [{ "anchor": "cue-2", "offset": 0.35 }, 1, "sine-out"],
+          [{ "anchor": "cue-3" }, 1],
+          [{ "anchor": "cue-3", "offset": 0.25 }, 0, "sine-in"]
+        ]
+      },
+      "text": "divide everything by a",
+      "style": "title",
+      "fill": "#87d7f7",
+      "kinetic": {
+        "from": { "opacity": 0, "y": 18 },
+        "by": "word",
+        "easing": { "name": "back-out", "overshoot": 1.2 },
+        "stagger": 0.4
+      },
+      "progress": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "cue-2" },
+        "duration": 0.55,
+        "easing": "linear"
+      }
+    },
+    {
+      "type": "text",
+      "id": "note-square",
+      "x": 960,
+      "y": 305,
+      "opacity": {
+        "kind": "keyframes",
+        "frames": [
+          [0, 0],
+          [{ "anchor": "cue-3" }, 0],
+          [{ "anchor": "cue-3", "offset": 0.35 }, 1, "sine-out"],
+          [{ "anchor": "cue-4" }, 1],
+          [{ "anchor": "cue-4", "offset": 0.25 }, 0, "sine-in"]
+        ]
+      },
+      "text": "complete the square",
+      "style": "title",
+      "fill": "#87d7f7",
+      "kinetic": {
+        "from": { "opacity": 0, "y": 18 },
+        "by": "word",
+        "easing": { "name": "back-out", "overshoot": 1.2 },
+        "stagger": 0.4
+      },
+      "progress": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "cue-3" },
+        "duration": 0.55,
+        "easing": "linear"
+      }
+    },
+    {
+      "type": "text",
+      "id": "note-root",
+      "x": 960,
+      "y": 305,
+      "opacity": {
+        "kind": "keyframes",
+        "frames": [
+          [0, 0],
+          [{ "anchor": "cue-4" }, 0],
+          [{ "anchor": "cue-4", "offset": 0.35 }, 1, "sine-out"],
+          [{ "anchor": "cue-5" }, 1],
+          [{ "anchor": "cue-5", "offset": 0.25 }, 0, "sine-in"]
+        ]
+      },
+      "text": "take the square root",
+      "style": "title",
+      "fill": "#87d7f7",
+      "kinetic": {
+        "from": { "opacity": 0, "y": 18 },
+        "by": "word",
+        "easing": { "name": "back-out", "overshoot": 1.2 },
+        "stagger": 0.4
+      },
+      "progress": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "cue-4" },
+        "duration": 0.55,
+        "easing": "linear"
+      }
+    },
+    {
+      "type": "text",
+      "id": "note-solve",
+      "x": 960,
+      "y": 305,
+      "opacity": {
+        "kind": "keyframes",
+        "frames": [
+          [0, 0],
+          [{ "anchor": "cue-5" }, 0],
+          [{ "anchor": "cue-5", "offset": 0.35 }, 1, "sine-out"],
+          [{ "anchor": "cue-6" }, 1],
+          [{ "anchor": "cue-6", "offset": 0.25 }, 0, "sine-in"]
+        ]
+      },
+      "text": "solve for x",
+      "style": "title",
+      "fill": "#87d7f7",
+      "kinetic": {
+        "from": { "opacity": 0, "y": 18 },
+        "by": "word",
+        "easing": { "name": "back-out", "overshoot": 1.2 },
+        "stagger": 0.4
+      },
+      "progress": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "cue-5" },
+        "duration": 0.55,
+        "easing": "linear"
+      }
+    },
+    {
+      "type": "text",
+      "id": "note-formula",
+      "x": 960,
+      "y": 305,
+      "opacity": {
+        "kind": "keyframes",
+        "frames": [
+          [0, 0],
+          [{ "anchor": "cue-6" }, 0],
+          [{ "anchor": "cue-6", "offset": 0.35 }, 1, "sine-out"],
+          [{ "anchor": "cue-7" }, 1],
+          [{ "anchor": "cue-7", "offset": 0.25 }, 0, "sine-in"]
+        ]
+      },
+      "text": "the quadratic formula",
+      "style": "title",
+      "fill": "#f9df5c",
+      "kinetic": {
+        "from": { "opacity": 0, "y": 18 },
+        "by": "word",
+        "easing": { "name": "back-out", "overshoot": 1.2 },
+        "stagger": 0.4
+      },
+      "progress": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "cue-6" },
+        "duration": 0.55,
+        "easing": "linear"
+      }
+    },
+    {
+      "type": "group",
+      "id": "formula",
+      "x": {
+        "kind": "tween",
+        "from": 960,
+        "to": 560,
+        "start": { "anchor": "cue-7" },
+        "duration": 0.8800000000000001,
+        "easing": "sine-in-out"
+      },
+      "y": {
+        "kind": "tween",
+        "from": 590,
+        "to": 600,
+        "start": { "anchor": "cue-7" },
+        "duration": 0.8800000000000001,
+        "easing": "sine-in-out"
+      },
+      "scale": {
+        "kind": "tween",
+        "from": 1,
+        "to": 0.56,
+        "start": { "anchor": "cue-7" },
+        "duration": 0.8800000000000001,
+        "easing": "sine-in-out"
+      },
+      "children": [
+        {
+          "type": "tex",
+          "id": "eq",
+          "tex": {
+            "kind": "keyframes",
+            "frames": [
+              [{ "anchor": "cue-2" }, "{{a: a}}x^2 + {{b: b}}x + {{c: c}} = 0"],
+              [
+                { "anchor": "cue-2", "offset": 1 },
+                "x^2 + \\frac{{{b: b}}}{{{a: a}}}x + \\frac{{{c: c}}}{{{a: a}}} = 0",
+                "cubic-in-out"
+              ],
+              [{ "anchor": "cue-3" }, "x^2 + \\frac{{{b: b}}}{{{a: a}}}x + \\frac{{{c: c}}}{{{a: a}}} = 0"],
+              [
+                { "anchor": "cue-3", "offset": 1.1 },
+                "\\left(x + \\frac{{{b: b}}}{2{{a: a}}}\\right)^2 = \\frac{{{b: b}}^2 - 4{{a: a}}{{c: c}}}{4{{a: a}}^2}",
+                "cubic-in-out"
+              ],
+              [
+                { "anchor": "cue-4" },
+                "\\left(x + \\frac{{{b: b}}}{2{{a: a}}}\\right)^2 = \\frac{{{b: b}}^2 - 4{{a: a}}{{c: c}}}{4{{a: a}}^2}"
+              ],
+              [
+                { "anchor": "cue-4", "offset": 1.1 },
+                "x + \\frac{{{b: b}}}{2{{a: a}}} = \\pm\\frac{\\sqrt{{{b: b}}^2 - 4{{a: a}}{{c: c}}}}{2{{a: a}}}",
+                "cubic-in-out"
+              ],
+              [
+                { "anchor": "cue-5" },
+                "x + \\frac{{{b: b}}}{2{{a: a}}} = \\pm\\frac{\\sqrt{{{b: b}}^2 - 4{{a: a}}{{c: c}}}}{2{{a: a}}}"
+              ],
+              [
+                { "anchor": "cue-5", "offset": 1.1 },
+                "x = \\frac{-{{b: b}} \\pm \\sqrt{{{b: b}}^2 - 4{{a: a}}{{c: c}}}}{2{{a: a}}}",
+                "cubic-in-out"
+              ],
+              [{ "anchor": "cue-9" }, "x = \\frac{-{{b: b}} \\pm \\sqrt{{{b: b}}^2 - 4{{a: a}}{{c: c}}}}{2{{a: a}}}"],
+              [
+                { "anchor": "cue-9", "offset": 0.7 },
+                "x = \\frac{-({{b: -3}}) \\pm \\sqrt{({{b: -3}})^2 - 4({{a: 1}})({{c: 2}})}}{2({{a: 1}})}",
+                "cubic-in-out"
+              ],
+              [
+                { "anchor": "cue-10" },
+                "x = \\frac{-({{b: -3}}) \\pm \\sqrt{({{b: -3}})^2 - 4({{a: 1}})({{c: 2}})}}{2({{a: 1}})}"
+              ],
+              [{ "anchor": "cue-10", "offset": 0.6 }, "x = \\frac{3 \\pm 1}{2}", "cubic-in-out"]
+            ]
+          },
+          "size": 112,
+          "fill": {
+            "kind": "keyframes",
+            "frames": [
+              [0, "#f3f2e900"],
+              [{ "anchor": "cue-0", "offset": 0.5 }, "#f3f2e900"],
+              [{ "anchor": "cue-0", "offset": 1.3 }, "#f3f2e9", "cubic-out"]
+            ]
+          },
+          "colors": {
+            "kind": "keyframes",
+            "frames": [[0, {}], [{ "anchor": "cue-1" }, { "a": "#f9df5c", "b": "#87d7f7", "c": "#87ec98" }, "hold"]]
+          },
+          "stroke": "#f3f2e9",
+          "strokeWidth": {
+            "kind": "keyframes",
+            "frames": [
+              [0, 2.4],
+              [{ "anchor": "cue-0", "offset": 1.3 }, 2.4],
+              [{ "anchor": "cue-0", "offset": 1.9 }, 0, "sine-out"]
+            ]
+          },
+          "trimEnd": {
+            "kind": "tween",
+            "from": 0,
+            "to": 1,
+            "start": { "anchor": "cue-0" },
+            "duration": 1.3,
+            "easing": "sine-in-out"
+          }
+        },
+        {
+          "type": "path",
+          "id": "formula-box",
+          "opacity": {
+            "kind": "keyframes",
+            "frames": [[0, 1], [{ "anchor": "cue-7" }, 1], [{ "anchor": "cue-7", "offset": 0.5 }, 0, "sine-out"]]
+          },
+          "d": "M -518.0 -170.5 L 544.8 -169.1 Q 575.5 -166.8 574.5 -136.6 L 573.4 148.8 Q 572.0 181.1 539.8 178.2 L -541.8 178.7 Q -572.1 184.4 -572.2 143.1 L -574.8 -137.1 Q -577.0 -171.1 -511.7 -168.6",
+          "fill": null,
+          "stroke": "#f9df5c",
+          "strokeWidth": 6,
+          "strokeCap": "round",
+          "strokeJoin": "round",
+          "trimEnd": {
+            "kind": "tween",
+            "from": 0,
+            "to": 1,
+            "start": { "anchor": "cue-6" },
+            "duration": 0.9,
+            "easing": "sine-in-out"
+          }
+        }
+      ]
+    },
+    {
+      "type": "tex",
+      "id": "problem",
+      "x": 560,
+      "y": 270,
+      "opacity": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "cue-7" },
+        "duration": 0.2,
+        "easing": "cubic-in-out"
+      },
+      "tex": "x^2 - 3x + 2 = 0",
+      "size": 80,
+      "stroke": "#f3f2e9",
+      "strokeWidth": 1.6,
+      "trimEnd": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "cue-7" },
+        "duration": 1.1,
+        "easing": "sine-in-out"
+      }
+    },
+    {
+      "type": "tex",
+      "id": "chip-a",
+      "x": 310,
+      "y": 392,
+      "scale": {
+        "kind": "spring",
+        "from": 0.6,
+        "to": 1,
+        "start": { "anchor": "cue-8" },
+        "stiffness": 157.91367041742973,
+        "damping": 16.336281798666924,
+        "mass": 1
+      },
+      "opacity": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "cue-8" },
+        "duration": 0.25,
+        "easing": "cubic-in-out"
+      },
+      "tex": "a = 1",
+      "size": 64,
+      "fill": "#f9df5c"
+    },
+    {
+      "type": "tex",
+      "id": "chip-b",
+      "x": 560,
+      "y": 392,
+      "scale": {
+        "kind": "spring",
+        "from": 0.6,
+        "to": 1,
+        "start": { "anchor": "word-54" },
+        "stiffness": 157.91367041742973,
+        "damping": 16.336281798666924,
+        "mass": 1
+      },
+      "opacity": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "word-54" },
+        "duration": 0.25,
+        "easing": "cubic-in-out"
+      },
+      "tex": "b = -3",
+      "size": 64,
+      "fill": "#87d7f7"
+    },
+    {
+      "type": "tex",
+      "id": "chip-c",
+      "x": 810,
+      "y": 392,
+      "scale": {
+        "kind": "spring",
+        "from": 0.6,
+        "to": 1,
+        "start": { "anchor": "word-58" },
+        "stiffness": 157.91367041742973,
+        "damping": 16.336281798666924,
+        "mass": 1
+      },
+      "opacity": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "word-58" },
+        "duration": 0.25,
+        "easing": "cubic-in-out"
+      },
+      "tex": "c = 2",
+      "size": 64,
+      "fill": "#87ec98"
+    },
+    {
+      "type": "group",
+      "id": "plot",
+      "children": [
+        {
+          "type": "plot.grid",
+          "x": 1430,
+          "y": 580,
+          "xRange": [-0.5, 3.5],
+          "yRange": [-0.75, 2.25],
+          "width": 600,
+          "height": 450,
+          "xStep": 1,
+          "yStep": 1,
+          "stroke": "#f3f2e924",
+          "strokeWidth": 2,
+          "draw": {
+            "kind": "tween",
+            "from": 0,
+            "to": 1,
+            "start": { "anchor": "cue-7", "offset": 1.2 },
+            "duration": 1.2,
+            "easing": "sine-out"
+          }
+        },
+        {
+          "type": "plot.axes",
+          "x": 1430,
+          "y": 580,
+          "xRange": [-0.5, 3.5],
+          "yRange": [-0.75, 2.25],
+          "width": 600,
+          "height": 450,
+          "xStep": 1,
+          "yStep": 1,
+          "labelSize": 26,
+          "labelFill": "#c4cfbb",
+          "stroke": "#f3f2e9",
+          "strokeWidth": 4,
+          "draw": {
+            "kind": "tween",
+            "from": 0,
+            "to": 1,
+            "start": { "anchor": "cue-7", "offset": 1.2 },
+            "duration": 1.2,
+            "easing": "sine-out"
+          }
+        },
+        {
+          "type": "plot.function",
+          "id": "parabola",
+          "x": 1430,
+          "y": 580,
+          "xRange": [-0.5, 3.5],
+          "yRange": [-0.75, 2.25],
+          "width": 600,
+          "height": 450,
+          "fn": "x^2 - 3x + 2",
+          "stroke": "#87d7f7",
+          "strokeWidth": 7,
+          "draw": {
+            "kind": "tween",
+            "from": 0,
+            "to": 1,
+            "start": { "anchor": "cue-9" },
+            "duration": 1.5,
+            "easing": "sine-in-out"
+          }
+        },
+        {
+          "type": "tex",
+          "id": "parabola-label",
+          "x": 1430,
+          "y": 392,
+          "opacity": {
+            "kind": "tween",
+            "from": 0,
+            "to": 1,
+            "start": { "anchor": "cue-9", "offset": 0.3 },
+            "duration": 0.55,
+            "easing": "cubic-in-out"
+          },
+          "tex": "y = x^2 - 3x + 2",
+          "size": 40,
+          "fill": "#87d7f7"
+        },
+        {
+          "type": "group",
+          "id": "root-1",
+          "x": 1355,
+          "y": 692.5,
+          "children": [
+            {
+              "type": "ellipse",
+              "scale": {
+                "kind": "spring",
+                "from": 0,
+                "to": 1,
+                "start": { "anchor": "word-68" },
+                "stiffness": 157.91367041742973,
+                "damping": 13.823007675795091,
+                "mass": 1
+              },
+              "width": 26,
+              "height": 26,
+              "fill": "#87ec98"
+            },
+            {
+              "type": "path",
+              "d": "M 17.0 -26.8 C 21.7 -24.0 25.9 -18.3 28.0 -13.2 C 30.1 -8.1 30.1 -1.9 29.6 3.7 C 29.2 9.4 28.4 16.2 25.1 20.8 C 21.9 25.5 15.8 30.0 10.3 31.6 C 4.8 33.3 -2.1 32.2 -7.9 30.9 C -13.8 29.5 -21.0 27.6 -24.9 23.4 C -28.9 19.3 -30.5 12.0 -31.5 6.0 C -32.5 0.1 -32.8 -6.6 -31.0 -12.3 C -29.1 -18.0 -25.3 -24.6 -20.5 -28.2 C -15.6 -31.7 -8.3 -32.8 -2.1 -33.3 C 4.1 -33.8 11.7 -33.7 17.0 -30.9 C 22.3 -28.1 26.4 -21.8 29.6 -16.3",
+              "fill": null,
+              "stroke": "#87ec98",
+              "strokeWidth": 4,
+              "strokeCap": "round",
+              "trimEnd": {
+                "kind": "tween",
+                "from": 0,
+                "to": 1,
+                "start": { "anchor": "cue-12" },
+                "duration": 0.6,
+                "easing": "sine-out"
+              }
+            },
+            {
+              "type": "tex",
+              "x": 0,
+              "y": 78,
+              "opacity": {
+                "kind": "tween",
+                "from": 0,
+                "to": 1,
+                "start": { "anchor": "word-68", "offset": 0.2 },
+                "duration": 0.55,
+                "easing": "cubic-in-out"
+              },
+              "tex": "x = 1",
+              "size": 48,
+              "fill": "#87ec98"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "id": "root-2",
+          "x": 1505,
+          "y": 692.5,
+          "children": [
+            {
+              "type": "ellipse",
+              "scale": {
+                "kind": "spring",
+                "from": 0,
+                "to": 1,
+                "start": { "anchor": "word-66" },
+                "stiffness": 157.91367041742973,
+                "damping": 13.823007675795091,
+                "mass": 1
+              },
+              "width": 26,
+              "height": 26,
+              "fill": "#87ec98"
+            },
+            {
+              "type": "path",
+              "d": "M 16.5 -26.0 C 21.2 -23.4 25.5 -18.2 28.1 -13.2 C 30.7 -8.2 32.4 -1.6 31.8 4.0 C 31.2 9.6 28.2 16.0 24.5 20.2 C 20.7 24.4 14.9 27.5 9.5 29.3 C 4.1 31.1 -2.4 32.3 -8.0 31.2 C -13.6 30.1 -20.0 26.9 -24.3 22.8 C -28.5 18.7 -32.4 12.2 -33.5 6.4 C -34.5 0.6 -32.6 -6.3 -30.4 -12.1 C -28.3 -17.8 -25.1 -24.3 -20.4 -28.1 C -15.7 -31.8 -8.4 -34.3 -2.2 -34.8 C 4.0 -35.2 11.3 -33.7 16.9 -30.8 C 22.6 -27.9 28.6 -23.0 31.8 -17.5",
+              "fill": null,
+              "stroke": "#87ec98",
+              "strokeWidth": 4,
+              "strokeCap": "round",
+              "trimEnd": {
+                "kind": "tween",
+                "from": 0,
+                "to": 1,
+                "start": { "anchor": "cue-12" },
+                "duration": 0.6,
+                "easing": "sine-out"
+              }
+            },
+            {
+              "type": "tex",
+              "x": 0,
+              "y": 78,
+              "opacity": {
+                "kind": "tween",
+                "from": 0,
+                "to": 1,
+                "start": { "anchor": "word-66", "offset": 0.2 },
+                "duration": 0.55,
+                "easing": "cubic-in-out"
+              },
+              "tex": "x = 2",
+              "size": 48,
+              "fill": "#87ec98"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "tex",
+      "id": "result",
+      "x": 560,
+      "y": 820,
+      "opacity": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "cue-11" },
+        "duration": 0.2,
+        "easing": "cubic-in-out"
+      },
+      "tex": "x = 2 \\quad\\text{or}\\quad x = 1",
+      "size": 92,
+      "fill": "#87ec98",
+      "stroke": "#87ec98",
+      "strokeWidth": 1.6,
+      "trimEnd": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": { "anchor": "cue-11" },
+        "duration": 1.1,
+        "easing": "sine-in-out"
+      }
+    },
+    {
+      "type": "captions",
+      "id": "captions",
+      "x": 960,
+      "y": 1010,
+      "captions": [
+        {
+          "dir": "ltr",
+          "lines": [
+            [[0, "Every", 0], [1, "quadratic", 0], [2, "equation", 0], [3, "has", 0]],
+            [[4, "three", 0], [5, "numbers:", 0], [6, "a,", 0], [7, "b", 0], [8, "and", 0], [9, "c.", 0]]
+          ]
+        },
+        { "dir": "ltr", "lines": [[[10, "Divide", 0], [11, "everything", 0], [12, "by", 0], [13, "a.", 0]]] },
+        {
+          "dir": "ltr",
+          "lines": [
+            [[14, "Complete", 0], [15, "the", 0], [16, "square", 0], [17, "on", 0], [18, "the", 0], [19, "left.", 0]]
+          ]
+        },
+        {
+          "dir": "ltr",
+          "lines": [
+            [
+              [20, "Take", 0],
+              [21, "the", 0],
+              [22, "square", 0],
+              [23, "root", 0],
+              [24, "of", 0],
+              [25, "both", 0],
+              [26, "sides.", 0]
+            ]
+          ]
+        },
+        {
+          "dir": "ltr",
+          "lines": [
+            [[27, "Move", 0], [28, "one", 0], [29, "term", 0], [30, "across,", 0]],
+            [[31, "and", 0], [32, "x", 0], [33, "stands", 0], [34, "alone.", 0]]
+          ]
+        },
+        {
+          "dir": "ltr",
+          "lines": [[[35, "That", 0], [36, "is", 0], [37, "the", 0], [38, "quadratic", 0], [39, "formula.", 0]]]
+        },
+        {
+          "dir": "ltr",
+          "lines": [
+            [[40, "Try", 0], [41, "it", 0], [42, "on", 0], [43, "x", 0], [44, "squared,", 0]],
+            [[45, "minus", 0], [46, "three", 0], [47, "x,", 0], [48, "plus", 0], [49, "two.", 0]]
+          ]
+        },
+        {
+          "dir": "ltr",
+          "lines": [
+            [[50, "Here", 0], [51, "a", 0], [52, "is", 0], [53, "one,", 0]],
+            [
+              [54, "b", 0],
+              [55, "is", 0],
+              [56, "minus", 0],
+              [57, "three,", 0],
+              [58, "c", 0],
+              [59, "is", 0],
+              [60, "two.", 0]
+            ]
+          ]
+        },
+        {
+          "dir": "ltr",
+          "lines": [
+            [[61, "Substitute,", 0], [62, "simplify,", 0]],
+            [[63, "and", 0], [64, "x", 0], [65, "is", 0], [66, "two,", 0], [67, "or", 0], [68, "one.", 0]]
+          ]
+        },
+        {
+          "dir": "ltr",
+          "lines": [
+            [
+              [69, "The", 0],
+              [70, "curve", 0],
+              [71, "crosses", 0],
+              [72, "zero", 0],
+              [73, "at", 0],
+              [74, "those", 0],
+              [75, "points.", 0]
+            ]
+          ]
+        }
+      ],
+      "caption": {
+        "kind": "keyframes",
+        "frames": [
+          [0, -1],
+          [{ "anchor": "word-0" }, 0, "hold"],
+          [{ "anchor": "word-9", "edge": "end", "offset": 0.2999999999999998 }, -1, "hold"],
+          [{ "anchor": "word-10" }, 1, "hold"],
+          [{ "anchor": "word-13", "edge": "end", "offset": 0.2999999999999998 }, -1, "hold"],
+          [{ "anchor": "word-14" }, 2, "hold"],
+          [{ "anchor": "word-19", "edge": "end", "offset": 0.3000000000000007 }, -1, "hold"],
+          [{ "anchor": "word-20" }, 3, "hold"],
+          [{ "anchor": "word-26", "edge": "end", "offset": 0.3000000000000007 }, -1, "hold"],
+          [{ "anchor": "word-27" }, 4, "hold"],
+          [{ "anchor": "word-34", "edge": "end", "offset": 0.3000000000000007 }, -1, "hold"],
+          [{ "anchor": "word-35" }, 5, "hold"],
+          [{ "anchor": "word-39", "edge": "end", "offset": 0.3000000000000007 }, -1, "hold"],
+          [{ "anchor": "word-40" }, 6, "hold"],
+          [{ "anchor": "word-50" }, 7, "hold"],
+          [{ "anchor": "word-60", "edge": "end", "offset": 0.3000000000000007 }, -1, "hold"],
+          [{ "anchor": "word-61" }, 8, "hold"],
+          [{ "anchor": "word-68", "edge": "end", "offset": 0.29999999999999716 }, -1, "hold"],
+          [{ "anchor": "word-69" }, 9, "hold"],
+          [{ "anchor": "word-75", "edge": "end", "offset": 0.29999999999999716 }, -1, "hold"]
+        ]
+      },
+      "word": {
+        "kind": "keyframes",
+        "frames": [
+          [0, -1],
+          [{ "anchor": "word-0" }, 0, "hold"],
+          [{ "anchor": "word-1" }, 1, "hold"],
+          [{ "anchor": "word-2" }, 2, "hold"],
+          [{ "anchor": "word-3" }, 3, "hold"],
+          [{ "anchor": "word-4" }, 4, "hold"],
+          [{ "anchor": "word-5" }, 5, "hold"],
+          [{ "anchor": "word-6" }, 6, "hold"],
+          [{ "anchor": "word-7" }, 7, "hold"],
+          [{ "anchor": "word-8" }, 8, "hold"],
+          [{ "anchor": "word-9" }, 9, "hold"],
+          [{ "anchor": "word-10" }, 10, "hold"],
+          [{ "anchor": "word-11" }, 11, "hold"],
+          [{ "anchor": "word-12" }, 12, "hold"],
+          [{ "anchor": "word-13" }, 13, "hold"],
+          [{ "anchor": "word-14" }, 14, "hold"],
+          [{ "anchor": "word-15" }, 15, "hold"],
+          [{ "anchor": "word-16" }, 16, "hold"],
+          [{ "anchor": "word-17" }, 17, "hold"],
+          [{ "anchor": "word-18" }, 18, "hold"],
+          [{ "anchor": "word-19" }, 19, "hold"],
+          [{ "anchor": "word-20" }, 20, "hold"],
+          [{ "anchor": "word-21" }, 21, "hold"],
+          [{ "anchor": "word-22" }, 22, "hold"],
+          [{ "anchor": "word-23" }, 23, "hold"],
+          [{ "anchor": "word-24" }, 24, "hold"],
+          [{ "anchor": "word-25" }, 25, "hold"],
+          [{ "anchor": "word-26" }, 26, "hold"],
+          [{ "anchor": "word-27" }, 27, "hold"],
+          [{ "anchor": "word-28" }, 28, "hold"],
+          [{ "anchor": "word-29" }, 29, "hold"],
+          [{ "anchor": "word-30" }, 30, "hold"],
+          [{ "anchor": "word-31" }, 31, "hold"],
+          [{ "anchor": "word-32" }, 32, "hold"],
+          [{ "anchor": "word-33" }, 33, "hold"],
+          [{ "anchor": "word-34" }, 34, "hold"],
+          [{ "anchor": "word-35" }, 35, "hold"],
+          [{ "anchor": "word-36" }, 36, "hold"],
+          [{ "anchor": "word-37" }, 37, "hold"],
+          [{ "anchor": "word-38" }, 38, "hold"],
+          [{ "anchor": "word-39" }, 39, "hold"],
+          [{ "anchor": "word-40" }, 40, "hold"],
+          [{ "anchor": "word-41" }, 41, "hold"],
+          [{ "anchor": "word-42" }, 42, "hold"],
+          [{ "anchor": "word-43" }, 43, "hold"],
+          [{ "anchor": "word-44" }, 44, "hold"],
+          [{ "anchor": "word-45" }, 45, "hold"],
+          [{ "anchor": "word-46" }, 46, "hold"],
+          [{ "anchor": "word-47" }, 47, "hold"],
+          [{ "anchor": "word-48" }, 48, "hold"],
+          [{ "anchor": "word-49" }, 49, "hold"],
+          [{ "anchor": "word-50" }, 50, "hold"],
+          [{ "anchor": "word-51" }, 51, "hold"],
+          [{ "anchor": "word-52" }, 52, "hold"],
+          [{ "anchor": "word-53" }, 53, "hold"],
+          [{ "anchor": "word-54" }, 54, "hold"],
+          [{ "anchor": "word-55" }, 55, "hold"],
+          [{ "anchor": "word-56" }, 56, "hold"],
+          [{ "anchor": "word-57" }, 57, "hold"],
+          [{ "anchor": "word-58" }, 58, "hold"],
+          [{ "anchor": "word-59" }, 59, "hold"],
+          [{ "anchor": "word-60" }, 60, "hold"],
+          [{ "anchor": "word-61" }, 61, "hold"],
+          [{ "anchor": "word-62" }, 62, "hold"],
+          [{ "anchor": "word-63" }, 63, "hold"],
+          [{ "anchor": "word-64" }, 64, "hold"],
+          [{ "anchor": "word-65" }, 65, "hold"],
+          [{ "anchor": "word-66" }, 66, "hold"],
+          [{ "anchor": "word-67" }, 67, "hold"],
+          [{ "anchor": "word-68" }, 68, "hold"],
+          [{ "anchor": "word-69" }, 69, "hold"],
+          [{ "anchor": "word-70" }, 70, "hold"],
+          [{ "anchor": "word-71" }, 71, "hold"],
+          [{ "anchor": "word-72" }, 72, "hold"],
+          [{ "anchor": "word-73" }, 73, "hold"],
+          [{ "anchor": "word-74" }, 74, "hold"],
+          [{ "anchor": "word-75" }, 75, "hold"]
+        ]
+      },
+      "size": 52
+    }
+  ]
+}

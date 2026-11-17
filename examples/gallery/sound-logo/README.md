@@ -1,6 +1,6 @@
 # sound-logo
 
-An eight second logo sting for an invented film company, in the **noir** theme: a synthesized score, sound effects placed on beat anchors, and a picture that changes only on those beats, with a color grade, a vignette and film grain. 8 s, 1920x1080 at 30 fps, stereo 48 kHz at -14 LUFS.
+An eight second logo sting ("NEURAWAVES PRESENTS", the owner's own name, so no third-party mark) in the **noir** theme: a synthesized score, sound effects placed on beat anchors, and a picture that changes only on those beats, with a color grade, a vignette and film grain. 8 s, 1920x1080 at 30 fps, stereo 48 kHz at -14 LUFS.
 
 ![frame sheet](sheet.png)
 

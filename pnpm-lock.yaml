@@ -192,6 +192,9 @@ importers:
       '@omni/llm':
         specifier: workspace:*
         version: link:../llm
+      '@omni/math':
+        specifier: workspace:*
+        version: link:../math
       '@omni/render':
         specifier: workspace:*
         version: link:../render
@@ -207,10 +210,10 @@ importers:
       '@omni/themes':
         specifier: workspace:*
         version: link:../themes
-    devDependencies:
       '@omni/vector':
         specifier: workspace:*
         version: link:../vector
+    devDependencies:
       '@types/node':
         specifier: 22.20.5
         version: 22.20.5

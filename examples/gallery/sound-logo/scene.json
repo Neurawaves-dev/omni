@@ -348,7 +348,7 @@
           "id": "name",
           "x": 960,
           "y": 712,
-          "text": "VESPER LANE",
+          "text": "NEURAWAVES",
           "style": "display",
           "letterSpacing": {
             "kind": "tween",
@@ -382,7 +382,7 @@
             "duration": 0.9,
             "easing": "quart-out"
           },
-          "text": "PICTURES",
+          "text": "PRESENTS",
           "style": "label",
           "size": 24,
           "letterSpacing": 16,
