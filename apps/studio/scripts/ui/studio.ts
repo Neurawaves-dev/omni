@@ -323,3 +323,96 @@ scenario('studio-reduced-motion', async (open) => {
   check(t > 1 && t < 3, `it waits on a settled frame, not the first (${t} s)`);
   await ui.page.emulateMedia({ 'prefers-reduced-motion': 'no-preference' });
 });
+
+/** The user's saved renders, as the studio lists them. */
+export const savedRenders = (ui: Ui) =>
+  ui.page.evaluate<
+    { id: string; title: string; bytes: number; width: number; height: number; content: string; contentType: string }[]
+  >(`fetch('/api/renders').then((r) => r.json()).then((b) => b.renders.filter((x) => x.status === 'ready'))`);
+
+scenario('studio-export', async (open) => {
+  const ui = await open(1440, 900, '/studio');
+  await openStudio(ui, { scene: 'anchors' });
+  await pause(ui);
+  const before = (await savedRenders(ui)).length;
+  check(
+    await ui.eval<boolean>(`document.querySelector('input[name="export-size"]:checked').value === '0.5'`),
+    'export starts on half size',
+  );
+  await ui.shot('48-studio-export-1440-light', '.export');
+  await ui.axe('studio-export-idle');
+
+  // Saving fails once (the upload is refused at the network), and the file is still the person's: try again, or download it.
+  await ui.eval(
+    `(() => { const real = window.fetch; window.__realFetch = real; window.fetch = (input, init) => init?.method === 'PUT' ? Promise.reject(new TypeError('offline')) : real(input, init); return true; })()`,
+  );
+  await ui.click('.export-go');
+  await ui.page.waitFor(`document.querySelector('[role="progressbar"]') !== null`, 60_000);
+  await ui.shot('49-studio-export-progress-1440-light', '.export');
+  await ui.axe('studio-export-progress');
+  await ui.page.waitFor(`document.querySelector('.export .notice')?.textContent?.includes('not saved')`, 300_000);
+  check(
+    (await ui.text('.export .notice')).includes('could not be reached'),
+    'a refused upload says the studio could not be reached',
+  );
+  check(
+    await ui.eval<boolean>(`document.querySelector('.export a[download]')?.href.startsWith('blob:') === true`),
+    'the finished video can still be downloaded when saving failed',
+  );
+  await ui.shot('50-studio-export-unsaved-1440-light', '.export');
+  await ui.axe('studio-export-unsaved');
+  check((await savedRenders(ui)).length === before, 'nothing was saved by the failed attempt');
+
+  // Back online: Try saving again keeps the same file.
+  await ui.eval('window.fetch = window.__realFetch, true');
+  await ui.click('.export .notice .btn-primary');
+  await ui.page.waitFor(
+    `document.querySelector('.export .notice')?.textContent?.includes('Saved to your library')`,
+    60_000,
+  );
+  const after = await savedRenders(ui);
+  const mine = after[0];
+  check(
+    after.length === before + 1 && mine !== undefined,
+    `the render is in the library (${before} -> ${after.length})`,
+  );
+  check(
+    mine?.contentType === 'video/mp4' && mine.width === 960 && mine.height === 540 && mine.bytes > 20_000,
+    `its record has the type, the size and the byte count of the file (${mine?.width}x${mine?.height}, ${mine?.bytes} B)`,
+  );
+  const file = await ui.page.evaluate<{ size: number; brand: string }>(
+    `fetch(${JSON.stringify(mine?.content ?? '')}).then((r) => r.arrayBuffer()).then((b) => ({ size: b.byteLength, brand: new TextDecoder().decode(new Uint8Array(b, 4, 4)) }))`,
+  );
+  check(
+    file.brand === 'ftyp' && file.size === mine?.bytes,
+    `the file served is the MP4 that was exported (${file.size} bytes, ${file.brand})`,
+  );
+  const played = await ui.page.evaluate<{ w: number; h: number; d: number }>(
+    `new Promise((resolve, reject) => { const v = document.createElement('video'); v.muted = true; v.onloadedmetadata = () => resolve({ w: v.videoWidth, h: v.videoHeight, d: v.duration }); v.onerror = () => reject(new Error('the video does not play')); v.src = ${JSON.stringify(mine?.content ?? '')}; })`,
+  );
+  check(
+    played.w === 960 && played.h === 540 && Math.abs(played.d - 4) < 0.2,
+    `the browser plays what was saved (${played.w}x${played.h}, ${played.d.toFixed(2)} s)`,
+  );
+  check(
+    await ui.eval<boolean>(
+      `document.querySelector('.export a[download]')?.getAttribute('href')?.endsWith('?download=1') === true`,
+    ),
+    'the saved render has a download link',
+  );
+  await ui.shot('51-studio-export-saved-1440-light', '.export');
+  await ui.axe('studio-export-saved');
+
+  // Cancel: no file, nothing saved.
+  await ui.click('.export-go');
+  await ui.page.waitFor(
+    `Number(document.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')) > 3`,
+    60_000,
+  );
+  await ui.click('.export .btn:not(.export-go):not(.btn-primary)');
+  await ui.page.waitFor(`document.querySelector('.export')?.textContent?.includes('Export canceled')`, 30_000);
+  await sleep(500);
+  check((await savedRenders(ui)).length === before + 1, 'a canceled export saves nothing');
+  check((await ui.has('.export .notice')) === false, 'a canceled export leaves no notice behind');
+  check(ui.problems().length === 0, `no console errors or CSP violations (${ui.problems().join(' | ')})`);
+});

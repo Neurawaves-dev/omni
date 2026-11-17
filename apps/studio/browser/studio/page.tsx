@@ -9,6 +9,7 @@ import { Notice } from '../components/notice.tsx';
 import { useStore } from '../store.ts';
 import { THEMES } from '../theme.ts';
 import { SCENES, sceneById } from './catalog.ts';
+import { ExportCard } from './export-card.tsx';
 import { Inspector } from './inspector.tsx';
 import { StudioSession } from './session.ts';
 import { handleKey } from './shortcuts.ts';
@@ -150,6 +151,7 @@ export function Studio() {
             )}
           </div>
           <Timeline session={session} state={state} />
+          <ExportCard session={session} state={state} />
         </div>
         <aside class="studio-rail">
           <Inspector session={session} studio={state} />
