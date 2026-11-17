@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Check a saved scene",
+      "description": "Runs omni check on a saved scene file (a TS module that default-exports a composition, or a JSON scene). Other files pass. Fails only when the scene has problems.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.(ts|json)$",
+      "action": { "type": "command", "command": "node scripts/hooks/check-scene.ts" },
+      "timeout": 30
+    }
+  ]
+}

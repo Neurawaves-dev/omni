@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Remind about golden and parity checks",
+      "description": "After an edit under packages/core or packages/render, tells the agent which checks guard the frames.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)packages/(core|render)/src/",
+      "action": {
+        "type": "agent",
+        "prompt": "You edited code under packages/core or packages/render, which decides every pixel of every frame. Before you call this change done, run the golden hash check with `pnpm -F @omni/examples test` and the package's own tests with `pnpm -C packages/core test` or `pnpm -C packages/render test`. If the change touched drawing, also run the browser parity check `pnpm -F @omni/examples parity:browser` (one headless Chromium, run it alone). A golden hash that changed is a decision: look at a frame sheet first, and only re-record with `pnpm -F @omni/examples golden:update` when the visual change was intended. Never edit a golden file by hand."
+      }
+    }
+  ]
+}
