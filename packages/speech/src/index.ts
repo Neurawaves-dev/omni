@@ -99,6 +99,7 @@ export {
   voiceAnchors,
   voiceClip,
 } from './narrate/result.ts';
+export { DEFAULT_SNAP_TOLERANCE_MS, type SnapOptions, snapToOnsets, snapWords } from './narrate/snap.ts';
 export { type EdgeOptions, pairEdges, type SpeechEdges, speechEdges } from './onsets/onsets.ts';
 export { collectStream, decodePcm16, joinAudio, pureDecoder, repairWav, toMono } from './provider/collect.ts';
 export { decodeBase64, neurawavesEvents, refusedError } from './provider/neurawaves-events.ts';

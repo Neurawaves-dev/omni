@@ -17,9 +17,14 @@ import {
 } from '../test/recorded.ts';
 import { ffmpegDecoder } from './ffmpeg-decode.ts';
 
+const SNAP = { maxShiftMs: 2000 };
+
 const narrations = new Map<string, Promise<NarrationResult>>();
-function replay(name: (typeof RECORDED)[number], options: { wordTiming?: boolean } = {}): Promise<NarrationResult> {
-  const key = `${name}|${options.wordTiming ?? true}`;
+function replay(
+  name: (typeof RECORDED)[number],
+  options: { wordTiming?: boolean; snap?: boolean } = {},
+): Promise<NarrationResult> {
+  const key = `${name}|${options.wordTiming ?? true}|${options.snap ?? false}`;
   let n = narrations.get(key);
   if (n === undefined) {
     const f = loadRecorded(name);
@@ -29,6 +34,7 @@ function replay(name: (typeof RECORDED)[number], options: { wordTiming?: boolean
       speed: f.speed,
       decoder: ffmpegDecoder,
       ...(options.wordTiming === undefined ? {} : { wordTiming: options.wordTiming }),
+      ...(options.snap === true ? { snapToOnsets: SNAP } : {}),
     });
     narrations.set(key, n);
   }
@@ -84,6 +90,66 @@ describe('recorded real speech', () => {
     expect(s.n).toBeGreaterThanOrEqual(26);
     expect(s.p50Ms).toBeLessThanOrEqual(40);
     expect(rows.filter((r) => Math.abs(r.error) > 0.3).length).toBeLessThanOrEqual(6);
+  });
+
+  it('snaps cues onto the sound (T7c): p95 within 50 ms in English and Arabic, against two differently tuned clocks', async () => {
+    // The clock `snapToOnsets` uses (the target, 50 ms), and a second detector with other levels and window, whose
+    // onsets sit up to 55 ms from the first one's on slow-rising words, so "snapped" is not true only by
+    // construction (60 ms). Measured before: English words p95 53 ms, Arabic 1669 ms (6 gross errors).
+    const clocks = [
+      { options: {}, p95: 50 },
+      { options: { edgeDb: 30, window: 0.01, speechDb: 25 }, p95: 60 },
+    ];
+    for (const [names, minWords] of [
+      [english, 38],
+      [arabic, 26],
+    ] as const) {
+      for (const { options: clock, p95 } of clocks) {
+        const words: number[] = [];
+        const cues: number[] = [];
+        for (const name of names) {
+          const n = await replay(name, { snap: true });
+          expect(n.alignment.ratio).toBe(1);
+          words.push(...onsetClock(n, clock).map((r) => r.error));
+          cues.push(...cueClock(n, clock).map((r) => r.error));
+        }
+        const w = errorStats(words);
+        const c = errorStats(cues);
+        expect(w.n).toBeGreaterThanOrEqual(minWords);
+        expect(w.p95Ms).toBeLessThanOrEqual(p95);
+        expect(w.maxMs).toBeLessThanOrEqual(300);
+        expect(c.n).toBe(16);
+        expect(c.p95Ms).toBeLessThanOrEqual(p95);
+      }
+    }
+  });
+
+  it('snaps without breaking the narration: the same words, in order, inside the audio, the same audio', async () => {
+    for (const name of RECORDED) {
+      const plain = await replay(name);
+      const snapped = await replay(name, { snap: true });
+      expect(snapped.words.map((w) => w.text)).toEqual(plain.words.map((w) => w.text));
+      expect(snapped.duration).toBe(plain.duration);
+      expect(snapped.audio.channels[0]).toEqual(plain.audio.channels[0]);
+      snapped.words.forEach((w, i) => {
+        expect(w.end).toBeGreaterThanOrEqual(w.start);
+        expect(w.end).toBeLessThanOrEqual(snapped.duration);
+        if (i > 0) expect(w.start).toBeGreaterThanOrEqual(snapped.words[i - 1]?.start as number);
+      });
+      for (const [i, c] of snapped.cues.entries()) {
+        expect(c.id).toBe(plain.cues[i]?.id);
+        if (i > 0) expect(c.start).toBeGreaterThanOrEqual(snapped.cues[i - 1]?.start as number);
+      }
+    }
+  });
+
+  it('snaps transcribed timings too', async () => {
+    const n = await replay('corpus-en', { wordTiming: false, snap: true });
+    expect(n.timing).toBe('transcribed');
+    const s = errorStats(cueClock(n).map((r) => r.error));
+    // Without snapping the same cues have p95 68 ms (T7b).
+    expect(s.n).toBe(16);
+    expect(s.p95Ms).toBeLessThanOrEqual(50);
   });
 
   it('records how the timings spell numbers and symbols: written digits, split at punctuation, symbols dropped', async () => {

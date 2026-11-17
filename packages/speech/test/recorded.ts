@@ -7,7 +7,7 @@
  */
 import { readFileSync } from 'node:fs';
 import type { NarrationResult } from '../src/narrate/result.ts';
-import { pairEdges, speechEdges } from '../src/onsets/onsets.ts';
+import { type EdgeOptions, pairEdges, speechEdges } from '../src/onsets/onsets.ts';
 import type { MetaEvent, SpeechProvider, SpokenWord, Synthesis, Transcript } from '../src/provider/types.ts';
 import { endsClause, endsSentence } from '../src/text/tokens.ts';
 
@@ -113,10 +113,12 @@ export type ClockRow = { word: number; text: string; start: number; onset: numbe
  * Words of a narration that follow a silence the text implies (the first
  * word of a request, or one after sentence or clause punctuation), paired
  * with the onsets in its audio. `error` is the word's start minus its onset.
+ * `edgeOptions` tunes the detector, to measure with a clock other than the one
+ * `snapToOnsets` used.
  */
-export function onsetClock(n: NarrationResult): ClockRow[] {
+export function onsetClock(n: NarrationResult, edgeOptions: EdgeOptions = {}): ClockRow[] {
   const samples = n.audio.channels[0] ?? new Float32Array(0);
-  const edges = speechEdges(samples, n.audio.sampleRate);
+  const edges = speechEdges(samples, n.audio.sampleRate, edgeOptions);
   const firsts = new Set(n.requests.map((r) => r.firstWord));
   const candidates = n.words
     .map((w, i) => ({ w, i }))
@@ -140,8 +142,8 @@ export function onsetClock(n: NarrationResult): ClockRow[] {
 }
 
 /** Cue error against the onset clock: cues that fire at the start of a word the clock sees. */
-export function cueClock(n: NarrationResult): (ClockRow & { cue: string })[] {
-  const rows = new Map(onsetClock(n).map((r) => [r.word, r]));
+export function cueClock(n: NarrationResult, edgeOptions: EdgeOptions = {}): (ClockRow & { cue: string })[] {
+  const rows = new Map(onsetClock(n, edgeOptions).map((r) => [r.word, r]));
   return n.cues.flatMap((c) => {
     const row = rows.get(c.word);
     if (row === undefined || c.edge !== 'start' || c.offset !== 0) return [];
