@@ -76,6 +76,11 @@ export const AGENT_ERRORS = {
       'No model provider could be built: none was chosen, a credential is missing from the environment, or a required flag is missing.',
     hint: 'Pass --provider (cloudflare, openrouter, meta, anthropic, openai-compatible or fake) and set its environment variables; the message names them.',
   },
+  OMNI_AGENT_COST: {
+    summary:
+      'The estimate of a paid or heavy step is over the limits (USD 0.50 or 10 minutes of render time by default), or a paid part has no known price.',
+    hint: 'Ask the person, then pass --yes (MCP: confirm: true), or raise --max-usd or --max-render-minutes (environment: OMNI_MAX_USD, OMNI_MAX_RENDER_MINUTES). Nothing was sent or rendered.',
+  },
 } as const satisfies Record<string, ErrorInfo>;
 
 export type AgentErrorCode = keyof typeof AGENT_ERRORS;

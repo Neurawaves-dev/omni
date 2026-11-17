@@ -66,4 +66,5 @@ Names are lower case letters, digits and hyphens. The generated test passes as w
 ## Machine use
 - Prefer `--json`: every result is a JSON object, except `presets` and `theme list`, which print arrays.
 - Nothing in these commands reads the wall clock inside frame code. `stills --json` hashes are the render hashes, so equal hashes mean equal frames.
+- `voice`, `captions` (from a script), `storyboard`, `render` and `theme new` print an estimate first and stop above USD 0.50 or 10 minutes of render time unless `--yes` ([pipeline.md](pipeline.md#cost-preview)).
 - `voice` and `captions --provider neurawaves` call a paid API (`NEURAWAVES_API_KEY` from the environment); `--provider fake` is offline.

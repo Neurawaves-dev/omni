@@ -714,3 +714,6 @@ The storyboard file is missing or invalid, or a model's storyboard still did not
 
 ### OMNI_AGENT_NO_MODEL
 No model provider could be built: none was chosen, a credential is missing from the environment, or a required flag is missing. Fix: Pass --provider (cloudflare, openrouter, meta, anthropic, openai-compatible or fake) and set its environment variables; the message names them.
+
+### OMNI_AGENT_COST
+The estimate of a paid or heavy step is over the limits (USD 0.50 or 10 minutes of render time by default), or a paid part has no known price. Fix: Ask the person, then pass --yes (MCP: confirm: true), or raise --max-usd or --max-render-minutes (environment: OMNI_MAX_USD, OMNI_MAX_RENDER_MINUTES). Nothing was sent or rendered.

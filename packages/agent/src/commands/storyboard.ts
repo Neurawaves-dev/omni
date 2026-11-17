@@ -3,6 +3,8 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { checkBrief } from '../brief/check.ts';
 import type { Brief } from '../brief/types.ts';
+import { COST_FLAGS, previewCost } from '../cost/gate.ts';
+import { estimateStoryboard } from '../cost/steps.ts';
 import { agentError } from '../errors.ts';
 import { shown, writeFileDeep } from '../frames.ts';
 import { defineCommand } from '../framework/types.ts';
@@ -36,7 +38,7 @@ export const storyboardCommand = defineCommand({
   summary: 'Turn a brief into a storyboard of scenes (intent, duration, anchors, assets) with a model.',
   usage: 'omni storyboard <brief.json> [-o storyboard.json] --provider <name> [--model id] [--json]',
   details:
-    'Reads the brief, asks the model for scenes through structured output (one repair request when the answer does not match), and writes storyboard.json. Title, format and theme are copied from the brief. When the brief names no theme, the storyboard has three built-in themes with one-line reasons. A brief with a missing or invalid layer is refused: run `omni brief check` first. Calls a model, which costs money unless the provider is fake or local.',
+    'Reads the brief, asks the model for scenes through structured output (one repair request when the answer does not match), and writes storyboard.json. Title, format and theme are copied from the brief. When the brief names no theme, the storyboard has three built-in themes with one-line reasons. A brief with a missing or invalid layer is refused: run `omni brief check` first. Calls a model, which costs money unless the provider is fake. The estimate (tokens and USD from the @omni/llm price table) is printed first; above --max-usd (default 0.50) the command stops unless you pass --yes.',
   args: [{ name: 'brief.json', description: 'A brief written by `omni brief init`.' }],
   flags: {
     output: {
@@ -48,12 +50,13 @@ export const storyboardCommand = defineCommand({
     },
     force: { type: 'boolean', description: 'Overwrite an existing storyboard.' },
     ...MODEL_FLAGS,
+    ...COST_FLAGS,
   },
   examples: [
     'omni storyboard brief.json -o storyboard.json --provider cloudflare',
     'omni storyboard brief.json --provider fake --script replies.json',
   ],
-  run: async ({ args, flags, io, print }) => {
+  run: async ({ args, flags, io, json, print }) => {
     const file = args[0] as string;
     const output = resolve(io.cwd, flags.output);
     if (existsSync(output) && !flags.force) {
@@ -84,6 +87,7 @@ export const storyboardCommand = defineCommand({
       },
       io.cwd,
     );
+    const estimate = previewCost(io, json, estimateStoryboard(brief, chosen), flags);
     const { storyboard, asked } = await generateStoryboard(brief, {
       provider: chosen.provider,
       model: chosen.model,
@@ -98,6 +102,7 @@ export const storyboardCommand = defineCommand({
       {
         output: shown(io.cwd, output),
         storyboard,
+        estimate,
         attempts: asked.attempts,
         usage: asked.usage,
         cost: asked.cost,

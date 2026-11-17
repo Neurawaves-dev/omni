@@ -33,6 +33,9 @@ import {
   render,
   renderError,
 } from '@omni/render';
+import { COST_FLAGS, type CostFlags, previewCost } from './cost/gate.ts';
+import { recordSpeed } from './cost/speed.ts';
+import { estimateRenderRange } from './cost/steps.ts';
 import { parseCommand } from './framework/flags.ts';
 import { defineCommand, type FlagSpecs, type Io, UsageError } from './framework/types.ts';
 import { formatSceneErrors, sceneForRender } from './scene-commands.ts';
@@ -87,6 +90,7 @@ export const RENDER_FLAGS = {
   'no-cache': { type: 'boolean', description: 'Draw everything directly, without cached layers.' },
   export: { type: 'string', value: 'name', description: 'Use a named export instead of the default.' },
   hashes: { type: 'boolean', description: 'Print the SHA-256 of every frame (with --json).' },
+  ...COST_FLAGS,
 } as const satisfies FlagSpecs;
 
 export type RenderArgs = {
@@ -107,6 +111,8 @@ export type RenderArgs = {
   cache: boolean;
   exportName?: string;
   hashes: boolean;
+  /** --yes, --max-usd and --max-render-minutes, when given: the limits of the cost preview. */
+  cost?: CostFlags;
   json: boolean;
 };
 
@@ -156,6 +162,15 @@ function toRenderArgs(v: Record<string, unknown>, positionals: readonly string[]
     cache: v['no-cache'] !== true,
     ...(typeof v.export === 'string' ? { exportName: v.export } : {}),
     hashes: v.hashes === true,
+    ...(v.yes === true || v['max-usd'] !== undefined || v['max-render-minutes'] !== undefined
+      ? {
+          cost: {
+            yes: v.yes === true,
+            ...(typeof v['max-usd'] === 'number' ? { 'max-usd': v['max-usd'] } : {}),
+            ...(typeof v['max-render-minutes'] === 'number' ? { 'max-render-minutes': v['max-render-minutes'] } : {}),
+          },
+        }
+      : {}),
     json,
   };
 }
@@ -290,6 +305,13 @@ async function renderRun(a: RenderArgs, io: Io): Promise<number> {
   }
   const geometry = outputGeometry(ir, size);
   const range = a.frames === undefined ? undefined : parseFrameRange(a.frames, geometry.frameCount);
+  const frames = range === undefined ? geometry.frameCount : range.end - range.start;
+  const estimate = previewCost(
+    io,
+    a.json,
+    estimateRenderRange(io.cwd, frames, geometry, a.workers),
+    a.cost ?? { yes: false },
+  );
   const carriesAudio = codecSpec(a.codec ?? codecForOutput(output)).audio !== null;
   let audio: AudioReport;
   let audioPath: string | undefined;
@@ -336,7 +358,8 @@ async function renderRun(a: RenderArgs, io: Io): Promise<number> {
         if (done === total) io.stderr('\n');
       },
     });
-    if (a.json) io.stdout(`${JSON.stringify({ ...result, audio }, null, 2)}\n`);
+    await recordSpeed(io.cwd, result);
+    if (a.json) io.stdout(`${JSON.stringify({ ...result, audio, estimate }, null, 2)}\n`);
     else io.stdout(summary(result, io.cwd, audio));
     return 0;
   } finally {

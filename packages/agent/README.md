@@ -26,11 +26,14 @@ pnpm omni mcp --project .                       # the MCP server on stdio
 pnpm omni docs render                           # the docs index, a topic page, or an error code's entry
 ```
 
+Voice, captions (from a script), storyboard and render print a cost estimate first and stop above USD 0.50 or 10 minutes of render time unless `--yes` (`--max-usd`, `--max-render-minutes`, `OMNI_MAX_USD`, `OMNI_MAX_RENDER_MINUTES`).
+
 Every command takes `--json` (machine output on stdout, errors as `{ ok: false, error: { code, message, hint, docAnchor } }`) and `--help`. Exit codes: 0 done, 1 the work failed (an Omni error printed with its code, hint and doc anchor, or `check` found errors), 2 a wrong command line.
 
 ## Layout
 - `src/framework/`: the command framework. `defineCommand({ name, summary, usage, args, flags, run })` with typed flags (`string`, `int`, `number`, `boolean`, `list`; `required`, `default`, `choices`, `min`, `max`), generated help, `--json`, exit codes. `createCli(commands, intro)` returns `{ main, usage }`.
 - `src/cli.ts`: the command table (`COMMANDS`) and `main(argv, io)`. `src/commands/`: one file per command; `render-command.ts`, `scene-commands.ts` and `speech-commands.ts` keep the older ones.
+- `src/brief/`, `src/storyboard/`, `src/cost/`, `src/model.ts`: the pipeline: brief layers and their check, storyboard generation and reading, the cost estimate and its limits, and the choice of model provider.
 - `src/inspect/`: `sceneState(ir, t)` evaluates a scene with `prepare` and `evaluate` and reads every node's resolved props through the evaluator itself (a hidden probe node asks `ctx.prop(id, name)`), so `inspect` and `why` never re-derive a value. `format.ts` writes the text.
 - `src/mcp/`: the MCP server (`createMcpServer`, `serveMcp`) on `@modelcontextprotocol/sdk`, the ten tools, the `omni_exec` worker, the input checker and the project-path rule.
 - `src/scaffold/`: the files of each `omni new` kind. `src/docs.ts`: the docs index and pages. `src/errors.ts`: the `OMNI_AGENT_*` codes.

@@ -16,7 +16,7 @@ Every path a tool takes (scenes, outputs, scripts) is relative to `--project` (d
 |---|---|---|
 | `omni_docs` | `topic?` | The index; a topic page (`core`, `render`, `speech`, ...); or the entry of an error code (`OMNI_CORE_BAD_ID`). |
 | `omni_exec` | `code` + `language` (`ts` or `json`), or `path`; `timeoutMs?`, `memoryMb?`, `frames?` | Compile errors and the check summary of a scene, run in a worker thread. Try code here before you save it. |
-| `omni_render` | `scene`, `output?`, `frames?` (`0-89`), `preset?`, `workers?` (1 or 2), `noAudio?` | Writes the video, WAV or PNG frames; returns the render summary (time per frame, encoder, audio). |
+| `omni_render` | `scene`, `output?`, `frames?` (`0-89`), `preset?`, `workers?` (1 or 2), `noAudio?`, `confirm?` | Writes the video, WAV or PNG frames; returns the render summary (time per frame, encoder, audio). |
 | `omni_stills` | `scene`, `at` (seconds), `width?` (640), `output?`, `inline?` | PNG key frames, written and returned as images, with their frame hashes. |
 | `omni_sheet` | `source` (scene or video), `frames?` (9), `at?`, `cols?`, `width?`, `output?`, `inline?` | One labeled PNG, written and returned as an image. |
 | `omni_check` | `scene`, `frames?` | Compile, validation, theme contrast, glyphs and layout problems, collected. |
@@ -28,7 +28,7 @@ Every path a tool takes (scenes, outputs, scripts) is relative to `--project` (d
 Every reply has text for you to read and `structuredContent` (the same data as JSON). A failed call is a result with `isError: true` whose text is `error <CODE>: ...` and a hint, as in the CLI. Wrong arguments list every problem (`OMNI_AGENT_USAGE`): the input schemas have `additionalProperties: false`.
 
 ## Money: `confirm`
-`omni_voice` is the one tool that can spend money (the Neurawaves provider is a paid API). It needs `confirm: true` in every call, including with `provider: "fake"`; without it the call fails with `OMNI_AGENT_CONFIRM` and a line saying what it would do. Ask the person, then call again with `confirm: true`. `provider` is `neurawaves` or `fake` (offline); `NEURAWAVES_API_KEY` is read from the server's environment and never appears in a reply. The spoken text passes the content word-list guard.
+`omni_voice` is the one tool that can spend money (the Neurawaves provider is a paid API). It needs `confirm: true` in every call, including with `provider: "fake"`; without it the call fails with `OMNI_AGENT_CONFIRM` and a line saying what it would do. Ask the person, then call again with `confirm: true`. `provider` is `neurawaves` or `fake` (offline); `NEURAWAVES_API_KEY` is read from the server's environment and never appears in a reply. The spoken text passes the content word-list guard. `omni_render` stops before it starts when its render-time estimate is over the limit (10 minutes, `OMNI_MAX_RENDER_MINUTES`) with `OMNI_AGENT_COST`; ask the person, then pass `confirm: true`. See [pipeline.md](pipeline.md#cost-preview).
 
 ## `omni_exec`
 - The scene runs in a worker thread with a time limit (`timeoutMs`, default 20000, at most 60000) and a heap limit (`memoryMb`, default 512, at most 2048). Going over is `OMNI_AGENT_EXEC_TIMEOUT` or `OMNI_AGENT_EXEC_LIMIT`.

@@ -34,6 +34,13 @@ const isSource = (file: string): boolean =>
  */
 const NOT_ERROR_CODES = new Map<string, string>([
   ['OMNI_VOICE_PROVIDER', 'environment variable: the default voice provider'],
+  ['OMNI_MAX_USD', 'environment variable: the cost limit of paid steps'],
+  ['OMNI_MAX_RENDER_MINUTES', 'environment variable: the render-time limit of a render'],
+  ['OMNI_SPEECH_USD_PER_MBYTE_STANDARD', 'environment variable: overrides the standard voice rate of the cost preview'],
+  [
+    'OMNI_SPEECH_USD_PER_MBYTE_EXPRESSIVE',
+    'environment variable: overrides the expressive voice rate of the cost preview',
+  ],
   ['OMNI_MODEL_PROVIDER', 'environment variable: the default model provider of omni storyboard'],
   ['OMNI_MODEL_BASE_URL', 'environment variable: the endpoint of an openai-compatible model server'],
   ['OMNI_MODEL_API_KEY', 'environment variable: the key of an openai-compatible model server'],

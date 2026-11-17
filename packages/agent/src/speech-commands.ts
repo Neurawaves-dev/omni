@@ -17,6 +17,7 @@ import {
 } from '@omni/speech';
 import {
   absoluteProviderSpec,
+  DEFAULT_PROVIDER,
   ffmpegDecoder,
   loadNarration,
   loadProvider,
@@ -24,6 +25,9 @@ import {
   parseProviderSpec,
   VOICE_PROVIDER_ENV,
 } from '@omni/speech/node';
+import type { Estimate } from './cost/estimate.ts';
+import { COST_FLAGS, type CostFlags, previewCost } from './cost/gate.ts';
+import { estimateVoice } from './cost/steps.ts';
 import { parseCommand } from './framework/flags.ts';
 import { defineCommand, type FlagSpecs, type Io, UsageError } from './framework/types.ts';
 
@@ -42,6 +46,7 @@ const NARRATION_FLAGS = {
     type: 'boolean',
     description: 'Ask for audio only and find word times by transcription.',
   },
+  ...COST_FLAGS,
 } as const satisfies FlagSpecs;
 
 const CAPTION_FLAGS = {
@@ -64,6 +69,8 @@ export type SpeechArgs = {
   speed?: number;
   model?: string;
   wordTiming: boolean;
+  /** --yes, --max-usd and --max-render-minutes: the limits of the cost preview. */
+  cost: CostFlags;
   format?: CaptionFormat;
   karaoke: boolean;
   json: boolean;
@@ -101,6 +108,11 @@ function toSpeechArgs(
     ...(speed === undefined ? {} : { speed }),
     ...(typeof v.model === 'string' ? { model: v.model } : {}),
     wordTiming: v['no-word-timing'] !== true,
+    cost: {
+      yes: v.yes === true,
+      ...(typeof v['max-usd'] === 'number' ? { 'max-usd': v['max-usd'] } : {}),
+      ...(typeof v['max-render-minutes'] === 'number' ? { 'max-render-minutes': v['max-render-minutes'] } : {}),
+    },
     ...(format === undefined ? {} : { format }),
     karaoke: v.karaoke === true,
     json,
@@ -131,9 +143,25 @@ const narrateOptions = async (a: SpeechArgs, io: Io) => ({
   wordTiming: a.wordTiming,
 });
 
+type NarrateOptionsOf = Awaited<ReturnType<typeof narrateOptions>>;
+
+/** Estimate the speech of a script, print it, and stop above the limits (OMNI_AGENT_COST) before anything is sent. */
+function previewVoice(script: string, options: NarrateOptionsOf, a: SpeechArgs, io: Io): Estimate {
+  const spec = a.provider ?? (process.env[VOICE_PROVIDER_ENV] || DEFAULT_PROVIDER);
+  const kind = parseProviderSpec(absoluteProviderSpec(spec, io.cwd)).kind;
+  return previewCost(
+    io,
+    a.json,
+    estimateVoice(script, options.provider, { kind, lang: a.lang, model: a.model }),
+    a.cost,
+  );
+}
+
 async function voiceRun(a: SpeechArgs, io: Io): Promise<number> {
   const script = await readFile(resolve(io.cwd, a.input), 'utf8');
-  const written = await narrateToFile(script, resolve(io.cwd, a.output), await narrateOptions(a, io));
+  const options = await narrateOptions(a, io);
+  const estimate = previewVoice(script, options, a, io);
+  const written = await narrateToFile(script, resolve(io.cwd, a.output), options);
   const summary = {
     wav: written.wav,
     json: written.json,
@@ -145,6 +173,7 @@ async function voiceRun(a: SpeechArgs, io: Io): Promise<number> {
     marks: written.marks.length,
     requests: written.requests.length,
     timing: written.timing,
+    estimate,
   };
   if (a.json) io.stdout(`${JSON.stringify(summary, null, 2)}\n`);
   else {
@@ -172,7 +201,12 @@ async function captionsRun(a: SpeechArgs, io: Io): Promise<number> {
   const input = resolve(io.cwd, a.input);
   let n: NarrationData;
   if (extname(input).toLowerCase() === '.json') n = await loadNarration(input);
-  else n = await narrate(await readFile(input, 'utf8'), { ...(await narrateOptions(a, io)), decoder: ffmpegDecoder });
+  else {
+    const script = await readFile(input, 'utf8');
+    const options = await narrateOptions(a, io);
+    previewVoice(script, options, a, io);
+    n = await narrate(script, { ...options, decoder: ffmpegDecoder });
+  }
   const captions = buildCaptions(n.words, { lang: n.lang, ...(a.format === undefined ? {} : { format: a.format }) });
   const ext = extname(a.output).toLowerCase();
   const words = a.karaoke ? { words: n.words } : {};

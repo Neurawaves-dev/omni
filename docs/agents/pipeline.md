@@ -43,3 +43,17 @@ omni stills --storyboard storyboard.json --width 640        # one key frame per 
 
 ### Stills per scene
 `omni stills --storyboard <file>` draws one PNG for every scene that has `"scene": "path/to/scene.ts"` (relative to the storyboard file), at its `keyAt` or half its `duration`, clamped to the module's length, as `<dir>/<scene id>-<frame>.png` (`-o`, default `out/stills`). Scenes with no module are `skipped`; a module that fails to load is in `failed` with its error, the others are still drawn, and the exit code is 1. Look at the stills before `omni check` and the render.
+
+## Cost preview
+Before a paid or heavy step the command computes an estimate, **before anything is sent or rendered**, and prints it to stderr (`--json`: in the result as `estimate`). Above a limit it stops with `OMNI_AGENT_COST`, the estimate in the message, and goes on only with `--yes`. Below the limits commands run as they always did.
+
+| Step | What is estimated | From |
+|---|---|---|
+| `voice`, `captions` (from a script) | characters and UTF-8 bytes of the text the provider is sent, after cue parsing and chunking | USD 15 (`standard`) or 65 (`expressive`) per million bytes, the rates known on 2026-11-15 (the studio's defaults). Override: `OMNI_SPEECH_USD_PER_MBYTE_STANDARD`, `..._EXPRESSIVE`. The fake provider and `module:` providers are not priced. |
+| `storyboard`, `theme new` | input tokens (prompt, schema, brief or image; 3.5 characters per token, 1,600 per image) and output tokens (storyboard: 300 + 160 per 4 s scene; theme: 1,200; times 1 to 6 with `--effort`) | the `@omni/llm` price table, row and source shown. A model with no row is **unpriced** and needs `--yes`. One attempt: a repair request can double it. |
+| `render` | frames x ms per frame, from the frame range, the size and `--workers` | the speed measured on this machine (`.omni/speed.json`, written after a render of 60 frames or more, per worker count; an unmeasured worker count uses the 1-worker speed), else a default of 40 ms per megapixel-frame (about 83 ms at 1080p; `examples/spine/shapes` measured 36 ms) |
+
+- **Limits**: USD 0.50 and 10 minutes of render time. `--max-usd`, `--max-render-minutes` (or `OMNI_MAX_USD`, `OMNI_MAX_RENDER_MINUTES`) change them; `--yes` (`-y`) goes on above them. `--max-usd 0` asks about every priced step.
+- A paid step always prints its estimate; a render prints it when it takes a minute or more or is over a limit.
+- **MCP**: `omni_voice` needs `confirm: true` in every call (and carries `estimate` in its reply). `omni_render` needs `confirm: true` only when the estimate is over a limit: the error holds the estimate, ask the person, then call again with `confirm: true`.
+- Estimates are rounded up and are not bills. A provider that bills more than the estimate is not stopped mid-call.

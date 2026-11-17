@@ -356,6 +356,42 @@ describe('the writing tools', () => {
   });
 });
 
+describe('the cost preview over MCP', () => {
+  it('omni_render stops above the render-time limit with the estimate, and goes on with confirm: true', async () => {
+    process.env.OMNI_MAX_RENDER_MINUTES = '0.0001';
+    try {
+      const client = await connect();
+      const output = 'out/limited.mp4';
+      const stopped = await call(client, 'omni_render', { scene: 'card.ts', output });
+      expect(stopped.isError).toBe(true);
+      expect(text(stopped)).toContain('OMNI_AGENT_COST');
+      expect(text(stopped)).toContain('30 frames at 320x180');
+      expect(text(stopped)).toContain('confirm: true');
+      expect(existsSync(join(PROJECT, output))).toBe(false);
+      const went = await call(client, 'omni_render', { scene: 'card.ts', output, confirm: true });
+      expect(went.isError, text(went)).toBeUndefined();
+      expect(went.structuredContent).toMatchObject({ frames: 30, estimate: { step: 'render' } });
+      expect(existsSync(join(PROJECT, output))).toBe(true);
+      await client.close();
+    } finally {
+      delete process.env.OMNI_MAX_RENDER_MINUTES;
+    }
+  });
+
+  it('omni_voice carries the estimate of what it narrated', async () => {
+    const client = await connect();
+    const result = await call(client, 'omni_voice', {
+      script: 'One short line.',
+      output: 'assets/estimated.wav',
+      provider: 'fake',
+      confirm: true,
+    });
+    expect(result.isError, text(result)).toBeUndefined();
+    expect(result.structuredContent).toMatchObject({ estimate: { step: 'voice', usd: 0, speech: { requests: 1 } } });
+    await client.close();
+  });
+});
+
 describe('omni_voice', () => {
   it('refuses without confirm: true, whatever the provider, and writes nothing', async () => {
     const client = await connect();
