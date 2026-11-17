@@ -3,6 +3,15 @@
  * file and is defined with the command framework (framework/); `omni help`
  * lists them and `omni <command> --help` shows one command's options.
  */
+import { checkCommand } from './commands/check.ts';
+import { docsCommand } from './commands/docs.ts';
+import { doctorCommand } from './commands/doctor.ts';
+import { initCommand } from './commands/init.ts';
+import { inspectCommand, whyCommand } from './commands/inspect.ts';
+import { scenePrintCommand } from './commands/scene-print.ts';
+import { sheetCommand } from './commands/sheet.ts';
+import { stillsCommand } from './commands/stills.ts';
+import { themeCheckCommand, themeListCommand, themeShowCommand } from './commands/theme.ts';
 import { createCli } from './framework/run.ts';
 import type { Command } from './framework/types.ts';
 import { presetsCommand, renderCommand } from './render-command.ts';
@@ -15,11 +24,23 @@ const INTRO = 'omni: programmatic motion, video and audio for coding agents (a N
 
 /** Every command, in the order `omni help` lists them. */
 export const COMMANDS: readonly Command[] = [
+  initCommand,
+  docsCommand,
+  checkCommand,
+  stillsCommand,
+  sheetCommand,
+  inspectCommand,
+  whyCommand,
   renderCommand,
   sceneCheckCommand,
+  scenePrintCommand,
+  themeListCommand,
+  themeShowCommand,
+  themeCheckCommand,
   voiceCommand,
   captionsCommand,
   presetsCommand,
+  doctorCommand,
 ];
 
 const cli = createCli(COMMANDS, INTRO);

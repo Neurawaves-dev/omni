@@ -13,6 +13,30 @@ export const AGENT_ERRORS = {
     summary: 'A command failed with an error that is not an Omni error.',
     hint: 'Run the command again without --json to see the stack, and report it with the command line.',
   },
+  OMNI_AGENT_BAD_SOURCE: {
+    summary: 'The scene file is missing or is not a .ts, .mts, .js, .mjs or .json file.',
+    hint: 'Pass the path of a scene module that default-exports a composition, or of a JSON scene.',
+  },
+  OMNI_AGENT_BAD_TIME: {
+    summary: 'A time list could not be read, or a time is after the end of the scene.',
+    hint: 'Give seconds separated by commas, for example `--at 0,1.5,3`, each inside the scene duration.',
+  },
+  OMNI_AGENT_UNKNOWN_NODE: {
+    summary: 'The scene has no node with that id.',
+    hint: 'Run `omni inspect <scene> --at <t>` to list the node ids.',
+  },
+  OMNI_AGENT_UNKNOWN_TOPIC: {
+    summary: 'There is no docs topic or error entry with that name.',
+    hint: 'Run `omni docs` to list the topics, then `omni docs <topic>`.',
+  },
+  OMNI_AGENT_UNKNOWN_THEME: {
+    summary: 'The theme id is not registered, or the theme file is missing or not JSON.',
+    hint: 'Run `omni theme list` for the ids, or pass the path of a theme JSON file.',
+  },
+  OMNI_AGENT_EXISTS: {
+    summary: 'The target files already exist, and Omni will not overwrite them.',
+    hint: 'Pick another folder or name, or pass --force to overwrite the files Omni writes.',
+  },
 } as const satisfies Record<string, ErrorInfo>;
 
 export type AgentErrorCode = keyof typeof AGENT_ERRORS;

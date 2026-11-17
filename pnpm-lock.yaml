@@ -130,6 +130,9 @@ importers:
       '@omni/core':
         specifier: workspace:*
         version: link:../core
+      '@omni/layout':
+        specifier: workspace:*
+        version: link:../layout
       '@omni/render':
         specifier: workspace:*
         version: link:../render
@@ -139,6 +142,12 @@ importers:
       '@omni/speech':
         specifier: workspace:*
         version: link:../speech
+      '@omni/text':
+        specifier: workspace:*
+        version: link:../text
+      '@omni/themes':
+        specifier: workspace:*
+        version: link:../themes
     devDependencies:
       '@types/node':
         specifier: 22.20.5
