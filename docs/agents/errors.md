@@ -413,6 +413,37 @@ A geometry element has no id or a repeated one, an unknown kind, a field that na
 ### OMNI_MATH_BAD_PLOT
 A plot's `xRange` or `yRange` is not `[min, max]` with min < max, its width or height is 0, or a number line's `range` is empty. Fix: give increasing ranges and a positive size.
 
+## Themes (`@omni/themes`)
+
+Theme problems carry a `path` such as `theme.colors.ink`. `defineTheme` throws the first problem and lists all of them in `details.issues`; `validateTheme` returns them without throwing.
+
+### OMNI_THEME_INVALID
+A theme is malformed: a missing or mistyped field, a number out of range, an option that is not one of the allowed names, or a field the schema does not have (the message suggests the closest one). Fix: correct the field at `path`, or write the theme from `packages/themes/schema/theme.schema.json`.
+
+### OMNI_THEME_BAD_ID
+A theme id is not lower case letters, digits and single hyphens, starting with a letter. Fix: use an id such as `clay` or `dark-blue`.
+
+### OMNI_THEME_BAD_COLOR
+A color role is not `#rgb`, `#rrggbb`, `oklch(l c h)` or `{ oklch: [l, c, h] }`; lightness is outside 0 to 1 or chroma outside 0 to 0.5; or a given `srgb` fallback is far from the OKLCH value it should match. Fix: leave `srgb` out so it is computed (an out-of-gamut OKLCH color keeps its lightness and hue and loses chroma).
+
+### OMNI_THEME_UNKNOWN_FONT
+A type family is not one of the fonts `@omni/text` bundles, or has no Latin letters. Fix: use Inter, Source Serif 4, JetBrains Mono, Caveat or STIX Two Math; `themeFontFamilies()` lists them.
+
+### OMNI_THEME_BAD_MOTION
+An easing is unknown (the message suggests a name), a spring has stiffness or mass that is not above 0, or a duration is not above 0 seconds. Fix: use a name from `EASING_NAMES` or a `cubic-bezier`, and durations in seconds.
+
+### OMNI_THEME_BAD_SOUND
+The sound palette names a role outside `SOUND_ROLES` or a preset outside `PRESET_NAMES` (both from `@omni/audio`). Fix: use the names the message suggests.
+
+### OMNI_THEME_CONTRAST
+`assertContrast` or `defineTheme(input, { aa: true })` found text colors that fail WCAG AA against their background: 4.5 for body text (ink and muted on bg and surface, and captions), 3 for large text (accents and status colors). `details.failures` lists each pair with its ratio. Fix: `repairContrast(theme)` moves only OKLCH lightness until every pair passes, or edit the colors.
+
+### OMNI_THEME_UNKNOWN
+A composition's `theme: { id }`, `getTheme`, or a scene names a theme that is not registered. The message suggests the closest id. Fix: use a built-in (terminal, clay, swiss, blueprint, chalk, noir, newsroom, playful, scientific, paper), or `registerTheme(defineTheme({ ... }))` before evaluating.
+
+### OMNI_THEME_DUPLICATE
+A different theme is already registered under this id. Fix: use another id, or `registerTheme(theme, { replace: true })`.
+
 ## Scene (`@omni/scene`)
 
 `compileScene(scene)` and `omni scene check` return every problem at once. Each has a scene code, a fix hint and `path`, the JSON path of the value at fault (`children[2].fill`, `audio.nodes[0].kind`, `(scene)` for the top level, `(text):3:16` for JSON syntax). Problems another package finds keep their own code in `details.source`. Expression errors give the column and an excerpt with a caret. See [scene.md](scene.md).

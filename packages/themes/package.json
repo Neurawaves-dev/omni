@@ -1,0 +1,44 @@
+{
+  "name": "@omni/themes",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Omni themes: the theme token schema, ten built-in looks, WCAG contrast checks and repair, a registry that hands tokens to every pack, and CSS variables for the studio",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": [
+    "./src/index.ts"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema/theme.schema.json": "./schema/theme.schema.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "schema",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "gen:schema": "node scripts/gen-schema.ts"
+  },
+  "dependencies": {
+    "@omni/audio": "workspace:*",
+    "@omni/core": "workspace:*",
+    "@omni/render": "workspace:*",
+    "@omni/text": "workspace:*",
+    "@omni/vector": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "ajv": "8.20.0",
+    "fast-check": "4.10.2",
+    "ts-json-schema-generator": "2.9.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.0"
+  }
+}
