@@ -1,0 +1,9 @@
+Every {show eq}quadratic equation has three numbers: {show start}a, b and c.{pause 0.25}
+{show divide}Divide everything by a.{pause 0.2}
+{show square}Complete the square on the left.{pause 0.2}
+{show root}Take the square root of both sides.{pause 0.2}
+{show solve}Move one term across, and x stands alone.{pause 0.3}
+{show formula}That is the quadratic formula.{pause 0.3}
+{show try}Try it on x squared, minus three x, plus two. {show numbers}Here a is one, b is minus three, c is two.{pause 0.2}
+{show plug}Substitute, {show simplify}simplify, {show roots}and x is two, or one.{pause 0.15}
+{show check}The curve crosses zero at those points.
