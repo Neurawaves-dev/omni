@@ -150,7 +150,8 @@
     - Adjust normalization and alignment where the real output differs.
   - Done when: cue error against real word timings is measured and logged (target at most 50 ms at p95), and the fixtures replay in tests.
 - [ ] T8 [OPUS xhigh] Media decoding and editing operations. Covers R12. Depends on T2 and T6.
-- [ ] T7c [SONNET xhigh] Cue timing that holds against real voices. Depends on T7b. Covers R14.2, R14.3.
+- [x] T7c [SONNET xhigh] Cue timing that holds against real voices. Depends on T7b. Covers R14.2, R14.3.
+  - Result (2026-11-17): English p95 16 ms and Arabic p95 13 ms against the onset clock, checked by the conductor against ffmpeg's silencedetect. Deliverable 5 moved to the Neurawaves repo: Omni's adapter never sees alignment snapshots.
   - Deliverables, in this order, one commit each:
     1. Move the onset detector from `packages/speech/test/onsets.ts` into the library (browser-safe, pure PCM in, onset times out) and keep its tests.
     2. `narrate(..., { snapToOnsets: { maxShiftMs } })`: when a word's provider start and the nearest onset disagree by more than a bound, move the start to the onset. Off by default; the reference narration scene turns it on. Deterministic for the same audio.

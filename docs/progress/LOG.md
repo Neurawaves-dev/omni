@@ -279,3 +279,13 @@ Follow-ups:
 - Spend: USD 0.082 for T7b; the bridge's whole cost log is USD 0.085.
 - T7c added: snap word starts to audio onsets when the provider's timing disagrees, numbers as words for Arabic, and the browser and Neurawaves decoder fixes.
 - Paused at the owner's request. No task is running, and none is dispatched until the owner resumes.
+
+## Conductor, 2026-11-17: resumed on Sonnet, submission path first; accepted T7c
+- The owner resumed the build: the tasks the Devpost entry needs go first, and every task runs on Sonnet 5.5 (xhigh for complex or long work, high for small bounded work). D8 and the routing note in `tasks.md` record it. T15 was split, and the theme generator became T15b.
+- T7c (Sonnet xhigh, 30 min) accepted and merged. Four of five deliverables done; deliverable 5 (keep the last alignment snapshot) belongs in Neurawaves' own stream decoder, because Omni's adapter only receives new words with no chunk id or revision. `snapToOnsets` covers most of the effect. Moved to the Neurawaves follow-ups.
+- Agent's measurement, words after a pause against its onset clock: English p95 53 to 16 ms, Arabic 1,669 to 617 ms from numbers sent as words, then 13 ms with snapping. Partly true by construction (the same detector snaps and measures); differently tuned detectors give p95 17 to 45 ms, max 55.
+- Conductor's independent check against ffmpeg's `silencedetect`, on whole recorded narrations, snapping off then on: p50 drops from 15 to 46 ms to 1 to 18 ms at three thresholds (-30, -40, -50 dB). Arabic narration p95 113 to 15 ms and Arabic numbers 771 to 21 ms at -40 dB. The remaining large maxima are the same with snapping off and on, where `silencedetect` sees no pause near the word. English narration at -30 dB is slightly worse (p95 47 to 58 ms), within the detectors' disagreement.
+- Conductor's browser check of the shared MP3 priming trim: Brave 156 (Chromium) `decodeAudioData` gives the same sample counts (118,656, 137,088, 1,064,448) and first-sound positions (5,331, 5,163, 1,480) as ffmpeg's untrimmed decode on three fixtures, so the browser keeps the priming and the trim applies there as in Node.
+- Gates: speech 150, audio 96, player 25, live 54, examples 41 in the worktree; agent 20, studio 65, scene 42 on merged `build`; typecheck, lint, licenses, secret scan, bundle guard (browser 706,689 B) and the vendor scan pass.
+- Spend: USD 0.029 for T7c; the bridge's cost log is USD 0.114.
+- Golden hashes: only the Arabic reference mix hash changed, because the fake voice seeds its noise with the text sent, which now says "أربعة" instead of "٤".
