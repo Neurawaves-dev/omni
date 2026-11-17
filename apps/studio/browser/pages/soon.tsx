@@ -2,10 +2,6 @@
 import { onLinkClick, PAGES, type PagePath } from '../router.ts';
 
 const ABOUT: Record<string, { title: string; body: string }> = {
-  '/library': {
-    title: 'Your renders',
-    body: 'Every render you save lives here. Play it, download it, or delete it.',
-  },
   '/themes': {
     title: 'Themes',
     body: 'Browse the built-in looks side by side and see how the same scene reads in each one.',

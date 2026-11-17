@@ -20,6 +20,7 @@ import { axeIssues, failures, ONLY, ORIGIN, OUT, report, say, scenarios, Ui } fr
 import './ui/pages.ts';
 import './ui/lessons.ts';
 import './ui/studio.ts';
+import './ui/library.ts';
 
 async function main(): Promise<void> {
   const mode = gpuModes().find((m) => m.id === 'swiftshader') ?? (gpuModes()[0] as ReturnType<typeof gpuModes>[number]);

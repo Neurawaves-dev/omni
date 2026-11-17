@@ -21,7 +21,8 @@ The hosted studio is a Cloudflare Worker (`apps/studio`): judges sign in, every 
 | `POST /api/engine/:id/chat/completions` | per-session key, ledger | the hosted platform's model endpoint (below) |
 | `POST /api/renders` | session, CSRF | `{ title, contentType, bytes, width?, height?, fps?, duration? }` → 201 with `upload` |
 | `PUT /api/renders/:id/content` | session, CSRF | exactly `bytes` of `contentType` → `status: ready` |
-| `GET /api/renders`, `GET /api/renders/:id`, `GET /api/renders/:id/content` | session | list, metadata, the file (single `Range` → 206) |
+| `GET /api/renders[?mine=1]`, `GET /api/renders/:id`, `GET /api/renders/:id/content[?download=1]` | session | list, metadata, the file (single `Range` → 206; `?download=1` sends it as an attachment named from its title). The owner role lists everyone's renders, or only their own with `?mine=1` (the library page asks for that) |
+| `DELETE /api/renders/:id` | session, CSRF | the user's own render only: its file in R2 first, then its row. Another user's render, the owner role's included, and an id that does not exist all answer the same 404. The budget ledger is not touched |
 
 A page calls the proxies with its own clients: `openaiCompatible({ baseUrl: '/api/llm', prices: 'free', fetch })` and `speechClient({ endpoint: '/api/voice', headers })` from [live.md](live.md), where `fetch` and `headers` add `x-csrf-token` (and `x-omni-live-session` for a lesson). Render types: `video/mp4`, `video/webm`, `audio/wav`, `audio/mpeg`, `image/png`, `image/jpeg`, `application/json`.
 

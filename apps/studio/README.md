@@ -1,6 +1,6 @@
 # @omni/studio
 
-The hosted studio's server: a Cloudflare Worker with judge login, a budget ledger under a hard spend cap (USD 50 by default), the model proxy (Workers AI) and the voice proxy (Neurawaves), one Durable Object per live lesson with a WebSocket for cue events, and render storage on R2. The studio UI (Preact, in `browser/`) is built to static files that the Worker serves with a strict CSP: sign-in, an app shell, the live lesson page and the studio canvas (a scene in a player with a timeline, a theme switch and an inspector).
+The hosted studio's server: a Cloudflare Worker with judge login, a budget ledger under a hard spend cap (USD 50 by default), the model proxy (Workers AI) and the voice proxy (Neurawaves), one Durable Object per live lesson with a WebSocket for cue events, and render storage on R2. The studio UI (Preact, in `browser/`) is built to static files that the Worker serves with a strict CSP: sign-in, an app shell, the live lesson page the studio canvas (a scene in a player with a timeline, a theme switch and an inspector, and MP4 export) and the render library.
 
 ```text
 GET  /, /live, /studio, /library, /themes   the app shell; /assets/*, /fonts/*, /canvaskit/* the files it loads
@@ -10,7 +10,7 @@ POST /api/llm/chat/completions        OpenAI-compatible, metered       (x-csrf-t
 POST /api/voice/speech | /transcribe  the @omni/live speech wire, metered
 POST /api/live/sessions               → { id, websocket: /api/live/sessions/<id>/ws }   ({ engine: "hosted" } also mints the platform's call)
 POST /api/engine/<id>/chat/completions the hosted platform's model endpoint: per-session key, metered, cues published to the session
-POST /api/renders, PUT /api/renders/<id>/content, GET /api/renders/<id>/content
+POST /api/renders, PUT /api/renders/<id>/content, GET /api/renders/<id>/content, DELETE /api/renders/<id>
 ```
 
 ```sh

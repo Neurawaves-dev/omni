@@ -1,8 +1,11 @@
 /**
  * /api/renders: render metadata in D1 and files in R2. A render is created
  * with its metadata (pending), its file is uploaded with PUT .../content
- * (ready), and read back with GET .../content, with single byte ranges for
- * video seeking. Users see their own renders; the owner sees all.
+ * (ready), read back with GET .../content (single byte ranges for video
+ * seeking; ?download=1 saves it under its title) and removed with DELETE.
+ * Users see their own renders and the owner sees all, except in the list when
+ * it asks for ?mine=1 (the library page). Only the user who made a render can
+ * replace or delete it: anyone else gets 404, as for a render that is not there.
  */
 import { authed } from '../auth/routes.ts';
 import type { Session } from '../auth/session.ts';
@@ -130,8 +133,9 @@ export async function uploadRender(ctx: Context): Promise<Response> {
 
 export async function listRenders(ctx: Context): Promise<Response> {
   const session = await authed(ctx);
+  const mine = ctx.url.searchParams.get('mine') === '1';
   const sql =
-    session.user.role === 'owner'
+    session.user.role === 'owner' && !mine
       ? ctx.env.DB.prepare('SELECT * FROM renders ORDER BY created_at DESC LIMIT 200')
       : ctx.env.DB.prepare('SELECT * FROM renders WHERE user_id = ?1 ORDER BY created_at DESC LIMIT 200').bind(
           session.user.id,
@@ -143,6 +147,27 @@ export async function listRenders(ctx: Context): Promise<Response> {
 export async function readRender(ctx: Context): Promise<Response> {
   const session = await authed(ctx);
   return json(view(await renderOf(ctx, session)));
+}
+
+/** A file name for a render: its title in lowercase letters, digits and hyphens, and the extension of its type. */
+export function downloadName(title: string, contentType: string): string {
+  const slug = title
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80);
+  const ext: Record<string, string> = {
+    'video/mp4': 'mp4',
+    'video/webm': 'webm',
+    'audio/wav': 'wav',
+    'audio/mpeg': 'mp3',
+    'image/png': 'png',
+    'image/jpeg': 'jpg',
+    'application/json': 'json',
+  };
+  return `${slug === '' ? 'render' : slug}.${ext[contentType] ?? 'bin'}`;
 }
 
 /** A single `bytes=a-b`, `bytes=a-` or `bytes=-n` range inside `size`, or null for none or an unusable one. */
@@ -174,7 +199,7 @@ export async function downloadRender(ctx: Context): Promise<Response> {
     'content-type': row.content_type,
     'accept-ranges': 'bytes',
     'cache-control': 'private, max-age=3600',
-    'content-disposition': `inline; filename="${row.id}"`,
+    'content-disposition': `${ctx.url.searchParams.get('download') === '1' ? 'attachment' : 'inline'}; filename="${downloadName(row.title, row.content_type)}"`,
     ...(row.etag === null ? {} : { etag: `"${row.etag}"` }),
   };
   if (range === null) {
@@ -184,4 +209,17 @@ export async function downloadRender(ctx: Context): Promise<Response> {
   headers['content-length'] = String(range.length);
   headers['content-range'] = `bytes ${range.offset}-${range.offset + range.length - 1}/${row.bytes}`;
   return new Response(object.body, { status: 206, headers });
+}
+
+/**
+ * Delete the signed-in user's own render: its file in R2 first, then its row, so a failure in between leaves a row that
+ * can be deleted again and never a file nobody can reach. Another user's render, the owner's included, is 404.
+ */
+export async function deleteRender(ctx: Context): Promise<Response> {
+  const session = await authed(ctx);
+  const row = await renderOf(ctx, session);
+  if (row.user_id !== session.user.id) throw studioError('OMNI_STUDIO_NOT_FOUND', 'No such render.');
+  await ctx.env.RENDERS.delete(row.r2_key);
+  await ctx.env.DB.prepare('DELETE FROM renders WHERE id = ?1 AND user_id = ?2').bind(row.id, session.user.id).run();
+  return json({ ok: true, id: row.id });
 }

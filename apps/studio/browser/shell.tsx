@@ -5,6 +5,7 @@ import { BudgetChip } from './components/budget-chip.tsx';
 import { Mark } from './components/icons.tsx';
 import { Nav } from './components/nav.tsx';
 import { ThemeMenu } from './components/theme-menu.tsx';
+import { LibraryPage } from './pages/library.tsx';
 import { LivePage } from './pages/live.tsx';
 import { Soon } from './pages/soon.tsx';
 import { StudioPage } from './pages/studio.tsx';
@@ -48,7 +49,8 @@ export function Shell() {
       <main id="main" class="page" ref={main} tabIndex={-1}>
         {page === '/live' && <LivePage />}
         {page === '/studio' && <StudioPage />}
-        {(page === '/library' || page === '/themes') && <Soon page={page} />}
+        {page === '/library' && <LibraryPage />}
+        {page === '/themes' && <Soon page={page} />}
       </main>
     </>
   );

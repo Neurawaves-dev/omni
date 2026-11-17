@@ -16,8 +16,9 @@
  *   POST /api/voice/speech, POST /api/voice/transcribe, GET /api/voice/voices
  *   POST /api/live/sessions, GET /api/live/sessions/:id, GET /api/live/sessions/:id/ws
  *   POST /api/engine/:id/chat/completions  the hosted engine's model endpoint (the platform calls it)
- *   POST /api/renders, GET /api/renders, GET /api/renders/:id,
- *   PUT  /api/renders/:id/content, GET /api/renders/:id/content
+ *   POST /api/renders, GET /api/renders[?mine=1], GET /api/renders/:id,
+ *   PUT  /api/renders/:id/content, GET /api/renders/:id/content[?download=1]
+ *   DELETE /api/renders/:id                 (the user's own render only)
  */
 import { login, logout, me } from './auth/routes.ts';
 import { budget } from './budget/routes.ts';
@@ -29,7 +30,7 @@ import { json, SECURITY_HEADERS, withHeaders } from './http.ts';
 import { createLive, liveSocket, readLive } from './live/routes.ts';
 import { modelProxy } from './proxy/model.ts';
 import { voiceProxy } from './proxy/voice.ts';
-import { createRender, downloadRender, listRenders, readRender, uploadRender } from './renders/routes.ts';
+import { createRender, deleteRender, downloadRender, listRenders, readRender, uploadRender } from './renders/routes.ts';
 import { type Context, Router } from './router.ts';
 import { uiConfig } from './ui/config.ts';
 import { APP_ROUTES, cacheControl, pageCsp } from './ui/page.ts';
@@ -79,7 +80,8 @@ export const router = new Router()
   .on('GET', '/api/renders', listRenders)
   .on('GET', '/api/renders/:id', readRender)
   .on('PUT', '/api/renders/:id/content', uploadRender)
-  .on('GET', '/api/renders/:id/content', downloadRender);
+  .on('GET', '/api/renders/:id/content', downloadRender)
+  .on('DELETE', '/api/renders/:id', deleteRender);
 
 export default {
   async fetch(request: Request, env: Env, exec: ExecutionContext): Promise<Response> {

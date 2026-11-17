@@ -87,8 +87,8 @@ export const DownloadIcon = icon(<path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" />)
 export const TrashIcon = icon(<path d="M5 7h14M10 7V5h4v2m-8 0 .8 12h8.4L18 7M10 11v5m4-5v5" />);
 export const FilmIcon = icon(
   <>
-    <rect x="4" y="5" width="16" height="14" rx="2.5" />
-    <path d="M4 9.5h16M4 14.5h16M9 5v14M15 5v14" />
+    <rect x="3" y="5" width="18" height="14" rx="3" />
+    <path d="M10.2 9.4v5.2l4.3-2.6-4.3-2.6Z" fill="currentColor" />
   </>,
 );
 export const UploadIcon = icon(<path d="M12 16V5m0 0-4 4m4-4 4 4M5 19h14" />);
