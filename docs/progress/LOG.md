@@ -369,3 +369,11 @@ Follow-ups:
 - `examples/gallery/README.md` indexes the eight pieces; `examples/README.md` links it. `packages/agent/bin/omni.ts` is committed as executable (pnpm sets the bit on install).
 - Performance follow-up for T31 or a pack task: theme grain and scanlines cost about 0.9 s a frame at 1080p on CPU raster; sound-logo took 13 min 45 s for 8 s and encodes to 34.5 MB, and `omni render`'s estimate (67 s) reused a plain scene's speed.
 - Gates: typecheck, examples 107 (3 skipped by design), agent 192, scene 51, lint, licenses, secret scan and the vendor scan pass.
+
+## Conductor, 2026-11-17: accepted T21d; real Arabic re-run
+- T21d (Sonnet xhigh, 78 min) accepted and merged with no conflicts; four Omni commits, two bridge commits (bridge `main` fast-forwarded to `7d48bc8`; no remote; 56 tests pass).
+- Agent's real run (two sessions, 120 s limit, adapter on 127.0.0.1, nothing deployed): English 4 of 4 visuals by phrase and Arabic 3 of 4, 3 `goto_step` calls each, cues about 120 ms after the phrase's chunk, the platform's default model `openai/gpt-6.1-terra-fast` on 8 of 8 replies with fallback off. One agent created on the account, `omni-hosted-platform-120s`. In Arabic the first tool call came 1.4 s before the first word and moved the board early; the agent made the step move wait for the reply to end, checked offline.
+- Conductor's real Arabic re-run of the fix (`dev:hosted` with the adapter on loopback, throwaway keys deleted, processes stopped by PID): 5 cue events, all by phrase, the triangle on "مثلث" at 6.0 s; 3 tool calls; delay p50 122 ms, p95 263 ms; 52.5 s; studio ledger USD 0.030334, added to the bridge's cost log by hand because `engine-serve` does not log agent minutes. The screenshot shows the spoken word marked in the transcript and the base drawn on its word.
+- Spend for T21d: USD 0.0799 of the 0.50 allowed; the bridge's cost log is USD 0.194 in all. The platform's credit endpoint did not move after the sessions, so the account's billing page is the real check.
+- Unverified: that the platform's default model is outside its "premium LLM" add-on; the pricing text implies it, but no page lists the premium models.
+- Polish for T36: the step pill mixes "Step 2 of 3:" with the Arabic step name without isolation, so the colon lands at the end; the budget chip did not drop while the call's hold was open.
