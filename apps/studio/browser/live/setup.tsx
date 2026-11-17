@@ -104,8 +104,12 @@ export function Setup({ config, pick, busy, ended, onPick, onStart }: Props) {
                 disabled={!e.ready}
                 onChange={() => onPick({ ...pick, engine: e.id })}
               />
-              <span class="choice-title">{e.title}</span>
-              <span class="choice-note">{e.ready ? e.note : 'Not set up on this studio yet.'}</span>
+              <span class="choice-title">
+                <bdi>{e.title}</bdi>
+              </span>
+              <span class="choice-note">
+                <bdi>{e.ready ? e.note : 'Not set up on this studio yet.'}</bdi>
+              </span>
             </label>
           ))}
         </div>
@@ -115,8 +119,10 @@ export function Setup({ config, pick, busy, ended, onPick, onStart }: Props) {
         {busy ? 'Getting ready…' : 'Start lesson'}
       </button>
       <p class="hint">
-        A lesson lasts up to {config.limits.lessonMinutes} minutes and is held to $
-        {config.limits.lessonCapUsd.toFixed(2)}. Every turn uses a little of your budget.
+        <bdi>
+          A lesson lasts up to {config.limits.lessonMinutes} minutes and is held to $
+          {config.limits.lessonCapUsd.toFixed(2)}. Every turn uses a little of your budget.
+        </bdi>
       </p>
     </form>
   );

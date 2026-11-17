@@ -118,7 +118,7 @@ export function LiveLesson() {
         {s.phase === 'live' && (
           <p class="chip state-pill" role="status">
             <span class="dot" data-on={s.engineState === 'speaking'} aria-hidden="true" />
-            {STATE_LABEL[s.engineState]}
+            <bdi>{STATE_LABEL[s.engineState]}</bdi>
           </p>
         )}
       </header>

@@ -58,9 +58,14 @@ export function trimPath(path: Path, trim: Stroke['trim']): Path | null {
   const span = trimSpan(trim);
   if (span.kind === 'none') return null;
   if (span.kind === 'all') return path;
-  // A span that wraps past the end is the complement of the gap between its two ends.
-  // Skia refuses spans that cut nothing (start <= 0 and end >= 1, or an empty gap): those keep the whole path.
-  if (span.wraps ? span.end >= span.start : span.start <= 0 && span.end >= 1) return path;
+  // Skia works in float32 and refuses spans that cut nothing, logging "Invalid args to trim()": start <= 0 and
+  // end >= 1, or an empty gap. A write animation ends a hair short of 1 in float64 (0.9999999999999999) and that is
+  // 1 in float32, so the checks run on the float32 values: such spans keep the whole path, and one thinner than
+  // float32 can tell apart shows nothing.
+  const start = Math.fround(span.start);
+  const end = Math.fround(span.end);
+  if (span.wraps ? end >= start : start <= 0 && end >= 1) return path;
+  if (!span.wraps && start >= end) return null;
   const out = span.wraps ? path.makeTrimmed(span.end, span.start, true) : path.makeTrimmed(span.start, span.end, false);
   if (out === null) return path;
   if (out.isEmpty()) {

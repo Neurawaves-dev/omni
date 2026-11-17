@@ -77,8 +77,10 @@ export function Controls({ lesson, state, hosted }: Props) {
           <i style={{ transform: `scaleX(${ready ? state.level.toFixed(3) : 0})` }} />
         </span>
         <span id="mic-status" class="hint">
-          {state.talking ? 'Recording' : MIC_TEXT[state.mic]}
-          {hosted && ready && !state.talking ? '. The agent hears you only while you hold the button.' : ''}
+          <bdi>
+            {state.talking ? 'Recording' : MIC_TEXT[state.mic]}
+            {hosted && ready && !state.talking ? '. The agent hears you only while you hold the button.' : ''}
+          </bdi>
         </span>
       </div>
       <form class="ask" onSubmit={submit}>
