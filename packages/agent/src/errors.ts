@@ -37,6 +37,15 @@ export const AGENT_ERRORS = {
     summary: 'The target files already exist, and Omni will not overwrite them.',
     hint: 'Pick another folder or name, or pass --force to overwrite the files Omni writes.',
   },
+  OMNI_AGENT_UNKNOWN_KIND: {
+    summary: '`omni new` does not know that kind.',
+    hint: 'Use node, effect, transition, check, theme, sound or pack.',
+  },
+  OMNI_AGENT_BAD_NAME: {
+    summary:
+      'A name for `omni new` is not valid: it has characters outside lower case letters, digits and hyphens, is a JavaScript keyword, or is already a node type.',
+    hint: 'Use lower case letters, digits and hyphens, starting with a letter, for example `my-card`.',
+  },
 } as const satisfies Record<string, ErrorInfo>;
 
 export type AgentErrorCode = keyof typeof AGENT_ERRORS;

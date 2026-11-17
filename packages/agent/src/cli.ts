@@ -8,6 +8,7 @@ import { docsCommand } from './commands/docs.ts';
 import { doctorCommand } from './commands/doctor.ts';
 import { initCommand } from './commands/init.ts';
 import { inspectCommand, whyCommand } from './commands/inspect.ts';
+import { newCommand } from './commands/new.ts';
 import { scenePrintCommand } from './commands/scene-print.ts';
 import { sheetCommand } from './commands/sheet.ts';
 import { stillsCommand } from './commands/stills.ts';
@@ -34,6 +35,7 @@ export const COMMANDS: readonly Command[] = [
   renderCommand,
   sceneCheckCommand,
   scenePrintCommand,
+  newCommand,
   themeListCommand,
   themeShowCommand,
   themeCheckCommand,
