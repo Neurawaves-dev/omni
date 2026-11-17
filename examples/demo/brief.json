@@ -1,0 +1,93 @@
+{
+  "$schema": "https://omni.neurawaves.dev/schema/brief.schema.json",
+  "title": "Omni: the demo, made with Omni",
+  "role": "A motion designer who writes Omni scenes as code, looks at a still of every scene before rendering, and fixes what the stills show.",
+  "objective": "Show hackathon judges in under three minutes that Omni turns code into finished video, lets an agent check its own work, and keeps a live lesson's visuals on the spoken words in English and Arabic.",
+  "format": {
+    "aspect": "16:9",
+    "durationSeconds": 162,
+    "fps": 30,
+    "platform": "Devpost project video",
+    "sound": "both",
+    "language": "en"
+  },
+  "story": {
+    "audience": "Hackathon judges and developers who build with coding agents, watching once and without the author beside them.",
+    "structure": "Problem, proof from code, the agent loop, the studio, a real live lesson in two languages, how Kiro built it, a close.",
+    "beats": [
+      "Coding agents can write video code, but they cannot see what it draws, check it, or keep a visual on the word it belongs to.",
+      "Omni renders a scene from code at full size, frame by frame, and ships eight finished gallery pieces in eight themes.",
+      "The agent loop is three commands: omni check lists every problem with its path, omni sheet draws a frame sheet to look at, omni inspect reads the scene as text.",
+      "The studio runs the same engine in the browser, with a timeline of named moments, an inspector, and a theme switch that keeps the playhead.",
+      "A real hosted lesson in English teaches a triangle while each visual lands on the word that names it, and the same lesson runs in Arabic, laid out right to left.",
+      "Omni was built with Kiro: a spec, steering files, hooks that check scenes on save, and a power that gives any project Omni's ten tools.",
+      "Omni is open source under Apache-2.0, made by Neurawaves; the close is the wordmark and one line to try it."
+    ],
+    "narration": "English, a Neurawaves house voice through the private bridge, one cue script per scene in examples/demo/scripts/; every cue is pinned to a word.",
+    "callToAction": "Clone the repo, run omni doctor, and render a gallery scene."
+  },
+  "artDirection": {
+    "mood": "Calm, exact and a little playful: clean type on warm paper, one idea per scene, the product shown working",
+    "theme": "clay",
+    "palette": "Clay cream and terracotta as the house look; each section borrows the built-in theme it is about (swiss for the problem, terminal for the agent loop, blueprint for the Kiro diagram).",
+    "typography": "Source Serif 4 over Inter in the house look, JetBrains Mono for every terminal and code panel, Noto Naskh for the Arabic lesson.",
+    "references": [
+      "examples/gallery/README.md: the eight finished pieces and their themes.",
+      "docs/research/2026-11-14-motion-research.md: storyboard first, a still per scene, a sheet after every version."
+    ]
+  },
+  "motionLanguage": {
+    "rhythm": "Something meaningful changes every 1 to 2 seconds, there is no dead time longer than half a second, and each visual lands on the word that names it.",
+    "easing": "The theme's own easings: ease-out entrances, stepped motion in the terminal, no bounce except where a shape physically settles.",
+    "camera": "Locked. The screen footage is framed in a window and never zooms; the terminal scrolls like a terminal.",
+    "transitions": "A hard cut on the first word of the next scene, each scene entering with a short wipe of its own theme.",
+    "bpm": 96
+  },
+  "bannedCliches": [
+    "random particle bursts",
+    "excessive glow",
+    "lens flares",
+    "gradients with no reason",
+    "RGB split",
+    "constant camera shake",
+    "bouncy easing everywhere",
+    "meaningless 3D rotation",
+    "generic SaaS illustrations",
+    "stock footage or royalty music",
+    "third-party logos or trademarked names",
+    "a screen recording of the author's own desktop"
+  ],
+  "technical": {
+    "constraints": [
+      "The film is at most 180 seconds, 1920x1080 at 30 fps, with an .srt.",
+      "Every text pair passes WCAG AA contrast.",
+      "Titles and key shapes stay inside the 16:9 safe zone.",
+      "Fonts come from the bundled OFL families; no third-party image, logo, font, music or recording.",
+      "Scenes are deterministic: no wall clock and no unseeded randomness inside frame code.",
+      "The company behind the voices is never named: say Neurawaves.",
+      "Screen footage comes only from the studio on 127.0.0.1, captured by one headless browser.",
+      "Terminal scenes are Omni scenes in the terminal theme with real command output, never a recording of a desktop.",
+      "Loudness is -14 LUFS integrated with a true peak under -1 dBTP; the music is synthesized and ducks under the voice."
+    ],
+    "packs": ["@omni/text", "@omni/layout", "@omni/vector", "@omni/speech", "@omni/audio", "@omni/themes"],
+    "captions": true,
+    "accessibility": "Burned-in captions with the spoken word marked, an .srt beside the video, nothing below 4.5:1 contrast, no flashing."
+  },
+  "qaLoop": {
+    "steps": [
+      "Write the storyboard with a time budget per scene and check that it sums to 150 to 175 seconds.",
+      "Draw one still per scene with `omni stills --storyboard` and look at each one.",
+      "Run `omni check` on every scene and fix what it lists.",
+      "Render each scene, cut the film, and look at a frame sheet of the whole.",
+      "Measure duration, size, streams and loudness with ffprobe and ebur128, then fix what reads badly."
+    ],
+    "checks": [
+      "Visual hierarchy: one thing leads in every frame.",
+      "Spacing and alignment on a shared grid.",
+      "Nothing clipped or outside the safe zone.",
+      "Color contrast and a limited palette.",
+      "Type size readable at 1080p, captions never covering the footage's key area."
+    ],
+    "maxRounds": 3
+  }
+}
