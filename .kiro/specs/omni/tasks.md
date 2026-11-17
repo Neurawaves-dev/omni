@@ -2,7 +2,7 @@
 
 **Routing:** `OPUS` means Claude Opus 5.5 and `SONNET` means Claude Sonnet 5.5, each at the effort shown (xhigh or max). Critical or complex work goes to OPUS (decision D8). **From 2026-11-17 (owner, D8's third change):** every task runs on Sonnet 5.5, at xhigh for complex or long work and high for small, well-bounded work, whatever its tag. The tags stay as a record of each task's difficulty.
 
-**Submission path (owner, 2026-11-17):** the tasks the Devpost entry needs go first, in this order: T7c and T15 (in parallel), T15b and T19, T23, T30, T34 trimmed to 6 to 8 examples, T35, then T36 audits. The studio deploy and the repo going public wait for the owner. Every other task waits until this path is done.
+**Submission path (owner, 2026-11-17):** the tasks the Devpost entry needs go first, in this order: T7c and T15 (in parallel), T15b and T19, T19b and T23, T30, T34 trimmed to 6 to 8 examples, T35, then T36 audits. The studio deploy and the repo going public wait for the owner. Every other task waits until this path is done.
 
 **Format:** each task lists its dependencies, the requirements and correctness properties it covers, its deliverables, and "Done when" lines that must all be true. The conductor fills in the full details of each task after M1 just before dispatching it, based on what has been built by then. How to work: `.kiro/steering/agent-loop.md`.
 
@@ -203,7 +203,8 @@
 - [ ] T12 [SONNET xhigh] Code pack. Covers R10.1. Depends on T3 and T9.
 - [ ] T13 [SONNET xhigh] Data pack. Covers R10.2. Depends on T4 and T9.
 - [ ] T14 [SONNET xhigh] Diagram, UI, kinetic and formats packs. Covers R10.3 to R10.5. Depends on T4 and T9.
-- [ ] T15 [SONNET xhigh] Themes: schema, ten built-ins, contrast checks and pack wiring. Covers R11.1, R11.2, R11.4 and R11.5. Depends on T3, T6, T9 and T10.
+- [x] T15 [SONNET xhigh] Themes: schema, ten built-ins, contrast checks and pack wiring. Covers R11.1, R11.2, R11.4 and R11.5. Depends on T3, T6, T9 and T10.
+  - Result (2026-11-17): `@omni/themes` with ten built-ins, all passing AA (lowest body ratio 5.39); text, captions, math and vector shapes read the active theme; no existing golden changed; gallery stills in `examples/gallery/themes/`.
   - Deliverables, in this order, one commit each:
     1. `packages/themes` (`@omni/themes`): the token schema from design section 18 as TS types plus a generated JSON Schema (as core's is), a validator that collects every error with a path, an `OMNI_THEME_*` code and a fix hint, and `defineTheme`.
     2. Contrast checks: WCAG 2.x ratios for every text-on-background role pair (AA: 4.5 for body, 3 for large text), a report of failures, and `repairContrast` that moves OKLCH lightness only until each pair passes.
@@ -214,7 +215,7 @@
     7. Gallery: `examples/spine/themes.ts`, one short scene (title, body, a formula, a shape, a caption) rendered under each theme; one PNG still per theme committed under `examples/gallery/themes/`, kept small. Golden hashes for the scene under two themes.
     8. `docs/agents/themes.md` and an INDEX line.
   - Done when: all ten built-ins validate and pass AA; a property test shows `repairContrast` always ends at a passing theme and changes only lightness; existing scenes with no theme render byte-identical to their golden hashes; the gallery stills, viewed as a frame sheet, look distinct and read correctly.
-- [ ] T15b [SONNET high] Theme generator. Covers R11.3. Depends on T15 and T20. From a brief: a model fills the schema through `@omni/llm` structured output, then the validator and `repairContrast` fix it. From a reference image: a vision model describes palette, type and motion, which map to tokens. `omni theme new --brief "..."` in the CLI. Done when both paths produce valid AA themes against the scripted fake provider, with no real calls in tests.
+- [ ] T15b [SONNET high] Theme generator, as a library in `@omni/themes` (the `omni theme new` command lands in T19b). Covers R11.3. Depends on T15 and T20. From a brief: a model fills the schema through `@omni/llm` structured output, then the validator and `repairContrast` fix it. From a reference image: a vision model describes palette, type and motion, which map to tokens. Also an inline theme in the IR (`theme: { id, tokens }`) so generated themes render in parallel workers (T15 follow-up). Done when both paths produce valid AA themes against the scripted fake provider, with no real calls in tests, and a generated inline theme renders identically with 1 and 2 workers.
 - [ ] T16 [OPUS xhigh] 3D and web layers, plus the HyperFrames composition adapter. Covers R10.6 and R10.7. Depends on T5.
 
 ## M4 Agent surface and quality
@@ -232,7 +233,16 @@
     - P11 passes at 200+ runs.
     - A fast-check fuzz of random expressions shows parse(print(x)) equals x, deterministic evaluation under the purity guard, and no reach to globals or prototypes.
     - The schema is committed, and `docs/agents/scene.md` has worked examples.
-- [ ] T19 [OPUS max] Agent surface: the CLI, MCP server, docs index, error catalog, brief schema, storyboard and stills pipeline, inspect and why, cache, cost preview and scaffolds. Covers R17. Depends on T7, T17 and T18. Includes `omni scene print` and an MCP scene tool (T18 follow-ups).
+- [ ] T19 [SONNET xhigh] Agent surface, core: the CLI framework, MCP server, docs index, error catalog and scaffolds. Covers R17.1 (in part), R17.2, R17.3, R17.4 and R17.8. Depends on T7, T15 and T18. Design section 17.
+  - Deliverables, in this order, one commit each:
+    1. A small command framework in `@omni/agent`: subcommands, typed flags, `--help` per command, `--json` on every command, exit codes, and errors printed with their `OMNI_*` code and fix hint. Existing commands (`render`, `scene check`, `voice`, `captions`, `presets`) move onto it with unchanged behavior and tests.
+    2. New commands on what exists today: `init` (a starter project that renders), `docs [topic]` (prints INDEX or one topic page), `check <scene>` (compile, validation, theme contrast and missing glyphs, collected), `stills <scene> --at <t,...>`, `sheet <video|scene>` (frame sheet PNG), `inspect <scene> --at <t>` (scene tree with resolved values as text), `why <scene> <id> --at <t>` (position, layout relation, visibility and opacity chain), `scene print <scene.ts>` (IR to JSON scene), `theme list|show|check`, and `doctor` (ffmpeg, encoders, CanvasKit, fonts, Node version, browser for parity).
+    3. `omni new <kind> <name>` for node type, effect, transition, check, theme, sound preset and pack: writes `index.ts`, `README.md` and a passing test into the matching registry.
+    4. The MCP server (`@omni/mcp` or `omni mcp`), stdio, on the official MCP TypeScript SDK (MIT), with exactly the ten tools of design section 17. `omni_exec` runs a JSON scene, or a TS scene in a worker thread with a time and memory limit, and returns compile errors and a check summary. `omni_docs` returns INDEX by default and one topic on request.
+    5. Docs: `docs/agents/INDEX.md` at most 60 lines; topic pages under about 150 lines; `docs/agents/errors.md` as the error catalog, with a test that every `OMNI_*` code thrown in the repo has an entry with a fix; `docs/agents/cli.md` and `docs/agents/mcp.md`.
+  - Not in T19: `edit` (T8), `record` (T24), `publish` (T27), `bench` (T31), `eval` (T32); those tasks add their own commands. Brief, storyboard, cost preview and caching are T19b.
+  - Done when: every command has a test, including `--json` output; an MCP client test lists the ten tools and calls `omni_docs`, `omni_exec` (a valid and a broken scene) and `omni_inspect` over stdio; `omni new` output for every kind passes its own test; `omni init` then `omni render` works in a temp folder; the error-catalog test passes.
+- [ ] T19b [SONNET xhigh] Agent surface, pipeline: brief schema and `omni brief check`, `omni storyboard` (proposes three themes with reasons when the brief names none), the stills pipeline, cost preview with a confirmation threshold, the content-hash cache (speech, shaped text, math paths, rendered chunks), `omni theme new` on T15b's generator, and the TSDoc API reference in `docs/api/`. Covers R17.1 (rest), R17.5 to R17.7. Depends on T19, T15b and T20.
 - [x] T20 [SONNET xhigh] Model adapters
   - Depends on: T1, T7. Covers: R19, and the model-backed translator from R14.4.
   - Deliverables:

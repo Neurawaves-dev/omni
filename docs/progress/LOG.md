@@ -289,3 +289,13 @@ Follow-ups:
 - Gates: speech 150, audio 96, player 25, live 54, examples 41 in the worktree; agent 20, studio 65, scene 42 on merged `build`; typecheck, lint, licenses, secret scan, bundle guard (browser 706,689 B) and the vendor scan pass.
 - Spend: USD 0.029 for T7c; the bridge's cost log is USD 0.114.
 - Golden hashes: only the Arabic reference mix hash changed, because the fake voice seeds its noise with the text sent, which now says "أربعة" instead of "٤".
+
+## Conductor, 2026-11-17: accepted T15; T19 split; T15b and T19 dispatched
+- T15 (Sonnet xhigh, 48 min) accepted and merged with no conflicts. All eight deliverables done, nothing blocked, nine commits.
+- Core change read: `compile` resolves `theme.id` through a registry theme resolver, and a node type's `themeDefaults(theme)` replace its built-in defaults only when a theme is set; a node's own prop still wins. Scenes with no theme are unchanged (every spine golden matches).
+- Conductor's checks: a sheet of the ten gallery stills, viewed (all distinct and legible; the agent had already fixed chalk and noir captions erased by an outline); chalk frame 100 re-rendered, SSIM 0.9998 against the committed still (the gap is the downscale).
+- Full gates on merged `build`: typecheck; `pnpm -r test` with 1,420 passing, after two flakes:
+  - render's P1 vacuity guard failed once at exactly 0.05 layered cases (bound `> 0.05`); four reruns passed. The conductor lowered the bound to 2%, since the share is seed-dependent and sits near 5%.
+  - studio's hosted-engine test hung once in workerd under full-suite load; three reruns of the studio suite passed 65 of 65. Logged for T36 to watch.
+- lint, licenses, secret scan, bundle guard (browser 707,904 B) and the vendor scan pass.
+- T19 split for Sonnet: T19 (command framework, today's commands, scaffolds, MCP server with ten tools, docs and error catalog) and T19b (brief, storyboard, cost preview, cache, `omni theme new`, API reference). T15b is now a library only, plus an inline IR theme so generated themes render in workers.

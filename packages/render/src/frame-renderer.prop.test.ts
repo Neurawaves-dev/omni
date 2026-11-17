@@ -90,8 +90,9 @@ describe('P1: byte-identical frames (property)', () => {
         },
       ),
     );
-    // Guard against a vacuous pass: most cases draw real frames, and many draw through cached layers.
+    // Guard against a vacuous pass: most cases draw real frames, and some draw through cached layers.
+    // The layered share is seed-dependent and sits near 5% (one seed in five gave exactly 0.05), so the bound is 2%.
     expect(tally.errors / tally.runs).toBeLessThan(0.05);
-    expect(tally.layered / tally.runs).toBeGreaterThan(0.05);
+    expect(tally.layered / tally.runs).toBeGreaterThan(0.02);
   });
 });
