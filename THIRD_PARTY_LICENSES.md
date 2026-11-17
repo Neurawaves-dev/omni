@@ -10,24 +10,27 @@ Platform-specific binary packages are listed once, with `<platform>` in the name
 - (Apache-2.0 AND BSD-3-Clause): 1
 - 0BSD: 1
 - Apache-2.0: 16
-- BSD-3-Clause: 6
+- BSD-2-Clause: 1
+- BSD-3-Clause: 7
 - BlueOak-1.0.0: 8
 - CC0-1.0: 1
-- ISC: 2
+- ISC: 9
 - MIT OR Apache-2.0: 6
-- MIT: 81
+- MIT: 155
 - MPL-2.0: 3
 
-## Runtime dependencies (39)
+## Runtime dependencies (127)
 
 | Package | Version | License | Homepage |
 |---|---|---|---|
 | @bufbuild/protobuf | 1.10.1 | (Apache-2.0 AND BSD-3-Clause) | https://github.com/bufbuild/protobuf-es#readme |
+| @hono/node-server | 2.1.8 | MIT | https://github.com/honojs/node-server |
 | @isaacs/nonrecursive-glob-match | 1.1.0 | BlueOak-1.0.0 |  |
 | @livekit/mutex | 1.1.1 | Apache-2.0 | https://github.com/livekit/ts-mutex#readme |
 | @livekit/protocol | 1.53.0 | Apache-2.0 | https://github.com/livekit/protocol#readme |
 | @mathjax/mathjax-newcm-font | 4.1.3 | Apache-2.0 | https://github.com/mathjax/MathJax-fonts#readme |
 | @mathjax/src | 4.1.3 | Apache-2.0 | https://github.com/mathjax/Mathjax-src#readme |
+| @modelcontextprotocol/sdk | 1.32.2 | MIT | https://modelcontextprotocol.io |
 | @noble/hashes | 2.4.0 | MIT | https://paulmillr.com/noble/ |
 | @types/dom-mediacapture-record | 1.0.22 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/dom-mediacapture-record |
 | @types/dom-mediacapture-transform | 0.1.12 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/dom-mediacapture-transform |
@@ -35,34 +38,120 @@ Platform-specific binary packages are listed once, with `<platform>` in the name
 | @types/sdp-transform | 2.15.0 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/sdp-transform |
 | @webgpu/types | 0.1.21 | BSD-3-Clause | https://github.com/gpuweb/types |
 | @xmldom/xmldom | 0.9.12 | MIT | https://github.com/xmldom/xmldom |
+| accepts | 2.0.0 | MIT | https://github.com/jshttp/accepts#readme |
+| ajv | 8.20.0 | MIT | https://ajv.js.org |
+| ajv-formats | 3.0.1 | MIT | https://github.com/ajv-validator/ajv-formats#readme |
 | balanced-match | 4.0.4 | MIT | https://github.com/juliangruber/balanced-match#readme |
+| body-parser | 2.4.0 | MIT | https://github.com/expressjs/body-parser#readme |
 | brace-expansion | 5.0.13 | MIT | https://github.com/juliangruber/brace-expansion#readme |
+| bytes | 3.1.2 | MIT | https://github.com/visionmedia/bytes.js#readme |
+| call-bind-apply-helpers | 1.0.2 | MIT | https://github.com/ljharb/call-bind-apply-helpers#readme |
+| call-bound | 1.0.4 | MIT | https://github.com/ljharb/call-bound#readme |
 | canvaskit-wasm | 0.42.0 | BSD-3-Clause | https://github.com/google/skia/tree/main/modules/canvaskit |
 | commander | 14.0.3 | MIT | https://github.com/tj/commander.js#readme |
+| content-disposition | 2.0.1 | MIT | https://github.com/jshttp/content-disposition#readme |
+| content-type | 1.0.5, 2.1.0 | MIT | https://github.com/jshttp/content-type#readme |
+| cookie-signature | 1.2.2 | MIT | https://github.com/visionmedia/node-cookie-signature#readme |
+| cors | 2.8.6 | MIT | https://github.com/expressjs/cors#readme |
+| cross-spawn | 7.0.6 | MIT | https://github.com/moxystudio/node-cross-spawn |
+| debug | 4.4.3 | MIT | https://github.com/debug-js/debug#readme |
+| depd | 2.0.0 | MIT | https://github.com/dougwilson/nodejs-depd#readme |
+| dunder-proto | 1.0.1 | MIT | https://github.com/es-shims/dunder-proto#readme |
+| ee-first | 1.1.1 | MIT | https://github.com/jonathanong/ee-first#readme |
+| encodeurl | 2.0.3 | MIT | https://github.com/pillarjs/encodeurl#readme |
+| es-define-property | 1.0.1 | MIT | https://github.com/ljharb/es-define-property#readme |
+| es-errors | 1.3.0 | MIT | https://github.com/ljharb/es-errors#readme |
+| es-object-atoms | 1.1.2 | MIT | https://github.com/ljharb/es-object-atoms#readme |
+| escape-html | 1.0.3 | MIT | https://github.com/component/escape-html#readme |
+| etag | 1.8.1 | MIT | https://github.com/jshttp/etag#readme |
 | events | 3.3.0 | MIT | https://github.com/Gozala/events#readme |
+| eventsource | 3.0.7 | MIT | https://github.com/EventSource/eventsource#readme |
+| eventsource-parser | 3.1.1 | MIT | https://github.com/rexxars/eventsource-parser#readme |
+| express | 5.3.0 | MIT | https://expressjs.com/ |
+| express-rate-limit | 8.7.4 | MIT | https://github.com/express-rate-limit/express-rate-limit |
+| fast-deep-equal | 3.1.3 | MIT | https://github.com/epoberezkin/fast-deep-equal#readme |
+| fast-uri | 3.1.9 | BSD-3-Clause | https://github.com/fastify/fast-uri |
+| finalhandler | 2.1.1 | MIT | https://github.com/pillarjs/finalhandler#readme |
+| forwarded | 0.2.0 | MIT | https://github.com/jshttp/forwarded#readme |
+| fresh | 2.0.0 | MIT | https://github.com/jshttp/fresh#readme |
+| function-bind | 1.1.2 | MIT | https://github.com/Raynos/function-bind |
+| get-intrinsic | 1.3.0 | MIT | https://github.com/ljharb/get-intrinsic#readme |
+| get-proto | 1.0.1 | MIT | https://github.com/ljharb/get-proto#readme |
+| gopd | 1.2.0 | MIT | https://github.com/ljharb/gopd#readme |
+| has-symbols | 1.1.0 | MIT | https://github.com/ljharb/has-symbols#readme |
+| hasown | 2.0.4 | MIT | https://github.com/inspect-js/hasOwn#readme |
+| hono | 4.13.18 | MIT | https://hono.dev |
+| http-errors | 2.0.1 | MIT | https://github.com/jshttp/http-errors#readme |
+| iconv-lite | 0.7.3 | MIT | https://github.com/pillarjs/iconv-lite |
+| inherits | 2.0.4 | ISC | https://github.com/isaacs/inherits#readme |
+| ip-address | 10.7.6 | MIT | https://github.com/beaugunderson/ip-address#readme |
+| ipaddr.js | 1.9.1 | MIT | https://github.com/whitequark/ipaddr.js#readme |
+| is-promise | 4.0.0 | MIT | https://github.com/then/is-promise#readme |
+| isexe | 2.0.0 | ISC | https://github.com/isaacs/isexe#readme |
 | jose | 6.2.17 | MIT | https://github.com/panva/jose |
+| json-schema-traverse | 1.0.0 | MIT | https://github.com/epoberezkin/json-schema-traverse#readme |
+| json-schema-typed | 8.0.2 | BSD-2-Clause | https://github.com/RemyRylan/json-schema-typed/tree/main/dist/node |
 | kiwi.js | 1.1.3 | BSD-3-Clause | https://github.com/IjzerenHein/kiwi.js |
 | livekit-client | 2.24.1 | Apache-2.0 | https://github.com/livekit/client-sdk-js#readme |
 | loglevel | 1.9.2 | MIT | https://github.com/pimterry/loglevel |
 | lru-cache | 11.5.3 | BlueOak-1.0.0 | https://github.com/isaacs/node-lru-cache#readme |
 | machina | 7.0.1 | MIT | https://machina-js.org/ |
+| math-intrinsics | 1.1.0 | MIT | https://github.com/es-shims/math-intrinsics#readme |
+| media-typer | 1.1.1 | MIT | https://github.com/jshttp/media-typer#readme |
 | mediabunny | 1.66.0 | MPL-2.0 | https://mediabunny.dev/ |
+| merge-descriptors | 2.0.0 | MIT | https://github.com/sindresorhus/merge-descriptors#readme |
 | mhchemparser | 4.2.1 | Apache-2.0 | https://github.com/mhchem/mhchemParser |
+| mime-db | 1.54.0 | MIT | https://github.com/jshttp/mime-db#readme |
+| mime-types | 3.0.2 | MIT | https://github.com/jshttp/mime-types#readme |
 | minipass | 7.1.3 | BlueOak-1.0.0 | https://github.com/isaacs/minipass#readme |
 | mj-context-menu | 1.0.0 | Apache-2.0 | https://github.com/zorkow/context-menu |
+| ms | 2.1.3 | MIT | https://github.com/vercel/ms#readme |
+| negotiator | 1.1.0 | MIT | https://github.com/jshttp/negotiator#readme |
+| object-assign | 4.1.1 | MIT | https://github.com/sindresorhus/object-assign#readme |
+| object-inspect | 1.13.4 | MIT | https://github.com/inspect-js/object-inspect |
+| on-finished | 2.4.2 | MIT | https://github.com/jshttp/on-finished#readme |
+| once | 1.4.0 | ISC | https://github.com/isaacs/once#readme |
 | package-json-from-dist | 1.0.1 | BlueOak-1.0.0 | https://github.com/isaacs/package-json-from-dist#readme |
+| parseurl | 1.3.3 | MIT | https://github.com/pillarjs/parseurl#readme |
+| path-key | 3.1.1 | MIT | https://github.com/sindresorhus/path-key#readme |
+| pkce-challenge | 5.0.1 | MIT | https://github.com/crouchcd/pkce-challenge#readme |
+| proxy-addr | 2.0.8 | MIT | https://github.com/jshttp/proxy-addr#readme |
+| qs | 6.17.1 | BSD-3-Clause | https://github.com/ljharb/qs |
+| range-parser | 1.3.0 | MIT | https://github.com/jshttp/range-parser#readme |
+| raw-body | 3.0.2 | MIT | https://github.com/stream-utils/raw-body#readme |
+| require-from-string | 2.0.2 | MIT | https://github.com/floatdrop/require-from-string#readme |
 | rimraf | 6.1.4 | BlueOak-1.0.0 | https://github.com/isaacs/rimraf#readme |
+| router | 2.2.0 | MIT | https://github.com/pillarjs/router#readme |
 | rxjs | 7.8.2 | Apache-2.0 | https://rxjs.dev |
+| safer-buffer | 2.1.2 | MIT | https://github.com/ChALkeR/safer-buffer#readme |
 | sdp | 3.2.3 | MIT | https://github.com/fippo/sdp#readme |
 | sdp-transform | 2.15.0 | MIT | https://github.com/clux/sdp-transform#readme |
+| send | 1.2.1 | MIT | https://github.com/pillarjs/send#readme |
+| serve-static | 2.2.1 | MIT | https://github.com/expressjs/serve-static#readme |
+| setprototypeof | 1.2.0 | ISC | https://github.com/wesleytodd/setprototypeof |
+| shebang-command | 2.0.0 | MIT | https://github.com/kevva/shebang-command#readme |
+| shebang-regex | 3.0.0 | MIT | https://github.com/sindresorhus/shebang-regex#readme |
+| side-channel | 1.1.1 | MIT | https://github.com/ljharb/side-channel#readme |
+| side-channel-list | 1.0.1 | MIT | https://github.com/ljharb/side-channel-list#readme |
+| side-channel-map | 1.0.1 | MIT | https://github.com/ljharb/side-channel-map#readme |
+| side-channel-weakmap | 1.0.2 | MIT | https://github.com/ljharb/side-channel-weakmap#readme |
 | speech-rule-engine | 5.0.0-rc.4 | Apache-2.0 | https://github.com/zorkow/speech-rule-engine |
+| statuses | 2.0.2 | MIT | https://github.com/jshttp/statuses#readme |
+| toidentifier | 1.0.1 | MIT | https://github.com/component/toidentifier#readme |
 | tslib | 2.8.1, 2.9.1 | 0BSD | https://www.typescriptlang.org/ |
+| type-is | 2.1.0 | MIT | https://github.com/jshttp/type-is#readme |
 | typed-emitter | 2.1.0 | MIT | https://github.com/andywer/typed-emitter#readme |
+| unpipe | 1.0.0 | MIT | https://github.com/stream-utils/unpipe#readme |
+| vary | 1.1.2 | MIT | https://github.com/jshttp/vary#readme |
 | webrtc-adapter | 9.0.6 | BSD-3-Clause | https://github.com/webrtchacks/adapter#readme |
+| which | 2.0.2 | ISC | https://github.com/isaacs/node-which#readme |
 | wicked-good-xpath | 1.3.0 | MIT | https://github.com/google/wicked-good-xpath |
+| wrappy | 1.0.2 | ISC | https://github.com/npm/wrappy |
 | yoga-layout | 3.2.1 | MIT | https://yogalayout.dev/ |
+| zod | 4.6.7 | MIT | https://zod.dev |
+| zod-to-json-schema | 3.25.2 | ISC | https://github.com/StefanTerdell/zod-to-json-schema#readme |
 
-## Development dependencies (86)
+## Development dependencies (81)
 
 | Package | Version | License | Homepage |
 |---|---|---|---|
@@ -94,11 +183,10 @@ Platform-specific binary packages are listed once, with `<platform>` in the name
 | @typescript/typescript-<platform> | 7.0.2 | Apache-2.0 | https://www.typescriptlang.org/ |
 | @vitest/mocker | 5.1.0 | MIT | https://github.com/vitest-dev/vitest/tree/main/packages/mocker |
 | @vitest/spy | 5.1.0 | MIT | https://vitest.dev/api/mock |
-| ajv | 8.20.0 | MIT | https://ajv.js.org |
 | assertion-error | 2.0.1 | MIT | https://github.com/chaijs/assertion-error#readme |
 | blake3-wasm | 2.1.5 | MIT | https://github.com/connor4312/blake3#readme |
 | chai | 6.3.0 | MIT | http://chaijs.com |
-| cookie | 1.1.1 | MIT | https://github.com/jshttp/cookie#readme |
+| cookie | 0.7.2, 1.1.1 | MIT | https://github.com/jshttp/cookie#readme |
 | detect-libc | 2.1.2 | Apache-2.0 | https://github.com/lovell/detect-libc#readme |
 | error-stack-parser-es | 1.0.5 | MIT | https://github.com/antfu/error-stack-parser-es#readme |
 | es-module-lexer | 2.3.2 | MIT | https://github.com/guybedford/es-module-lexer#readme |
@@ -106,11 +194,8 @@ Platform-specific binary packages are listed once, with `<platform>` in the name
 | estree-walker | 3.0.3 | MIT | https://github.com/Rich-Harris/estree-walker#readme |
 | expect-type | 1.4.0 | Apache-2.0 | https://github.com/mmkal/expect-type#readme |
 | fast-check | 4.10.2 | MIT | https://fast-check.dev/ |
-| fast-deep-equal | 3.1.3 | MIT | https://github.com/epoberezkin/fast-deep-equal#readme |
-| fast-uri | 3.1.9 | BSD-3-Clause | https://github.com/fastify/fast-uri |
 | fdir | 6.5.0 | MIT | https://github.com/thecodrr/fdir#readme |
 | glob | 13.0.7, 14.0.6 | BlueOak-1.0.0 | https://github.com/isaacs/node-glob#readme |
-| json-schema-traverse | 1.0.0 | MIT | https://github.com/epoberezkin/json-schema-traverse#readme |
 | json5 | 2.2.3 | MIT | http://json5.org/ |
 | kleur | 4.1.5 | MIT | https://github.com/lukeed/kleur#readme |
 | lightningcss | 1.33.0 | MPL-2.0 | https://github.com/parcel-bundler/lightningcss#readme |
@@ -122,13 +207,12 @@ Platform-specific binary packages are listed once, with `<platform>` in the name
 | normalize-path | 3.0.0 | MIT | https://github.com/jonschlinkert/normalize-path |
 | obug | 3.0.0 | MIT | https://github.com/sxzz/obug#readme |
 | path-scurry | 2.0.2, 3.0.0 | BlueOak-1.0.0 | https://github.com/isaacs/path-scurry#readme |
-| path-to-regexp | 6.3.0 | MIT | https://github.com/pillarjs/path-to-regexp#readme |
+| path-to-regexp | 6.3.0, 8.4.2 | MIT | https://github.com/pillarjs/path-to-regexp#readme |
 | pathe | 2.0.3 | MIT | https://github.com/unjs/pathe#readme |
 | picocolors | 1.1.1 | ISC | https://github.com/alexeyraspopov/picocolors#readme |
 | picomatch | 4.0.7 | MIT | https://github.com/micromatch/picomatch |
 | postcss | 8.5.33 | MIT | https://postcss.org/ |
 | pure-rand | 8.4.2 | MIT | https://github.com/dubzzz/pure-rand#readme |
-| require-from-string | 2.0.2 | MIT | https://github.com/floatdrop/require-from-string#readme |
 | rolldown | 1.2.19 | MIT | https://rolldown.rs/ |
 | safe-stable-stringify | 2.5.0 | MIT | https://github.com/BridgeAR/safe-stable-stringify#readme |
 | semver | 7.8.6 | ISC | https://github.com/npm/node-semver#readme |

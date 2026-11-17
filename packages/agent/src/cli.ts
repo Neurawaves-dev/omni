@@ -8,6 +8,7 @@ import { docsCommand } from './commands/docs.ts';
 import { doctorCommand } from './commands/doctor.ts';
 import { initCommand } from './commands/init.ts';
 import { inspectCommand, whyCommand } from './commands/inspect.ts';
+import { mcpCommand } from './commands/mcp.ts';
 import { newCommand } from './commands/new.ts';
 import { scenePrintCommand } from './commands/scene-print.ts';
 import { sheetCommand } from './commands/sheet.ts';
@@ -36,6 +37,7 @@ export const COMMANDS: readonly Command[] = [
   sceneCheckCommand,
   scenePrintCommand,
   newCommand,
+  mcpCommand((argv, io) => cli.main(argv, io)),
   themeListCommand,
   themeShowCommand,
   themeCheckCommand,

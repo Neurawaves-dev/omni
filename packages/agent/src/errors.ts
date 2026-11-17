@@ -46,6 +46,22 @@ export const AGENT_ERRORS = {
       'A name for `omni new` is not valid: it has characters outside lower case letters, digits and hyphens, is a JavaScript keyword, or is already a node type.',
     hint: 'Use lower case letters, digits and hyphens, starting with a letter, for example `my-card`.',
   },
+  OMNI_AGENT_CONFIRM: {
+    summary: 'An MCP tool that spends money or calls a paid model was called without `confirm: true`.',
+    hint: 'Ask the person first, then call the tool again with `confirm: true`.',
+  },
+  OMNI_AGENT_EXEC_TIMEOUT: {
+    summary: 'A scene ran longer than its time limit in the sandbox worker of omni_exec.',
+    hint: 'Remove loops that do not end, or raise `timeoutMs` (default 20000, at most 60000).',
+  },
+  OMNI_AGENT_EXEC_LIMIT: {
+    summary: 'A scene used more memory than the sandbox worker of omni_exec allows.',
+    hint: 'Build smaller compositions (fewer nodes, smaller arrays), or raise `memoryMb` (default 512, at most 2048).',
+  },
+  OMNI_AGENT_PROJECT_PATH: {
+    summary: 'A path given to an MCP tool is outside the project folder.',
+    hint: 'Use paths inside the project folder (relative paths resolve against it); the server never touches files elsewhere.',
+  },
 } as const satisfies Record<string, ErrorInfo>;
 
 export type AgentErrorCode = keyof typeof AGENT_ERRORS;
