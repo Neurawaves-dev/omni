@@ -12,7 +12,8 @@ import { render } from '@omni/render';
 import { text, textReady } from '@omni/text';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { sampleInput } from '../../test/fixtures.ts';
-import { findTheme, generateTheme, themeRef } from '../index.ts';
+import { findTheme, themeRef } from '../index.ts';
+import { generateTheme } from './index.ts';
 
 const dir = mkdtempSync(join(tmpdir(), 'omni-themegen-parallel-'));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));

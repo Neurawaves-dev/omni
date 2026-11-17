@@ -47,7 +47,8 @@ Paints you want from the theme are written with `token()`; the packs do not gues
 Both paths take an `@omni/llm` provider and a model id, return `{ theme, report }`, register nothing, and throw `OMNI_THEME_*` errors ([errors.md](errors.md#themes-omnithemes)). The theme always passes AA.
 ```ts
 import { fakeLlm, meta } from '@omni/llm';
-import { generateTheme, themeFromReference, themeRef } from '@omni/themes';
+import { themeRef } from '@omni/themes';
+import { generateTheme, themeFromReference } from '@omni/themes/generate';   // a separate entry, so @omni/themes stays free of @omni/llm
 const provider = meta({ apiKey });                       // or any provider, or fakeLlm({ script }) in tests
 const { theme, report } = await generateTheme({ brief: 'A calm lesson on tides, for teenagers' }, { provider, model: 'muse-ember-1.0' });
 const ref = await themeFromReference({ image: { url } /* or { data, mime: 'image/png' } */ }, { provider, model: 'muse-ember-1.0' });

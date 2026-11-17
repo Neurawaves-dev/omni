@@ -24,7 +24,7 @@ Main exports:
 - Tokens: `themeTokens(theme)` (the flat record behind `ctx.theme`), `typeStyles`, `captionProps`, `token(key, fallback?)`, `soundPalette(theme)` for `sfx(..., { palette })`.
 - Looks: `themeBackdrop` and `themeOverlay` (bg, paper texture, scanlines, grain as nodes), `toCssVariables` and `toCssText` for the studio.
 - Colors: `oklchToHex`, `hexToOklch`, `parseOklch`, `oklchCss`.
-- Generator: `generateTheme({ brief }, { provider, model })` and `themeFromReference({ image }, { provider, model })` (an `@omni/llm` provider; both return `{ theme, report }` with a valid AA theme), `generatorSchema`, `referenceSchema`.
+- Generator, from `@omni/themes/generate` (a separate entry, so the main entry stays free of `@omni/llm`): `generateTheme({ brief }, { provider, model })` and `themeFromReference({ image }, { provider, model })` (an `@omni/llm` provider; both return `{ theme, report }` with a valid AA theme), `generatorSchema`, `referenceSchema`.
 - Inline themes: `themeRef(theme)` for `composition({ theme })` (`theme: { id, tokens }` carries the theme into parallel workers), `inlineTheme`, `checkInlineTheme`.
 - Errors: `THEME_ERRORS`, `themeError` (`OMNI_THEME_*`, listed in [errors.md](../../docs/agents/errors.md#themes-omnithemes)).
 
