@@ -55,7 +55,7 @@ error OMNI_SCENE_BAD_ANIMATION at children[1].y.kind
 Fix each path as the message says, then run `omni scene check` again until it prints `ok`.
 
 ## Scene fields
-`id`, `width`, `height` (pixels), `fps` (30, or `{ "num": 30000, "den": 1001 }`), `duration` (seconds) or `durationFrames`, `seed` (rng seed, default 0), `theme` (`{ "id": "clay" }`, a built-in or registered theme id; an unknown id is an error at `theme.id`; see [themes.md](themes.md)), `anchors`, `assets`, `audio`, `narrations`, and `children` (or one `root` node). `$schema` is ignored.
+`id`, `width`, `height` (pixels), `fps` (30, or `{ "num": 30000, "den": 1001 }`), `duration` (seconds) or `durationFrames`, `seed` (rng seed, default 0), `theme` (`{ "id": "clay" }`, a built-in or registered theme id; an unknown id is an error at `theme.id`; or `{ "id": "tides", "tokens": { ... } }`, a theme definition carried in the scene and checked at `theme.tokens.<path>`; see [themes.md](themes.md#inline-themes)), `anchors`, `assets`, `audio`, `narrations`, and `children` (or one `root` node). `$schema` is ignored.
 - `anchors`: `{ "id": { "kind": "marker" | "word" | "beat" | "event", "ref": "...", "time": 1.2, "end": 1.5 } }`.
 - `assets`: `{ "photo": { "kind": "image", "src": "photo.png", "width": 512, "height": 512 } }`.
 

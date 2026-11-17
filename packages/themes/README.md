@@ -24,6 +24,8 @@ Main exports:
 - Tokens: `themeTokens(theme)` (the flat record behind `ctx.theme`), `typeStyles`, `captionProps`, `token(key, fallback?)`, `soundPalette(theme)` for `sfx(..., { palette })`.
 - Looks: `themeBackdrop` and `themeOverlay` (bg, paper texture, scanlines, grain as nodes), `toCssVariables` and `toCssText` for the studio.
 - Colors: `oklchToHex`, `hexToOklch`, `parseOklch`, `oklchCss`.
+- Generator: `generateTheme({ brief }, { provider, model })` and `themeFromReference({ image }, { provider, model })` (an `@omni/llm` provider; both return `{ theme, report }` with a valid AA theme), `generatorSchema`, `referenceSchema`.
+- Inline themes: `themeRef(theme)` for `composition({ theme })` (`theme: { id, tokens }` carries the theme into parallel workers), `inlineTheme`, `checkInlineTheme`.
 - Errors: `THEME_ERRORS`, `themeError` (`OMNI_THEME_*`, listed in [errors.md](../../docs/agents/errors.md#themes-omnithemes)).
 
 How packs use it: `@omni/core` lets a node type declare `themeDefaults(theme)` (`themedProps` builds one); `text`, `captions`, the math nodes and the core shapes (and `path.bool`) do. A node's own prop wins, and a composition with no theme is unchanged. The gallery is `examples/spine/themes.ts`, with ten stills in `examples/gallery/themes/`.
