@@ -7,6 +7,7 @@ import { composition, type NodeSpec } from '@omni/core';
 import '@omni/layout';
 import '@omni/themes';
 import {
+  type CameraMove,
   captionBar,
   chip,
   FPS,
@@ -21,6 +22,7 @@ import {
   shotsOf,
   sideColumn,
   unit,
+  type View,
   W,
   wipe,
 } from './kit.ts';
@@ -40,14 +42,34 @@ export const LESSON_BOXES = {
     setup: { left: 826, top: 118, width: 307, height: 640 },
     step: { left: 940, top: 66, width: 193, height: 36 },
   },
+  // Measured on the T35c capture, whose Arabic interface sits about 18 px lower than the English one.
   ar: {
-    board: { left: 475, top: 118, width: 659, height: 371 },
-    cues: { left: 475, top: 502, width: 659, height: 83 },
-    transcript: { left: 147, top: 118, width: 307, height: 378 },
+    board: { left: 474, top: 136, width: 659, height: 370 },
+    cues: { left: 474, top: 519, width: 659, height: 92 },
+    transcript: { left: 147, top: 137, width: 307, height: 385 },
     setup: { left: 147, top: 118, width: 307, height: 640 },
-    step: { left: 147, top: 66, width: 193, height: 36 },
+    step: { left: 222, top: 81, width: 166, height: 25 },
   },
 } as const;
+
+/**
+ * What the camera shows of the lesson page (frame pixels, 16:10). `page` is the whole lesson (pills, board,
+ * transcript, cue strip) at 1.22 times; `setup` the setup form beside the stage at 1.21 times; `board` the board and
+ * its cue strip at about 1.63 times, so the page's own text reads at 720p (audit T36 F12). The board view's inner edge
+ * sits in the gap between the board and the transcript, so no cut-off line of text shows.
+ */
+export const LESSON_VIEWS = {
+  en: {
+    page: { left: 116, top: 56, width: 1048 },
+    setup: { left: 200, top: 108, width: 1056 },
+    board: { left: 40, top: 110, width: 776 },
+  },
+  ar: {
+    page: { left: 116, top: 56, width: 1048 },
+    setup: { left: 24, top: 108, width: 1056 },
+    board: { left: 462, top: 126, width: 792 },
+  },
+} as const satisfies Record<'en' | 'ar', Record<string, View>>;
 
 export type Mark = {
   /** Scene time the chip appears (and the ring, when there is one). */
@@ -70,6 +92,8 @@ export type FootageSceneOptions = {
   marks: Mark[];
   /** Blend frames closer than this many seconds (default 0.7). */
   blendUnder?: number;
+  /** Where the camera looks, and when it moves (default: the whole frame at 1:1). */
+  camera?: CameraMove[];
 };
 
 export async function footageScene(o: FootageSceneOptions) {
@@ -85,7 +109,8 @@ export async function footageScene(o: FootageSceneOptions) {
   const chips: NodeSpec[] = [];
   o.marks.forEach((m, i) => {
     chips.push(chip(L, `mark-${i}`, m.label, m.at, { tone: m.tone ?? 'plain', size: 24 }));
-    if (m.ring !== undefined) rings.push(ring(L, `ring-${i}`, m.ring, m.at, m.ringEnd ?? m.at + 2.4));
+    // Rings sit under the camera with the footage; a thinner line keeps them about 6 px wide once zoomed.
+    if (m.ring !== undefined) rings.push(ring(L, `ring-${i}`, m.ring, m.at, m.ringEnd ?? m.at + 2.4, undefined, 4));
   });
   return composition({
     id: `demo-${o.unitId}`,
@@ -99,8 +124,10 @@ export async function footageScene(o: FootageSceneOptions) {
     assets: footage.assets,
     children: [
       ground(L),
-      ...footageWindow(L, footage.nodes, 0.05),
-      ...rings,
+      ...footageWindow(L, footage.nodes, 0.05, {
+        overlay: rings,
+        ...(o.camera === undefined ? {} : { camera: o.camera }),
+      }),
       sideColumn(L, { kicker: o.kicker, headline: o.headline, opens: 0.3, chips }),
       captionBar(u),
       wipe(L.color('accent'), L.easing('enter')),

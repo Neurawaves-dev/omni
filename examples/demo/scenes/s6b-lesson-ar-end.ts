@@ -3,7 +3,7 @@
  * seconds in between, where the tutor only explains.
  */
 
-import { cueParts, footageScene, LESSON_BOXES } from '../footage-scene.ts';
+import { cueParts, footageScene, LESSON_BOXES, LESSON_VIEWS } from '../footage-scene.ts';
 import { clipOf } from '../kit.ts';
 
 const ar = LESSON_BOXES.ar;
@@ -27,6 +27,8 @@ export default await footageScene({
   blendUnder: 0.7,
   kicker: 'LIVE LESSON · ARABIC',
   headline: 'Four visuals, four spoken phrases',
+  // Close on the board and its cue strip: all three cues land there.
+  camera: [{ at: 0, view: LESSON_VIEWS.ar.board }],
   marks: [
     { at: sceneTime(base.at), label: cueParts(base), tone: 'plain', ring: ar.board, ringEnd: sceneTime(base.at) + 1.8 },
     { at: sceneTime(height.at), label: cueParts(height), tone: 'plain' },

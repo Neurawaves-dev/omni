@@ -3,7 +3,7 @@
  * cues the page logged during this call, each placed at the moment it fired (data/footage.json).
  */
 
-import { cueLabel, footageScene, LESSON_BOXES } from '../footage-scene.ts';
+import { cueLabel, footageScene, LESSON_BOXES, LESSON_VIEWS } from '../footage-scene.ts';
 import { clipOf } from '../kit.ts';
 
 const en = LESSON_BOXES.en;
@@ -24,13 +24,15 @@ export default await footageScene({
   segments: [{ from: FROM, to: 20.3, sceneStart: 0 }],
   kicker: 'LIVE LESSON · ENGLISH',
   headline: 'Each visual lands on its word',
+  // Close on the board and its cue strip: every cue of this stretch lands there.
+  camera: [{ at: 0, view: LESSON_VIEWS.en.board }],
   marks: [
     { at: tri.at - FROM, label: cueLabel(tri), tone: 'accent', ring: en.board, ringEnd: tri.at - FROM + 2.2 },
     {
       at: base.at - FROM,
       label: `${base.args[0]} + ${height.args[0]} · at the step end`,
       tone: 'plain',
-      ring: en.step,
+      ring: en.cues,
       ringEnd: base.at - FROM + 2.4,
     },
   ],
