@@ -61,7 +61,7 @@ export function resolveContent(props: Readonly<Record<string, unknown>>, id: str
   const path = `nodes.${id}.props`;
   const own: Record<string, unknown> = {};
   for (const key of NODE_STYLE_PROPS) if (props[key] !== null && props[key] !== undefined) own[key] = props[key];
-  const nodeLayers = [resolveToken(props.style, `${path}.style`), checkToken(own, path)];
+  const nodeLayers = [resolveToken(props.style, `${path}.style`, props.typeTokens), checkToken(own, path)];
   const fill = (props.fill ?? null) as Paint | null;
   const spansProp = props.spans;
   if (spansProp === null || spansProp === undefined) {
@@ -77,7 +77,7 @@ export function resolveContent(props: Readonly<Record<string, unknown>>, id: str
     for (const key of Object.keys(span)) if (!SPAN_KEYS.has(key)) bad(`${at}.${key}`, `Unknown span field "${key}".`);
     if (typeof span.text !== 'string') bad(`${at}.text`, 'Every span needs a `text` string.');
     const { text, style, fill: spanFill, ...fields } = span;
-    const layers = [...nodeLayers, resolveToken(style, `${at}.style`), checkToken(fields, at)];
+    const layers = [...nodeLayers, resolveToken(style, `${at}.style`, props.typeTokens), checkToken(fields, at)];
     let paint: Paint | null = fill;
     if (spanFill !== undefined) {
       try {

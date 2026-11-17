@@ -102,6 +102,9 @@ importers:
       '@omni/text':
         specifier: workspace:*
         version: link:../packages/text
+      '@omni/themes':
+        specifier: workspace:*
+        version: link:../packages/themes
       '@omni/vector':
         specifier: workspace:*
         version: link:../packages/vector

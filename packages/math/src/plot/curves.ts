@@ -9,6 +9,7 @@ import {
   type Paint,
   type PropDef,
   STRING,
+  themedProps,
   UNIT,
 } from '@omni/core';
 import { mathError } from '../errors.ts';
@@ -117,6 +118,7 @@ const dashOf = (p: Readonly<Record<string, unknown>>): number[] | null => {
 
 export const functionNode = {
   type: 'plot.function',
+  themeDefaults: themedProps({ stroke: 'color.accent', strokeWidth: 'shape.stroke.regular' }),
   doc: 'The graph of y = fn(x) in the plot frame, sampled adaptively; poles and jumps break the curve instead of joining it. An optional moving tangent.',
   props: {
     ...FRAME_PROPS,
@@ -184,6 +186,7 @@ export const functionNode = {
 
 export const parametricNode = {
   type: 'plot.parametric',
+  themeDefaults: themedProps({ stroke: 'color.accent2', strokeWidth: 'shape.stroke.regular' }),
   doc: 'The curve (x(t), y(t)) for t over `range`, in the plot frame, sampled adaptively with breaks at poles and jumps.',
   props: {
     ...FRAME_PROPS,
@@ -213,6 +216,7 @@ export const parametricNode = {
 
 export const implicitNode = {
   type: 'plot.implicit',
+  themeDefaults: themedProps({ stroke: 'color.accent', strokeWidth: 'shape.stroke.regular' }),
   doc: 'The curve fn(x, y) = 0 in the plot frame, traced by marching squares.',
   props: {
     ...FRAME_PROPS,
@@ -248,6 +252,7 @@ export const implicitNode = {
 
 export const fieldNode = {
   type: 'plot.field',
+  themeDefaults: themedProps({ stroke: 'color.muted', strokeWidth: 'shape.stroke.thin' }),
   doc: 'A vector field (fx(x, y), fy(x, y)) drawn as arrows on a grid over the plot frame, scaled by magnitude.',
   props: {
     ...FRAME_PROPS,

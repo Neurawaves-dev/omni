@@ -120,10 +120,15 @@ function tagged(v: unknown, path: string, what: string): Record<string, number> 
   return out;
 }
 
-/** Check a token object, or look up a built-in token by name. */
-export function resolveToken(value: unknown, path: string): TextStyleToken {
+/** Check a token object, or look up a built-in token by name. A name is looked up in `table` (a theme's tokens) before the built-ins. */
+export function resolveToken(value: unknown, path: string, table?: unknown): TextStyleToken {
   if (value === null || value === undefined) return {};
   if (typeof value === 'string') {
+    const themed =
+      table !== null && typeof table === 'object' && !Array.isArray(table)
+        ? (table as Record<string, unknown>)[value]
+        : undefined;
+    if (themed !== undefined) return checkToken(themed as Record<string, unknown>, `${path}`);
     const token = TYPE_TOKENS[value];
     if (token === undefined) {
       bad(path, `No type token "${value}". Built-in tokens: ${Object.keys(TYPE_TOKENS).join(', ')}.`);

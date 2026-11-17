@@ -125,7 +125,7 @@ export function captionProps(theme: Theme): Record<string, Json> {
  * The flat tokens of a theme. Keys:
  * `theme.id|name|mode`; `color.<role>` (sRGB hex) and `color.<role>.oklch`;
  * `type.family.<role>`, `type.<style>` (see TYPE_STYLE_NAMES) and `type.styles`;
- * `shape.radius.sm|md|lg`, `shape.stroke.thin|regular|bold`, `shape.corner|cap|join|dash`;
+ * `shape.radius.sm|md|lg|default` (default: lg for the pill corner, else md), `shape.stroke.thin|regular|bold`, `shape.corner|cap|join|dash`;
  * `texture.grain|paper|scanlines`;
  * `motion.easing.<name>`, `motion.spring.<name>`, `motion.duration.<name>`, `motion.stagger|overshoot|camera`;
  * `caption` (the captions node's props) and `sound`.
@@ -145,6 +145,7 @@ export function themeTokens(theme: Theme): ThemeTokens {
   for (const name of TYPE_STYLE_NAMES) out[`type.${name}`] = styles[name] as unknown as Json;
   out['type.styles'] = styles as unknown as Json;
   for (const [k, v] of Object.entries(theme.shape.radius)) out[`shape.radius.${k}`] = v;
+  out['shape.radius.default'] = theme.shape.corner === 'pill' ? theme.shape.radius.lg : theme.shape.radius.md;
   for (const [k, v] of Object.entries(theme.shape.stroke)) out[`shape.stroke.${k}`] = v;
   out['shape.corner'] = theme.shape.corner;
   out['shape.cap'] = theme.shape.corner === 'sharp' ? 'butt' : 'round';

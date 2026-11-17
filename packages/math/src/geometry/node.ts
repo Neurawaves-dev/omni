@@ -15,6 +15,7 @@ import {
   type Paint,
   type PropDef,
   type Stroke,
+  themedProps,
 } from '@omni/core';
 import { mathError } from '../errors.ts';
 import { compileExpr, type Scope } from '../expr.ts';
@@ -185,6 +186,7 @@ function paintOf(value: string | null, fallback: Paint | null, path: string): Pa
 
 export const geometryNode = {
   type: 'geometry',
+  themeDefaults: themedProps({ stroke: 'color.ink', strokeWidth: 'shape.stroke.regular', labelFill: 'color.ink' }),
   doc: 'A geometry construction (points, lines, segments, rays, circles, arcs, polygons, angles, intersections, perpendiculars, parallels, midpoints, tangents) with labels kept clear of other marks.',
   props: GEOMETRY_PROPS,
   emit: (ctx: EmitContext): LeafOp[] | null => {

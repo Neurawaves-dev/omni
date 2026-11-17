@@ -21,6 +21,7 @@ import {
   type PropDef,
   type PropKind,
   strokeOf,
+  themedProps,
 } from '@omni/core';
 import { layoutTex } from './layout.ts';
 import { morphPlan, planTexMorph, type TexMorph, type Unmatched } from './morph.ts';
@@ -178,6 +179,7 @@ export function piecesToOps(
 
 export const texNode = {
   type: 'tex',
+  themeDefaults: themedProps({ fill: 'color.ink' }),
   doc: 'A TeX expression (MathJax) drawn as glyph outlines, centered on its origin. Terms named with {{id: ...}} morph by id when `tex` animates between expressions.',
   props: TEX_PROPS,
   emit: (ctx: EmitContext): PathOp[] | null => {
