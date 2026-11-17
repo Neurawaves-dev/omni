@@ -16,6 +16,7 @@ pnpm omni <command> ...        # in the Omni checkout; `omni` where it is instal
 |---|---|
 | `init [dir]` | A starter project (`scene.ts`, `package.json`, `README.md`) that renders as it is. Links the `@omni` packages from this checkout into `node_modules`. `--force` overwrites. |
 | `docs [topic\|OMNI_CODE]` | The one-page index, one topic page, or one error entry. |
+| `brief init [file]`, `brief check <brief>` | A brief template with the nine layers; every missing or thin layer with a fix. See [pipeline.md](pipeline.md). |
 | `check <scene>` | Compile errors, IR validation, theme contrast, missing glyphs, layout problems on `--frames n` sampled frames (default 9). Exit 1 on any error. |
 | `stills <scene> --at 0,1.5` | PNG key frames in `-o dir` (default `out/stills`), named `<id>-<frame>.png`, with the frame hash. `--width px` scales down. |
 | `sheet <video\|scene>` | One PNG of `--frames n` labeled frames (default 9, `--cols 3`, `--width 480`), or the times in `--at`. Videos need ffmpeg. |

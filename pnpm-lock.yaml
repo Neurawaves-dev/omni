@@ -136,6 +136,9 @@ importers:
       '@omni/layout':
         specifier: workspace:*
         version: link:../layout
+      '@omni/llm':
+        specifier: workspace:*
+        version: link:../llm
       '@omni/render':
         specifier: workspace:*
         version: link:../render
@@ -158,6 +161,9 @@ importers:
       '@types/node':
         specifier: 22.20.5
         version: 22.20.5
+      ts-json-schema-generator:
+        specifier: 2.9.0
+        version: 2.9.0
       typescript:
         specifier: 7.0.2
         version: 7.0.2

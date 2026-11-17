@@ -62,6 +62,10 @@ export const AGENT_ERRORS = {
     summary: 'A path given to an MCP tool is outside the project folder.',
     hint: 'Use paths inside the project folder (relative paths resolve against it); the server never touches files elsewhere.',
   },
+  OMNI_AGENT_BAD_BRIEF: {
+    summary: 'The brief file is missing or is not a JSON object.',
+    hint: 'Run `omni brief init` to write a template, then `omni brief check brief.json`.',
+  },
 } as const satisfies Record<string, ErrorInfo>;
 
 export type AgentErrorCode = keyof typeof AGENT_ERRORS;

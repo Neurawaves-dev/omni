@@ -3,6 +3,7 @@
  * file and is defined with the command framework (framework/); `omni help`
  * lists them and `omni <command> --help` shows one command's options.
  */
+import { briefCheckCommand, briefInitCommand } from './commands/brief.ts';
 import { checkCommand } from './commands/check.ts';
 import { docsCommand } from './commands/docs.ts';
 import { doctorCommand } from './commands/doctor.ts';
@@ -28,6 +29,8 @@ const INTRO = 'omni: programmatic motion, video and audio for coding agents (a N
 export const COMMANDS: readonly Command[] = [
   initCommand,
   docsCommand,
+  briefInitCommand,
+  briefCheckCommand,
   checkCommand,
   stillsCommand,
   sheetCommand,

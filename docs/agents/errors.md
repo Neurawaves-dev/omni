@@ -705,3 +705,6 @@ A scene used more memory than the sandbox worker of omni_exec allows. Fix: Build
 
 ### OMNI_AGENT_PROJECT_PATH
 A path given to an MCP tool is outside the project folder. Fix: Use paths inside the project folder (relative paths resolve against it); the server never touches files elsewhere.
+
+### OMNI_AGENT_BAD_BRIEF
+The brief file is missing or is not a JSON object. Fix: Run `omni brief init` to write a template, then `omni brief check brief.json`.
