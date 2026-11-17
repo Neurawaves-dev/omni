@@ -230,7 +230,13 @@ export class Lesson {
       return;
     }
     const before = this.#heard.get(e.turn) ?? '';
-    this.#log('transcript', { turn: e.turn, final: e.final, text: e.text.slice(-80) });
+    this.#log('transcript', {
+      turn: e.turn,
+      role: e.role,
+      final: e.final,
+      length: e.text.length,
+      text: e.text.slice(-80),
+    });
     if (!e.final && this.#kind === 'omni') {
       // A sentence just began to play: remember when, and what the voice said about its words.
       const added = addedText(before, e.text);

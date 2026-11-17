@@ -27,3 +27,5 @@ pnpm check:secrets                        # repo-wide secret scan
 - Config and bindings: `wrangler.jsonc`. Schema: `migrations/`. Deploying is the owner's: [RUNBOOK.md](RUNBOOK.md).
 
 Docs: [docs/agents/studio.md](../../docs/agents/studio.md), [docs/agents/studio-ui.md](../../docs/agents/studio-ui.md), [errors](../../docs/agents/errors.md#studio-omnistudio).
+
+`pnpm dev:hosted` runs the studio with the hosted engine real (an adapter on 127.0.0.1) and Omni's own engine faked; `scripts/hosted-run.ts` drives a lesson in it. See [docs/agents/studio.md](../../docs/agents/studio.md#local-runtime-and-owner-scripts).

@@ -229,6 +229,14 @@ export type LocalOptions = {
   /** Skip the build when dist/test-worker.js is fresh (the test setup builds once). */
   prebuilt?: boolean;
   port?: number;
+  /**
+   * A real hosted-engine adapter on loopback (`pnpm dev:hosted`): the Worker's requests to this origin go to it over
+   * the network, in place of the mock platform. Only a 127.0.0.1 origin is accepted; every other outbound request
+   * still goes to a fake, so nothing but the adapter on this machine is reached from the Worker.
+   */
+  engineUrl?: string;
+  /** The key the Worker sends the adapter (AGENT_ENGINE_KEY). Default: the mock platform's. */
+  engineKey?: string;
 };
 
 export async function startLocalStudio(options: LocalOptions = {}): Promise<LocalStudio> {
@@ -237,6 +245,10 @@ export async function startLocalStudio(options: LocalOptions = {}): Promise<Loca
     await built;
   }
   const cfg = wranglerConfig();
+  const loopback = options.engineUrl === undefined ? null : new URL(options.engineUrl);
+  if (loopback !== null && loopback.hostname !== '127.0.0.1') {
+    throw new Error('A real hosted-engine adapter is reached on 127.0.0.1 only.');
+  }
   const ai = new FakeAiControl();
   const voice = new FakeVoice();
   const engine = new FakeEngine();
@@ -270,14 +282,27 @@ export async function startLocalStudio(options: LocalOptions = {}): Promise<Loca
             STUDIO_ORIGIN: ORIGIN,
             STUDIO_VOICE: 'test-voice',
             NEURAWAVES_API_KEY: FAKE_VOICE_KEY,
-            AGENT_ENGINE_URL: ENGINE_URL,
-            AGENT_ENGINE_KEY: FAKE_ENGINE_KEY,
+            AGENT_ENGINE_URL: loopback === null ? ENGINE_URL : loopback.origin,
+            AGENT_ENGINE_KEY: options.engineKey ?? FAKE_ENGINE_KEY,
             ...options.vars,
           },
           serviceBindings: { FAKE_CONTROL: (request: Request) => ai.handle(request) },
           // Every outbound fetch goes to a fake: the mock platform, or the voice API (which refuses other hosts).
-          outboundService: (request: Request) =>
-            new URL(request.url).origin === ENGINE_URL ? engine.handle(request) : voice.handle(request),
+          outboundService: async (request: Request) => {
+            const origin = new URL(request.url).origin;
+            if (loopback !== null && origin === loopback.origin) {
+              // The adapter on this machine: forwarded as it is, redirects left to the caller.
+              const body =
+                request.method === 'GET' || request.method === 'HEAD' ? undefined : await request.arrayBuffer();
+              return fetch(request.url, {
+                method: request.method,
+                headers: request.headers,
+                ...(body === undefined ? {} : { body }),
+                redirect: 'manual',
+              });
+            }
+            return origin === ENGINE_URL ? engine.handle(request) : voice.handle(request);
+          },
         },
       ],
     }),

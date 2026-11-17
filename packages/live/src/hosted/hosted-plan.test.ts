@@ -215,11 +215,14 @@ describe('hostedEngine with a lesson plan', () => {
     await t.time.settle();
     stream.close();
     await t.time.settle();
-    // The segment is over, but the agent is still speaking: the board waits for it to stop.
+    // The segment is over, but the agent is still speaking, and then thinking about what comes next: the board waits.
     expect(t.shown()).toEqual(['tri']);
     t.room.setAgentState('thinking');
+    await t.wait(3);
+    expect(t.shown()).toEqual(['tri']);
+    t.room.setAgentState('listening');
     await t.time.settle();
-    // The agent has stopped: the rest of step one is shown, and the lesson is in step two.
+    // The reply is over: the rest of step one is shown, and the lesson is in step two.
     expect(t.shown()).toEqual(['tri', 'base']);
     expect(t.cues.map((c) => [c.args[0], c.reason])).toEqual([
       ['tri', 'phrase "triangle"'],
@@ -238,18 +241,18 @@ describe('hostedEngine with a lesson plan', () => {
     const t = setup();
     await t.engine.start();
     void t.engine.sendText('Go.');
-    t.room.setAgentState('thinking');
+    t.room.setAgentState('listening');
     await t.tool('call-1', 'goto_step', { step: 'area' });
     await t.wait(0.5);
     expect(t.shown()).toEqual([]);
     await t.wait(0.25);
-    // Nobody spoke: step one's visuals are shown at the move.
+    // Nothing was open and the agent was idle: step one's visuals are shown at the move.
     expect(t.shown()).toEqual(['tri', 'base']);
 
     const u = setup();
     await u.engine.start();
     void u.engine.sendText('Go.');
-    u.room.setAgentState('thinking');
+    u.room.setAgentState('listening');
     await u.tool('call-1', 'goto_step', { step: 2 });
     await u.wait(0.4);
     // The narration before the call begins inside the grace: the board waits for it to end.
@@ -258,9 +261,38 @@ describe('hostedEngine with a lesson plan', () => {
     await u.wait(1);
     expect(u.shown()).toEqual(['tri']);
     stream.close();
-    u.room.setAgentState('thinking');
+    u.room.setAgentState('listening');
     await u.time.settle();
     expect(u.shown()).toEqual(['tri', 'base']);
+  });
+
+  it('keeps the board where it is while the model is still thinking, however long the voice takes to begin', async () => {
+    // What a real lesson showed (Arabic): the model wrote goto_step first, and the first words came 1.4 s later.
+    const t = setup({ lang: 'ar' });
+    await t.engine.start();
+    void t.engine.sendText('من فضلك ابدأ الدرس.');
+    t.room.setAgentState('thinking');
+    await t.tool('call-1', 'goto_step', { step: 2 });
+    await t.wait(1.4);
+    // Past the grace, and the agent is still thinking: nothing is shown before its words are said.
+    expect(t.shown()).toEqual([]);
+    expect(t.cues).toEqual([]);
+    t.room.setAgentState('speaking');
+    const stream = await t.speak(words('هذا مثلث وله قاعدة'));
+    // The phrases fire by their words, in the order of the plan.
+    expect(t.cues.map((c) => [c.args[0], c.reason])).toEqual([
+      ['tri', 'phrase "المثلث"'],
+      ['base', 'phrase "القاعدة"'],
+    ]);
+    stream.close();
+    t.room.setAgentState('thinking');
+    await t.wait(2);
+    expect(t.steps.map((s) => s.index)).toEqual([0]);
+    t.room.setAgentState('listening');
+    await t.time.settle();
+    // The reply is over: the lesson is in step two, and nothing was shown that was not said.
+    expect(t.steps.at(-1)).toMatchObject({ index: 1, id: 'area' });
+    expect(t.cues.every((c) => c.reason?.startsWith('phrase'))).toBe(true);
   });
 
   it('moves the board after the longest wait even if the segment never closes', async () => {
@@ -385,6 +417,7 @@ describe('hostedEngine with a lesson plan', () => {
     // "الارتفاع" ends the formula's phrase and is the height's own: it is shown, and the formula waits for its words
     // to be said again, or for the end of the lesson.
     expect(t.shown()).toEqual(['tri', 'base', 'height']);
+    t.room.setAgentState('listening');
     await t.tool('call-2', 'goto_step', { step: 'end' });
     await t.wait(1);
     expect(t.shown()).toEqual(['tri', 'base', 'height', 'formula']);

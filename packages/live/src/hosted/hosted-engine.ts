@@ -756,7 +756,7 @@ class HostedEngine implements HostedLiveEngine {
     if (state === null) return;
     this.#stateSeen = true;
     this.#agentState = state;
-    this.#plan?.state(state === 'speaking');
+    this.#plan?.state(state === 'speaking' || state === 'thinking');
     const turn = this.#turn;
     if (turn !== null && !turn.ended && state !== 'idle') turn.active = true;
     if (!this.#userSpeaking) this.#setState(state);

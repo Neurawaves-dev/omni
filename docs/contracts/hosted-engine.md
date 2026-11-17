@@ -110,7 +110,7 @@ The page joins with the generic LiveKit client (`livekit-client`, Apache-2.0): `
 | `goto_step` | `step: string \| integer` | what the page's `gotoStep` returns; in platform mode the lesson plan's step (below) |
 | `reset_board` | none | `{ cleared: <nodes faded out> }` (custom mode) |
 
-In `custom` mode, word-timed visuals stay inline cues: a tool call ends the spoken segment. In `platform` mode there are no inline cues: `goto_step` is the only tool, and the page fires each visual of the lesson plan when the paced transcript reaches one of its trigger phrases. A visual still unfired when its step ends (the model calls `goto_step`, or the lesson ends with `goto_step` to `"end"`) is shown at that moment, so the board is complete.
+In `custom` mode, word-timed visuals stay inline cues: a tool call ends the spoken segment. In `platform` mode there are no inline cues: `goto_step` is the only tool, and the page fires each visual of the lesson plan when the paced transcript reaches one of its trigger phrases. A visual still unfired when its step ends (the model calls `goto_step`, or the lesson ends with `goto_step` to `"end"`) is shown at that moment, so the board is complete. The page answers the tool at once and moves the board when the reply is over (the platform's transcript is paced to playback, and its model may write the call before or in the middle of the sentences it belongs to), so a step is never ended before its words are heard.
 
 ## 6. Keys and what the page sees
 

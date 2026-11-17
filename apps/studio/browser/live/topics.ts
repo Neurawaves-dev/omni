@@ -41,7 +41,7 @@ const triangle: Topic = {
   instructions:
     'Teach the area of a triangle to a curious 12-year-old, in four or five short sentences per reply. ' +
     'The board has a triangle (tri), its base (base), its height (height) and the formula (formula). Reveal them in that order.',
-  teaching: 'Teach the area of a triangle to a curious 12-year-old.',
+  teaching: 'Teach the area of a triangle to a curious 12-year-old. Keep each step to two or three short sentences.',
   opening: OPENING,
 };
 
@@ -56,7 +56,8 @@ const fractions: Topic = {
     'Teach adding one half and one quarter with bars, in four or five short sentences per reply. ' +
     'The board has three bars of eight equal parts (bar-1, bar-2, bar-3), their fills (fill-1 is one half, fill-2 is one quarter, fill-3 is three quarters), ' +
     'labels (label-1, label-2, label-3) and the signs (plus, equals). Reveal each in order.',
-  teaching: 'Teach adding one half and one quarter on bars made of eight equal parts, to a curious 10-year-old.',
+  teaching:
+    'Teach adding one half and one quarter on bars made of eight equal parts, to a curious 10-year-old. Keep each step to two or three short sentences.',
   opening: OPENING,
 };
 
@@ -73,7 +74,7 @@ const speed: Topic = {
     'a distance line (distance) with its label (distance-label), a time label (time-label) and the formula (formula). ' +
     'Drive the car with {move car 1080 400 3}.',
   teaching:
-    'Teach speed, distance and time with a car that drives 120 kilometers in two hours, to a curious 12-year-old.',
+    'Teach speed, distance and time with a car that drives 120 kilometers in two hours, to a curious 12-year-old. Keep each step to two or three short sentences.',
   opening: OPENING,
 };
 

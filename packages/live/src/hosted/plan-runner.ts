@@ -3,16 +3,19 @@
  * transcript to the tracker, lets a word wait a moment for the next one, and
  * moves the lesson between steps for the `goto_step` tool.
  *
- * The platform runs a tool as soon as its model writes the call, but the
- * transcript is paced to playback, so the call can arrive while the sentence
- * before it is still being spoken. Moving the board at once would show the
- * rest of the step before its words were said. So the move waits: for the open
- * transcript segment to close, for the agent to stop speaking, or, when
- * nothing is open, for a short grace in which a segment may still begin. Once
- * the narration has caught up the board moves; after a longer wait it moves
- * anyway. The tool's own answer does not wait. Browser-safe.
+ * The platform runs a tool as soon as its model writes the call, and the
+ * transcript is paced to playback, so the call and the words it belongs to do
+ * not arrive together. A real lesson showed both orders: the model wrote its
+ * `goto_step` before the sentences of the step it was moving to (the first
+ * words came 0.1 to 1.4 s later, after a model round trip and the voice's first
+ * audio), and in the middle of a reply, while the sentence before it was still
+ * being spoken. Moving the board at once would show the rest of a step before its
+ * words were said. So the move waits until the reply is over: the open transcript
+ * segment has closed, and the agent is neither speaking nor thinking (a reply is
+ * on its way). With no agent state to go by, a short grace waits for a segment
+ * that may be about to begin. After a longer wait the board moves anyway. The
+ * tool's own answer does not wait. Browser-safe.
  */
-
 import type { TimerHandle, Timers } from '../time.ts';
 import { forLanguage, type LessonPlan, type PlanFire, PlanTracker } from './plan.ts';
 
@@ -20,7 +23,7 @@ export type LessonOptions = {
   plan: LessonPlan;
   /** Milliseconds the last word waits for another before it counts as heard. Default 120. */
   settleMs?: number;
-  /** Milliseconds a `goto_step` waits for a transcript segment that may be about to begin, when none is open. Default 700. */
+  /** Milliseconds a `goto_step` waits for a transcript segment that may be about to begin, when none is open and the agent is neither speaking nor thinking. Default 700. */
   stepGraceMs?: number;
   /** The longest a `goto_step` waits for the narration before the board moves anyway, in milliseconds. Default 8000. */
   stepMaxWaitMs?: number;
@@ -55,7 +58,8 @@ export class PlanRunner {
   readonly tracker: PlanTracker;
   readonly #o: PlanRunnerOptions;
   readonly #open = new Set<string>();
-  #speaking = false;
+  /** The agent is speaking, or thinking: a reply is being spoken or is on its way. */
+  #replying = false;
   #pending: number[] = [];
   #settle: TimerHandle | null = null;
   #grace: TimerHandle | null = null;
@@ -102,9 +106,9 @@ export class PlanRunner {
     this.#poke();
   }
 
-  /** The agent's state changed. */
-  state(speaking: boolean): void {
-    this.#speaking = speaking;
+  /** The agent's state changed: `replying` when it is speaking or thinking. */
+  state(replying: boolean): void {
+    this.#replying = replying;
     this.#poke();
   }
 
@@ -140,7 +144,7 @@ export class PlanRunner {
   }
 
   get #busy(): boolean {
-    return this.#open.size > 0 || this.#speaking;
+    return this.#open.size > 0 || this.#replying;
   }
 
   /** Move the board when nothing is being said; else wait for what is. `requested`: a call just came in. */

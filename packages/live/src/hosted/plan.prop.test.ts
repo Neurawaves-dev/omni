@@ -212,8 +212,10 @@ describe.each(['en', 'ar'] as const)('keyword cues, property tests (%s)', (lang)
         let t = 0;
         for (const event of events) {
           if (event.kind === 'goto') {
+            // Only a move forward counts the words so far as the steps before; staying or going back changes nothing.
+            const forward = event.step > tracker.step;
             tracker.goto(event.step, ++t);
-            from = said.length;
+            if (forward) from = said.length;
             continue;
           }
           const text = `${event.written.join(' ')} `;
