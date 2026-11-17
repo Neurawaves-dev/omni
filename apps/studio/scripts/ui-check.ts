@@ -109,6 +109,42 @@ export class Ui {
       `axe ${label}: ${found.length} issue${found.length === 1 ? '' : 's'} (${found.filter((i) => i.impact === 'serious' || i.impact === 'critical').length} serious or critical)`,
     );
   }
+  /**
+   * Walk the page with the Tab key, like a keyboard-only user. Every control must be reached (a radio group once,
+   * through its checked member) and every focused control must show a ring of at least 2 px.
+   */
+  async keyboard(label: string, max = 80): Promise<void> {
+    const total = await this.eval<number>(`(() => {
+      document.activeElement?.blur?.(); window.scrollTo(0, 0);
+      const all = [...document.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+        .filter((e) => !e.disabled && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[inert]'));
+      const seen = new Set();
+      all.forEach((e, i) => { e.dataset.k = e.type === 'radio' ? 'r:' + e.name : String(i); seen.add(e.dataset.k); });
+      globalThis.__keys = [...seen];
+      return seen.size;
+    })()`);
+    const reached = new Set<string>();
+    const noRing: string[] = [];
+    for (let i = 0; i < max; i++) {
+      await this.page.press('Tab');
+      const at = await this.eval<{ k: string; name: string; ring: boolean } | null>(`(() => {
+        const e = document.activeElement;
+        if (!e || e === document.body || !e.dataset.k) return null;
+        const ring = (x) => { const s = getComputedStyle(x); return s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2; };
+        const host = e.closest('label');
+        return { k: e.dataset.k, name: (e.getAttribute('aria-label') || e.textContent || e.id || e.name || e.tagName).trim().slice(0, 40), ring: ring(e) || (host ? ring(host) : false) };
+      })()`);
+      if (at === null) continue;
+      if (reached.has(at.k)) break;
+      reached.add(at.k);
+      if (!at.ring) noRing.push(at.name);
+    }
+    const missing = await this.eval<string[]>(
+      `globalThis.__keys.filter((k) => !${JSON.stringify([...reached])}.includes(k))`,
+    );
+    check(missing.length === 0, `${label}: Tab reaches all ${total} controls (${missing.length} missed)`);
+    check(noRing.length === 0, `${label}: every focused control shows a ring (${noRing.join(', ') || 'none without'})`);
+  }
   /** Console messages the page logged that point at a problem (errors, CSP violations). */
   problems(): string[] {
     return this.page.log.filter((l) => /^(error|exception)/.test(l) || /Content Security Policy/i.test(l));
@@ -131,7 +167,8 @@ const check = (ok: boolean, message: string): void => {
 
 /** Sign in as the seeded judge and wait for the signed-in page. */
 async function login(ui: Ui): Promise<void> {
-  await ui.see('form');
+  await ui.see('form, .topbar');
+  if (await ui.has('.topbar')) return;
   await ui.fill('#username', 'judge');
   await ui.fill('#password', PASSWORD);
   await ui.page.press('Enter');
@@ -145,7 +182,7 @@ scenario('sign-in', async (open) => {
   await ui.shot('01-signin-1440-light');
   await ui.axe('sign-in');
   await login(ui);
-  check((await ui.text('main h1')).includes('judge'), 'signing in shows the signed-in page');
+  check((await ui.text('main h1')) === 'Live lessons', 'signing in opens the live page');
   check(ui.problems().length === 0, `no console errors or CSP violations (${ui.problems().join(' | ')})`);
   await ui.shot('02-signed-in-1440-light');
 });
@@ -168,6 +205,65 @@ scenario('theme-switch', async (open) => {
   await ui.see('.topbar');
   check((await theme()) === 'clay-night', 'the choice survives a reload');
   await ui.page.press('Escape');
+});
+
+scenario('shell', async (open) => {
+  const ui = await open(1440, 900, '/live');
+  await login(ui);
+  await ui.see('.nav');
+  check((await ui.text('.nav [aria-current="page"]')).startsWith('Live'), 'the Live page is marked as current');
+  const names = await ui.eval<string[]>(`[...document.querySelectorAll('.nav-link')].map((a) => a.textContent)`);
+  check(
+    names.join(',') === 'Live,StudioSoon,LibrarySoon,ThemesSoon',
+    `the navigation lists the four pages (${names.join(',')})`,
+  );
+  await ui.shot('05-shell-live-1440-light');
+  await ui.axe('shell-live');
+  await ui.keyboard('shell 1440');
+  await ui.click('.budget-chip');
+  await ui.see('.budget-panel');
+  await ui.shot('06-budget-panel-1440-light');
+  await ui.page.press('Escape');
+  await ui.click('.account-button');
+  await ui.see('.account-panel');
+  await ui.shot('07-account-menu-1440-light');
+  await ui.page.press('Escape');
+  await ui.click('.nav-link[href="/studio"]');
+  await ui.see('.soon');
+  check((await ui.text('h1')) === 'The studio canvas', 'the Studio link opens the next-page notice');
+  check((await ui.eval<string>('location.pathname')) === '/studio', 'the address follows the page');
+  await ui.shot('08-studio-soon-1440-light');
+  await ui.axe('shell-soon');
+  await ui.eval('history.back(), true');
+  await ui.page.waitFor('location.pathname === "/live"');
+  check(ui.problems().length === 0, `no console errors or CSP violations (${ui.problems().join(' | ')})`);
+});
+
+scenario('narrow', async (open) => {
+  const ui = await open(375, 740, '/live');
+  await login(ui);
+  await ui.see('.nav');
+  await ui.shot('09-shell-375-light');
+  await ui.axe('shell-375');
+  const overflow = await ui.eval<number>('document.documentElement.scrollWidth - document.documentElement.clientWidth');
+  check(overflow <= 0, `no sideways scroll at 375 px (${overflow} px over)`);
+  await ui.keyboard('shell 375');
+  await ui.click('[aria-label^="Theme"]');
+  await ui.see('.pop');
+  await ui.shot('10-theme-menu-375-light');
+});
+
+scenario('dark', async (open) => {
+  const ui = await open(1440, 900, '/live');
+  await ui.page.emulateMedia({ 'prefers-color-scheme': 'dark' });
+  await ui.eval('localStorage.removeItem("omni.theme"), location.reload(), true').catch(() => undefined);
+  await login(ui);
+  await ui.see('.topbar');
+  const scheme = await ui.eval<string>('getComputedStyle(document.documentElement).colorScheme');
+  check(scheme === 'dark', 'with a dark system, "match system" draws Clay Night');
+  await ui.shot('11-shell-live-1440-dark');
+  await ui.axe('shell-dark');
+  await ui.page.emulateMedia({ 'prefers-color-scheme': 'light' });
 });
 
 async function main(): Promise<void> {

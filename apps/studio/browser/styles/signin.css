@@ -1,0 +1,11 @@
+/* The sign-in page. */
+.signin {
+  display: grid;
+  place-items: center;
+  min-block-size: 100dvh;
+  padding: var(--s5);
+}
+
+.signin .card {
+  inline-size: min(100%, 26rem);
+}

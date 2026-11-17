@@ -86,6 +86,15 @@
   color: var(--on-accent);
 }
 
+/* A card is a tonal surface, not an outlined box. */
+.card {
+  display: grid;
+  gap: var(--s4);
+  padding: var(--s6);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
 /* Fields. */
 .field {
   display: grid;

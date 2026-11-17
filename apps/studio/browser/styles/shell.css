@@ -1,4 +1,4 @@
-/* The app shell: the top bar and the page area. */
+/* The app shell: the top bar, its panels, and the page area. */
 .splash {
   display: grid;
   place-items: center;
@@ -7,46 +7,275 @@
 }
 
 .topbar {
-  display: flex;
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--s3);
+  column-gap: var(--s5);
   min-block-size: var(--bar-h);
-  padding-inline: var(--s5);
+  /* The bar's content lines up with the page's, which is centered and at most --page-w wide. */
+  padding-inline: max(var(--s5), calc((100% - var(--page-w)) / 2 + var(--s5)));
+  background: var(--bg);
+  box-shadow: 0 1px 0 var(--hair);
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
   gap: var(--s3);
+  min-block-size: 2.75rem;
+  color: var(--ink);
   font-size: var(--t-xl);
   font-weight: 560;
+  text-decoration: none;
+}
+
+.nav {
+  display: flex;
+  gap: var(--s1);
+}
+
+.nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-block-size: 2.75rem;
+  padding-inline: var(--s3);
+  border-radius: var(--r-sm);
+  color: var(--muted);
+  font-size: var(--t-sm);
+  font-weight: 560;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color var(--d-fast) ease;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: var(--s3);
+  inset-block-end: 0.3rem;
+  block-size: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transition: transform var(--d-base) var(--ease-out);
+}
+
+.nav-link[aria-current="page"] {
+  color: var(--ink);
+}
+
+.nav-link[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover {
+    color: var(--ink);
+  }
+}
+
+.nav-soon {
+  padding: 0.0625rem 0.45rem;
+  border-radius: 999px;
+  background: var(--sunken);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+}
+
+.budget-chip {
+  padding-inline: var(--s3);
+}
+
+/* Low and empty budgets keep ink text (it passes contrast) and add a colored underline. */
+.budget-amount {
+  text-decoration-line: none;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+
+.budget-amount[data-low="true"] {
+  text-decoration-line: underline;
+  text-decoration-color: var(--warn);
+}
+
+.budget-amount[data-empty="true"] {
+  text-decoration-color: var(--bad);
+}
+
+.budget-left {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.budget-panel {
+  inline-size: 17.5rem;
+  max-inline-size: 100%;
+}
+
+.budget-panel,
+.account-panel {
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s2) var(--s3) var(--s3);
+}
+
+.budget-panel .pop-title,
+.account-panel .pop-title {
+  margin: 0 calc(-1 * var(--s3));
+}
+
+.budget-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s4);
+  font-size: var(--t-sm);
+}
+
+.budget-row > :last-child {
+  color: var(--muted);
+  text-align: end;
+}
+
+.account-who {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.account-out {
+  justify-content: flex-start;
+  margin-inline: calc(-1 * var(--s2));
+  margin-block-end: calc(-1 * var(--s1));
+}
+
+.account-button {
+  gap: var(--s2);
+  padding-inline: var(--s2) var(--s3);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  inline-size: 1.875rem;
+  block-size: 1.875rem;
+  border-radius: 50%;
+  background: var(--accent-strong);
+  color: var(--on-accent);
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+
+.account-name {
+  max-inline-size: 9ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .page {
   display: grid;
   align-content: start;
-  gap: var(--s4);
+  gap: var(--s5);
   max-inline-size: var(--page-w);
   margin-inline: auto;
-  padding: var(--s6) var(--s5);
+  padding: var(--s6) var(--s5) var(--s8);
 }
 
-.card {
+.page:focus-visible {
+  outline: none;
+}
+
+.soon {
   display: grid;
+  justify-items: start;
   gap: var(--s4);
-  padding: var(--s6);
-  border-radius: var(--r-md);
-  background: var(--surface);
+  max-inline-size: 36rem;
+  margin-block-start: var(--s7);
 }
 
-.signin {
-  display: grid;
-  place-items: center;
-  min-block-size: 100dvh;
-  padding: var(--s5);
+.soon h1 {
+  font-size: var(--t-3xl);
 }
 
-.signin .card {
-  inline-size: min(100%, 26rem);
+.soon-body {
+  font-size: var(--t-lg);
+}
+
+/* Narrow screens: the navigation drops to its own row and scrolls sideways if it must. */
+@media (max-width: 47.5rem) {
+  .topbar {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "brand tools"
+      "nav nav";
+    column-gap: var(--s2);
+    padding-inline: var(--s3);
+  }
+
+  .brand {
+    grid-area: brand;
+  }
+
+  .tools {
+    grid-area: tools;
+  }
+
+  .nav {
+    grid-area: nav;
+    overflow-x: auto;
+    margin-inline: calc(-1 * var(--s2));
+    padding-block-end: var(--s1);
+    scrollbar-width: none;
+  }
+
+  .budget-left {
+    display: none;
+  }
+
+  /* The name stays in the button's accessible name; only its sight goes. */
+  .account-name {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .account-button {
+    padding-inline: var(--s2);
+  }
+
+  .page {
+    padding: var(--s5) var(--s4) var(--s7);
+  }
+
+  .soon {
+    margin-block-start: var(--s5);
+  }
+
+  .soon h1 {
+    font-size: var(--t-2xl);
+  }
+}
+
+/* On a phone the "Soon" tags would push Themes off the row; the page itself says it is coming next. */
+@media (max-width: 30rem) {
+  .nav-soon {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
