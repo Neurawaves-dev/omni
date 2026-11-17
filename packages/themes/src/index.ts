@@ -53,6 +53,14 @@ export {
 export { cssFontStack, toCssText, toCssVariables } from './css.ts';
 export { type DefineOptions, defineTheme, throwIssues } from './define.ts';
 export { THEME_ERRORS, type ThemeErrorCode, themeError } from './errors.ts';
+export type { ModelOptions } from './generate/ask.ts';
+export {
+  type GeneratedTheme,
+  type GenerateInput,
+  type GenerationReport,
+  generateTheme,
+  generatorSchema,
+} from './generate/brief.ts';
 export {
   contrastRatio,
   hexToOklch,

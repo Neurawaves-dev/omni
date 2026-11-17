@@ -2,7 +2,7 @@
   "name": "@omni/themes",
   "version": "0.0.0",
   "private": true,
-  "description": "Omni themes: the theme token schema, ten built-in looks, WCAG contrast checks and repair, a registry that hands tokens to every pack, and CSS variables for the studio",
+  "description": "Omni themes: the theme token schema, ten built-in looks, WCAG contrast checks and repair, a registry that hands tokens to every pack, CSS variables for the studio, and a theme generator (from a brief or a reference image)",
   "license": "Apache-2.0",
   "type": "module",
   "sideEffects": [
@@ -29,6 +29,7 @@
   "dependencies": {
     "@omni/audio": "workspace:*",
     "@omni/core": "workspace:*",
+    "@omni/llm": "workspace:*",
     "@omni/render": "workspace:*",
     "@omni/text": "workspace:*",
     "@omni/vector": "workspace:*"

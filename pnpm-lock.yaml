@@ -499,6 +499,9 @@ importers:
       '@omni/core':
         specifier: workspace:*
         version: link:../core
+      '@omni/llm':
+        specifier: workspace:*
+        version: link:../llm
       '@omni/render':
         specifier: workspace:*
         version: link:../render
