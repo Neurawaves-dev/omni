@@ -15,6 +15,22 @@ export {
   hostedEngine,
   type Snapshot,
 } from './hosted/hosted-engine.ts';
+export {
+  type FireReason,
+  forLanguage,
+  type LessonPlan,
+  type PlanCardOptions,
+  type PlanCue,
+  type PlanFire,
+  type PlanStep,
+  PlanTracker,
+  type PlanVisual,
+  phraseTokens,
+  planCard,
+  primaryLanguage,
+  validatePlan,
+} from './hosted/plan.ts';
+export type { GotoResult, LessonOptions, StepInfo } from './hosted/plan-runner.ts';
 export { DEFAULT_PROTOCOL, type HostedProtocol, hostedProtocol, MAX_CLIENT_MESSAGE_BYTES } from './hosted/protocol.ts';
 export type { HostedRoom } from './hosted/room.ts';
 export { type ClientTool, HOSTED_TOOLS, toolDefinitions } from './hosted/tools.ts';

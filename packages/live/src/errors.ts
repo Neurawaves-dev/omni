@@ -7,7 +7,7 @@ import { type ErrorInfo, OmniError, type OmniErrorOptions } from '@omni/core';
 export const LIVE_ERRORS = {
   OMNI_LIVE_BAD_OPTIONS: {
     summary:
-      'A live option is missing or invalid: no model, speech or audio sink, a look-ahead below 1, a negative wait, or an unknown voice for a speaker.',
+      'A live option is missing or invalid: no model, speech or audio sink, a look-ahead below 1, a negative wait, an unknown voice for a speaker, or a lesson plan with no steps, a repeated id, a visual without a cue or without a phrase in the lesson language.',
     hint: 'Pass `model: { provider, model }`, `speech` (speechClient() or a provider), `audio` (createAudioOutput(ctx) from @omni/player) and `scene` (liveScene()); see docs/agents/live.md.',
   },
   OMNI_LIVE_NOT_STARTED: {

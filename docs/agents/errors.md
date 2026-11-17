@@ -573,7 +573,7 @@ A hook passed to `createChatCompletionsHandler` (`beforeCall` or `filterText`) t
 ## Live (`@omni/live`)
 
 ### OMNI_LIVE_BAD_OPTIONS
-`omniEngine` was created without `model: { provider, model }`, `speech`, `audio` or `scene`, or with a `lookahead` below 1 or a negative `readyWait`, `holdTimeout` or `fade`. Fix: pass all four (see [live.md](live.md)); `lookahead` is a whole number of sentences, the waits are seconds.
+`omniEngine` was created without `model: { provider, model }`, `speech`, `audio` or `scene`, or with a `lookahead` below 1 or a negative `readyWait`, `holdTimeout` or `fade`; or `hostedEngine` got a `lesson` plan that is invalid (no steps, a repeated step or visual id, a visual with no cue, or one with no trigger phrase in the lesson's language). Fix: pass all four (see [live.md](live.md)); `lookahead` is a whole number of sentences, the waits are seconds; give every visual of a lesson plan a cue and a phrase in the lesson language (`say: { en: [...], ar: [...] }`).
 
 ### OMNI_LIVE_NOT_STARTED
 `sendText` or `interrupt` ran before `start()`. Fix: `await engine.start()` first; it fixes session time 0 on the audio clock and starts voice detection.
@@ -609,7 +609,7 @@ Voice detection could not start or run: no AudioWorklet in this browser, the tap
 The hosted engine could not join the call (`cause`: the room's connect error), the call or the live session ended, the microphone could not be published, a transcript stream broke off, or the platform or the session channel sent a message Omni cannot read. Fix: create a fresh session (the `connection` token expires), check that the page may reach the room's URL (the studio's CSP takes it in `STUDIO_ENGINE_CONNECT_SRC`), and compare the messages with [docs/contracts/hosted-engine.md](../contracts/hosted-engine.md); a platform with other shapes needs `protocol` overrides.
 
 ### OMNI_LIVE_TOOL
-A client tool failed, is unknown, or its result did not fit the data channel's 64 KB message limit (`details.tool`, `cause`). The agent got an error result (or a result with `truncated: true`) instead. Fix: pass `snapshot` and `gotoStep` to `hostedEngine` for those tools, register custom tools in `tools`, and keep results compact.
+A client tool failed, is unknown, or its result did not fit the data channel's 64 KB message limit (`details.tool`, `cause`). The agent got an error result (or a result with `truncated: true`) instead. Fix: pass `snapshot` and `gotoStep` (or a `lesson` plan, which answers `goto_step` itself) to `hostedEngine` for those tools, register custom tools in `tools`, and keep results compact. A `goto_step` for a step the lesson plan does not have fails with the list of its steps.
 
 ## Studio (`@omni/studio`)
 
