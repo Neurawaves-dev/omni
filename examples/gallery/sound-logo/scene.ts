@@ -38,7 +38,19 @@ import {
   sfx,
   synth,
 } from '@omni/audio';
-import { at, composition, type Easing, ellipse, group, keyframes, type NodeSpec, path, rect, tween } from '@omni/core';
+import {
+  at,
+  composition,
+  type Easing,
+  ellipse,
+  group,
+  type KeyframeInput,
+  keyframes,
+  type NodeSpec,
+  path,
+  rect,
+  tween,
+} from '@omni/core';
 import '@omni/scene'; // installs the `omni` expression language the grain uses
 import { text } from '@omni/text';
 import { getTheme, soundPalette, tokensOf } from '@omni/themes';
@@ -207,7 +219,7 @@ const GAP = 4; // half the gap between the two halves of the disc
 
 /** The crimson line, drawn from the center, brightening on every pulse and retracting into the disc. */
 function line(): NodeSpec[] {
-  const pulse = [[0, 0.5]] as [number | ReturnType<typeof at>, number, string?][];
+  const pulse: KeyframeInput<number>[] = [[0, 0.5]];
   for (let k = 0; k <= 4; k++) {
     pulse.push([beat(k), 1, 'hold'], [beat(k, 0.35), 0.55, ENTER]);
   }
@@ -220,7 +232,7 @@ function line(): NodeSpec[] {
       strokeWidth: 3,
       strokeCap: 'butt',
       dash: [],
-      opacity: keyframes(pulse as never),
+      opacity: keyframes(pulse),
       trimEnd: keyframes([
         [0, 0],
         [beat(0), 0],
