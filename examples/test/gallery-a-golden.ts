@@ -28,6 +28,16 @@ export const GALLERY_A: GalleryExample[] = [
     json: false,
     load: async () => (await import('../gallery/quadratic/scene.ts')).default,
   },
+  {
+    name: 'triangle-ar',
+    width: 1920,
+    height: 1080,
+    seconds: 33,
+    frames: [270, 540, 960],
+    narrated: true,
+    json: false,
+    load: async () => (await import('../gallery/triangle-ar/scene.ts')).default,
+  },
 ];
 
 /** The folder of an example: where its assets resolve from. */

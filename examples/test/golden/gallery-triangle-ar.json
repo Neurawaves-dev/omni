@@ -1,0 +1,13 @@
+{
+  "scene": "gallery-triangle-ar",
+  "recordedWith": {
+    "node": "v26.8.1",
+    "v8": "14.6.202.34-node.28",
+    "canvaskit": "0.42.0"
+  },
+  "frames": {
+    "270": "0c2e07bed7a25cb71bf6f824959aecfcf1dc9529f2ea5dbc21e06060c0ff0722",
+    "540": "b10cb7249da08174763e0e75a519113f86e3d83c0bb3326a7a8a49e9c1cd9e42",
+    "960": "ba512df0c5f70d1af1cc0dd0b6755404217fbc4a43be3705e433fc96856f7c02"
+  }
+}
