@@ -4,16 +4,16 @@
   "lang": "en",
   "provider": "voice-bridge",
   "model": null,
-  "voice": null,
+  "voice": "73f0ca370b444f75b9bc06149b633814",
   "voices": {},
-  "speed": 0.75,
+  "speed": 0.85,
   "timing": "exact",
   "sampleRate": 44100,
-  "duration": 9.962131519274376,
+  "duration": 10.87641723356009,
   "words": [
     {
       "text": "The",
-      "start": 0.16,
+      "start": 0.2065532879818594,
       "end": 0.32,
       "speaker": null,
       "source": "exact"
@@ -28,161 +28,161 @@
     {
       "text": "and",
       "start": 0.72,
+      "end": 0.88,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 0.88,
       "end": 0.96,
       "speaker": null,
       "source": "exact"
     },
     {
-      "text": "the",
-      "start": 0.96,
-      "end": 1.04,
-      "speaker": null,
-      "source": "exact"
-    },
-    {
       "text": "height",
-      "start": 1.04,
-      "end": 1.44,
+      "start": 0.96,
+      "end": 1.28,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "land",
-      "start": 1.6,
-      "end": 2,
+      "start": 1.28,
+      "end": 1.68,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "on",
-      "start": 2,
-      "end": 2.24,
+      "start": 1.68,
+      "end": 1.76,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "their",
-      "start": 2.24,
-      "end": 2.32,
+      "start": 1.76,
+      "end": 1.92,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "own",
-      "start": 2.32,
-      "end": 2.64,
+      "start": 1.92,
+      "end": 2.32,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "words.",
-      "start": 2.64,
-      "end": 3.04,
+      "start": 2.32,
+      "end": 2.96,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "And",
-      "start": 4.400249433106576,
-      "end": 4.560249433106576,
+      "start": 4.1912698412698415,
+      "end": 4.351269841269842,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "the",
-      "start": 4.560249433106576,
-      "end": 4.640249433106576,
+      "start": 4.351269841269842,
+      "end": 4.431269841269842,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "formula",
-      "start": 4.640249433106576,
-      "end": 5.120249433106576,
+      "start": 4.431269841269842,
+      "end": 4.991269841269841,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "lands",
-      "start": 5.120249433106576,
-      "end": 5.520249433106576,
+      "start": 4.991269841269841,
+      "end": 5.471269841269841,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "on",
-      "start": 5.520249433106576,
-      "end": 5.760249433106576,
+      "start": 5.471269841269841,
+      "end": 5.631269841269841,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "the",
-      "start": 5.760249433106576,
-      "end": 5.840249433106576,
+      "start": 5.631269841269841,
+      "end": 5.711269841269841,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "word",
-      "start": 5.840249433106576,
-      "end": 6.160249433106576,
+      "start": 5.711269841269841,
+      "end": 6.2712698412698415,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "for",
-      "start": 6.160249433106576,
-      "end": 6.320249433106576,
+      "start": 6.2712698412698415,
+      "end": 6.431269841269842,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "the",
-      "start": 6.320249433106576,
-      "end": 6.480249433106576,
+      "start": 6.431269841269842,
+      "end": 6.511269841269842,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "rule.",
-      "start": 6.480249433106576,
-      "end": 6.720249433106575,
+      "start": 6.511269841269842,
+      "end": 7.071269841269841,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "Four",
-      "start": 7.490362811791384,
-      "end": 7.760249433106576,
+      "start": 7.711269841269841,
+      "end": 8.031269841269841,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "visuals,",
-      "start": 7.760249433106576,
-      "end": 8.320249433106575,
+      "start": 8.031269841269841,
+      "end": 8.751269841269842,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "four",
-      "start": 8.560249433106577,
-      "end": 8.800249433106575,
+      "start": 9.02641723356009,
+      "end": 9.391269841269843,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "spoken",
-      "start": 8.800249433106575,
-      "end": 9.200249433106576,
+      "start": 9.391269841269843,
+      "end": 9.951269841269841,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "phrases.",
-      "start": 9.200249433106576,
-      "end": 9.840249433106575,
+      "start": 9.951269841269841,
+      "end": 10.751269841269842,
       "speaker": null,
       "source": "exact"
     }
@@ -199,7 +199,7 @@
       "offset": 0,
       "span": false,
       "word": 0,
-      "start": 0.16,
+      "start": 0.2065532879818594,
       "end": 0.32,
       "ref": "The"
     },
@@ -214,8 +214,8 @@
       "offset": 0,
       "span": false,
       "word": 10,
-      "start": 4.400249433106576,
-      "end": 4.560249433106576,
+      "start": 4.1912698412698415,
+      "end": 4.351269841269842,
       "ref": "And"
     },
     {
@@ -229,8 +229,8 @@
       "offset": 0,
       "span": false,
       "word": 20,
-      "start": 7.490362811791384,
-      "end": 7.760249433106576,
+      "start": 7.711269841269841,
+      "end": 8.031269841269841,
       "ref": "Four"
     }
   ],
@@ -239,25 +239,25 @@
     {
       "text": "The base and the height land on their own words.",
       "speaker": null,
-      "voice": null,
+      "voice": "73f0ca370b444f75b9bc06149b633814",
       "start": 0,
-      "duration": 3.240249433106576,
+      "duration": 3.0312698412698413,
       "firstWord": 0,
       "endWord": 10,
       "timing": "exact",
-      "id": "vb_fb1ea307f5514fddac",
+      "id": "vb_8f322f5323554d86a1",
       "charged": null
     },
     {
       "text": "And the formula lands on the word for the rule. Four visuals, four spoken phrases.",
       "speaker": null,
-      "voice": null,
-      "start": 4.240249433106576,
-      "duration": 5.721882086167801,
+      "voice": "73f0ca370b444f75b9bc06149b633814",
+      "start": 4.031269841269841,
+      "duration": 6.845147392290249,
       "firstWord": 10,
       "endWord": 25,
       "timing": "exact",
-      "id": "vb_d9764ac97d14461ea3",
+      "id": "vb_d77d2a67195c47e4bd",
       "charged": null
     }
   ],
@@ -266,5 +266,5 @@
     "matched": 25,
     "ratio": 1
   },
-  "sha256": "20ddd5f488d672d26eecdaaa9d92f8e3e2041ba965f7c11cdeced5b91a50b925"
+  "sha256": "69eb60521dfb080e48465348ce43a63f05cf1817f4845ab4f3130e289da397ec"
 }

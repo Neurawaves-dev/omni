@@ -4,16 +4,16 @@
   "lang": "en",
   "provider": "voice-bridge",
   "model": null,
-  "voice": null,
+  "voice": "73f0ca370b444f75b9bc06149b633814",
   "voices": {},
-  "speed": 0.75,
+  "speed": 0.85,
   "timing": "exact",
   "sampleRate": 44100,
-  "duration": 10.100907029478458,
+  "duration": 9.57845804988662,
   "words": [
     {
       "text": "Watch",
-      "start": 0.13625850340136053,
+      "start": 0.16,
       "end": 0.56,
       "speaker": null,
       "source": "exact"
@@ -28,34 +28,34 @@
     {
       "text": "board.",
       "start": 0.64,
-      "end": 1.04,
+      "end": 1.12,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "The",
-      "start": 1.7853968253968253,
-      "end": 1.92,
+      "start": 1.36,
+      "end": 1.44,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "triangle",
-      "start": 1.92,
-      "end": 2.4,
+      "start": 1.44,
+      "end": 2.16,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "is",
-      "start": 2.4,
-      "end": 2.56,
+      "start": 2.16,
+      "end": 2.32,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "drawn",
-      "start": 2.56,
+      "start": 2.32,
       "end": 2.88,
       "speaker": null,
       "source": "exact"
@@ -63,133 +63,133 @@
     {
       "text": "on",
       "start": 2.88,
-      "end": 3.04,
-      "speaker": null,
-      "source": "exact"
-    },
-    {
-      "text": "the",
-      "start": 3.04,
       "end": 3.12,
       "speaker": null,
       "source": "exact"
     },
     {
-      "text": "word",
+      "text": "the",
       "start": 3.12,
-      "end": 3.44,
+      "end": 3.2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "word",
+      "start": 3.2,
+      "end": 3.68,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "triangle.",
-      "start": 3.44,
-      "end": 4,
+      "start": 3.68,
+      "end": 4.546371882086167,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "Then",
-      "start": 5.932721088435374,
-      "end": 6.192902494331065,
+      "start": 6.106371882086168,
+      "end": 6.346371882086168,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "the",
-      "start": 6.192902494331065,
-      "end": 6.272902494331065,
+      "start": 6.346371882086168,
+      "end": 6.426371882086167,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "base",
-      "start": 6.272902494331065,
-      "end": 6.752902494331066,
+      "start": 6.426371882086167,
+      "end": 6.746371882086168,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "and",
-      "start": 6.752902494331066,
-      "end": 6.992902494331066,
+      "start": 6.746371882086168,
+      "end": 6.826371882086168,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "the",
-      "start": 6.992902494331066,
-      "end": 7.072902494331066,
+      "start": 6.826371882086168,
+      "end": 6.906371882086168,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "height",
-      "start": 7.072902494331066,
-      "end": 7.472902494331065,
+      "start": 6.906371882086168,
+      "end": 7.146371882086168,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "appear",
-      "start": 7.472902494331065,
-      "end": 7.872902494331066,
+      "start": 7.146371882086168,
+      "end": 7.546371882086168,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "as",
-      "start": 7.872902494331066,
-      "end": 8.112902494331065,
+      "start": 7.546371882086168,
+      "end": 7.786371882086168,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "the",
-      "start": 8.112902494331065,
-      "end": 8.192902494331065,
+      "start": 7.786371882086168,
+      "end": 7.866371882086168,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "tutor",
-      "start": 8.192902494331065,
-      "end": 8.592902494331065,
+      "start": 7.866371882086168,
+      "end": 8.186371882086167,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "moves",
-      "start": 8.592902494331065,
-      "end": 8.992902494331066,
+      "start": 8.186371882086167,
+      "end": 8.666371882086167,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "to",
-      "start": 9.072902494331066,
-      "end": 9.072902494331066,
+      "start": 8.666371882086167,
+      "end": 8.746371882086168,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "the",
-      "start": 9.072902494331066,
-      "end": 9.232902494331066,
+      "start": 8.746371882086168,
+      "end": 8.826371882086168,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "next",
-      "start": 9.232902494331066,
-      "end": 9.552902494331065,
+      "start": 8.826371882086168,
+      "end": 9.146371882086168,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "step.",
-      "start": 9.552902494331065,
-      "end": 9.952902494331067,
+      "start": 9.146371882086168,
+      "end": 9.466371882086168,
       "speaker": null,
       "source": "exact"
     }
@@ -206,8 +206,8 @@
       "offset": 0,
       "span": false,
       "word": 3,
-      "start": 1.7853968253968253,
-      "end": 1.92,
+      "start": 1.36,
+      "end": 1.44,
       "ref": "The"
     },
     {
@@ -221,8 +221,8 @@
       "offset": 0,
       "span": false,
       "word": 11,
-      "start": 5.932721088435374,
-      "end": 6.192902494331065,
+      "start": 6.106371882086168,
+      "end": 6.346371882086168,
       "ref": "Then"
     }
   ],
@@ -231,25 +231,25 @@
     {
       "text": "Watch the board. The triangle is drawn on the word triangle.",
       "speaker": null,
-      "voice": null,
+      "voice": "73f0ca370b444f75b9bc06149b633814",
       "start": 0,
-      "duration": 4.232902494331066,
+      "duration": 4.546371882086167,
       "firstWord": 0,
       "endWord": 11,
       "timing": "exact",
-      "id": "vb_a5f96ca616734510bb",
+      "id": "vb_1ae8391ec8494275b0",
       "charged": null
     },
     {
       "text": "Then the base and the height appear as the tutor moves to the next step.",
       "speaker": null,
-      "voice": null,
-      "start": 5.6329024943310655,
-      "duration": 4.468004535147393,
+      "voice": "73f0ca370b444f75b9bc06149b633814",
+      "start": 5.946371882086168,
+      "duration": 3.6320861678004537,
       "firstWord": 11,
       "endWord": 26,
       "timing": "exact",
-      "id": "vb_767675e6e6784e758f",
+      "id": "vb_6afae0fb4e10400da6",
       "charged": null
     }
   ],
@@ -258,5 +258,5 @@
     "matched": 26,
     "ratio": 1
   },
-  "sha256": "58b3c662ced44395776b6df700b95a09b4d89324da059a31a5e04c5db947d832"
+  "sha256": "4e4b948c7cd2358fcb31de9d84ff54b7a0aea78ad9db6d6bc05c77edf7521959"
 }

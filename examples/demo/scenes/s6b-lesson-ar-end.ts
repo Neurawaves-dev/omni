@@ -16,8 +16,8 @@ const find = (verb: string, arg: string) => {
 const base = find('show', 'base');
 const height = find('write', 'height');
 const formula = find('show', 'formula');
-const A = { from: 16.4, to: 20.4, sceneStart: 0 };
-const B = { from: 27.2, to: 40, sceneStart: 4 };
+const A = { from: 16.4, to: 20, sceneStart: 0 };
+const B = { from: 27.2, to: 40, sceneStart: 3.6 };
 const sceneTime = (t: number) => (t < A.to ? t - A.from + A.sceneStart : t - B.from + B.sceneStart);
 
 export default await footageScene({

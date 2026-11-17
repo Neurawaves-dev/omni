@@ -5,7 +5,7 @@
   "brief": "brief.json",
   "format": {
     "aspect": "16:9",
-    "durationSeconds": 168.27,
+    "durationSeconds": 169.4,
     "fps": 30
   },
   "theme": "clay",
@@ -238,7 +238,7 @@
     {
       "id": "s5c-lesson-en-end",
       "intent": "The lesson walks through its steps and the board is complete at the end.",
-      "duration": 13.73,
+      "duration": 13.7,
       "narration": "The formula lands on the phrase half the base times the height, a tenth of a second after the tutor says it. When the lesson ends, the board is complete.",
       "anchors": [
         {
@@ -265,7 +265,7 @@
     {
       "id": "s6a-lesson-ar",
       "intent": "The same lesson in Arabic, laid out right to left.",
-      "duration": 8.43,
+      "duration": 8.7,
       "narration": "The same lesson runs in Arabic, laid out right to left. The triangle is drawn on the Arabic word for triangle.",
       "anchors": [
         {
@@ -292,7 +292,7 @@
     {
       "id": "s6b-lesson-ar-end",
       "intent": "The visuals still land on the spoken words in Arabic.",
-      "duration": 10.8,
+      "duration": 11.7,
       "narration": "The base and the height land on their own words. And the formula lands on the word for the rule. Four visuals, four spoken phrases.",
       "anchors": [
         {
@@ -381,7 +381,7 @@
     }
   ],
   "notes": [
-    "Scene durations sum to 168.27 s, inside the 150 to 175 s budget. Each scene is as long as its narration plus a 0.35 s lead and a 0.45 s tail, or longer where the pictures need it (examples/demo/timeline.ts).",
+    "Scene durations sum to 169.40 s, inside the 150 to 175 s budget. Each scene is as long as its narration plus a 0.35 s lead and a 0.45 s tail, or longer where the pictures need it (examples/demo/timeline.ts).",
     "A scene is a render unit with its own narration file, so a changed line is narrated again alone. The lesson footage is split into scenes of at most about 55 captured frames, which keeps a render under 1 GB.",
     "The footage scenes were written after the footage was captured: what a chip says is read from what the page logged during the real call (data/footage.json)."
   ]

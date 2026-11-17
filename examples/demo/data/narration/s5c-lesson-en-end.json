@@ -4,23 +4,23 @@
   "lang": "en",
   "provider": "voice-bridge",
   "model": null,
-  "voice": null,
+  "voice": "73f0ca370b444f75b9bc06149b633814",
   "voices": {},
-  "speed": 0.75,
+  "speed": 0.85,
   "timing": "exact",
   "sampleRate": 44100,
-  "duration": 12.927596371882085,
+  "duration": 12.091678004535147,
   "words": [
     {
       "text": "The",
-      "start": 3.126938775510204,
-      "end": 3.32,
+      "start": 3.19156462585034,
+      "end": 3.24,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "formula",
-      "start": 3.32,
+      "start": 3.24,
       "end": 3.8,
       "speaker": null,
       "source": "exact"
@@ -35,34 +35,34 @@
     {
       "text": "on",
       "start": 4.2,
+      "end": 4.28,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 4.28,
       "end": 4.36,
       "speaker": null,
       "source": "exact"
     },
     {
-      "text": "the",
-      "start": 4.36,
-      "end": 4.4399999999999995,
-      "speaker": null,
-      "source": "exact"
-    },
-    {
       "text": "phrase",
-      "start": 4.4399999999999995,
-      "end": 4.92,
+      "start": 4.36,
+      "end": 4.84,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "half",
-      "start": 5,
-      "end": 5.32,
+      "start": 4.84,
+      "end": 5.24,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "the",
-      "start": 5.32,
+      "start": 5.24,
       "end": 5.32,
       "speaker": null,
       "source": "exact"
@@ -77,13 +77,13 @@
     {
       "text": "times",
       "start": 5.8,
-      "end": 6.12,
+      "end": 6.2,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "the",
-      "start": 6.12,
+      "start": 6.2,
       "end": 6.279999999999999,
       "speaker": null,
       "source": "exact"
@@ -97,77 +97,98 @@
     },
     {
       "text": "a",
-      "start": 7.120748299319728,
-      "end": 7.24,
+      "start": 6.865714285714286,
+      "end": 6.92,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "tenth",
-      "start": 7.24,
-      "end": 7.56,
+      "start": 6.92,
+      "end": 7.32,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "of",
-      "start": 7.56,
-      "end": 7.72,
+      "start": 7.32,
+      "end": 7.4,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "a",
-      "start": 7.72,
-      "end": 7.8,
+      "start": 7.4,
+      "end": 7.48,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "second",
-      "start": 7.8,
-      "end": 8.280000000000001,
+      "start": 7.48,
+      "end": 7.96,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "after",
-      "start": 8.280000000000001,
-      "end": 8.68,
+      "start": 7.96,
+      "end": 8.36,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "the",
-      "start": 8.68,
-      "end": 8.76,
+      "start": 8.36,
+      "end": 8.440000000000001,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "tutor",
-      "start": 8.76,
-      "end": 9.16,
+      "start": 8.440000000000001,
+      "end": 8.84,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "says",
+      "start": 8.84,
+      "end": 9.16,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "it.",
       "start": 9.16,
       "end": 9.4,
       "speaker": null,
       "source": "exact"
     },
     {
-      "text": "it.",
-      "start": 9.4,
-      "end": 9.559999999999999,
+      "text": "When",
+      "start": 9.64,
+      "end": 9.8,
       "speaker": null,
       "source": "exact"
     },
     {
-      "text": "When",
-      "start": 10.416621315192744,
+      "text": "the",
+      "start": 9.8,
+      "end": 9.879999999999999,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "lesson",
+      "start": 9.879999999999999,
+      "end": 10.280000000000001,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "ends,",
+      "start": 10.280000000000001,
       "end": 10.68,
       "speaker": null,
       "source": "exact"
@@ -175,49 +196,28 @@
     {
       "text": "the",
       "start": 10.68,
-      "end": 10.76,
-      "speaker": null,
-      "source": "exact"
-    },
-    {
-      "text": "lesson",
-      "start": 10.76,
-      "end": 11.16,
-      "speaker": null,
-      "source": "exact"
-    },
-    {
-      "text": "ends,",
-      "start": 11.16,
-      "end": 11.56,
-      "speaker": null,
-      "source": "exact"
-    },
-    {
-      "text": "the",
-      "start": 11.56,
-      "end": 11.8,
+      "end": 10.84,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "board",
-      "start": 11.8,
-      "end": 12.04,
+      "start": 10.84,
+      "end": 11.24,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "is",
-      "start": 12.04,
-      "end": 12.2,
+      "start": 11.24,
+      "end": 11.4,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "complete.",
-      "start": 12.2,
-      "end": 12.76,
+      "start": 11.4,
+      "end": 12.04,
       "speaker": null,
       "source": "exact"
     }
@@ -234,8 +234,8 @@
       "offset": 0,
       "span": false,
       "word": 0,
-      "start": 3.126938775510204,
-      "end": 3.32,
+      "start": 3.19156462585034,
+      "end": 3.24,
       "ref": "The"
     },
     {
@@ -249,8 +249,8 @@
       "offset": 0,
       "span": false,
       "word": 22,
-      "start": 10.416621315192744,
-      "end": 10.68,
+      "start": 9.64,
+      "end": 9.8,
       "ref": "When"
     }
   ],
@@ -259,13 +259,13 @@
     {
       "text": "The formula lands on the phrase half the base times the height, a tenth of a second after the tutor says it. When the lesson ends, the board is complete.",
       "speaker": null,
-      "voice": null,
+      "voice": "73f0ca370b444f75b9bc06149b633814",
       "start": 3,
-      "duration": 9.927596371882085,
+      "duration": 9.091678004535147,
       "firstWord": 0,
       "endWord": 30,
       "timing": "exact",
-      "id": "vb_adc848a8ac2d4c14be",
+      "id": "vb_c36a0c92c26348a694",
       "charged": null
     }
   ],
@@ -274,5 +274,5 @@
     "matched": 30,
     "ratio": 1
   },
-  "sha256": "23c2181a9bd9cc27116a27a70832fd8ccdd904a20f13a0658156dac9237a5a9c"
+  "sha256": "28fd8b10f5df11db4cea34dd1deeb98f1c0cbf272fe7b3eb8f75cbb8cb29f4a7"
 }

@@ -4,192 +4,192 @@
   "lang": "en",
   "provider": "voice-bridge",
   "model": null,
-  "voice": null,
+  "voice": "73f0ca370b444f75b9bc06149b633814",
   "voices": {},
-  "speed": 0.75,
+  "speed": 0.85,
   "timing": "exact",
   "sampleRate": 44100,
-  "duration": 11.96514739229025,
+  "duration": 10.241065759637188,
   "words": [
     {
       "text": "This",
-      "start": 0.16,
+      "start": 0.18117913832199548,
+      "end": 0.4,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "is",
+      "start": 0.4,
       "end": 0.56,
       "speaker": null,
       "source": "exact"
     },
     {
-      "text": "is",
-      "start": 0.56,
-      "end": 0.8,
-      "speaker": null,
-      "source": "exact"
-    },
-    {
       "text": "Omni.",
-      "start": 0.8,
-      "end": 1.36,
+      "start": 0.56,
+      "end": 0.96,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "A",
-      "start": 2,
-      "end": 2.16,
+      "start": 1.04,
+      "end": 1.12,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "scene",
-      "start": 2.16,
-      "end": 2.48,
+      "start": 1.12,
+      "end": 1.44,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "is",
-      "start": 2.48,
-      "end": 2.64,
+      "start": 1.52,
+      "end": 1.6,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "code:",
-      "start": 2.64,
-      "end": 3.04,
+      "start": 1.6,
+      "end": 2.08,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "shapes,",
-      "start": 3.4940136054421767,
-      "end": 4.016204081632653,
+      "start": 2.1937414965986393,
+      "end": 2.8037490551776263,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "text,",
-      "start": 4.24,
-      "end": 4.72,
+      "start": 2.88,
+      "end": 3.36,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "a",
-      "start": 4.8,
-      "end": 4.96,
+      "start": 3.6044897959183673,
+      "end": 3.6495626822157434,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "theme,",
-      "start": 4.96,
-      "end": 5.44,
+      "start": 3.6495626822157434,
+      "end": 3.92,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "and",
-      "start": 6.484399092970522,
-      "end": 6.53094037615046,
+      "start": 3.92,
+      "end": 4.16,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "anchors",
-      "start": 6.53094037615046,
-      "end": 6.740376150460184,
+      "start": 4.24,
+      "end": 4.8,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "instead",
-      "start": 6.763646792050154,
-      "end": 6.88,
+      "start": 4.8,
+      "end": 5.12,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "of",
-      "start": 6.88,
-      "end": 7.04,
+      "start": 5.12,
+      "end": 5.2,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "hand-counted",
-      "start": 7.04,
-      "end": 7.68,
+      "start": 5.2,
+      "end": 6,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "seconds.",
-      "start": 7.68,
-      "end": 8.32,
+      "start": 6,
+      "end": 6.56,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "One",
-      "start": 8.8,
-      "end": 9.12,
+      "start": 6.680839002267573,
+      "end": 6.96,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "command",
-      "start": 9.12,
-      "end": 9.52,
+      "start": 6.96,
+      "end": 7.52,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "renders",
-      "start": 9.52,
-      "end": 9.92,
+      "start": 7.52,
+      "end": 7.92,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "it,",
-      "start": 9.92,
-      "end": 10.16,
+      "start": 7.92,
+      "end": 8.08,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "the",
-      "start": 10.32,
-      "end": 10.4,
+      "start": 8.16,
+      "end": 8.24,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "same",
-      "start": 10.48,
-      "end": 10.8,
+      "start": 8.24,
+      "end": 8.72,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "bytes",
-      "start": 10.8,
-      "end": 11.12,
+      "start": 8.72,
+      "end": 9.12,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "every",
-      "start": 11.12,
-      "end": 11.44,
+      "start": 9.2,
+      "end": 9.6,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "time.",
-      "start": 11.44,
-      "end": 11.92,
+      "start": 9.6,
+      "end": 10.16,
       "speaker": null,
       "source": "exact"
     }
@@ -206,8 +206,8 @@
       "offset": 0,
       "span": false,
       "word": 3,
-      "start": 2,
-      "end": 2.16,
+      "start": 1.04,
+      "end": 1.12,
       "ref": "A"
     },
     {
@@ -221,8 +221,8 @@
       "offset": 0,
       "span": false,
       "word": 17,
-      "start": 8.8,
-      "end": 9.12,
+      "start": 6.680839002267573,
+      "end": 6.96,
       "ref": "One"
     }
   ],
@@ -231,13 +231,13 @@
     {
       "text": "This is Omni. A scene is code: shapes, text, a theme, and anchors instead of hand-counted seconds. One command renders it, the same bytes every time.",
       "speaker": null,
-      "voice": null,
+      "voice": "73f0ca370b444f75b9bc06149b633814",
       "start": 0,
-      "duration": 11.96514739229025,
+      "duration": 10.241065759637188,
       "firstWord": 0,
       "endWord": 26,
       "timing": "exact",
-      "id": "vb_16417a6ea1034dca9b",
+      "id": "vb_c2b9dcf7e2f849469a",
       "charged": null
     }
   ],
@@ -246,5 +246,5 @@
     "matched": 26,
     "ratio": 1
   },
-  "sha256": "44245a24ce53241314788e68e8b89e5feac7c751a972cebfe267b2b5574e15b6"
+  "sha256": "5888e40264bb8054da4998be5ee0e4107e9cf684ba4981a6efa82f66a9b47604"
 }

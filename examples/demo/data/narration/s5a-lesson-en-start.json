@@ -4,23 +4,23 @@
   "lang": "en",
   "provider": "voice-bridge",
   "model": null,
-  "voice": null,
+  "voice": "73f0ca370b444f75b9bc06149b633814",
   "voices": {},
-  "speed": 0.75,
+  "speed": 0.85,
   "timing": "exact",
   "sampleRate": 44100,
-  "duration": 5.330045351473923,
+  "duration": 4.833718820861678,
   "words": [
     {
       "text": "Now",
-      "start": 0.14426303854875283,
-      "end": 0.56,
+      "start": 0.16,
+      "end": 0.48,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "a",
-      "start": 0.56,
+      "start": 0.48,
       "end": 0.56,
       "speaker": null,
       "source": "exact"
@@ -28,91 +28,91 @@
     {
       "text": "live",
       "start": 0.56,
-      "end": 0.88,
+      "end": 0.96,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "lesson.",
-      "start": 0.88,
+      "start": 0.96,
       "end": 1.44,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "A",
-      "start": 1.84,
-      "end": 2,
+      "start": 1.52,
+      "end": 1.6,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "real",
-      "start": 2,
-      "end": 2.24,
+      "start": 1.6,
+      "end": 2,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "call",
-      "start": 2.24,
-      "end": 2.64,
+      "start": 2,
+      "end": 2.32,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "to",
-      "start": 2.64,
-      "end": 2.8,
+      "start": 2.4,
+      "end": 2.56,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "a",
-      "start": 2.8,
-      "end": 2.88,
+      "start": 2.56,
+      "end": 2.56,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "voice",
-      "start": 2.88,
-      "end": 3.2,
+      "start": 2.56,
+      "end": 2.96,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "agent,",
-      "start": 3.2,
-      "end": 3.76,
+      "start": 2.96,
+      "end": 3.36,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "started",
-      "start": 3.947528344671202,
-      "end": 4.4,
+      "start": 3.36,
+      "end": 3.84,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "from",
-      "start": 4.4,
-      "end": 4.64,
+      "start": 3.84,
+      "end": 4,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "the",
-      "start": 4.64,
-      "end": 4.72,
+      "start": 4,
+      "end": 4.08,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "studio.",
-      "start": 4.72,
-      "end": 5.28,
+      "start": 4.08,
+      "end": 4.72,
       "speaker": null,
       "source": "exact"
     }
@@ -129,8 +129,8 @@
       "offset": 0,
       "span": false,
       "word": 4,
-      "start": 1.84,
-      "end": 2,
+      "start": 1.52,
+      "end": 1.6,
       "ref": "A"
     }
   ],
@@ -139,13 +139,13 @@
     {
       "text": "Now a live lesson. A real call to a voice agent, started from the studio.",
       "speaker": null,
-      "voice": null,
+      "voice": "73f0ca370b444f75b9bc06149b633814",
       "start": 0,
-      "duration": 5.330045351473923,
+      "duration": 4.833718820861678,
       "firstWord": 0,
       "endWord": 15,
       "timing": "exact",
-      "id": "vb_69e5b753a28643b1b9",
+      "id": "vb_64c2b75083a444bd8c",
       "charged": null
     }
   ],
@@ -154,5 +154,5 @@
     "matched": 15,
     "ratio": 1
   },
-  "sha256": "abd8bf11cd4b80e8e010091931aa01d6f35392883fa3324bd7e3a93fd8b30046"
+  "sha256": "7c5365d483ac973ffa90aaecfbbe2cc6b375df66017c0b47af748efd90025270"
 }
