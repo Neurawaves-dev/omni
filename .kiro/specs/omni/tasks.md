@@ -2,7 +2,7 @@
 
 **Routing:** `OPUS` means Claude Opus 5.5 and `SONNET` means Claude Sonnet 5.5, each at the effort shown (xhigh or max). Critical or complex work goes to OPUS (decision D8). **From 2026-11-17 (owner, D8's third change):** every task runs on Sonnet 5.5, at xhigh for complex or long work and high for small, well-bounded work, whatever its tag. The tags stay as a record of each task's difficulty.
 
-**Submission path (owner, 2026-11-17):** the tasks the Devpost entry needs go first, in this order: T7c and T15 (in parallel), T15b and T19, T19b and T23, T30, T34 trimmed to 6 to 8 examples, T35, then T36 audits. The studio deploy and the repo going public wait for the owner. Every other task waits until this path is done.
+**Submission path (owner, 2026-11-17):** the tasks the Devpost entry needs go first, in this order: T7c and T15 (in parallel), T15b and T19, T19b and T23, T23b and T30, T34 trimmed to 6 to 8 examples, T35, then T36 audits. The studio deploy and the repo going public wait for the owner. Every other task waits until this path is done.
 
 **Format:** each task lists its dependencies, the requirements and correctness properties it covers, its deliverables, and "Done when" lines that must all be true. The conductor fills in the full details of each task after M1 just before dispatching it, based on what has been built by then. How to work: `.kiro/steering/agent-loop.md`.
 
@@ -233,7 +233,8 @@
     - P11 passes at 200+ runs.
     - A fast-check fuzz of random expressions shows parse(print(x)) equals x, deterministic evaluation under the purity guard, and no reach to globals or prototypes.
     - The schema is committed, and `docs/agents/scene.md` has worked examples.
-- [ ] T19 [SONNET xhigh] Agent surface, core: the CLI framework, MCP server, docs index, error catalog and scaffolds. Covers R17.1 (in part), R17.2, R17.3, R17.4 and R17.8. Depends on T7, T15 and T18. Design section 17.
+- [x] T19 [SONNET xhigh] Agent surface, core: the CLI framework, MCP server, docs index, error catalog and scaffolds. Covers R17.1 (in part), R17.2, R17.3, R17.4 and R17.8. Depends on T7, T15 and T18. Design section 17.
+  - Result (2026-11-17): 18 commands with `--json` and `--help`, the ten-tool MCP server on stdio (paths confined to the project, `omni_voice` needs `confirm: true`), `omni new` for seven kinds, the error-catalog test.
   - Deliverables, in this order, one commit each:
     1. A small command framework in `@omni/agent`: subcommands, typed flags, `--help` per command, `--json` on every command, exit codes, and errors printed with their `OMNI_*` code and fix hint. Existing commands (`render`, `scene check`, `voice`, `captions`, `presets`) move onto it with unchanged behavior and tests.
     2. New commands on what exists today: `init` (a starter project that renders), `docs [topic]` (prints INDEX or one topic page), `check <scene>` (compile, validation, theme contrast and missing glyphs, collected), `stills <scene> --at <t,...>`, `sheet <video|scene>` (frame sheet PNG), `inspect <scene> --at <t>` (scene tree with resolved values as text), `why <scene> <id> --at <t>` (position, layout relation, visibility and opacity chain), `scene print <scene.ts>` (IR to JSON scene), `theme list|show|check`, and `doctor` (ffmpeg, encoders, CanvasKit, fonts, Node version, browser for parity).
@@ -242,7 +243,15 @@
     5. Docs: `docs/agents/INDEX.md` at most 60 lines; topic pages under about 150 lines; `docs/agents/errors.md` as the error catalog, with a test that every `OMNI_*` code thrown in the repo has an entry with a fix; `docs/agents/cli.md` and `docs/agents/mcp.md`.
   - Not in T19: `edit` (T8), `record` (T24), `publish` (T27), `bench` (T31), `eval` (T32); those tasks add their own commands. Brief, storyboard, cost preview and caching are T19b.
   - Done when: every command has a test, including `--json` output; an MCP client test lists the ten tools and calls `omni_docs`, `omni_exec` (a valid and a broken scene) and `omni_inspect` over stdio; `omni new` output for every kind passes its own test; `omni init` then `omni render` works in a temp folder; the error-catalog test passes.
-- [ ] T19b [SONNET xhigh] Agent surface, pipeline: brief schema and `omni brief check`, `omni storyboard` (proposes three themes with reasons when the brief names none), the stills pipeline, cost preview with a confirmation threshold, the content-hash cache (speech, shaped text, math paths, rendered chunks), `omni theme new` on T15b's generator, and the TSDoc API reference in `docs/api/`. Covers R17.1 (rest), R17.5 to R17.7. Depends on T19, T15b and T20.
+- [ ] T19b [SONNET xhigh] Agent surface, pipeline. Covers R17.1 (rest), R17.5 to R17.7. Depends on T19, T15b and T20.
+  - Deliverables, in this order, one commit each:
+    1. The brief schema (`@omni/agent`, TS types plus a generated JSON Schema): role, objective, format, story, art direction, motion language, banned clichés, technical constraints and the QA loop (design section 17, research notes). `omni brief init` writes a template; `omni brief check <brief>` lists every missing or thin layer with a fix hint.
+    2. `omni storyboard <brief> -o storyboard.json` through `@omni/llm` structured output: scenes with intent, duration, anchors and assets, validated. When the brief names no theme, it proposes three built-in themes with one-line reasons. `omni stills --storyboard` draws one key frame per scene that names a scene module.
+    3. Cost preview: before any paid or heavy step (`voice`, `storyboard`, `theme new`, `render` longer than a threshold), print the estimate (speech characters and price, model tokens and price from `@omni/llm`'s table, render time from frames and a measured fps) and require `--yes` above a configurable threshold. The MCP tools take the same estimate and need `confirm: true` above it.
+    4. Content-hash caches on disk under `.omni/cache/`, with `omni cache info|clear`: speech results (keyed by provider, voice, model, text and options) and rendered chunks (keyed by the composition hash, frame range and encoder settings). Shaped text and math paths get a disk layer only where the package already exposes a cache seam; otherwise record it under Follow-ups. A cache hit must give byte-identical output to a miss.
+    5. `omni theme new --brief "..."` and `--image <file>` on `@omni/themes/generate`, writing a theme module that `omni theme check` passes.
+    6. The API reference generated from TSDoc into `docs/api/` with an MIT or Apache tool, opened only on request (`omni docs api <package>`).
+  - Done when: every new command has a test with `--json`; the storyboard and theme commands run against the scripted fake model with no real calls; a test shows a render cache hit is byte-identical to a fresh render; the cost preview refuses above the threshold without `--yes`; the error-catalog test passes.
 - [x] T20 [SONNET xhigh] Model adapters
   - Depends on: T1, T7. Covers: R19, and the model-backed translator from R14.4.
   - Deliverables:
@@ -310,7 +319,14 @@
     - `wrangler dev --local`, or the test harness, serves a login and one proxied chat call against the fake provider.
     - The bundle guard fails on a planted key and on a planted vendor name, and passes on the real bundle.
     - The docs are written: `docs/agents/studio.md` and a runbook listing the owner's steps to create the resources, set the secrets and deploy.
-- [ ] T23 [SONNET max] Studio UI. Covers R22.1 and R27.2. Depends on T15 and T22.
+- [ ] T23 [SONNET xhigh] Studio UI, part 1: design system, shell, sign-in and the live lesson page. Covers R22.1 (login, live lessons) and R27.2. Depends on T15, T21, T21b and T22. Design section 21.
+  - Deliverables, in this order, one commit each:
+    1. The UI framework (Preact, MIT) and build in `apps/studio/browser`, served by the Worker as static assets. Design tokens come from `@omni/themes` (`toCssVariables`), with clay as the default and a theme switch; light and dark; right-to-left layout when the lesson language is Arabic; `prefers-reduced-motion` honored.
+    2. The app shell: top bar (product name, budget left, theme switch, account menu with sign out), navigation to Live, Studio, Library and Themes (the last three are filled by T23b), responsive down to 375 px wide.
+    3. Sign-in for judges, with clear errors for wrong credentials, rate limiting and an expired session.
+    4. The live lesson page: pick a topic and language (English or Arabic) and an engine (Omni's own, or the hosted agent, whose LiveKit code loads only when chosen); the canvas drawn by `@omni/player` from the live session; the transcript with the word being spoken highlighted; cues marked on a strip as they fire; microphone permission and level, push-to-talk and an interrupt button; budget left updating after each turn; error states for no microphone, budget spent and a dropped connection.
+  - Done when: the bundle guard passes; the initial bundle is at most 250 KB gzipped, with LiveKit in a separate chunk; with `dev:fake`, a headless browser signs in and runs one live lesson turn on the fake model and fake speech in English and in Arabic; screenshots at 1440 px and 375 px, light and dark, and Arabic RTL are taken and looked at; an automated accessibility check (axe-core, MPL-2.0 unmodified) reports no serious or critical issue; keyboard-only use reaches every control with a visible focus ring.
+- [ ] T23b [SONNET xhigh] Studio UI, part 2: the studio canvas (player with a timeline, the inspector from T19's `inspect`, theme switch, MP4 export in the browser), the render library on R2 (list, play, download, delete own), and the theme gallery. Covers R22.1 (rest). Depends on T23. The benchmarks page waits for T31.
 
 ## M6 Desktop and social
 - [ ] T24 [OPUS max] Desktop module for Linux: recording, action log, control layers, safety gate and auto-edit. Covers R20; property P14. Depends on T8 and T19.

@@ -306,3 +306,16 @@ Follow-ups:
 - Conductor's change: the generator imported `@omni/llm` from the main `@omni/themes` entry, against the layering in `structure.md`, and the studio UI will import that entry for CSS variables. The conductor moved the generator to its own entry, `@omni/themes/generate`, and checked that nothing outside `src/generate/` imports `@omni/llm`.
 - The agent fixed `validateTheme` rejecting very saturated hex colors (such as `#00009c`) whose rounded OKLCH fell outside sRGB; hex is now its own source of truth, pinned by a test.
 - Gates after the change: typecheck; themes 106, core 183, render 119, scene 51, examples 68 in the worktree; text 90, math 45, vector 94 on merged `build`; lint, licenses, secret scan, bundle guard and the vendor scan pass. Existing goldens unchanged.
+
+## Conductor, 2026-11-17: accepted T19; T23 split; T19b and T23 dispatched
+- T19 (Sonnet xhigh, 47 min) accepted and merged with no conflicts; six commits, nothing blocked, no real calls.
+- Conductor's hands-on checks on merged `build`:
+  - `omni help` and `omni doctor` (Node, ffmpeg, eight encoders, CanvasKit, 15 font families, the browser: ready).
+  - `omni inspect examples/spine/layout.ts --at 2` prints 20 nodes with resolved positions, sizes, fills and layout-set props, and marks two hidden nodes with the reason. `omni why ... peak --at 2` explains that `peak` is not drawn because its opacity is 0, with its relations and opacity chain.
+  - `omni init` in a temp folder, then `check`, `render` (3 s, 1280x720, clay) and `sheet`; the frames show the word reveal and underline. The starter links `@omni/core` and `@omni/text` to this checkout by symlink, because the packages are not published; T35 and T36 must cover how judges get them.
+  - An MCP stdio session: initialize, `tools/list` returns the ten tools, `omni_check` on `examples/json/shapes.json` returns ok with structured content.
+  - Read `inProject`: paths resolve against the project and its real path, so `..` and symlinks out of it are refused (a test covers `../escape.wav`).
+- `omni_exec` runs scenes in a worker thread with a timeout, a memory limit and an environment without API keys. It is not a file or network sandbox; the docs say so.
+- Behavior changes: `omni voice` now rejects `--format` and `--karaoke`, which it used to ignore.
+- Gates: typecheck, agent 94, examples 68, themes 106, lint, licenses (MCP SDK 1.32.2, MIT), secret scan, bundle guard and the vendor scan pass.
+- T23 split for Sonnet: T23 (design system, shell, sign-in, live lesson page) and T23b (studio canvas with timeline, inspector and export, render library, theme gallery). T19b detailed into six steps.
