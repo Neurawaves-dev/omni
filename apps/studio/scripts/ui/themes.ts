@@ -3,7 +3,7 @@
  * "Use this theme" putting a theme on the studio canvas, a phone screen, and the page under every page theme.
  */
 import { check, login, scenario, type Ui } from './harness.ts';
-import { waitDrawn } from './studio.ts';
+import { setPageTheme, waitDrawn } from './studio.ts';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -148,6 +148,10 @@ scenario('themes-narrow', async (open) => {
   const overflow = await ui.eval<number>('document.documentElement.scrollWidth - document.documentElement.clientWidth');
   check(overflow <= 0, `no sideways scroll at 375 px (${overflow} px over)`);
   await ui.keyboard('themes 375', 160);
+  await setPageTheme(ui, 'clay');
+  await ui.page.waitFor(`document.querySelectorAll('.theme-card').length === 10`, 30_000);
+  await ui.shot('66-themes-375-light');
+  await ui.axe('themes-375-light');
 });
 
 /** The page and its cards stay readable under every page theme, and so does the button that deletes. */
@@ -171,7 +175,8 @@ scenario('themes-page-themes', async (open) => {
     await ui.eval(`localStorage.setItem('omni.theme', ${JSON.stringify(id)}), true`);
     await ui.page.evaluate('location.reload()', { awaitPromise: false });
     await ui.page.waitFor(`document.querySelectorAll('.theme-card').length === 10`, 30_000);
-    // A delete button and a pressed toggle, put where axe can measure them: they only show in other states.
+    if (id === 'clay-night') await ui.shot('65-themes-1440-dark');
+    // A delete button, put where axe can measure it: it only shows in another state.
     await ui.eval(
       `(() => { const b = document.createElement('button'); b.className = 'btn btn-danger'; b.id = 'probe-danger'; b.textContent = 'Delete'; document.querySelector('main').prepend(b); return true; })()`,
     );

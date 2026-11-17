@@ -51,6 +51,13 @@ export async function waitDrawn(ui: Ui): Promise<void> {
   );
 }
 
+/** Switch the page's own theme (the chrome, not the scene's), as the theme menu does, and wait for the page. */
+export async function setPageTheme(ui: Ui, id: string): Promise<void> {
+  await ui.eval(`localStorage.setItem('omni.theme', ${JSON.stringify(id)}), true`);
+  await ui.page.evaluate('location.reload()', { awaitPromise: false });
+  await ui.see('.topbar');
+}
+
 /** Choose from a select as a person does, then wait for what it triggers. */
 export async function choose(ui: Ui, id: string, value: string): Promise<void> {
   await ui.eval(
@@ -209,7 +216,7 @@ scenario('studio-canvas', async (open) => {
 
 scenario('studio-markers', async (open) => {
   const ui = await open(1440, 900, '/studio');
-  await openStudio(ui, { scene: 'anchors' });
+  await openStudio(ui, { scene: 'anchors', page: 'clay-night' });
   await pause(ui);
   const count = await ui.eval<number>(`document.querySelectorAll('.tl-marker').length`);
   check(count === 4, `the anchors scene shows its four anchors as markers (${count})`);
@@ -252,7 +259,7 @@ scenario('studio-markers', async (open) => {
   check(picked !== 'runner' && picked !== '', `arrow keys and Enter pick a node in the tree (${picked})`);
 
   await ui.eval(`document.querySelector('.tl-marker[aria-label*="pop"]').focus(), true`);
-  await ui.shot('43-studio-markers-1440-light');
+  await ui.shot('43-studio-markers-1440-dark');
   await ui.axe('studio-markers');
   check(ui.problems().length === 0, `no console errors or CSP violations (${ui.problems().join(' | ')})`);
 });
@@ -307,6 +314,12 @@ scenario('studio-narrow', async (open) => {
   );
   await ui.shot('47-studio-375-dark-inspector', '.inspector');
   await ui.keyboard('studio 375', 120);
+  await setPageTheme(ui, 'clay');
+  await waitDrawn(ui);
+  await pause(ui);
+  await ui.page.press('ArrowRight');
+  await ui.shot('62-studio-375-light');
+  await ui.axe('studio-375-light');
 });
 
 scenario('studio-reduced-motion', async (open) => {

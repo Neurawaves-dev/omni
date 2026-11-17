@@ -256,7 +256,8 @@
 .tl-marker::after {
   content: attr(data-label);
   position: absolute;
-  inset-block-end: calc(100% + 0.25rem);
+  /* Under the marker, over the track: above it the label would cover the time readout. */
+  inset-block-start: calc(100% - 0.1rem);
   inset-inline-start: 50%;
   z-index: 5;
   padding: 0.2rem 0.55rem;
@@ -268,7 +269,7 @@
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
-  transform: translateX(-50%) translateY(2px);
+  transform: translateX(-50%) translateY(-2px);
   transition:
     opacity var(--d-fast) ease,
     transform var(--d-fast) var(--ease-out);

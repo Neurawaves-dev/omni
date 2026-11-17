@@ -4,7 +4,7 @@
  * (and copies of that file under other titles), never by anything outside 127.0.0.1.
  */
 import { check, login, scenario, type Ui } from './harness.ts';
-import { savedRenders, waitDrawn } from './studio.ts';
+import { savedRenders, setPageTheme, waitDrawn } from './studio.ts';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -136,7 +136,19 @@ scenario('library', async (open) => {
   );
   check(overflow <= 0, `no sideways scroll at 375 px (${overflow} px over)`);
   await phone.keyboard('library 375', 100);
+  await setPageTheme(phone, 'clay');
+  await phone.see('.render-card');
+  await sleep(800);
+  await phone.shot('64-library-375-light');
+  await phone.axe('library-375-light');
   await phone.page.close();
+
+  // The same list in the dark, at full width.
+  await setPageTheme(ui, 'clay-night');
+  await ui.page.waitFor(`document.querySelectorAll('.render-card').length === 3`, 20_000);
+  await sleep(800);
+  await ui.shot('63-library-1440-dark');
+  await ui.axe('library-dark');
 
   // Delete asks first, keeps the keyboard on the safe choice, and removes only that render.
   await ui.click('.render-card:first-child .btn-ghost');
