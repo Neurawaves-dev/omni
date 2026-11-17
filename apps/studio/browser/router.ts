@@ -5,10 +5,10 @@
 import { useEffect, useState } from 'preact/hooks';
 
 export const PAGES = [
-  { path: '/live', label: 'Live', ready: true },
-  { path: '/studio', label: 'Studio', ready: true },
-  { path: '/library', label: 'Library', ready: true },
-  { path: '/themes', label: 'Themes', ready: false },
+  { path: '/live', label: 'Live' },
+  { path: '/studio', label: 'Studio' },
+  { path: '/library', label: 'Library' },
+  { path: '/themes', label: 'Themes' },
 ] as const;
 
 export type PagePath = (typeof PAGES)[number]['path'];

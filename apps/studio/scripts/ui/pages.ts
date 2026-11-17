@@ -38,10 +38,7 @@ scenario('shell', async (open) => {
   await ui.see('.nav');
   check((await ui.text('.nav [aria-current="page"]')).startsWith('Live'), 'the Live page is marked as current');
   const names = await ui.eval<string[]>(`[...document.querySelectorAll('.nav-link')].map((a) => a.textContent)`);
-  check(
-    names.join(',') === 'Live,Studio,Library,ThemesSoon',
-    `the navigation lists the four pages (${names.join(',')})`,
-  );
+  check(names.join(',') === 'Live,Studio,Library,Themes', `the navigation lists the four pages (${names.join(',')})`);
   await ui.shot('05-shell-live-1440-light');
   await ui.axe('shell-live');
   await ui.keyboard('shell 1440');
@@ -53,12 +50,13 @@ scenario('shell', async (open) => {
   await ui.see('.account-panel');
   await ui.shot('07-account-menu-1440-light');
   await ui.page.press('Escape');
-  await ui.click('.nav-link[href="/themes"]');
-  await ui.see('.soon');
-  check((await ui.text('h1')) === 'Themes', 'the Themes link opens the next-page notice');
-  check((await ui.eval<string>('location.pathname')) === '/themes', 'the address follows the page');
-  await ui.shot('08-themes-soon-1440-light');
-  await ui.axe('shell-soon');
+  await ui.click('.nav-link[href="/library"]');
+  await ui.see('.library');
+  check((await ui.text('main h1')) === 'Library', 'the Library link opens the library');
+  check((await ui.eval<string>('location.pathname')) === '/library', 'the address follows the page');
+  await ui.page.waitFor(`document.querySelector('.library-empty, .render-grid') !== null`, 20_000);
+  await ui.shot('08-library-1440-light');
+  await ui.axe('shell-library');
   await ui.eval('history.back(), true');
   await ui.page.waitFor('location.pathname === "/live"');
   check(ui.problems().length === 0, `no console errors or CSP violations (${ui.problems().join(' | ')})`);

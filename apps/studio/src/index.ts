@@ -7,7 +7,7 @@
  *
  * Routes (docs/agents/studio.md):
  *   GET  /, /live, /studio, /library, /themes   the app shell (index.html)
- *   GET  /assets/*, /fonts/*, /canvaskit/*, /ptt-tap.js, /favicon.svg   static files
+ *   GET  /assets/*, /fonts/*, /canvaskit/*, /scenes/*, /gallery/*, /ptt-tap.js, /favicon.svg   static files
  *   GET  /api/health
  *   POST /api/auth/login, POST /api/auth/logout, GET /api/auth/me
  *   GET  /api/budget[?session=<id>]
