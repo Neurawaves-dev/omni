@@ -72,7 +72,6 @@ export const blueprint = defineTheme(
       backgroundOpacity: 0.9,
       padding: [24, 12],
       radius: 0,
-      outline: 0,
     },
   },
   { aa: true },

@@ -75,7 +75,6 @@ export const terminal = defineTheme(
       backgroundOpacity: 0.92,
       padding: [24, 12],
       radius: 2,
-      outline: 0,
     },
   },
   { aa: true },

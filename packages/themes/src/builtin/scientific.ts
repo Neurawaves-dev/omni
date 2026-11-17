@@ -69,7 +69,6 @@ export const scientific = defineTheme(
       backgroundOpacity: 0.9,
       padding: [26, 12],
       radius: 4,
-      outline: 0,
     },
   },
   { aa: true },

@@ -92,7 +92,7 @@ describe('theme tokens', () => {
     expect(caption.fill).toBe('#f1f5f9');
     expect(caption.highlight).toBe(theme.colors.accent.srgb);
     expect(caption.background).toBe('#19202bd9');
-    expect(caption.stroke).toBeNull();
+    expect(caption.fill).toBe('#f1f5f9');
   });
 
   it('are cached per theme and resolved by id', () => {

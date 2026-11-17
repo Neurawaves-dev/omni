@@ -71,7 +71,6 @@ export const paper = defineTheme(
       backgroundOpacity: 0.92,
       padding: [28, 14],
       radius: 4,
-      outline: 0,
     },
   },
   { aa: true },

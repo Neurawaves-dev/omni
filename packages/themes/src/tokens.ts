@@ -116,8 +116,6 @@ export function captionProps(theme: Theme): Record<string, Json> {
         : `${color(c.background)}${alpha2(c.backgroundOpacity)}`,
     padding: [...c.padding],
     radius: c.radius,
-    stroke: c.outline > 0 ? color('bg') : null,
-    strokeWidth: c.outline,
   };
 }
 

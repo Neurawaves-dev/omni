@@ -76,7 +76,6 @@ export const newsroom = defineTheme(
       backgroundOpacity: 0.95,
       padding: [30, 14],
       radius: 2,
-      outline: 0,
     },
   },
   { aa: true },

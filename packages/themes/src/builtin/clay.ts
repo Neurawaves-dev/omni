@@ -76,7 +76,6 @@ export const clay = defineTheme(
       backgroundOpacity: 0.92,
       padding: [30, 16],
       radius: 14,
-      outline: 0,
     },
   },
   { aa: true },

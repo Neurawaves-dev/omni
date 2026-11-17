@@ -70,7 +70,6 @@ export const swiss = defineTheme(
       backgroundOpacity: 1,
       padding: [28, 12],
       radius: 0,
-      outline: 0,
     },
   },
   { aa: true },

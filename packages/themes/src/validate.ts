@@ -44,7 +44,6 @@ export const DEFAULT_CAPTION: Readonly<ThemeCaption> = Object.freeze<ThemeCaptio
   backgroundOpacity: 0.85,
   padding: [28, 14] as [number, number],
   radius: 16,
-  outline: 0,
 });
 
 /** Families a theme may name: every bundled family except the fallback fonts. */
@@ -383,7 +382,6 @@ function checkCaption(c: Checker, value: unknown, path: string): ThemeCaption {
     ),
     padding,
     radius: pick('radius', (v) => c.number(v, `${path}.radius`, 0, 200), d.radius),
-    outline: pick('outline', (v) => c.number(v, `${path}.outline`, 0, 20), d.outline),
   };
 }
 

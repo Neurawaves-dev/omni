@@ -123,8 +123,6 @@ export type ThemeCaption = {
   /** [x, y] in pixels. */
   padding: [number, number];
   radius: number;
-  /** Outline width in pixels, drawn in the `bg` color; 0 for none. */
-  outline: number;
 };
 
 /** A theme as stored and handed to packs. */

@@ -77,7 +77,6 @@ export const playful = defineTheme(
       backgroundOpacity: 1,
       padding: [34, 18],
       radius: 40,
-      outline: 0,
     },
   },
   { aa: true },

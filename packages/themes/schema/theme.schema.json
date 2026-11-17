@@ -158,10 +158,6 @@
             },
             "radius": {
               "type": "number"
-            },
-            "outline": {
-              "type": "number",
-              "description": "Outline width in pixels, drawn in the `bg` color; 0 for none."
             }
           },
           "additionalProperties": false

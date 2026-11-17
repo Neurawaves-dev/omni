@@ -22,6 +22,7 @@ for (const theme of BUILTIN_THEMES) registerTheme(theme);
 installThemes(defaultRegistry);
 registerWorkerModule(import.meta.url);
 
+export { type BackdropInput, themeBackdrop, themeOverlay } from './backdrop.ts';
 export {
   BUILTIN_THEME_IDS,
   BUILTIN_THEMES,
