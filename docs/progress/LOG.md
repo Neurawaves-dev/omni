@@ -299,3 +299,10 @@ Follow-ups:
   - studio's hosted-engine test hung once in workerd under full-suite load; three reruns of the studio suite passed 65 of 65. Logged for T36 to watch.
 - lint, licenses, secret scan, bundle guard (browser 707,904 B) and the vendor scan pass.
 - T19 split for Sonnet: T19 (command framework, today's commands, scaffolds, MCP server with ten tools, docs and error catalog) and T19b (brief, storyboard, cost preview, cache, `omni theme new`, API reference). T15b is now a library only, plus an inline IR theme so generated themes render in workers.
+
+## Conductor, 2026-11-17: accepted T15b
+- T15b (Sonnet high, 15 min) accepted and merged with no conflicts; four commits, nothing blocked, no real calls.
+- Core change read: `ThemeRef` gains optional `tokens`; validation checks it is an object; `compile` hands inline tokens to the theme resolver, which validates them. `{ id }` alone behaves as before.
+- Conductor's change: the generator imported `@omni/llm` from the main `@omni/themes` entry, against the layering in `structure.md`, and the studio UI will import that entry for CSS variables. The conductor moved the generator to its own entry, `@omni/themes/generate`, and checked that nothing outside `src/generate/` imports `@omni/llm`.
+- The agent fixed `validateTheme` rejecting very saturated hex colors (such as `#00009c`) whose rounded OKLCH fell outside sRGB; hex is now its own source of truth, pinned by a test.
+- Gates after the change: typecheck; themes 106, core 183, render 119, scene 51, examples 68 in the worktree; text 90, math 45, vector 94 on merged `build`; lint, licenses, secret scan, bundle guard and the vendor scan pass. Existing goldens unchanged.
