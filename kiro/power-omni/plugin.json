@@ -1,0 +1,27 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "omni",
+  "version": "0.1.0",
+  "description": "Write, check and render programmatic motion, video and audio with Omni: scenes in TypeScript or JSON, stills and frame sheets to look at, narration with cues, and themes.",
+  "author": {
+    "name": "Neurawaves",
+    "url": "https://github.com/Neurawaves-dev"
+  },
+  "keywords": [
+    "omni",
+    "motion graphics",
+    "animation",
+    "video",
+    "render",
+    "scene",
+    "storyboard",
+    "narration",
+    "voiceover",
+    "captions",
+    "theme",
+    "explainer"
+  ],
+  "homepage": "https://github.com/Neurawaves-dev/omni",
+  "repository": "https://github.com/Neurawaves-dev/omni",
+  "license": "Apache-2.0"
+}
