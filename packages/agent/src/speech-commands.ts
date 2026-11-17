@@ -1,12 +1,10 @@
 /**
- * `omni voice` and `omni captions`, kept minimal (T19 polishes them).
- * `omni voice` narrates a cue script to a WAV and writes its timings as JSON
+ * `omni voice` and `omni captions`. `omni voice` narrates a cue script to a WAV and writes its timings as JSON
  * beside it; `omni captions` writes SRT, VTT or ASS from that JSON, or from a
  * script it narrates in memory.
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import { extname, resolve } from 'node:path';
-import { parseArgs } from 'node:util';
 import {
   buildCaptions,
   type CaptionFormat,
@@ -26,29 +24,37 @@ import {
   parseProviderSpec,
   VOICE_PROVIDER_ENV,
 } from '@omni/speech/node';
+import { parseCommand } from './framework/flags.ts';
+import { defineCommand, type FlagSpecs, type Io, UsageError } from './framework/types.ts';
 
-export const SPEECH_USAGE = `Speech:
-  omni voice <script.txt> -o <file.wav> [voice options]
-      Narrates a cue script and writes the WAV and its timings (<file>.json:
-      words, cues, markers) for scenes to use.
-  omni captions <script.txt|narration.json> -o <file.srt|.vtt|.ass> [--format 16:9|9:16|1:1|4:5] [--karaoke]
-      Captions from a narration's JSON, or from a script narrated in memory.
+const NARRATION_FLAGS = {
+  output: { type: 'string', short: 'o', value: 'file', required: true, description: 'The file to write.' },
+  provider: {
+    type: 'string',
+    value: 'spec',
+    description: `neurawaves (needs NEURAWAVES_API_KEY), fake (offline) or module:<path> (a provider module; a relative path is resolved against the working directory). Default: ${VOICE_PROVIDER_ENV}, else neurawaves.`,
+  },
+  voice: { type: 'string', value: 'id', description: 'Voice id (Neurawaves: from GET /api/voices).' },
+  lang: { type: 'string', value: 'tag', default: 'en', description: 'BCP-47 language of the script.' },
+  speed: { type: 'number', min: 0.5, max: 2, description: 'Speaking speed, 0.5 to 2 (default 1).' },
+  model: { type: 'string', value: 'id', description: 'standard (default) or expressive.' },
+  'no-word-timing': {
+    type: 'boolean',
+    description: 'Ask for audio only and find word times by transcription.',
+  },
+} as const satisfies FlagSpecs;
 
-Voice options:
-      --provider <spec>  neurawaves (needs NEURAWAVES_API_KEY), fake (offline) or
-                         module:<path> (a provider module; a relative path is resolved
-                         against the working directory). Default: ${VOICE_PROVIDER_ENV}, else neurawaves
-      --voice <id>       voice id (Neurawaves: from GET /api/voices)
-      --lang <tag>       BCP-47 language of the script (default en)
-      --speed <x>        0.5 to 2 (default 1)
-      --model <id>       standard (default) or expressive
-      --no-word-timing   ask for audio only and find word times by transcription
-      --json             print the result as JSON
-`;
+const CAPTION_FLAGS = {
+  ...NARRATION_FLAGS,
+  format: {
+    type: 'string',
+    choices: ['16:9', '9:16', '1:1', '4:5'],
+    description: 'The video format the captions are for.',
+  },
+  karaoke: { type: 'boolean', description: 'Word-by-word timing in VTT and ASS.' },
+} as const satisfies FlagSpecs;
 
-export class SpeechUsageError extends Error {}
-
-type SpeechArgs = {
+export type SpeechArgs = {
   input: string;
   output: string;
   /** The --provider spec as given; undefined means OMNI_VOICE_PROVIDER, else neurawaves. */
@@ -63,74 +69,48 @@ type SpeechArgs = {
   json: boolean;
 };
 
-const FORMATS: readonly CaptionFormat[] = ['16:9', '9:16', '1:1', '4:5'];
-
-export function parseSpeechArgs(command: 'voice' | 'captions', args: readonly string[]): SpeechArgs {
-  let parsed: ReturnType<typeof parseArgs>;
-  try {
-    parsed = parseArgs({
-      args: [...args],
-      allowPositionals: true,
-      strict: true,
-      options: {
-        output: { type: 'string', short: 'o' },
-        provider: { type: 'string' },
-        voice: { type: 'string' },
-        lang: { type: 'string' },
-        speed: { type: 'string' },
-        model: { type: 'string' },
-        'no-word-timing': { type: 'boolean' },
-        format: { type: 'string' },
-        karaoke: { type: 'boolean' },
-        json: { type: 'boolean' },
-      },
-    });
-  } catch (error) {
-    throw new SpeechUsageError((error as Error).message);
-  }
-  const v = parsed.values as Record<string, string | boolean | undefined>;
-  if (parsed.positionals.length !== 1)
-    throw new SpeechUsageError(`Give exactly one input file: omni ${command} <file> -o <out>.`);
-  if (typeof v.output !== 'string') throw new SpeechUsageError('Missing -o <file>.');
+function toSpeechArgs(
+  command: 'voice' | 'captions',
+  v: Record<string, unknown>,
+  positionals: readonly string[],
+  json: boolean,
+): SpeechArgs {
+  const output = v.output as string;
   const provider = v.provider as string | undefined;
   if (provider !== undefined) {
     try {
       // A relative module path is fine here; it is resolved against the working directory later.
       parseProviderSpec(absoluteProviderSpec(provider, '/'));
     } catch (error) {
-      throw new SpeechUsageError(`--provider: ${(error as Error).message} Use neurawaves, fake or module:<path>.`);
+      throw new UsageError(`--provider: ${(error as Error).message} Use neurawaves, fake or module:<path>.`, command);
     }
   }
-  let speed: number | undefined;
-  if (typeof v.speed === 'string') {
-    speed = Number(v.speed);
-    if (!(speed >= 0.5 && speed <= 2)) throw new SpeechUsageError(`--speed must be from 0.5 to 2, got "${v.speed}".`);
-  }
-  const format = v.format as CaptionFormat | undefined;
-  if (format !== undefined && !FORMATS.includes(format)) {
-    throw new SpeechUsageError(`--format must be one of ${FORMATS.join(', ')}, got "${format}".`);
-  }
-  const ext = extname(v.output).toLowerCase();
-  if (command === 'voice' && ext !== '.wav') throw new SpeechUsageError('omni voice writes a .wav file.');
+  const ext = extname(output).toLowerCase();
+  if (command === 'voice' && ext !== '.wav') throw new UsageError('omni voice writes a .wav file.', command);
   if (command === 'captions' && !['.srt', '.vtt', '.ass'].includes(ext)) {
-    throw new SpeechUsageError('omni captions writes a .srt, .vtt or .ass file.');
+    throw new UsageError('omni captions writes a .srt, .vtt or .ass file.', command);
   }
+  const speed = v.speed as number | undefined;
+  const format = v.format as CaptionFormat | undefined;
   return {
-    input: parsed.positionals[0] as string,
-    output: v.output,
+    input: positionals[0] as string,
+    output,
     ...(provider === undefined ? {} : { provider }),
     ...(typeof v.voice === 'string' ? { voice: v.voice } : {}),
-    lang: typeof v.lang === 'string' ? v.lang : 'en',
+    lang: v.lang as string,
     ...(speed === undefined ? {} : { speed }),
     ...(typeof v.model === 'string' ? { model: v.model } : {}),
     wordTiming: v['no-word-timing'] !== true,
     ...(format === undefined ? {} : { format }),
     karaoke: v.karaoke === true,
-    json: v.json === true,
+    json,
   };
 }
 
-type Io = { stdout(text: string): void; stderr(text: string): void; cwd: string };
+export function parseSpeechArgs(command: 'voice' | 'captions', args: readonly string[]): SpeechArgs {
+  const parsed = parseCommand(command === 'voice' ? voiceCommand : captionsCommand, args);
+  return toSpeechArgs(command, parsed.flags, parsed.args, parsed.json);
+}
 
 /** The provider of --provider, else OMNI_VOICE_PROVIDER, else Neurawaves; a module's status lines go to stderr. */
 async function providerFor(a: SpeechArgs, io: Io): Promise<SpeechProvider> {
@@ -151,8 +131,7 @@ const narrateOptions = async (a: SpeechArgs, io: Io) => ({
   wordTiming: a.wordTiming,
 });
 
-export async function voiceCommand(args: readonly string[], io: Io): Promise<number> {
-  const a = parseSpeechArgs('voice', args);
+async function voiceRun(a: SpeechArgs, io: Io): Promise<number> {
   const script = await readFile(resolve(io.cwd, a.input), 'utf8');
   const written = await narrateToFile(script, resolve(io.cwd, a.output), await narrateOptions(a, io));
   const summary = {
@@ -176,8 +155,20 @@ export async function voiceCommand(args: readonly string[], io: Io): Promise<num
   return 0;
 }
 
-export async function captionsCommand(args: readonly string[], io: Io): Promise<number> {
-  const a = parseSpeechArgs('captions', args);
+export const voiceCommand = defineCommand({
+  name: 'voice',
+  summary: 'Narrate a cue script to a WAV, with its word timings as JSON beside it.',
+  usage: 'omni voice <script.txt> -o <file.wav> [options]',
+  details:
+    'Writes the WAV and its timings (<file>.json: words, cues, markers) for scenes to use. The Neurawaves provider calls the Neurawaves API (NEURAWAVES_API_KEY); --provider fake is offline.',
+  args: [{ name: 'script.txt', description: 'A cue script (see `omni docs speech`).' }],
+  arityMessage: 'Give exactly one input file: omni voice <file> -o <out>.',
+  flags: NARRATION_FLAGS,
+  examples: ['omni voice script.txt -o assets/voice.wav --provider fake'],
+  run: (call) => voiceRun(toSpeechArgs('voice', call.flags, call.args, call.json), call.io),
+});
+
+async function captionsRun(a: SpeechArgs, io: Io): Promise<number> {
   const input = resolve(io.cwd, a.input);
   let n: NarrationData;
   if (extname(input).toLowerCase() === '.json') n = await loadNarration(input);
@@ -192,3 +183,14 @@ export async function captionsCommand(args: readonly string[], io: Io): Promise<
   else io.stdout(`Wrote ${a.output} (${captions.length} captions, ${n.words.length} words)\n`);
   return 0;
 }
+
+export const captionsCommand = defineCommand({
+  name: 'captions',
+  summary: 'Write SRT, VTT or ASS captions from a narration JSON, or from a script narrated in memory.',
+  usage: 'omni captions <script.txt|narration.json> -o <file.srt|.vtt|.ass> [options]',
+  args: [{ name: 'script.txt|narration.json', description: 'A narration JSON from `omni voice`, or a cue script.' }],
+  arityMessage: 'Give exactly one input file: omni captions <file> -o <out>.',
+  flags: CAPTION_FLAGS,
+  examples: ['omni captions assets/voice.json -o out/voice.srt', 'omni captions voice.json -o out/voice.vtt --karaoke'],
+  run: (call) => captionsRun(toSpeechArgs('captions', call.flags, call.args, call.json), call.io),
+});
