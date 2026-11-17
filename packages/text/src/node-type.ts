@@ -22,6 +22,7 @@ import {
   type PropDef,
   type Rect,
   STRING,
+  themedProps,
   UNIT,
 } from '@omni/core';
 import { resolveContent, type SpanInput } from './content.ts';
@@ -41,6 +42,11 @@ export const TEXT_PROPS: Record<string, PropDef> = {
   text: { type: STRING, default: '', doc: 'The text. Newlines break lines. Ignored when `spans` is set.' },
   spans: { type: JSON_PROP, default: null, doc: 'Rich text: [{ text, ...style fields, style?, fill? }], or null.' },
   style: { type: JSON_PROP, default: null, doc: 'A type token name (see TYPE_TOKENS) or a token object.' },
+  typeTokens: {
+    type: JSON_PROP,
+    default: null,
+    doc: 'Type tokens by name, tried before TYPE_TOKENS when `style` (or a span style) names one. A theme sets this to its own tokens.',
+  },
   font: { type: JSON_PROP, default: null, doc: 'A family, or families tried in order before the fallback chain.' },
   fallback: {
     type: JSON_PROP,
@@ -108,6 +114,12 @@ export const TEXT_NODE_TYPE: NodeTypeDef = {
   type: 'text',
   doc: 'Shaped text (CanvasKit Paragraph): spans, style tokens, kinetic units, auto-fit, text on a path.',
   props: TEXT_PROPS,
+  // Under a theme: the ink color, the theme's own type tokens, and its body style unless the node picks one.
+  themeDefaults: themedProps({
+    fill: 'color.ink',
+    typeTokens: 'type.styles',
+    style: (t) => (t['type.styles'] === undefined ? undefined : 'body'),
+  }),
   emit: emitText,
 };
 
@@ -118,6 +130,7 @@ export type TextInput = NodeInput &
     text?: Anim<string>;
     spans?: Anim<SpanInput[] | null>;
     style?: Anim<string | TextStyleToken | null>;
+    typeTokens?: Anim<Record<string, TextStyleToken> | null>;
     font?: Anim<string | readonly string[] | null>;
     fallback?: Anim<readonly string[] | null>;
     size?: Anim<number | null>;

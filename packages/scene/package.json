@@ -38,7 +38,8 @@
     "@omni/core": "workspace:*",
     "@omni/layout": "workspace:*",
     "@omni/speech": "workspace:*",
-    "@omni/text": "workspace:*"
+    "@omni/text": "workspace:*",
+    "@omni/themes": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "22.20.5",

@@ -21,6 +21,11 @@ describe('scene JSON Schema', () => {
       expect(ok).toBe(true);
     }
     expect(validate({ id: 's', width: 10, height: 10, fps: 30, duration: 1, extra: true })).toBe(false);
+    expect(validate({ id: 's', width: 10, height: 10, fps: 30, duration: 1, theme: { id: 'clay' } })).toBe(true);
+    expect(
+      validate({ id: 's', width: 10, height: 10, fps: 30, duration: 1, theme: { id: 'clay', accent: 'red' } }),
+    ).toBe(false);
+    expect(validate({ id: 's', width: 10, height: 10, fps: 30, duration: 1, theme: 'clay' })).toBe(false);
     expect(validate({ id: 's', width: 10, height: 10, fps: 30, duration: 1, children: [{ width: 4 }] })).toBe(false);
   });
 });

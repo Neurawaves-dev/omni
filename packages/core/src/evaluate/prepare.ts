@@ -44,7 +44,7 @@ export type PlanNode = {
 
 export type PrepareOptions = {
   registry?: NodeTypeRegistry;
-  /** Theme tokens handed to expressions as ctx.theme (a placeholder until themes land). */
+  /** Theme tokens handed to expressions as ctx.theme. Default: the tokens of the composition's `theme.id`, from the registry's theme resolver (none without one). */
   theme?: Readonly<Record<string, Json>>;
 };
 
@@ -154,6 +154,15 @@ export function compile(
       throw error;
     }
   };
+  // The theme: explicit tokens win; otherwise the registry's resolver reads the composition's theme id.
+  const resolveTheme = registry.themeResolver;
+  const theme: Readonly<Record<string, Json>> =
+    options.theme ??
+    (ir.theme !== undefined && resolveTheme !== undefined
+      ? attempt(() => resolveTheme(ir.theme?.id ?? ''))
+      : undefined) ??
+    {};
+  const themed = Object.keys(theme).length > 0;
   const nodes = new Map<string, PlanNode>();
   for (const id of order) {
     const node = ir.nodes[id] as Node;
@@ -227,12 +236,34 @@ export function compile(
           value: normalizeValue(def, def.default, `types.${planNode.type.type}.${name}`),
         });
       }
+      const themeDefaults = themed ? planNode.type.def.themeDefaults : undefined;
+      for (const [name, value] of Object.entries(
+        themeDefaults === undefined ? {} : (attempt(() => themeDefaults(theme)) ?? {}),
+      )) {
+        const at = `types.${planNode.type.type}.themeDefaults.${name}`;
+        const def = planNode.type.props[name];
+        if (def === undefined) {
+          issues.push(
+            new OmniError(
+              'OMNI_CORE_UNKNOWN_PROP',
+              `Node type "${planNode.type.type}" has no prop "${name}" to theme.`,
+              {
+                path: at,
+              },
+            ),
+          );
+          continue;
+        }
+        const normalized = attempt(() => normalizeValue(def, value, at));
+        if (normalized !== undefined) typeDefaults.set(name, { k: 'const', value: normalized });
+      }
       defaults.set(planNode.type, typeDefaults);
     }
     for (const [name, def] of Object.entries(planNode.type.props)) {
       planNode.all.set(name, { def, compiled: planNode.props.get(name) ?? (typeDefaults.get(name) as CompiledProp) });
     }
   }
+  if (issues.length > 0) return undefined;
   const fps = ir.fps.num / ir.fps.den;
   const plan: Plan = {
     ir,
@@ -243,7 +274,7 @@ export function compile(
     fps,
     seed: ir.seed,
     duration: ir.durationFrames / fps,
-    theme: Object.freeze({ ...(options.theme ?? {}) }),
+    theme: Object.freeze({ ...theme }),
     rng: rngFactory(ir.seed),
     layout: null,
   };

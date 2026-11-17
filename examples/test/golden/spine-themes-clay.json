@@ -1,0 +1,14 @@
+{
+  "scene": "spine-themes-clay",
+  "recordedWith": {
+    "node": "v26.8.1",
+    "v8": "14.6.202.34-node.28",
+    "canvaskit": "0.42.0"
+  },
+  "frames": {
+    "0": "e9ff4745321d84a1eebdb2027c721668e076836b25ca3ecd2c3a9011f8e8f567",
+    "30": "e9233d3bed2628e668c105c5b21cf66a11d2234886e14af5219bd5d4ea25d209",
+    "60": "77aafeae8ad7611ee2ae4669befe8adc8668b0e90f826536beafdc369f3a31de",
+    "100": "3e2ddbd6c3fc2c5737628a85ae7cc6165c3c8bdb5246282ee75ccf9060865350"
+  }
+}

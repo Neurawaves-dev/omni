@@ -55,7 +55,7 @@ error OMNI_SCENE_BAD_ANIMATION at children[1].y.kind
 Fix each path as the message says, then run `omni scene check` again until it prints `ok`.
 
 ## Scene fields
-`id`, `width`, `height` (pixels), `fps` (30, or `{ "num": 30000, "den": 1001 }`), `duration` (seconds) or `durationFrames`, `seed` (rng seed, default 0), `theme` (`{ "id" }`), `anchors`, `assets`, `audio`, `narrations`, and `children` (or one `root` node). `$schema` is ignored.
+`id`, `width`, `height` (pixels), `fps` (30, or `{ "num": 30000, "den": 1001 }`), `duration` (seconds) or `durationFrames`, `seed` (rng seed, default 0), `theme` (`{ "id": "clay" }`, a built-in or registered theme id; an unknown id is an error at `theme.id`; see [themes.md](themes.md)), `anchors`, `assets`, `audio`, `narrations`, and `children` (or one `root` node). `$schema` is ignored.
 - `anchors`: `{ "id": { "kind": "marker" | "word" | "beat" | "event", "ref": "...", "time": 1.2, "end": 1.5 } }`.
 - `assets`: `{ "photo": { "kind": "image", "src": "photo.png", "width": 512, "height": 512 } }`.
 
@@ -94,7 +94,7 @@ A prop is a constant or an object with `kind`:
 - Choice: `if(condition, then, else)`; only the chosen branch runs.
 - Color and text: `mix(c1, c2, u)` (OKLab, like tweens), `alpha(c, a)`, `fixed(x, digits)` (number to text); `+` joins two texts.
 - Random, all seeded from `seed`, the node and the prop: `rng()` (the same value every frame), `rng(frame)` (a new value per frame), `noise(x)`, `noise(x, y)` (smooth, -1..1), `wiggle(frequency, amount, octaves?)` (smooth wobble over `t`).
-- Scene: `anchor('id', 'end'?)` (local seconds), `prop('width')` (this node), `prop('card', 'x')` (another node), `theme('accent', fallback?)`.
+- Scene: `anchor('id', 'end'?)` (local seconds), `prop('width')` (this node), `prop('card', 'x')` (another node), `theme('color.accent', fallback?)` (a token of the scene's theme by its dotted key, see [themes.md](themes.md#tokens-ctxtheme-a-flat-record-with-dotted-keys); without a theme only the fallback works).
 
 There is no member access, no `eval`, no assignment and no loops; unknown names are errors. Results are checked against the prop's kind, so `fill` needs a color and `text` needs text.
 

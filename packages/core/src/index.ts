@@ -42,4 +42,5 @@ export { BLEND_MODES, BUILTIN_NODE_TYPES, COMMON_PROPS, fitImage, strokeOf } fro
 export * from './props/kinds.ts';
 export * from './registry.ts';
 export * from './rng.ts';
+export * from './theme-props.ts';
 export * from './time/ops.ts';

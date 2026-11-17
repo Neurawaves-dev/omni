@@ -65,6 +65,11 @@ export const CAPTIONS_PROPS: Record<string, PropDef> = {
     doc: 'plain, highlight (the current word) or karaoke.',
   },
   style: { type: JSON_PROP, default: 'caption', doc: 'A type token name or token object, as for text.' },
+  typeTokens: {
+    type: JSON_PROP,
+    default: null,
+    doc: 'Type tokens by name, tried before the built-in ones, as for text. A theme sets this to its own tokens.',
+  },
   font: { type: JSON_PROP, default: null, doc: 'A family or families tried before the fallback chain.' },
   size: { type: NON_NEGATIVE, default: 54, doc: 'Font size in pixels.' },
   weight: nullable({ kind: 'number', min: 1, max: 1000 }, 'Weight 1 to 1000.'),
@@ -150,6 +155,7 @@ function emitCaptions(ctx: EmitContext): LeafOp[] | null {
   const props: Record<string, unknown> = {
     ...baseTextProps(),
     style: p.style,
+    typeTokens: p.typeTokens,
     font: p.font,
     size: p.size,
     weight: p.weight,
@@ -205,6 +211,12 @@ export const CAPTIONS_NODE_TYPE: NodeTypeDef = {
   type: 'captions',
   doc: 'Burned-in captions with a word-by-word highlight, drawn by @omni/text.',
   props: CAPTIONS_PROPS,
+  // Under a theme: its caption style (colors, size, box, mode) and its type tokens.
+  themeDefaults: (theme) => {
+    const caption = theme.caption;
+    const own = caption !== null && typeof caption === 'object' && !Array.isArray(caption) ? caption : {};
+    return { ...own, ...(theme['type.styles'] === undefined ? {} : { typeTokens: theme['type.styles'] }) };
+  },
   emit: emitCaptions,
 };
 

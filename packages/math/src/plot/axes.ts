@@ -8,6 +8,7 @@ import {
   type Paint,
   type PropDef,
   STRING,
+  themedProps,
   UNIT,
 } from '@omni/core';
 import { mathError } from '../errors.ts';
@@ -37,6 +38,7 @@ const clamp = (v: number, lo: number, hi: number): number => Math.min(Math.max(v
 
 export const axesNode = {
   type: 'plot.axes',
+  themeDefaults: themedProps({ stroke: 'color.ink', labelFill: 'color.muted', strokeWidth: 'shape.stroke.thin' }),
   doc: 'x and y axes over a data range, with ticks, number labels, arrows and axis labels. Shares its frame (xRange, yRange, width, height) with the other plot nodes.',
   props: AXES_PROPS,
   emit: (ctx: EmitContext): LeafOp[] | null => {
@@ -153,6 +155,11 @@ export const GRID_PROPS: Record<string, PropDef> = {
 
 export const gridNode = {
   type: 'plot.grid',
+  themeDefaults: themedProps({
+    stroke: 'color.grid',
+    strokeWidth: (t) =>
+      typeof t['shape.stroke.thin'] === 'number' ? Math.max(1, t['shape.stroke.thin'] / 2) : undefined,
+  }),
   doc: 'A coordinate grid over the plot frame: major lines at the tick steps, optional minor lines between them.',
   props: GRID_PROPS,
   emit: (ctx: EmitContext): LeafOp[] | null => {
@@ -199,6 +206,7 @@ export const NUMBER_LINE_PROPS: Record<string, PropDef> = {
 
 export const numberLineNode = {
   type: 'plot.numberline',
+  themeDefaults: themedProps({ stroke: 'color.ink', labelFill: 'color.muted', strokeWidth: 'shape.stroke.regular' }),
   doc: 'A horizontal number line centered on its origin, with ticks, number labels, arrows and marked values.',
   props: NUMBER_LINE_PROPS,
   emit: (ctx: EmitContext): LeafOp[] | null => {

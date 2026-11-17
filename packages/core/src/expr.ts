@@ -33,7 +33,7 @@ export type ExprContext = {
   anchors: AnchorView;
   /** rng(seed, nodeId, prop): the same sequence on every evaluation. Use rng.fork(ctx.frame) for per-frame values. */
   rng: Rng;
-  /** Theme tokens. A placeholder until themes land: whatever evaluate() was given, else {}. */
+  /** Theme tokens (a flat record by dotted key, see ThemeTokens): the composition's theme, or what evaluate() was given, else {}. */
   theme: Readonly<Record<string, Json>>;
 };
 

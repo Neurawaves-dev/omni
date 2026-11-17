@@ -42,11 +42,33 @@ export type ScopeContext = EmitContext & {
  */
 export type ScopeSpec = { kind: string; data: Json; mode?: 'wrap' | 'split' | 'below' };
 
+/**
+ * Theme tokens as packs and expressions read them: a flat record by dotted key
+ * (for example "color.accent" or "type.body"), each value plain JSON. The keys
+ * are listed in docs/agents/themes.md.
+ */
+export type ThemeTokens = Readonly<Record<string, Json>>;
+
+/**
+ * Turns a composition's `theme.id` into its tokens, or throws an OmniError for
+ * an id it does not know. @omni/themes installs it in the default registry
+ * when imported.
+ */
+export type ThemeResolver = (id: string) => ThemeTokens;
+
 export type NodeTypeDef = {
   /** Lower case, with optional "." or "-" separated parts, for example "chart.bar". */
   type: string;
   /** The type's own props. The common transform, opacity, visibility, zIndex and blend props are added. */
   props: Record<string, PropDef>;
+  /**
+   * Prop defaults taken from the active theme. Called once per composition,
+   * only when it has a theme, with the theme's tokens; it returns a value for
+   * each prop it wants themed. A node's own value for the prop always wins,
+   * and a composition with no theme never calls it, so its frames do not
+   * change.
+   */
+  themeDefaults?: (theme: ThemeTokens) => Readonly<Record<string, Json>>;
   /** Draw ops for the node itself; its children are drawn after, on top. */
   emit?: (ctx: EmitContext) => LeafOp | readonly LeafOp[] | null;
   /** A scope effect over the node's content, drawn by the scope drawer registered for its `kind` in the renderer. */
@@ -87,6 +109,8 @@ export class NodeTypeRegistry {
   readonly #languages = new Map<string, ExprLanguage>();
   #layout: LayoutPass | undefined;
   #layoutOrigin: string | undefined;
+  #themes: ThemeResolver | undefined;
+  #themesOrigin: string | undefined;
 
   /** Install an expression language. The same definition again is a no-op. */
   registerExprLanguage(language: ExprLanguage): void {
@@ -133,6 +157,27 @@ export class NodeTypeRegistry {
   /** URL of the module that installed the layout pass, read from the call stack (best effort, for error messages). */
   get layoutPassOrigin(): string | undefined {
     return this.#layoutOrigin;
+  }
+
+  /** Install the resolver that maps a composition's `theme.id` to tokens. One per registry; the same resolver again is a no-op. */
+  setThemeResolver(resolver: ThemeResolver): void {
+    if (this.#themes !== undefined && this.#themes !== resolver) {
+      throw new OmniError('OMNI_CORE_BAD_VALUE', 'A different theme resolver is already installed in this registry.', {
+        hint: 'Import one copy of @omni/themes, or use createRegistry() for an isolated registry.',
+      });
+    }
+    if (this.#themes === undefined) this.#themesOrigin = callerModule(OWN_URL);
+    this.#themes = resolver;
+  }
+
+  /** The installed theme resolver, if any. */
+  get themeResolver(): ThemeResolver | undefined {
+    return this.#themes;
+  }
+
+  /** URL of the module that installed the theme resolver, read from the call stack (best effort, for error messages). */
+  get themeResolverOrigin(): string | undefined {
+    return this.#themesOrigin;
   }
 
   register(def: NodeTypeDef): void {

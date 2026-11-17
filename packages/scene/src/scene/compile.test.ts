@@ -297,3 +297,55 @@ describe('errors', () => {
     );
   });
 });
+
+describe('theme', () => {
+  const themed = (id: string, extra: object = {}) => ({
+    ...base,
+    theme: { id },
+    children: [
+      {
+        type: 'rect',
+        id: 'card',
+        width: 100,
+        height: 50,
+        fill: { kind: 'expr', src: "theme('color.accent')" },
+        ...extra,
+      },
+    ],
+  });
+
+  it('accepts a built-in theme id and hands its tokens to expressions', () => {
+    const ir = ok(themed('clay'));
+    expect(ir.theme).toEqual({ id: 'clay' });
+    const card = evaluate(ir, 0).ops.find((o) => o.id === 'card') as unknown as { fill: { color: number[] } };
+    // clay's accent is a terracotta: red above green above blue.
+    const [r, g, b] = card.fill.color as [number, number, number];
+    expect(r).toBeGreaterThan(g);
+    expect(g).toBeGreaterThan(b);
+  });
+
+  it('gives the same scene another look under another theme', () => {
+    const fillOf = (id: string) =>
+      (evaluate(ok(themed(id)), 0).ops.find((o) => o.id === 'card') as unknown as { fill: { color: number[] } }).fill
+        .color;
+    expect(fillOf('clay')).not.toEqual(fillOf('terminal'));
+  });
+
+  it('prints the theme back, and the printed scene compiles to the same IR', () => {
+    const ir = ok(themed('paper'));
+    expect(printScene(ir).theme).toEqual({ id: 'paper' });
+    expect(serialize(ok(printScene(ir)))).toBe(serialize(ir));
+  });
+
+  it('rejects an unknown id at theme.id, naming the closest built-in', () => {
+    const [issue] = errors(themed('clays'));
+    expect(issue?.path).toBe('theme.id');
+    expect(issue?.message).toContain('clay');
+    expect(issue?.hint.length).toBeGreaterThan(10);
+  });
+
+  it('still rejects a theme that is not { id }', () => {
+    expect(errors({ ...base, theme: 'clay' })[0]?.path).toBe('theme');
+    expect(errors({ ...base, theme: { id: 3 } })[0]?.path).toBe('theme');
+  });
+});

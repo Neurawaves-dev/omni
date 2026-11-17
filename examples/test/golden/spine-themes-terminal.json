@@ -1,0 +1,14 @@
+{
+  "scene": "spine-themes-terminal",
+  "recordedWith": {
+    "node": "v26.8.1",
+    "v8": "14.6.202.34-node.28",
+    "canvaskit": "0.42.0"
+  },
+  "frames": {
+    "0": "12caff38ec7491ffd4239c4e2f997269cd42d0c7b635979afec92cb8c4e795d8",
+    "30": "320f754f9609306bdb7bb0593dc303b8edea90ab06ca2895b210c6fbfc1f9700",
+    "60": "f89166ddb5e492df4925e8c32bd7d78f010df8b856953be106ff466c41a3028d",
+    "100": "08a6c53a012440c3e655610e18406e34f30d4e38c6b23e44695e22277fc21a74"
+  }
+}

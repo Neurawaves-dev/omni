@@ -21,6 +21,7 @@ import {
   OmniError,
   validateComposition,
 } from '@omni/core';
+import { getTheme } from '@omni/themes';
 import { convertAudio } from './audio.ts';
 import { at, checkKeys, didYouMean, Issues, isObject, show } from './issues.ts';
 import { type BuilderContext, getNarrationKit } from './kit.ts';
@@ -139,6 +140,13 @@ export function convertScene(shared: Shared, raw: unknown, path: string): Conver
   }
   if (raw.theme !== undefined && !(isObject(raw.theme) && typeof raw.theme.id === 'string')) {
     bad('theme', `theme must be { "id": "name" }, got ${show(raw.theme)}.`);
+  } else if (isObject(raw.theme) && typeof raw.theme.id === 'string') {
+    try {
+      getTheme(raw.theme.id);
+    } catch (error) {
+      issues.foreign(error, at(at(path, 'theme'), 'id'));
+      ok = false;
+    }
   }
   if (raw.$schema !== undefined && typeof raw.$schema !== 'string') bad('$schema', '$schema must be a URL.');
 

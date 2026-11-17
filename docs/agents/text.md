@@ -39,7 +39,7 @@ export default composition({ id: 'title', width: 1920, height: 1080, fps: 30, du
 - Box: `width` (wrap width; null for no wrapping), `height`, `align` (start, end, left, right, center, justify), `valign` (in the box when `height` is set), `direction` (auto from the first strong letter, ltr, rtl), `maxLines`, `ellipsis`.
 - Placement: `anchorX`, `anchorY` place the local origin in the box (default 0.5, 0.5: centered, like rect). Common props (x, y, rotation, scale, opacity, blend, ...) apply as on every node.
 - Animatable numbers: size, weight, stretch, opticalSize, letterSpacing, wordSpacing, lineHeight, width, height, pathOffset, progress. JSON props (style, spans, kinetic, axes, features) switch at keyframes.
-- Tokens (`TYPE_TOKENS`): display, headline, title, body, caption, label, code, serif, quote, hand, arabic, arabic-display, math. A token sets font, size, weight, italic, lineHeight, tracking (em), features or fallback. Themes (T15) pass their own token objects.
+- Tokens (`TYPE_TOKENS`): display, headline, title, body, caption, label, code, serif, quote, hand, arabic, arabic-display, math. A token sets font, size, weight, italic, lineHeight, tracking (em), features or fallback. A theme's own tokens (the `typeTokens` prop, which a theme sets to `type.styles`) shadow the built-ins of the same name, so `style: 'display'` is the theme's display; see [themes.md](themes.md). Without a theme the text node is unchanged.
 
 ## Kinetic units
 `kinetic: { by, from, to, stagger, easing, order, origin, mode }` plus `progress` (0 to 1, any animation).

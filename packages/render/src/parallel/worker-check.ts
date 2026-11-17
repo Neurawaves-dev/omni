@@ -1,6 +1,6 @@
 /**
  * What a render worker must know before it loads its composition: the node
- * types and layout pass the main thread has for it. The main thread lists
+ * types, layout pass and theme resolver the main thread has for it. The main thread lists
  * them with the module that registered each (read from the call stack at
  * registration); a worker missing one fails with OMNI_RENDER_WORKER_MODULE,
  * naming the type and the package that probably registers it, instead of
@@ -20,6 +20,8 @@ export type WorkerExpectations = {
   types: Record<string, WorkerNeed>;
   /** Present when the composition has layout input and the main thread has a layout pass. */
   layout?: WorkerNeed;
+  /** Present when the composition has a theme and the main thread has a theme resolver. */
+  themes?: WorkerNeed;
 };
 
 const BUILTINS = new Set(BUILTIN_NODE_TYPES.map((d) => d.type));
@@ -38,7 +40,11 @@ export function workerExpectations(ir: Composition, registry: NodeTypeRegistry =
     const known = registry.get(node.type);
     if (known !== undefined) types[node.type] = { origin: known.origin ?? null, node: id };
   }
-  return { types, ...(layout === undefined ? {} : { layout }) };
+  const themes =
+    ir.theme !== undefined && registry.themeResolver !== undefined
+      ? { origin: registry.themeResolverOrigin ?? null, node: ir.root }
+      : undefined;
+  return { types, ...(layout === undefined ? {} : { layout }), ...(themes === undefined ? {} : { themes }) };
 }
 
 /** The npm package that holds a module (from the nearest package.json), or the module itself. */
@@ -75,7 +81,7 @@ function missing(what: string, need: WorkerNeed, modules: readonly string[]): ne
   );
 }
 
-/** In a worker, once the worker modules have loaded: throw if a node type or the layout pass the main thread has is missing. */
+/** In a worker, once the worker modules have loaded: throw if a node type, the layout pass or the theme resolver the main thread has is missing. */
 export function checkWorker(
   expected: WorkerExpectations,
   modules: readonly string[],
@@ -86,5 +92,8 @@ export function checkWorker(
   }
   if (expected.layout !== undefined && registry.layoutPass === undefined) {
     missing('the layout pass', expected.layout, modules);
+  }
+  if (expected.themes !== undefined && registry.themeResolver === undefined) {
+    missing('the theme resolver', expected.themes, modules);
   }
 }

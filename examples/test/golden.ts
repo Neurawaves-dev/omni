@@ -33,6 +33,12 @@ export const VECTOR_FRAMES = [0, 30, 60, 114, 135, 213, 255, 299];
  */
 export const MATH_FRAMES = [0, 46, 80, 115, 185, 253, 300, 359];
 
+/** Frames of spine/themes: the empty start, the title and card entering (30, 60), and the settled still the gallery shows (100). */
+export const THEME_FRAMES = [0, 30, 60, 100];
+
+/** The two themes whose gallery scene has golden hashes. */
+export const GOLDEN_THEMES = ['clay', 'terminal'] as const;
+
 export function goldenPath(name: string): string {
   return fileURLToPath(new URL(`./golden/${name}.json`, import.meta.url));
 }

@@ -83,6 +83,7 @@ export function pathBoolNode(pathType: NodeTypeDef): NodeTypeDef {
   delete props.d;
   return {
     type: 'path.bool',
+    ...(pathType.themeDefaults === undefined ? {} : { themeDefaults: pathType.themeDefaults }),
     doc: 'A path boolean: `op` of the paths a and b (union, intersect, difference = a minus b, xor, reverse-difference = b minus a), drawn like a path. Both paths animate (and morph) as usual.',
     props: {
       a: { type: PATH_DATA, default: '', doc: 'The first path (SVG path data).' },

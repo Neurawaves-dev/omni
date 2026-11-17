@@ -1,0 +1,836 @@
+{
+  "$id": "https://omni.neurawaves.dev/schema/theme.schema.json",
+  "title": "Omni theme",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/ThemeInput",
+  "definitions": {
+    "ThemeInput": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Lower case with hyphens, for example \"clay\"."
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "light",
+            "dark"
+          ],
+          "description": "Whether the grounds (bg, surface) are light or dark."
+        },
+        "colors": {
+          "type": "object",
+          "properties": {
+            "bg": {
+              "$ref": "#/definitions/ThemeColorInput"
+            },
+            "surface": {
+              "$ref": "#/definitions/ThemeColorInput"
+            },
+            "ink": {
+              "$ref": "#/definitions/ThemeColorInput"
+            },
+            "muted": {
+              "$ref": "#/definitions/ThemeColorInput"
+            },
+            "accent": {
+              "$ref": "#/definitions/ThemeColorInput"
+            },
+            "accent2": {
+              "$ref": "#/definitions/ThemeColorInput"
+            },
+            "positive": {
+              "$ref": "#/definitions/ThemeColorInput"
+            },
+            "caution": {
+              "$ref": "#/definitions/ThemeColorInput"
+            },
+            "negative": {
+              "$ref": "#/definitions/ThemeColorInput"
+            },
+            "grid": {
+              "$ref": "#/definitions/ThemeColorInput"
+            }
+          },
+          "required": [
+            "bg",
+            "surface",
+            "ink",
+            "muted",
+            "accent",
+            "accent2",
+            "positive",
+            "caution",
+            "negative",
+            "grid"
+          ],
+          "additionalProperties": false,
+          "description": "Every role, as \"#rrggbb\", \"oklch(l c h)\" or { oklch: [l, c, h] }."
+        },
+        "type": {
+          "$ref": "#/definitions/ThemeType"
+        },
+        "shape": {
+          "$ref": "#/definitions/ThemeShape"
+        },
+        "texture": {
+          "type": "object",
+          "properties": {
+            "grain": {
+              "type": "number"
+            },
+            "paper": {
+              "type": "number"
+            },
+            "scanlines": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "motion": {
+          "$ref": "#/definitions/ThemeMotion"
+        },
+        "sound": {
+          "$ref": "#/definitions/ThemeSound"
+        },
+        "caption": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "plain",
+                "highlight",
+                "karaoke"
+              ]
+            },
+            "family": {
+              "type": "string",
+              "enum": [
+                "display",
+                "body",
+                "mono"
+              ]
+            },
+            "size": {
+              "type": "number",
+              "description": "Pixels at 1080p."
+            },
+            "weight": {
+              "type": "number"
+            },
+            "color": {
+              "$ref": "#/definitions/TextRole"
+            },
+            "highlight": {
+              "$ref": "#/definitions/TextRole",
+              "description": "The role of the highlighted word."
+            },
+            "background": {
+              "type": "string",
+              "enum": [
+                "bg",
+                "surface",
+                "none"
+              ],
+              "description": "The box behind the text; \"none\" draws no box."
+            },
+            "backgroundOpacity": {
+              "type": "number",
+              "description": "0 to 1."
+            },
+            "padding": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "[x, y] in pixels."
+            },
+            "radius": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "mode",
+        "colors",
+        "type",
+        "shape",
+        "motion"
+      ],
+      "additionalProperties": false,
+      "description": "A theme as written by an author or a model. `defineTheme` fills the rest."
+    },
+    "ThemeColorInput": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "oklch": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "srgb": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "oklch"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "description": "A color as written: \"#rrggbb\", \"oklch(0.7 0.1 50)\", or { oklch } (the sRGB fallback is computed)."
+    },
+    "ThemeType": {
+      "type": "object",
+      "properties": {
+        "families": {
+          "type": "object",
+          "properties": {
+            "display": {
+              "type": "string"
+            },
+            "body": {
+              "type": "string"
+            },
+            "mono": {
+              "type": "string"
+            },
+            "math": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "display",
+            "body",
+            "mono",
+            "math"
+          ],
+          "additionalProperties": false,
+          "description": "Family names from"
+        },
+        "labelFamily": {
+          "type": "string",
+          "enum": [
+            "display",
+            "body",
+            "mono"
+          ],
+          "description": "The family of the small caps-like label token."
+        },
+        "scale": {
+          "type": "object",
+          "properties": {
+            "display": {
+              "type": "number"
+            },
+            "headline": {
+              "type": "number"
+            },
+            "title": {
+              "type": "number"
+            },
+            "body": {
+              "type": "number"
+            },
+            "caption": {
+              "type": "number"
+            },
+            "label": {
+              "type": "number"
+            },
+            "code": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "display",
+            "headline",
+            "title",
+            "body",
+            "caption",
+            "label",
+            "code"
+          ],
+          "additionalProperties": false
+        },
+        "weights": {
+          "type": "object",
+          "properties": {
+            "display": {
+              "type": "number"
+            },
+            "headline": {
+              "type": "number"
+            },
+            "title": {
+              "type": "number"
+            },
+            "body": {
+              "type": "number"
+            },
+            "strong": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "display",
+            "headline",
+            "title",
+            "body",
+            "strong"
+          ],
+          "additionalProperties": false,
+          "description": "1 to 1000, through the wght axis. `strong` is the weight of labels and emphasis."
+        },
+        "tracking": {
+          "type": "object",
+          "properties": {
+            "display": {
+              "type": "number"
+            },
+            "headline": {
+              "type": "number"
+            },
+            "title": {
+              "type": "number"
+            },
+            "body": {
+              "type": "number"
+            },
+            "label": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "display",
+            "headline",
+            "title",
+            "body",
+            "label"
+          ],
+          "additionalProperties": false,
+          "description": "Letter spacing in em."
+        },
+        "lineHeight": {
+          "type": "object",
+          "properties": {
+            "display": {
+              "type": "number"
+            },
+            "body": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "display",
+            "body"
+          ],
+          "additionalProperties": false
+        },
+        "quote": {
+          "type": "object",
+          "properties": {
+            "family": {
+              "type": "string",
+              "enum": [
+                "display",
+                "body"
+              ]
+            },
+            "italic": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "family",
+            "italic"
+          ],
+          "additionalProperties": false,
+          "description": "The `quote` token: which family and whether it is italic."
+        }
+      },
+      "required": [
+        "families",
+        "labelFamily",
+        "scale",
+        "weights",
+        "tracking",
+        "lineHeight",
+        "quote"
+      ],
+      "additionalProperties": false,
+      "description": "Type: families, a size scale in pixels at 1080p, weights, tracking in em and line heights."
+    },
+    "ThemeShape": {
+      "type": "object",
+      "properties": {
+        "radius": {
+          "type": "object",
+          "properties": {
+            "sm": {
+              "type": "number"
+            },
+            "md": {
+              "type": "number"
+            },
+            "lg": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "additionalProperties": false
+        },
+        "stroke": {
+          "type": "object",
+          "properties": {
+            "thin": {
+              "type": "number"
+            },
+            "regular": {
+              "type": "number"
+            },
+            "bold": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "thin",
+            "regular",
+            "bold"
+          ],
+          "additionalProperties": false
+        },
+        "corner": {
+          "type": "string",
+          "enum": [
+            "sharp",
+            "round",
+            "pill"
+          ],
+          "description": "sharp: miter joins, butt caps; round: round joins and caps; pill: round, and rects default to fully rounded ends."
+        },
+        "dash": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Default dash intervals for stroked shapes; [] is solid."
+        }
+      },
+      "required": [
+        "radius",
+        "stroke",
+        "corner",
+        "dash"
+      ],
+      "additionalProperties": false,
+      "description": "Shape: corner radii and stroke weights in pixels at 1080p, and the corner style."
+    },
+    "ThemeMotion": {
+      "type": "object",
+      "properties": {
+        "easing": {
+          "type": "object",
+          "properties": {
+            "enter": {
+              "$ref": "#/definitions/Easing"
+            },
+            "exit": {
+              "$ref": "#/definitions/Easing"
+            },
+            "move": {
+              "$ref": "#/definitions/Easing"
+            },
+            "emphasis": {
+              "$ref": "#/definitions/Easing"
+            }
+          },
+          "required": [
+            "enter",
+            "exit",
+            "move",
+            "emphasis"
+          ],
+          "additionalProperties": false,
+          "description": "Easings for things entering, leaving, moving between places, and for emphasis."
+        },
+        "spring": {
+          "type": "object",
+          "properties": {
+            "gentle": {
+              "$ref": "#/definitions/ThemeSpring"
+            },
+            "snappy": {
+              "$ref": "#/definitions/ThemeSpring"
+            },
+            "bouncy": {
+              "$ref": "#/definitions/ThemeSpring"
+            }
+          },
+          "required": [
+            "gentle",
+            "snappy",
+            "bouncy"
+          ],
+          "additionalProperties": false
+        },
+        "duration": {
+          "type": "object",
+          "properties": {
+            "fast": {
+              "type": "number"
+            },
+            "base": {
+              "type": "number"
+            },
+            "slow": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "fast",
+            "base",
+            "slow"
+          ],
+          "additionalProperties": false,
+          "description": "Seconds."
+        },
+        "stagger": {
+          "type": "number",
+          "description": "Seconds between the items of a list or the units of a text."
+        },
+        "overshoot": {
+          "type": "string",
+          "enum": [
+            "none",
+            "subtle",
+            "playful"
+          ],
+          "description": "none: never past the target; subtle: a small settle; playful: a visible bounce."
+        },
+        "camera": {
+          "type": "string",
+          "enum": [
+            "locked",
+            "drift",
+            "push"
+          ],
+          "description": "locked: no camera motion; drift: a slow pan or zoom; push: a steady push-in."
+        }
+      },
+      "required": [
+        "easing",
+        "spring",
+        "duration",
+        "stagger",
+        "overshoot",
+        "camera"
+      ],
+      "additionalProperties": false,
+      "description": "Motion language: easings, springs, durations, stagger, overshoot policy and camera behavior."
+    },
+    "Easing": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/EasingName"
+        },
+        {
+          "$ref": "#/definitions/CubicBezierEasing"
+        },
+        {
+          "$ref": "#/definitions/StepsEasing"
+        },
+        {
+          "$ref": "#/definitions/BackEasing"
+        },
+        {
+          "$ref": "#/definitions/ElasticEasing"
+        }
+      ]
+    },
+    "EasingName": {
+      "type": "string",
+      "enum": [
+        "linear",
+        "hold",
+        "ease",
+        "ease-in",
+        "ease-out",
+        "ease-in-out",
+        "sine-in",
+        "sine-out",
+        "sine-in-out",
+        "quad-in",
+        "quad-out",
+        "quad-in-out",
+        "cubic-in",
+        "cubic-out",
+        "cubic-in-out",
+        "quart-in",
+        "quart-out",
+        "quart-in-out",
+        "quint-in",
+        "quint-out",
+        "quint-in-out",
+        "expo-in",
+        "expo-out",
+        "expo-in-out",
+        "circ-in",
+        "circ-out",
+        "circ-in-out",
+        "back-in",
+        "back-out",
+        "back-in-out",
+        "elastic-in",
+        "elastic-out",
+        "elastic-in-out",
+        "bounce-in",
+        "bounce-out",
+        "bounce-in-out"
+      ]
+    },
+    "CubicBezierEasing": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "const": "cubic-bezier"
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4,
+          "description": "[x1, y1, x2, y2], with x1 and x2 in 0..1."
+        }
+      },
+      "required": [
+        "name",
+        "points"
+      ],
+      "additionalProperties": false
+    },
+    "StepsEasing": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "const": "steps"
+        },
+        "count": {
+          "type": "number"
+        },
+        "position": {
+          "type": "string",
+          "enum": [
+            "start",
+            "end"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "count"
+      ],
+      "additionalProperties": false
+    },
+    "BackEasing": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": [
+            "back-in",
+            "back-out",
+            "back-in-out"
+          ]
+        },
+        "overshoot": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "overshoot"
+      ],
+      "additionalProperties": false
+    },
+    "ElasticEasing": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": [
+            "elastic-in",
+            "elastic-out",
+            "elastic-in-out"
+          ]
+        },
+        "amplitude": {
+          "type": "number"
+        },
+        "period": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "ThemeSpring": {
+      "type": "object",
+      "properties": {
+        "stiffness": {
+          "type": "number"
+        },
+        "damping": {
+          "type": "number"
+        },
+        "mass": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "stiffness",
+        "damping",
+        "mass"
+      ],
+      "additionalProperties": false,
+      "description": "A spring preset, in the units of core's spring animation."
+    },
+    "ThemeSound": {
+      "type": "object",
+      "properties": {
+        "gain": {
+          "type": "number",
+          "description": "dB applied to every sound."
+        },
+        "sounds": {
+          "type": "object",
+          "properties": {
+            "transition": {
+              "$ref": "#/definitions/ThemeSoundEntry"
+            },
+            "swipe": {
+              "$ref": "#/definitions/ThemeSoundEntry"
+            },
+            "appear": {
+              "$ref": "#/definitions/ThemeSoundEntry"
+            },
+            "click": {
+              "$ref": "#/definitions/ThemeSoundEntry"
+            },
+            "tick": {
+              "$ref": "#/definitions/ThemeSoundEntry"
+            },
+            "build": {
+              "$ref": "#/definitions/ThemeSoundEntry"
+            },
+            "hit": {
+              "$ref": "#/definitions/ThemeSoundEntry"
+            },
+            "highlight": {
+              "$ref": "#/definitions/ThemeSoundEntry"
+            },
+            "typing": {
+              "$ref": "#/definitions/ThemeSoundEntry"
+            },
+            "success": {
+              "$ref": "#/definitions/ThemeSoundEntry"
+            },
+            "error": {
+              "$ref": "#/definitions/ThemeSoundEntry"
+            },
+            "notify": {
+              "$ref": "#/definitions/ThemeSoundEntry"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "sounds"
+      ],
+      "additionalProperties": false,
+      "description": "The sound palette: which preset plays for each kind of moment. Roles left out use the default palette."
+    },
+    "ThemeSoundEntry": {
+      "type": "object",
+      "properties": {
+        "preset": {
+          "$ref": "#/definitions/PresetName"
+        },
+        "gain": {
+          "type": "number"
+        },
+        "pitch": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "preset"
+      ],
+      "additionalProperties": false,
+      "description": "One sound of the palette: an"
+    },
+    "PresetName": {
+      "type": "string",
+      "enum": [
+        "whoosh",
+        "swoosh",
+        "pop",
+        "click",
+        "tick",
+        "riser",
+        "impact",
+        "chime",
+        "typing",
+        "success",
+        "error",
+        "notification"
+      ]
+    },
+    "TextRole": {
+      "type": "string",
+      "enum": [
+        "ink",
+        "muted",
+        "accent",
+        "accent2",
+        "positive",
+        "caution",
+        "negative"
+      ]
+    }
+  }
+}

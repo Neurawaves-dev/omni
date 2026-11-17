@@ -20,4 +20,6 @@ const fn = compileExpr('lerp(0, 100, ease("cubic-out", t))'); // (ctx) => value,
 - Schema: `schema/scene.schema.json`, generated from `src/scene/types.ts` (`pnpm -F @omni/scene gen:schema`); `sceneSchema(registry)` adds every registered type's props.
 - CLI: `omni scene check scene.json` and `omni render scene.json` (`@omni/agent`).
 
+Themes: `theme: { "id": "clay" }` is checked against the registered themes (an unknown id is an error at `theme.id`), and expressions read tokens with `theme('color.accent')` ([docs/agents/themes.md](../../docs/agents/themes.md)).
+
 Topic doc: [docs/agents/scene.md](../../docs/agents/scene.md). Errors: [docs/agents/errors.md](../../docs/agents/errors.md#scene-omniscene). Reference scenes: [`examples/json/`](../../examples/json/).

@@ -37,4 +37,6 @@ Main exports:
 
 Reference scene: [`examples/spine/vector.ts`](../../examples/spine/vector.ts), its assets made by `spine/make-vector.ts`.
 
+Themes: `path.bool` mirrors `path`, so under a theme it takes the theme's stroke width, caps, joins and dashes ([docs/agents/themes.md](../../docs/agents/themes.md)).
+
 Docs: [docs/agents/vector.md](../../docs/agents/vector.md) and [docs/agents/errors.md](../../docs/agents/errors.md#vector-omnivector).

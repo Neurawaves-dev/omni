@@ -37,4 +37,6 @@ export default composition({
 
 Entry points: `@omni/speech` (browser-safe modules; importing it registers the `captions` node and, through `@omni/text`, the text node, and adds both packages to `@omni/render`'s worker modules for parallel renders) and `@omni/speech/node` (`neurawaves`, `loadProvider`, `runProviderContract`, `ffmpegDecoder`, `narrateToFile`, `writeNarration`, `loadNarration`), and `@omni/speech/neurawaves` (only the `neurawaves` adapter, with no Node module, for Cloudflare Workers; pass `apiKey` and `baseUrl`). CLI: `omni voice <script> -o <wav> [--provider fake|neurawaves|module:<path>]` (default from `OMNI_VOICE_PROVIDER`) and `omni captions <script|json> -o <srt|vtt|ass>`.
 
+Themes: under a theme the `captions` node takes its mode, font, size, weight, colors, box, padding and radius from the theme's caption style, and its type tokens from the theme ([docs/agents/themes.md](../../docs/agents/themes.md)).
+
 Docs: [docs/agents/speech.md](../../docs/agents/speech.md) and [docs/agents/errors.md](../../docs/agents/errors.md#speech-omnispeech).

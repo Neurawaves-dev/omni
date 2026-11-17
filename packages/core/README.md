@@ -25,4 +25,6 @@ Main exports:
 - `@omni/core/test-utils`: `withPurityGuard`.
 - `@omni/core/schema/ir.schema.json`: the generated JSON Schema (`pnpm -F @omni/core gen:schema`).
 
+Themes: a node type may declare `themeDefaults(theme)` (build one with `themedProps({ prop: 'token.key' })`) and a registry holds a theme resolver (`registry.setThemeResolver`, installed by `@omni/themes`), so a composition's `theme: { id }` reaches `ctx.theme` and the themed prop defaults; `rect`, `ellipse` and `path` take stroke width, caps, joins, dashes and rect radius from it. See [docs/agents/themes.md](../../docs/agents/themes.md).
+
 Docs: [docs/agents/core.md](../../docs/agents/core.md) and [docs/agents/errors.md](../../docs/agents/errors.md).

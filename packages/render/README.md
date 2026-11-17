@@ -34,4 +34,6 @@ Browsers: `@omni/render/browser` (also the `browser` export condition of `@omni/
 
 Scripts: `node packages/render/scripts/verify-chunks.ts <module.ts> [workers] [a-b]` renders losslessly with 1 and N workers and checks every decoded frame against the renderer's hashes.
 
+Render workers also check, before loading a composition, that they have the theme resolver when it has a theme (`@omni/themes` registers itself as a worker module).
+
 Docs: [docs/agents/render.md](../../docs/agents/render.md) and [docs/agents/errors.md](../../docs/agents/errors.md#render-omnirender).

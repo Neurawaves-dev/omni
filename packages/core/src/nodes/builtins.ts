@@ -23,6 +23,7 @@ import {
   UNIT,
 } from '../props/kinds.ts';
 import type { EmitContext, NodeTypeDef } from '../registry.ts';
+import { themedProps } from '../theme-props.ts';
 
 export const BLEND_MODES: readonly BlendMode[] = [
   'normal',
@@ -80,6 +81,17 @@ const SIZE_PROPS: Record<string, PropDef> = {
   height: { type: NON_NEGATIVE, default: 100 },
 };
 
+/**
+ * What an active theme sets on a stroked shape: width, caps, joins and dashes
+ * (the shape tokens). A node's own value wins.
+ */
+const SHAPE_THEME = {
+  strokeWidth: 'shape.stroke.regular',
+  strokeCap: 'shape.cap',
+  strokeJoin: 'shape.join',
+  dash: 'shape.dash',
+} as const;
+
 /** The stroke of a shape from its stroke props, or null when it draws no stroke. */
 export function strokeOf(props: Readonly<Record<string, unknown>>): Stroke | null {
   const paint = props.stroke as Paint | null;
@@ -120,6 +132,7 @@ const group: NodeTypeDef = {
 const rect: NodeTypeDef = {
   type: 'rect',
   doc: 'A rectangle centered on its local origin.',
+  themeDefaults: themedProps({ ...SHAPE_THEME, radius: 'shape.radius.default' }),
   props: {
     ...SIZE_PROPS,
     radius: { type: { kind: 'radius' }, default: 0, doc: 'Corner radius, or [tl, tr, br, bl].' },
@@ -141,6 +154,7 @@ const rect: NodeTypeDef = {
 const ellipse: NodeTypeDef = {
   type: 'ellipse',
   doc: 'An ellipse inside a width x height box centered on its local origin.',
+  themeDefaults: themedProps(SHAPE_THEME),
   props: {
     ...SIZE_PROPS,
     fill: { type: PAINT, default: null },
@@ -158,6 +172,7 @@ const ellipse: NodeTypeDef = {
 const path: NodeTypeDef = {
   type: 'path',
   doc: 'An SVG path drawn in its own coordinates.',
+  themeDefaults: themedProps(SHAPE_THEME),
   props: {
     d: {
       type: PATH_DATA,
