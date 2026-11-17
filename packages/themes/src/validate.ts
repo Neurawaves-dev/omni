@@ -120,10 +120,14 @@ function checkColor(c: Checker, value: unknown, path: string): ThemeColor {
   const fallback: ThemeColor = { oklch: [0.5, 0, 0], srgb: '#808080' };
   let oklch: Oklch | null = null;
   let srgb: string | null = null;
+  // A hex string is its own source of truth: its OKLCH is derived from it, so the two need no agreement check
+  // (a very saturated hex can land outside sRGB after the OKLCH rounding and map to a different fallback).
+  let fromHex = false;
   if (typeof value === 'string') {
     if (isHex(value)) {
       srgb = normalizeHex(value);
       oklch = hexToOklch(srgb);
+      fromHex = true;
     } else {
       oklch = parseOklch(value);
       if (oklch === null) {
@@ -162,7 +166,7 @@ function checkColor(c: Checker, value: unknown, path: string): ThemeColor {
   const stored: Oklch = [l, ch, hue];
   const mapped = oklchToHex(l, ch, hue);
   if (srgb === null) srgb = mapped;
-  else if (oklabDistance(srgb, mapped) > 0.03) {
+  else if (!fromHex && oklabDistance(srgb, mapped) > 0.03) {
     c.add(
       'OMNI_THEME_BAD_COLOR',
       `srgb ${srgb} is not the sRGB of oklch(${l} ${ch} ${hue}) (expected about ${mapped}).`,

@@ -61,6 +61,7 @@ export {
   generateTheme,
   generatorSchema,
 } from './generate/brief.ts';
+export { type ReferenceImage, type ReferenceInput, referenceSchema, themeFromReference } from './generate/reference.ts';
 export {
   contrastRatio,
   hexToOklch,
