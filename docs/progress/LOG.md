@@ -338,3 +338,11 @@ Follow-ups:
 - T23's changes outside the studio: `@omni/live` no longer keeps an empty assistant message after a failed turn (it broke every later turn; a test fails without the fix); a speech error hint that named a Worker secret was reworded so the browser bundle stays clean; `@omni/parity` gained key, text, mouse and media-emulation methods.
 - Follow-ups kept: subset the fonts to WOFF2 (a lesson loads about 10 MB of fonts once), a real hosted run once the relay is deployed.
 - T30 detailed from Kiro's current docs (powers follow the Agent Plugins format with `plugin.json`, `mcp.json` and `skills/`; hooks are `.kiro/hooks/*.json` with `version: "v1"` and PascalCase triggers). Copies of the pages are in the conductor's scratch notes for the T30 agent.
+
+## Conductor, 2026-11-17: accepted T30
+- T30 (Sonnet high, 9 min) accepted and merged with no conflicts; four commits. Shared files changed: root `package.json` (`omni:link`), `pnpm-workspace.yaml` (new `kiro/` package `@omni/kiro`) and the lockfile.
+- Formats checked against Kiro's docs as of 2026-11-17: powers follow the Agent Plugins format (`plugin.json` with schema 1.0.0 and the required fields, optional `mcp.json` and `skills/`); hooks are `.kiro/hooks/*.json` with `version: "v1"`, PascalCase triggers, `matcher`, and `action.type` command or agent; `Stop` command hooks may carry `confirm`.
+- Not documented by Kiro: the field that carries the saved file's path in a file-save event, and the PascalCase names for file-create, file-delete and task triggers. `scripts/hooks/event.ts` reads several candidate names; `PATH_KEYS` is the one line to change. The `File Save` trigger is written `PostFileSave`, as in Kiro's own example.
+- Conductor's checks: a clean file passed the guard (exit 0) and a scratch file naming the vendor failed it (exit 1, with the reason); the scene hook passed `examples/json/shapes.json` and exited 1 on a broken scene with the problems on STDERR; the save hooks took about 0.1 s (guard) and 1.4 s (scene check).
+- Gates: typecheck, kiro 65, lint, licenses, secret scan and the vendor scan pass.
+- Still to do: load the power and fire the hooks in a real Kiro session. That needs Kiro installed on this machine, so it goes to the owner or T36.
