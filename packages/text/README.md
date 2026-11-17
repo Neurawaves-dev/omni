@@ -43,4 +43,6 @@ Browsers: `@omni/text/browser` (the `browser` export condition of `@omni/text`) 
 
 `src/` is browser-safe except `index.ts` (Node entry), `fonts/node-source.ts` and `fonts/verify.ts`; Biome enforces it.
 
+Themes: under a theme the `text` node takes its fill from `color.ink`, resolves `style` names against the theme's own type tokens (the `typeTokens` prop) and uses its `body` style when none is set ([docs/agents/themes.md](../../docs/agents/themes.md)).
+
 Docs: [docs/agents/text.md](../../docs/agents/text.md) and [docs/agents/errors.md](../../docs/agents/errors.md#text-omnitext).

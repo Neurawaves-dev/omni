@@ -32,4 +32,6 @@ Main exports:
 
 Reference scene: [`examples/spine/math.ts`](../../examples/spine/math.ts).
 
+Themes: under a theme `tex`, the plot nodes and `geometry` take their ink, accent, grid and muted colors and their stroke widths from the theme ([docs/agents/themes.md](../../docs/agents/themes.md)).
+
 Docs: [docs/agents/math.md](../../docs/agents/math.md) and [docs/agents/errors.md](../../docs/agents/errors.md#math-omnimath).
