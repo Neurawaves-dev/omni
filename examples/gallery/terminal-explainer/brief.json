@@ -1,0 +1,80 @@
+{
+  "$schema": "https://omni.neurawaves.dev/schema/brief.schema.json",
+  "title": "Terminal explainer: ship a service in four commands",
+  "role": "A motion designer who writes Omni scenes as code, looks at a still of every scene before rendering, and fixes what the stills show.",
+  "objective": "Teach developers, in under half a minute, the four commands that take a new service from an empty folder to a running deployment, using an invented command-line tool.",
+  "format": {
+    "aspect": "16:9",
+    "durationSeconds": 28,
+    "fps": 30,
+    "platform": "documentation site",
+    "sound": "none",
+    "language": "en"
+  },
+  "story": {
+    "audience": "Developers who read a getting-started page and want to see the whole flow before they try it.",
+    "structure": "One terminal session, shown in full, with a side column that names the step that is running.",
+    "beats": [
+      "A window opens and the first command is typed, character by character, with the side column on step one.",
+      "The checker prints a green line and a yellow warning, and the side column moves to step two.",
+      "The deploy command shows a progress bar, then three results and the service address, which is highlighted.",
+      "The log command makes the session scroll up one block and prints three log lines in two colors.",
+      "A blinking prompt waits at the end while all four steps show as done."
+    ],
+    "callToAction": "Run the same four commands on your own service."
+  },
+  "artDirection": {
+    "mood": "Honest developer console: phosphor green on near black, no decoration",
+    "theme": "terminal",
+    "palette": "Near-black ground, phosphor green for prompts and the active step, amber for warnings and the address, red never used.",
+    "typography": "JetBrains Mono for everything, one size for the whole session, labels in small caps with tracking.",
+    "references": ["Man pages", "Terminal recordings in documentation"]
+  },
+  "motionLanguage": {
+    "rhythm": "Typing runs at about 14 keys a second with small pauses, output lines print one after another, and the side column changes the moment a new command starts.",
+    "easing": "Quartic eases from the theme for moves, stepped easing for the highlight, nothing springy.",
+    "camera": "Locked, as the theme says.",
+    "transitions": "None. The session scrolls up once, in 0.3 seconds, when the log output needs room.",
+    "bpm": 120
+  },
+  "bannedCliches": [
+    "random particle bursts",
+    "excessive glow",
+    "falling green characters",
+    "lens flares",
+    "gradients with no reason",
+    "RGB split",
+    "constant camera shake",
+    "bouncy easing everywhere",
+    "generic SaaS illustrations",
+    "real company or product names in the commands"
+  ],
+  "technical": {
+    "constraints": [
+      "Every text pair passes WCAG AA contrast.",
+      "Terminal lines are at most 57 characters so they fit the window at the theme's code size.",
+      "Fonts come from the bundled OFL families; the command-line tool and the service are invented.",
+      "Scenes are deterministic: typing pauses come from a fixed formula, not from a clock or a random call.",
+      "The scene has no expressions beyond the frame counter that moves the film grain."
+    ],
+    "packs": ["layout", "text", "vector", "themes"],
+    "captions": false
+  },
+  "qaLoop": {
+    "steps": [
+      "Write the session as a list of lines and check it against the story beats.",
+      "Draw one still per command with `omni stills` and read them.",
+      "Look at each still and read `omni inspect` for the frames that look wrong.",
+      "Run `omni check` on the scene and fix what it lists.",
+      "Revise, then render the whole piece with `--workers 1`."
+    ],
+    "checks": [
+      "Visual hierarchy: one thing leads in every frame.",
+      "Spacing and alignment on a shared grid.",
+      "Nothing clipped or outside the safe zone.",
+      "Color contrast and a limited palette.",
+      "Type size readable at the target screen."
+    ],
+    "maxRounds": 3
+  }
+}

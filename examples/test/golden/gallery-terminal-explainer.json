@@ -1,0 +1,13 @@
+{
+  "scene": "gallery-terminal-explainer",
+  "recordedWith": {
+    "node": "v26.8.1",
+    "v8": "14.6.202.34-node.28",
+    "canvaskit": "0.42.0"
+  },
+  "frames": {
+    "100": "1a52fc74d5a6642df15b5d88f3cb21ec0a1c9975bd161f8c133127056907fba0",
+    "447": "1a06a0a802bc6da499fbf1fa6586532d0be82f7c66f40085213ec3580a0fd5bc",
+    "700": "836b476125d24484ce38b731132442ade03ebb3926702577a4f3a31eb465c035"
+  }
+}

@@ -1,0 +1,1280 @@
+{
+  "$schema": "https://omni.neurawaves.dev/schema/scene.schema.json",
+  "id": "gallery-terminal-explainer",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 26,
+  "seed": 35,
+  "theme": { "id": "terminal" },
+  "children": [
+    { "type": "rect", "id": "ground", "x": 960, "y": 540, "width": 1920, "height": 1080, "fill": "#0c110d" },
+    {
+      "type": "row",
+      "id": "kicker",
+      "opacity": { "kind": "tween", "from": 0, "to": 1, "start": 0.1, "duration": 0.25, "easing": "quart-out" },
+      "gap": 14,
+      "align": "center",
+      "layout": { "alignX": { "to": "safe", "edge": "left" }, "alignY": { "to": "window", "edge": "top" } },
+      "children": [
+        { "type": "rect", "id": "kicker-mark", "width": 14, "height": 14, "fill": "#4bf677" },
+        {
+          "type": "text",
+          "id": "kicker-label",
+          "text": "CLI WALKTHROUGH  /  INVENTED TOOL",
+          "style": "label",
+          "fill": "#4bf677"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "text": "Ship a service in four commands",
+      "style": "headline",
+      "features": { "calt": 0, "liga": 0 },
+      "width": 580,
+      "anchorX": 0,
+      "kinetic": { "from": { "opacity": 0 }, "by": "grapheme", "easing": "linear", "stagger": 1 },
+      "progress": { "kind": "tween", "from": 0, "to": 1, "start": 0.2, "duration": 1, "easing": "linear" },
+      "layout": { "alignX": { "to": "kicker", "edge": "left" }, "below": { "to": "kicker", "margin": 22 } }
+    },
+    {
+      "type": "rect",
+      "id": "step-marker",
+      "x": 99,
+      "y": {
+        "kind": "keyframes",
+        "frames": [
+          [0, 452],
+          [6.201999999999999, 452],
+          [6.451999999999999, 584, "quart-in-out"],
+          [9.90892307692308, 584],
+          [10.15892307692308, 716, "quart-in-out"],
+          [17.042, 716],
+          [17.292, 848, "quart-in-out"]
+        ]
+      },
+      "opacity": { "kind": "tween", "from": 0, "to": 1, "start": 0.85, "duration": 0.25, "easing": "quart-out" },
+      "width": 6,
+      "height": 96,
+      "fill": "#4bf677"
+    },
+    {
+      "type": "text",
+      "id": "step-0-number",
+      "x": 132,
+      "y": 430,
+      "opacity": {
+        "kind": "keyframes",
+        "frames": [
+          [0, 0],
+          [0.85, 0],
+          [1.1, 0.6, "quart-out"],
+          [1.3, 0.6],
+          [1.42, 1, "quart-out"],
+          [6.201999999999999, 1],
+          [6.321999999999999, 0.8, "quart-out"]
+        ]
+      },
+      "text": "01",
+      "style": "code",
+      "features": { "calt": 0, "liga": 0 },
+      "fill": {
+        "kind": "keyframes",
+        "frames": [
+          [0, "#86b990"],
+          [1.3, "#86b990"],
+          [1.42, "#4bf677", "quart-out"],
+          [6.201999999999999, "#4bf677"],
+          [6.321999999999999, "#86b990", "quart-out"]
+        ]
+      },
+      "anchorX": 0
+    },
+    {
+      "type": "text",
+      "id": "step-0-title",
+      "x": 182.4,
+      "y": 430,
+      "opacity": {
+        "kind": "keyframes",
+        "frames": [
+          [0, 0],
+          [0.85, 0],
+          [1.1, 0.6, "quart-out"],
+          [1.3, 0.6],
+          [1.42, 1, "quart-out"],
+          [6.201999999999999, 1],
+          [6.321999999999999, 0.8, "quart-out"]
+        ]
+      },
+      "text": "SCAFFOLD",
+      "style": "title",
+      "features": { "calt": 0, "liga": 0 },
+      "fill": {
+        "kind": "keyframes",
+        "frames": [
+          [0, "#86b990"],
+          [1.3, "#86b990"],
+          [1.42, "#d0f3d0", "quart-out"],
+          [6.201999999999999, "#d0f3d0"],
+          [6.321999999999999, "#86b990", "quart-out"]
+        ]
+      },
+      "anchorX": 0
+    },
+    {
+      "type": "text",
+      "id": "step-0-blurb",
+      "x": 132,
+      "y": 456,
+      "opacity": {
+        "kind": "keyframes",
+        "frames": [
+          [0, 0],
+          [0.85, 0],
+          [1.1, 0.6, "quart-out"],
+          [1.3, 0.6],
+          [1.42, 1, "quart-out"],
+          [6.201999999999999, 1],
+          [6.321999999999999, 0.8, "quart-out"]
+        ]
+      },
+      "text": "init writes the config.",
+      "style": "caption",
+      "fill": "#86b990",
+      "width": 500,
+      "anchorX": 0,
+      "anchorY": 0
+    },
+    {
+      "type": "text",
+      "id": "step-0-done",
+      "x": 656,
+      "y": 430,
+      "opacity": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": 5.301999999999999,
+        "duration": 0.12,
+        "easing": "quart-out"
+      },
+      "text": "✓",
+      "style": "title",
+      "fill": "#60e56b",
+      "anchorX": 1
+    },
+    {
+      "type": "text",
+      "id": "step-1-number",
+      "x": 132,
+      "y": 562,
+      "opacity": {
+        "kind": "keyframes",
+        "frames": [
+          [0, 0],
+          [0.94, 0],
+          [1.19, 0.6, "quart-out"],
+          [6.201999999999999, 0.6],
+          [6.321999999999999, 1, "quart-out"],
+          [9.90892307692308, 1],
+          [10.028923076923078, 0.8, "quart-out"]
+        ]
+      },
+      "text": "02",
+      "style": "code",
+      "features": { "calt": 0, "liga": 0 },
+      "fill": {
+        "kind": "keyframes",
+        "frames": [
+          [0, "#86b990"],
+          [6.201999999999999, "#86b990"],
+          [6.321999999999999, "#4bf677", "quart-out"],
+          [9.90892307692308, "#4bf677"],
+          [10.028923076923078, "#86b990", "quart-out"]
+        ]
+      },
+      "anchorX": 0
+    },
+    {
+      "type": "text",
+      "id": "step-1-title",
+      "x": 182.4,
+      "y": 562,
+      "opacity": {
+        "kind": "keyframes",
+        "frames": [
+          [0, 0],
+          [0.94, 0],
+          [1.19, 0.6, "quart-out"],
+          [6.201999999999999, 0.6],
+          [6.321999999999999, 1, "quart-out"],
+          [9.90892307692308, 1],
+          [10.028923076923078, 0.8, "quart-out"]
+        ]
+      },
+      "text": "VALIDATE",
+      "style": "title",
+      "features": { "calt": 0, "liga": 0 },
+      "fill": {
+        "kind": "keyframes",
+        "frames": [
+          [0, "#86b990"],
+          [6.201999999999999, "#86b990"],
+          [6.321999999999999, "#d0f3d0", "quart-out"],
+          [9.90892307692308, "#d0f3d0"],
+          [10.028923076923078, "#86b990", "quart-out"]
+        ]
+      },
+      "anchorX": 0
+    },
+    {
+      "type": "text",
+      "id": "step-1-blurb",
+      "x": 132,
+      "y": 588,
+      "opacity": {
+        "kind": "keyframes",
+        "frames": [
+          [0, 0],
+          [0.94, 0],
+          [1.19, 0.6, "quart-out"],
+          [6.201999999999999, 0.6],
+          [6.321999999999999, 1, "quart-out"],
+          [9.90892307692308, 1],
+          [10.028923076923078, 0.8, "quart-out"]
+        ]
+      },
+      "text": "check reads it before you ship.",
+      "style": "caption",
+      "fill": "#86b990",
+      "width": 500,
+      "anchorX": 0,
+      "anchorY": 0
+    },
+    {
+      "type": "text",
+      "id": "step-1-done",
+      "x": 656,
+      "y": 562,
+      "opacity": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": 9.008923076923079,
+        "duration": 0.12,
+        "easing": "quart-out"
+      },
+      "text": "✓",
+      "style": "title",
+      "fill": "#60e56b",
+      "anchorX": 1
+    },
+    {
+      "type": "text",
+      "id": "step-2-number",
+      "x": 132,
+      "y": 694,
+      "opacity": {
+        "kind": "keyframes",
+        "frames": [
+          [0, 0],
+          [1.03, 0],
+          [1.28, 0.6, "quart-out"],
+          [9.90892307692308, 0.6],
+          [10.028923076923078, 1, "quart-out"],
+          [17.042, 1],
+          [17.162000000000003, 0.8, "quart-out"]
+        ]
+      },
+      "text": "03",
+      "style": "code",
+      "features": { "calt": 0, "liga": 0 },
+      "fill": {
+        "kind": "keyframes",
+        "frames": [
+          [0, "#86b990"],
+          [9.90892307692308, "#86b990"],
+          [10.028923076923078, "#4bf677", "quart-out"],
+          [17.042, "#4bf677"],
+          [17.162000000000003, "#86b990", "quart-out"]
+        ]
+      },
+      "anchorX": 0
+    },
+    {
+      "type": "text",
+      "id": "step-2-title",
+      "x": 182.4,
+      "y": 694,
+      "opacity": {
+        "kind": "keyframes",
+        "frames": [
+          [0, 0],
+          [1.03, 0],
+          [1.28, 0.6, "quart-out"],
+          [9.90892307692308, 0.6],
+          [10.028923076923078, 1, "quart-out"],
+          [17.042, 1],
+          [17.162000000000003, 0.8, "quart-out"]
+        ]
+      },
+      "text": "SHIP",
+      "style": "title",
+      "features": { "calt": 0, "liga": 0 },
+      "fill": {
+        "kind": "keyframes",
+        "frames": [
+          [0, "#86b990"],
+          [9.90892307692308, "#86b990"],
+          [10.028923076923078, "#d0f3d0", "quart-out"],
+          [17.042, "#d0f3d0"],
+          [17.162000000000003, "#86b990", "quart-out"]
+        ]
+      },
+      "anchorX": 0
+    },
+    {
+      "type": "text",
+      "id": "step-2-blurb",
+      "x": 132,
+      "y": 720,
+      "opacity": {
+        "kind": "keyframes",
+        "frames": [
+          [0, 0],
+          [1.03, 0],
+          [1.28, 0.6, "quart-out"],
+          [9.90892307692308, 0.6],
+          [10.028923076923078, 1, "quart-out"],
+          [17.042, 1],
+          [17.162000000000003, 0.8, "quart-out"]
+        ]
+      },
+      "text": "deploy ships it, prints the URL.",
+      "style": "caption",
+      "fill": "#86b990",
+      "width": 500,
+      "anchorX": 0,
+      "anchorY": 0
+    },
+    {
+      "type": "text",
+      "id": "step-2-done",
+      "x": 656,
+      "y": 694,
+      "opacity": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": 16.142000000000003,
+        "duration": 0.12,
+        "easing": "quart-out"
+      },
+      "text": "✓",
+      "style": "title",
+      "fill": "#60e56b",
+      "anchorX": 1
+    },
+    {
+      "type": "text",
+      "id": "step-3-number",
+      "x": 132,
+      "y": 826,
+      "opacity": {
+        "kind": "keyframes",
+        "frames": [
+          [0, 0],
+          [1.12, 0],
+          [1.37, 0.6, "quart-out"],
+          [17.042, 0.6],
+          [17.162000000000003, 1, "quart-out"],
+          [27, 1],
+          [27.12, 0.8, "quart-out"]
+        ]
+      },
+      "text": "04",
+      "style": "code",
+      "features": { "calt": 0, "liga": 0 },
+      "fill": {
+        "kind": "keyframes",
+        "frames": [
+          [0, "#86b990"],
+          [17.042, "#86b990"],
+          [17.162000000000003, "#4bf677", "quart-out"],
+          [27, "#4bf677"],
+          [27.12, "#86b990", "quart-out"]
+        ]
+      },
+      "anchorX": 0
+    },
+    {
+      "type": "text",
+      "id": "step-3-title",
+      "x": 182.4,
+      "y": 826,
+      "opacity": {
+        "kind": "keyframes",
+        "frames": [
+          [0, 0],
+          [1.12, 0],
+          [1.37, 0.6, "quart-out"],
+          [17.042, 0.6],
+          [17.162000000000003, 1, "quart-out"],
+          [27, 1],
+          [27.12, 0.8, "quart-out"]
+        ]
+      },
+      "text": "WATCH",
+      "style": "title",
+      "features": { "calt": 0, "liga": 0 },
+      "fill": {
+        "kind": "keyframes",
+        "frames": [
+          [0, "#86b990"],
+          [17.042, "#86b990"],
+          [17.162000000000003, "#d0f3d0", "quart-out"],
+          [27, "#d0f3d0"],
+          [27.12, "#86b990", "quart-out"]
+        ]
+      },
+      "anchorX": 0
+    },
+    {
+      "type": "text",
+      "id": "step-3-blurb",
+      "x": 132,
+      "y": 852,
+      "opacity": {
+        "kind": "keyframes",
+        "frames": [
+          [0, 0],
+          [1.12, 0],
+          [1.37, 0.6, "quart-out"],
+          [17.042, 0.6],
+          [17.162000000000003, 1, "quart-out"],
+          [27, 1],
+          [27.12, 0.8, "quart-out"]
+        ]
+      },
+      "text": "logs streams what it says.",
+      "style": "caption",
+      "fill": "#86b990",
+      "width": 500,
+      "anchorX": 0,
+      "anchorY": 0
+    },
+    {
+      "type": "text",
+      "id": "step-3-done",
+      "x": 656,
+      "y": 826,
+      "opacity": {
+        "kind": "tween",
+        "from": 0,
+        "to": 1,
+        "start": 21.16492307692308,
+        "duration": 0.12,
+        "easing": "quart-out"
+      },
+      "text": "✓",
+      "style": "title",
+      "fill": "#60e56b",
+      "anchorX": 1
+    },
+    {
+      "type": "text",
+      "id": "note",
+      "opacity": { "kind": "tween", "from": 0, "to": 1, "start": 1, "duration": 0.25, "easing": "quart-out" },
+      "text": "sproutctl is made up for this example.",
+      "style": "label",
+      "fill": "#86b990",
+      "layout": { "alignX": { "to": "safe", "edge": "left" }, "alignY": { "to": "window", "edge": "bottom" } }
+    },
+    {
+      "type": "rect",
+      "id": "window",
+      "opacity": { "kind": "tween", "from": 0, "to": 1, "start": 0.1, "duration": 0.25, "easing": "quart-out" },
+      "width": 1064,
+      "height": 864,
+      "fill": "#151d16",
+      "stroke": "#1f3423",
+      "strokeWidth": 2,
+      "layout": { "alignX": { "to": "safe", "edge": "right" }, "alignY": { "to": "safe", "edge": "center" } }
+    },
+    {
+      "type": "group",
+      "id": "terminal",
+      "layout": { "centerIn": "window" },
+      "children": [
+        {
+          "type": "group",
+          "id": "chrome",
+          "children": [
+            { "type": "path", "id": "bar-rule", "d": "M -532 -376 L 532 -376", "stroke": "#1f3423", "strokeWidth": 2 },
+            {
+              "type": "rect",
+              "id": "bar-dot-0",
+              "x": -496,
+              "y": -404,
+              "width": 14,
+              "height": 14,
+              "stroke": "#4bf677",
+              "strokeWidth": 2
+            },
+            {
+              "type": "rect",
+              "id": "bar-dot-1",
+              "x": -468,
+              "y": -404,
+              "width": 14,
+              "height": 14,
+              "stroke": "#86b990",
+              "strokeWidth": 2
+            },
+            {
+              "type": "rect",
+              "id": "bar-dot-2",
+              "x": -440,
+              "y": -404,
+              "width": 14,
+              "height": 14,
+              "stroke": "#86b990",
+              "strokeWidth": 2
+            },
+            {
+              "type": "text",
+              "id": "bar-title",
+              "x": 0,
+              "y": -404,
+              "text": "~/projects/api-service",
+              "style": "label",
+              "fill": "#86b990"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "id": "body",
+          "clip": { "shape": "rect", "height": 804, "width": 1060, "x": -530, "y": -374 },
+          "children": [
+            {
+              "type": "group",
+              "id": "scroll",
+              "y": {
+                "kind": "keyframes",
+                "frames": [[0, 0], [20.054923076923078, 0], [20.35492307692308, -168, "quart-in-out"]]
+              },
+              "children": [
+                {
+                  "type": "rect",
+                  "id": "address-highlight",
+                  "x": -131.2,
+                  "y": 257,
+                  "scaleX": {
+                    "kind": "tween",
+                    "from": 0,
+                    "to": 1,
+                    "start": 16.422,
+                    "duration": 0.5,
+                    "easing": { "name": "steps", "count": 4 }
+                  },
+                  "originX": -362.8,
+                  "width": 725.6,
+                  "height": 36,
+                  "fill": "#fdba2f33"
+                },
+                {
+                  "type": "text",
+                  "id": "prompt-0",
+                  "x": -484,
+                  "y": -331,
+                  "text": "$",
+                  "style": "code",
+                  "features": { "calt": 0, "liga": 0 },
+                  "fill": "#4bf677",
+                  "anchorX": 0,
+                  "window": [1.3, 27]
+                },
+                {
+                  "type": "text",
+                  "id": "command-0",
+                  "x": -450.4,
+                  "y": -331,
+                  "text": {
+                    "kind": "keyframes",
+                    "frames": [
+                      [2.2443076923076926, "s"],
+                      [2.330923076923077, "sp"],
+                      [2.409846153846154, "spr"],
+                      [2.481076923076923, "spro"],
+                      [2.5446153846153847, "sprou"],
+                      [2.6004615384615386, "sprout"],
+                      [2.6986153846153846, "sproutc"],
+                      [2.789076923076923, "sproutct"],
+                      [2.8718461538461537, "sproutctl"],
+                      [2.9969230769230766, "sproutctl "],
+                      [3.064307692307692, "sproutctl i"],
+                      [3.1239999999999997, "sproutctl in"],
+                      [3.1759999999999997, "sproutctl ini"],
+                      [3.270307692307692, "sproutctl init"],
+                      [3.4069230769230767, "sproutctl init "],
+                      [3.4858461538461536, "sproutctl init a"],
+                      [3.557076923076923, "sproutctl init ap"],
+                      [3.6206153846153843, "sproutctl init api"],
+                      [3.726461538461538, "sproutctl init api-"],
+                      [3.824615384615384, "sproutctl init api-s"],
+                      [3.9150769230769225, "sproutctl init api-se"],
+                      [3.997846153846153, "sproutctl init api-ser"],
+                      [4.072923076923076, "sproutctl init api-serv"],
+                      [4.140307692307692, "sproutctl init api-servi"],
+                      [4.199999999999999, "sproutctl init api-servic"],
+                      [4.251999999999999, "sproutctl init api-service"]
+                    ]
+                  },
+                  "style": "code",
+                  "features": { "calt": 0, "liga": 0 },
+                  "fill": "#d0f3d0",
+                  "anchorX": 0,
+                  "window": [2.2443076923076926, 27]
+                },
+                {
+                  "type": "text",
+                  "id": "out-0-0",
+                  "x": -484,
+                  "y": -289,
+                  "spans": [{ "fill": "#60e56b", "text": "✓" }, { "fill": "#d0f3d0", "text": " created sprout.toml" }],
+                  "style": "code",
+                  "features": { "calt": 0, "liga": 0 },
+                  "anchorX": 0,
+                  "window": [4.791999999999999, 27]
+                },
+                {
+                  "type": "text",
+                  "id": "out-0-1",
+                  "x": -484,
+                  "y": -247,
+                  "spans": [
+                    { "fill": "#60e56b", "text": "✓" },
+                    { "fill": "#d0f3d0", "text": " detected runtime: node 22" }
+                  ],
+                  "style": "code",
+                  "features": { "calt": 0, "liga": 0 },
+                  "anchorX": 0,
+                  "window": [4.961999999999999, 27]
+                },
+                {
+                  "type": "text",
+                  "id": "out-0-2",
+                  "x": -484,
+                  "y": -205,
+                  "spans": [{ "fill": "#60e56b", "text": "✓" }, { "fill": "#d0f3d0", "text": " wrote .sproutignore" }],
+                  "style": "code",
+                  "features": { "calt": 0, "liga": 0 },
+                  "anchorX": 0,
+                  "window": [5.131999999999999, 27]
+                },
+                {
+                  "type": "text",
+                  "id": "prompt-1",
+                  "x": -484,
+                  "y": -121,
+                  "text": "$",
+                  "style": "code",
+                  "features": { "calt": 0, "liga": 0 },
+                  "fill": "#4bf677",
+                  "anchorX": 0,
+                  "window": [6.201999999999999, 27]
+                },
+                {
+                  "type": "text",
+                  "id": "command-1",
+                  "x": -450.4,
+                  "y": -121,
+                  "text": {
+                    "kind": "keyframes",
+                    "frames": [
+                      [6.8463076923076915, "s"],
+                      [6.9329230769230765, "sp"],
+                      [7.011846153846154, "spr"],
+                      [7.0830769230769235, "spro"],
+                      [7.1466153846153855, "sprou"],
+                      [7.202461538461539, "sprout"],
+                      [7.300615384615385, "sproutc"],
+                      [7.391076923076924, "sproutct"],
+                      [7.473846153846155, "sproutctl"],
+                      [7.598923076923079, "sproutctl "],
+                      [7.666307692307694, "sproutctl c"],
+                      [7.726000000000001, "sproutctl ch"],
+                      [7.7780000000000005, "sproutctl che"],
+                      [7.872307692307693, "sproutctl chec"],
+                      [7.958923076923078, "sproutctl check"]
+                    ]
+                  },
+                  "style": "code",
+                  "features": { "calt": 0, "liga": 0 },
+                  "fill": "#d0f3d0",
+                  "anchorX": 0,
+                  "window": [6.8463076923076915, 27]
+                },
+                {
+                  "type": "text",
+                  "id": "out-1-0",
+                  "x": -484,
+                  "y": -79,
+                  "spans": [{ "fill": "#60e56b", "text": "✓" }, { "fill": "#d0f3d0", "text": " config is valid" }],
+                  "style": "code",
+                  "features": { "calt": 0, "liga": 0 },
+                  "anchorX": 0,
+                  "window": [8.498923076923079, 27]
+                },
+                {
+                  "type": "text",
+                  "id": "out-1-1",
+                  "x": -484,
+                  "y": -37,
+                  "spans": [
+                    { "fill": "#fac131", "text": "!" },
+                    { "fill": "#fac131", "text": " 1 warning: port 8080 is not exposed" }
+                  ],
+                  "style": "code",
+                  "features": { "calt": 0, "liga": 0 },
+                  "anchorX": 0,
+                  "window": [8.668923076923079, 27]
+                },
+                {
+                  "type": "text",
+                  "id": "out-1-2",
+                  "x": -484,
+                  "y": 5,
+                  "spans": [{ "fill": "#86b990", "text": "  hint: set expose = [8080] in sprout.toml" }],
+                  "style": "code",
+                  "features": { "calt": 0, "liga": 0 },
+                  "anchorX": 0,
+                  "window": [8.838923076923079, 27]
+                },
+                {
+                  "type": "text",
+                  "id": "prompt-2",
+                  "x": -484,
+                  "y": 89,
+                  "text": "$",
+                  "style": "code",
+                  "features": { "calt": 0, "liga": 0 },
+                  "fill": "#4bf677",
+                  "anchorX": 0,
+                  "window": [9.90892307692308, 27]
+                },
+                {
+                  "type": "text",
+                  "id": "command-2",
+                  "x": -450.4,
+                  "y": 89,
+                  "text": {
+                    "kind": "keyframes",
+                    "frames": [
+                      [10.553230769230773, "s"],
+                      [10.639846153846158, "sp"],
+                      [10.718769230769235, "spr"],
+                      [10.790000000000004, "spro"],
+                      [10.853538461538466, "sprou"],
+                      [10.90938461538462, "sprout"],
+                      [11.007538461538466, "sproutc"],
+                      [11.098000000000004, "sproutct"],
+                      [11.180769230769235, "sproutctl"],
+                      [11.305846153846158, "sproutctl "],
+                      [11.373230769230773, "sproutctl d"],
+                      [11.43292307692308, "sproutctl de"],
+                      [11.48492307692308, "sproutctl dep"],
+                      [11.579230769230772, "sproutctl depl"],
+                      [11.665846153846157, "sproutctl deplo"],
+                      [11.744769230769235, "sproutctl deploy"],
+                      [11.866000000000003, "sproutctl deploy "],
+                      [11.979538461538464, "sproutctl deploy -"],
+                      [12.085384615384617, "sproutctl deploy --"],
+                      [12.183538461538463, "sproutctl deploy --e"],
+                      [12.274000000000001, "sproutctl deploy --en"],
+                      [12.356769230769231, "sproutctl deploy --env"],
+                      [12.481846153846154, "sproutctl deploy --env "],
+                      [12.54923076923077, "sproutctl deploy --env s"],
+                      [12.608923076923077, "sproutctl deploy --env st"],
+                      [12.660923076923076, "sproutctl deploy --env sta"],
+                      [12.755230769230769, "sproutctl deploy --env stag"],
+                      [12.841846153846154, "sproutctl deploy --env stagi"],
+                      [12.920769230769231, "sproutctl deploy --env stagin"],
+                      [12.992, "sproutctl deploy --env staging"]
+                    ]
+                  },
+                  "style": "code",
+                  "features": { "calt": 0, "liga": 0 },
+                  "fill": "#d0f3d0",
+                  "anchorX": 0,
+                  "window": [10.553230769230773, 27]
+                },
+                {
+                  "type": "text",
+                  "id": "out-2-0",
+                  "x": -484,
+                  "y": 131,
+                  "text": {
+                    "kind": "keyframes",
+                    "frames": [
+                      [13.532000000000002, "building   ░░░░░░░░░░░░░░░░░░░░    0%"],
+                      [13.615333333333336, "building   ░░░░░░░░░░░░░░░░░░░░    0%"],
+                      [13.698666666666668, "building   ░░░░░░░░░░░░░░░░░░░░    1%"],
+                      [13.782000000000002, "building   █░░░░░░░░░░░░░░░░░░░    3%"],
+                      [13.865333333333336, "building   █░░░░░░░░░░░░░░░░░░░    6%"],
+                      [13.948666666666668, "building   ██░░░░░░░░░░░░░░░░░░    9%"],
+                      [14.032000000000002, "building   ███░░░░░░░░░░░░░░░░░   13%"],
+                      [14.115333333333336, "building   ███░░░░░░░░░░░░░░░░░   17%"],
+                      [14.198666666666668, "building   ████░░░░░░░░░░░░░░░░   22%"],
+                      [14.282000000000002, "building   ██████░░░░░░░░░░░░░░   28%"],
+                      [14.365333333333336, "building   ███████░░░░░░░░░░░░░   35%"],
+                      [14.448666666666668, "building   ████████░░░░░░░░░░░░   42%"],
+                      [14.532000000000002, "building   ██████████░░░░░░░░░░   50%"],
+                      [14.615333333333336, "building   ████████████░░░░░░░░   58%"],
+                      [14.698666666666668, "building   █████████████░░░░░░░   65%"],
+                      [14.782000000000002, "building   ██████████████░░░░░░   72%"],
+                      [14.865333333333336, "building   ████████████████░░░░   78%"],
+                      [14.948666666666668, "building   █████████████████░░░   83%"],
+                      [15.032000000000002, "building   ██████████████████░░   88%"],
+                      [15.115333333333336, "building   ██████████████████░░   91%"],
+                      [15.198666666666668, "building   ███████████████████░   94%"],
+                      [15.282000000000002, "building   ███████████████████░   97%"],
+                      [15.365333333333336, "building   ████████████████████   99%"],
+                      [15.448666666666668, "building   ████████████████████  100%"],
+                      [15.532000000000002, "building   ████████████████████  100%"]
+                    ]
+                  },
+                  "style": "code",
+                  "features": { "calt": 0, "liga": 0 },
+                  "fill": "#4bf677",
+                  "anchorX": 0,
+                  "window": [13.532000000000002, 27]
+                },
+                {
+                  "type": "text",
+                  "id": "out-2-1",
+                  "x": -484,
+                  "y": 173,
+                  "spans": [{ "fill": "#60e56b", "text": "✓" }, { "fill": "#d0f3d0", "text": " image built in 4.1s" }],
+                  "style": "code",
+                  "features": { "calt": 0, "liga": 0 },
+                  "anchorX": 0,
+                  "window": [15.632000000000001, 27]
+                },
+                {
+                  "type": "text",
+                  "id": "out-2-2",
+                  "x": -484,
+                  "y": 215,
+                  "spans": [
+                    { "fill": "#60e56b", "text": "✓" },
+                    { "fill": "#d0f3d0", "text": " rolled out 3 of 3 instances" }
+                  ],
+                  "style": "code",
+                  "features": { "calt": 0, "liga": 0 },
+                  "anchorX": 0,
+                  "window": [15.802000000000001, 27]
+                },
+                {
+                  "type": "text",
+                  "id": "out-2-3",
+                  "x": -484,
+                  "y": 257,
+                  "spans": [
+                    { "fill": "#fdba2f", "text": "→ " },
+                    { "fill": "#fdba2f", "text": "https://api-service.staging.example.test" }
+                  ],
+                  "style": "code",
+                  "features": { "calt": 0, "liga": 0 },
+                  "anchorX": 0,
+                  "window": [15.972000000000001, 27]
+                },
+                {
+                  "type": "text",
+                  "id": "prompt-3",
+                  "x": -484,
+                  "y": 341,
+                  "text": "$",
+                  "style": "code",
+                  "features": { "calt": 0, "liga": 0 },
+                  "fill": "#4bf677",
+                  "anchorX": 0,
+                  "window": [17.042, 27]
+                },
+                {
+                  "type": "text",
+                  "id": "command-3",
+                  "x": -450.4,
+                  "y": 341,
+                  "text": {
+                    "kind": "keyframes",
+                    "frames": [
+                      [17.686307692307693, "s"],
+                      [17.772923076923078, "sp"],
+                      [17.851846153846154, "spr"],
+                      [17.923076923076923, "spro"],
+                      [17.986615384615384, "sprou"],
+                      [18.042461538461538, "sprout"],
+                      [18.140615384615383, "sproutc"],
+                      [18.231076923076923, "sproutct"],
+                      [18.313846153846153, "sproutctl"],
+                      [18.438923076923075, "sproutctl "],
+                      [18.50630769230769, "sproutctl l"],
+                      [18.566, "sproutctl lo"],
+                      [18.618, "sproutctl log"],
+                      [18.71230769230769, "sproutctl logs"],
+                      [18.848923076923075, "sproutctl logs "],
+                      [18.97784615384615, "sproutctl logs -"],
+                      [19.09907692307692, "sproutctl logs --"],
+                      [19.162615384615382, "sproutctl logs --t"],
+                      [19.218461538461536, "sproutctl logs --ta"],
+                      [19.316615384615382, "sproutctl logs --tai"],
+                      [19.40707692307692, "sproutctl logs --tail"],
+                      [19.539846153846153, "sproutctl logs --tail "],
+                      [19.614923076923077, "sproutctl logs --tail 3"]
+                    ]
+                  },
+                  "style": "code",
+                  "features": { "calt": 0, "liga": 0 },
+                  "fill": "#d0f3d0",
+                  "anchorX": 0,
+                  "window": [17.686307692307693, 27]
+                },
+                {
+                  "type": "text",
+                  "id": "out-3-0",
+                  "x": -484,
+                  "y": 383,
+                  "spans": [
+                    { "fill": "#86b990", "text": "12:01:04 " },
+                    { "fill": "#4bf677", "text": "INFO " },
+                    { "fill": "#d0f3d0", "text": "listening on :8080" }
+                  ],
+                  "style": "code",
+                  "features": { "calt": 0, "liga": 0 },
+                  "anchorX": 0,
+                  "window": [20.654923076923076, 27]
+                },
+                {
+                  "type": "text",
+                  "id": "out-3-1",
+                  "x": -484,
+                  "y": 425,
+                  "spans": [
+                    { "fill": "#86b990", "text": "12:01:05 " },
+                    { "fill": "#4bf677", "text": "INFO " },
+                    { "fill": "#d0f3d0", "text": "GET /health 200 2ms" }
+                  ],
+                  "style": "code",
+                  "features": { "calt": 0, "liga": 0 },
+                  "anchorX": 0,
+                  "window": [20.824923076923078, 27]
+                },
+                {
+                  "type": "text",
+                  "id": "out-3-2",
+                  "x": -484,
+                  "y": 467,
+                  "spans": [
+                    { "fill": "#86b990", "text": "12:01:09 " },
+                    { "fill": "#fac131", "text": "WARN " },
+                    { "fill": "#d0f3d0", "text": "slow query: orders.list 412ms" }
+                  ],
+                  "style": "code",
+                  "features": { "calt": 0, "liga": 0 },
+                  "anchorX": 0,
+                  "window": [20.99492307692308, 27]
+                },
+                {
+                  "type": "text",
+                  "id": "prompt-final",
+                  "x": -484,
+                  "y": 551,
+                  "text": "$",
+                  "style": "code",
+                  "features": { "calt": 0, "liga": 0 },
+                  "fill": "#4bf677",
+                  "anchorX": 0,
+                  "window": [22.06492307692308, 27]
+                },
+                {
+                  "type": "rect",
+                  "id": "cursor",
+                  "x": {
+                    "kind": "keyframes",
+                    "frames": [
+                      [0, -442, "hold"],
+                      [1.3, -442, "hold"],
+                      [2.2443076923076926, -425.2, "hold"],
+                      [2.330923076923077, -408.4, "hold"],
+                      [2.409846153846154, -391.6, "hold"],
+                      [2.481076923076923, -374.8, "hold"],
+                      [2.5446153846153847, -358, "hold"],
+                      [2.6004615384615386, -341.2, "hold"],
+                      [2.6986153846153846, -324.4, "hold"],
+                      [2.789076923076923, -307.6, "hold"],
+                      [2.8718461538461537, -290.79999999999995, "hold"],
+                      [2.9969230769230766, -274, "hold"],
+                      [3.064307692307692, -257.2, "hold"],
+                      [3.1239999999999997, -240.39999999999995, "hold"],
+                      [3.1759999999999997, -223.59999999999997, "hold"],
+                      [3.270307692307692, -206.79999999999995, "hold"],
+                      [3.4069230769230767, -189.99999999999997, "hold"],
+                      [3.4858461538461536, -173.19999999999996, "hold"],
+                      [3.557076923076923, -156.39999999999995, "hold"],
+                      [3.6206153846153843, -139.59999999999994, "hold"],
+                      [3.726461538461538, -122.79999999999998, "hold"],
+                      [3.824615384615384, -105.99999999999997, "hold"],
+                      [3.9150769230769225, -89.19999999999996, "hold"],
+                      [3.997846153846153, -72.39999999999995, "hold"],
+                      [4.072923076923076, -55.599999999999945, "hold"],
+                      [4.140307692307692, -38.79999999999993, "hold"],
+                      [4.199999999999999, -21.99999999999998, "hold"],
+                      [4.251999999999999, -5.1999999999999655, "hold"],
+                      [6.201999999999999, -442, "hold"],
+                      [6.8463076923076915, -425.2, "hold"],
+                      [6.9329230769230765, -408.4, "hold"],
+                      [7.011846153846154, -391.6, "hold"],
+                      [7.0830769230769235, -374.8, "hold"],
+                      [7.1466153846153855, -358, "hold"],
+                      [7.202461538461539, -341.2, "hold"],
+                      [7.300615384615385, -324.4, "hold"],
+                      [7.391076923076924, -307.6, "hold"],
+                      [7.473846153846155, -290.79999999999995, "hold"],
+                      [7.598923076923079, -274, "hold"],
+                      [7.666307692307694, -257.2, "hold"],
+                      [7.726000000000001, -240.39999999999995, "hold"],
+                      [7.7780000000000005, -223.59999999999997, "hold"],
+                      [7.872307692307693, -206.79999999999995, "hold"],
+                      [7.958923076923078, -189.99999999999997, "hold"],
+                      [9.90892307692308, -442, "hold"],
+                      [10.553230769230773, -425.2, "hold"],
+                      [10.639846153846158, -408.4, "hold"],
+                      [10.718769230769235, -391.6, "hold"],
+                      [10.790000000000004, -374.8, "hold"],
+                      [10.853538461538466, -358, "hold"],
+                      [10.90938461538462, -341.2, "hold"],
+                      [11.007538461538466, -324.4, "hold"],
+                      [11.098000000000004, -307.6, "hold"],
+                      [11.180769230769235, -290.79999999999995, "hold"],
+                      [11.305846153846158, -274, "hold"],
+                      [11.373230769230773, -257.2, "hold"],
+                      [11.43292307692308, -240.39999999999995, "hold"],
+                      [11.48492307692308, -223.59999999999997, "hold"],
+                      [11.579230769230772, -206.79999999999995, "hold"],
+                      [11.665846153846157, -189.99999999999997, "hold"],
+                      [11.744769230769235, -173.19999999999996, "hold"],
+                      [11.866000000000003, -156.39999999999995, "hold"],
+                      [11.979538461538464, -139.59999999999994, "hold"],
+                      [12.085384615384617, -122.79999999999998, "hold"],
+                      [12.183538461538463, -105.99999999999997, "hold"],
+                      [12.274000000000001, -89.19999999999996, "hold"],
+                      [12.356769230769231, -72.39999999999995, "hold"],
+                      [12.481846153846154, -55.599999999999945, "hold"],
+                      [12.54923076923077, -38.79999999999993, "hold"],
+                      [12.608923076923077, -21.99999999999998, "hold"],
+                      [12.660923076923076, -5.1999999999999655, "hold"],
+                      [12.755230769230769, 11.600000000000046, "hold"],
+                      [12.841846153846154, 28.400000000000055, "hold"],
+                      [12.920769230769231, 45.20000000000007, "hold"],
+                      [12.992, 62.00000000000002, "hold"],
+                      [17.042, -442, "hold"],
+                      [17.686307692307693, -425.2, "hold"],
+                      [17.772923076923078, -408.4, "hold"],
+                      [17.851846153846154, -391.6, "hold"],
+                      [17.923076923076923, -374.8, "hold"],
+                      [17.986615384615384, -358, "hold"],
+                      [18.042461538461538, -341.2, "hold"],
+                      [18.140615384615383, -324.4, "hold"],
+                      [18.231076923076923, -307.6, "hold"],
+                      [18.313846153846153, -290.79999999999995, "hold"],
+                      [18.438923076923075, -274, "hold"],
+                      [18.50630769230769, -257.2, "hold"],
+                      [18.566, -240.39999999999995, "hold"],
+                      [18.618, -223.59999999999997, "hold"],
+                      [18.71230769230769, -206.79999999999995, "hold"],
+                      [18.848923076923075, -189.99999999999997, "hold"],
+                      [18.97784615384615, -173.19999999999996, "hold"],
+                      [19.09907692307692, -156.39999999999995, "hold"],
+                      [19.162615384615382, -139.59999999999994, "hold"],
+                      [19.218461538461536, -122.79999999999998, "hold"],
+                      [19.316615384615382, -105.99999999999997, "hold"],
+                      [19.40707692307692, -89.19999999999996, "hold"],
+                      [19.539846153846153, -72.39999999999995, "hold"],
+                      [19.614923076923077, -55.599999999999945, "hold"],
+                      [22.06492307692308, -442, "hold"]
+                    ]
+                  },
+                  "y": {
+                    "kind": "keyframes",
+                    "frames": [
+                      [0, -331, "hold"],
+                      [1.3, -331, "hold"],
+                      [6.201999999999999, -121, "hold"],
+                      [9.90892307692308, 89, "hold"],
+                      [17.042, 341, "hold"],
+                      [22.06492307692308, 551, "hold"]
+                    ]
+                  },
+                  "opacity": {
+                    "kind": "keyframes",
+                    "frames": [
+                      [0, 0, "hold"],
+                      [1.3, 1, "hold"],
+                      [1.8, 0, "hold"],
+                      [2.2443076923076926, 1, "hold"],
+                      [2.330923076923077, 1, "hold"],
+                      [2.409846153846154, 1, "hold"],
+                      [2.481076923076923, 1, "hold"],
+                      [2.5446153846153847, 1, "hold"],
+                      [2.6004615384615386, 1, "hold"],
+                      [2.6986153846153846, 1, "hold"],
+                      [2.789076923076923, 1, "hold"],
+                      [2.8718461538461537, 1, "hold"],
+                      [2.9969230769230766, 1, "hold"],
+                      [3.064307692307692, 1, "hold"],
+                      [3.1239999999999997, 1, "hold"],
+                      [3.1759999999999997, 1, "hold"],
+                      [3.270307692307692, 1, "hold"],
+                      [3.4069230769230767, 1, "hold"],
+                      [3.4858461538461536, 1, "hold"],
+                      [3.557076923076923, 1, "hold"],
+                      [3.6206153846153843, 1, "hold"],
+                      [3.726461538461538, 1, "hold"],
+                      [3.824615384615384, 1, "hold"],
+                      [3.9150769230769225, 1, "hold"],
+                      [3.997846153846153, 1, "hold"],
+                      [4.072923076923076, 1, "hold"],
+                      [4.140307692307692, 1, "hold"],
+                      [4.199999999999999, 1, "hold"],
+                      [4.251999999999999, 1, "hold"],
+                      [4.571999999999999, 1, "hold"],
+                      [4.671999999999999, 0, "hold"],
+                      [6.201999999999999, 1, "hold"],
+                      [6.701999999999999, 0, "hold"],
+                      [6.8463076923076915, 1, "hold"],
+                      [6.9329230769230765, 1, "hold"],
+                      [7.011846153846154, 1, "hold"],
+                      [7.0830769230769235, 1, "hold"],
+                      [7.1466153846153855, 1, "hold"],
+                      [7.202461538461539, 1, "hold"],
+                      [7.300615384615385, 1, "hold"],
+                      [7.391076923076924, 1, "hold"],
+                      [7.473846153846155, 1, "hold"],
+                      [7.598923076923079, 1, "hold"],
+                      [7.666307692307694, 1, "hold"],
+                      [7.726000000000001, 1, "hold"],
+                      [7.7780000000000005, 1, "hold"],
+                      [7.872307692307693, 1, "hold"],
+                      [7.958923076923078, 1, "hold"],
+                      [8.278923076923078, 1, "hold"],
+                      [8.378923076923078, 0, "hold"],
+                      [9.90892307692308, 1, "hold"],
+                      [10.40892307692308, 0, "hold"],
+                      [10.553230769230773, 1, "hold"],
+                      [10.639846153846158, 1, "hold"],
+                      [10.718769230769235, 1, "hold"],
+                      [10.790000000000004, 1, "hold"],
+                      [10.853538461538466, 1, "hold"],
+                      [10.90938461538462, 1, "hold"],
+                      [11.007538461538466, 1, "hold"],
+                      [11.098000000000004, 1, "hold"],
+                      [11.180769230769235, 1, "hold"],
+                      [11.305846153846158, 1, "hold"],
+                      [11.373230769230773, 1, "hold"],
+                      [11.43292307692308, 1, "hold"],
+                      [11.48492307692308, 1, "hold"],
+                      [11.579230769230772, 1, "hold"],
+                      [11.665846153846157, 1, "hold"],
+                      [11.744769230769235, 1, "hold"],
+                      [11.866000000000003, 1, "hold"],
+                      [11.979538461538464, 1, "hold"],
+                      [12.085384615384617, 1, "hold"],
+                      [12.183538461538463, 1, "hold"],
+                      [12.274000000000001, 1, "hold"],
+                      [12.356769230769231, 1, "hold"],
+                      [12.481846153846154, 1, "hold"],
+                      [12.54923076923077, 1, "hold"],
+                      [12.608923076923077, 1, "hold"],
+                      [12.660923076923076, 1, "hold"],
+                      [12.755230769230769, 1, "hold"],
+                      [12.841846153846154, 1, "hold"],
+                      [12.920769230769231, 1, "hold"],
+                      [12.992, 1, "hold"],
+                      [13.312000000000001, 1, "hold"],
+                      [13.412, 0, "hold"],
+                      [17.042, 1, "hold"],
+                      [17.542, 0, "hold"],
+                      [17.686307692307693, 1, "hold"],
+                      [17.772923076923078, 1, "hold"],
+                      [17.851846153846154, 1, "hold"],
+                      [17.923076923076923, 1, "hold"],
+                      [17.986615384615384, 1, "hold"],
+                      [18.042461538461538, 1, "hold"],
+                      [18.140615384615383, 1, "hold"],
+                      [18.231076923076923, 1, "hold"],
+                      [18.313846153846153, 1, "hold"],
+                      [18.438923076923075, 1, "hold"],
+                      [18.50630769230769, 1, "hold"],
+                      [18.566, 1, "hold"],
+                      [18.618, 1, "hold"],
+                      [18.71230769230769, 1, "hold"],
+                      [18.848923076923075, 1, "hold"],
+                      [18.97784615384615, 1, "hold"],
+                      [19.09907692307692, 1, "hold"],
+                      [19.162615384615382, 1, "hold"],
+                      [19.218461538461536, 1, "hold"],
+                      [19.316615384615382, 1, "hold"],
+                      [19.40707692307692, 1, "hold"],
+                      [19.539846153846153, 1, "hold"],
+                      [19.614923076923077, 1, "hold"],
+                      [19.934923076923077, 1, "hold"],
+                      [20.03492307692308, 0, "hold"],
+                      [22.06492307692308, 1, "hold"],
+                      [22.56492307692308, 0, "hold"],
+                      [23.06492307692308, 1, "hold"],
+                      [23.56492307692308, 0, "hold"],
+                      [24.06492307692308, 1, "hold"],
+                      [24.56492307692308, 0, "hold"],
+                      [25.06492307692308, 1, "hold"],
+                      [25.56492307692308, 0, "hold"]
+                    ]
+                  },
+                  "width": 16.8,
+                  "height": 34,
+                  "fill": "#4bf677"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "overlay",
+      "children": [
+        {
+          "type": "path",
+          "id": "scanlines",
+          "d": "M0 2H1920M0 6H1920M0 10H1920M0 14H1920M0 18H1920M0 22H1920M0 26H1920M0 30H1920M0 34H1920M0 38H1920M0 42H1920M0 46H1920M0 50H1920M0 54H1920M0 58H1920M0 62H1920M0 66H1920M0 70H1920M0 74H1920M0 78H1920M0 82H1920M0 86H1920M0 90H1920M0 94H1920M0 98H1920M0 102H1920M0 106H1920M0 110H1920M0 114H1920M0 118H1920M0 122H1920M0 126H1920M0 130H1920M0 134H1920M0 138H1920M0 142H1920M0 146H1920M0 150H1920M0 154H1920M0 158H1920M0 162H1920M0 166H1920M0 170H1920M0 174H1920M0 178H1920M0 182H1920M0 186H1920M0 190H1920M0 194H1920M0 198H1920M0 202H1920M0 206H1920M0 210H1920M0 214H1920M0 218H1920M0 222H1920M0 226H1920M0 230H1920M0 234H1920M0 238H1920M0 242H1920M0 246H1920M0 250H1920M0 254H1920M0 258H1920M0 262H1920M0 266H1920M0 270H1920M0 274H1920M0 278H1920M0 282H1920M0 286H1920M0 290H1920M0 294H1920M0 298H1920M0 302H1920M0 306H1920M0 310H1920M0 314H1920M0 318H1920M0 322H1920M0 326H1920M0 330H1920M0 334H1920M0 338H1920M0 342H1920M0 346H1920M0 350H1920M0 354H1920M0 358H1920M0 362H1920M0 366H1920M0 370H1920M0 374H1920M0 378H1920M0 382H1920M0 386H1920M0 390H1920M0 394H1920M0 398H1920M0 402H1920M0 406H1920M0 410H1920M0 414H1920M0 418H1920M0 422H1920M0 426H1920M0 430H1920M0 434H1920M0 438H1920M0 442H1920M0 446H1920M0 450H1920M0 454H1920M0 458H1920M0 462H1920M0 466H1920M0 470H1920M0 474H1920M0 478H1920M0 482H1920M0 486H1920M0 490H1920M0 494H1920M0 498H1920M0 502H1920M0 506H1920M0 510H1920M0 514H1920M0 518H1920M0 522H1920M0 526H1920M0 530H1920M0 534H1920M0 538H1920M0 542H1920M0 546H1920M0 550H1920M0 554H1920M0 558H1920M0 562H1920M0 566H1920M0 570H1920M0 574H1920M0 578H1920M0 582H1920M0 586H1920M0 590H1920M0 594H1920M0 598H1920M0 602H1920M0 606H1920M0 610H1920M0 614H1920M0 618H1920M0 622H1920M0 626H1920M0 630H1920M0 634H1920M0 638H1920M0 642H1920M0 646H1920M0 650H1920M0 654H1920M0 658H1920M0 662H1920M0 666H1920M0 670H1920M0 674H1920M0 678H1920M0 682H1920M0 686H1920M0 690H1920M0 694H1920M0 698H1920M0 702H1920M0 706H1920M0 710H1920M0 714H1920M0 718H1920M0 722H1920M0 726H1920M0 730H1920M0 734H1920M0 738H1920M0 742H1920M0 746H1920M0 750H1920M0 754H1920M0 758H1920M0 762H1920M0 766H1920M0 770H1920M0 774H1920M0 778H1920M0 782H1920M0 786H1920M0 790H1920M0 794H1920M0 798H1920M0 802H1920M0 806H1920M0 810H1920M0 814H1920M0 818H1920M0 822H1920M0 826H1920M0 830H1920M0 834H1920M0 838H1920M0 842H1920M0 846H1920M0 850H1920M0 854H1920M0 858H1920M0 862H1920M0 866H1920M0 870H1920M0 874H1920M0 878H1920M0 882H1920M0 886H1920M0 890H1920M0 894H1920M0 898H1920M0 902H1920M0 906H1920M0 910H1920M0 914H1920M0 918H1920M0 922H1920M0 926H1920M0 930H1920M0 934H1920M0 938H1920M0 942H1920M0 946H1920M0 950H1920M0 954H1920M0 958H1920M0 962H1920M0 966H1920M0 970H1920M0 974H1920M0 978H1920M0 982H1920M0 986H1920M0 990H1920M0 994H1920M0 998H1920M0 1002H1920M0 1006H1920M0 1010H1920M0 1014H1920M0 1018H1920M0 1022H1920M0 1026H1920M0 1030H1920M0 1034H1920M0 1038H1920M0 1042H1920M0 1046H1920M0 1050H1920M0 1054H1920M0 1058H1920M0 1062H1920M0 1066H1920M0 1070H1920M0 1074H1920M0 1078H1920",
+          "fill": null,
+          "stroke": "#0c110d50",
+          "strokeWidth": 1.5,
+          "strokeCap": "butt"
+        },
+        {
+          "type": "adjust.grain",
+          "id": "grain",
+          "amount": 0.024,
+          "size": 1.5,
+          "phase": { "kind": "expr", "src": "frame" }
+        }
+      ]
+    }
+  ]
+}

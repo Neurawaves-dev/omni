@@ -13,6 +13,14 @@ import { loadScene } from '@omni/scene/node';
 import { textReady } from '@omni/text';
 import { beforeAll, describe, expect, it } from 'vitest';
 import dataStory, { DATA, GROWTH, SHARE_DROP } from '../gallery/data-story/scene.ts';
+import terminal, {
+  BEATS,
+  COMMANDS,
+  FINAL_LINE,
+  SCROLL_LINES,
+  SESSION_END,
+  VISIBLE,
+} from '../gallery/terminal-explainer/scene.ts';
 import { environment, hashFrames, readGolden, writeGolden } from './golden.ts';
 
 const UPDATE = process.env.OMNI_UPDATE_GALLERY_B === '1';
@@ -25,6 +33,7 @@ beforeAll(async () => {
 /** Three frames per example, picked where something is moving. */
 const FRAMES: Record<string, readonly number[]> = {
   'data-story': [120, 255, 396],
+  'terminal-explainer': [100, 447, 700],
 };
 
 /** Hash the frames twice, the second time in reverse on a fresh renderer, and compare with the committed golden. */
@@ -73,5 +82,49 @@ describe('gallery/data-story', () => {
 
   it('matches the golden frame hashes', async () => {
     await expectGolden('data-story', dataStory);
+  });
+});
+
+describe('gallery/terminal-explainer', () => {
+  it('is 26 s at 1080p30 in the terminal theme, with the frame counter as its only expression', () => {
+    expect(terminal).toMatchObject({
+      width: 1920,
+      height: 1080,
+      fps: { num: 30, den: 1 },
+      durationFrames: SESSION_END * 30,
+    });
+    expect(terminal.theme).toEqual({ id: 'terminal' });
+    const exprs = Object.values(terminal.nodes).flatMap((n) =>
+      Object.entries(n.props)
+        .filter(([, v]) => typeof v === 'object' && v !== null && (v as { kind?: string }).kind === 'expr')
+        .map(([k, v]) => `${n.id}.${k}=${(v as { src: string }).src}`),
+    );
+    expect(exprs).toEqual(['grain.phase=frame']);
+  });
+
+  it('types four commands whose lines fit the window, in order, with the keys strictly increasing', () => {
+    expect(COMMANDS.map((c) => c.step)).toEqual([0, 1, 2, 3]);
+    for (const cmd of COMMANDS) {
+      expect(cmd.text.length + 2).toBeLessThanOrEqual(57);
+      for (const line of cmd.output) expect(line.reduce((n, s) => n + s.text.length, 0)).toBeLessThanOrEqual(57);
+    }
+    for (const beat of BEATS) {
+      expect(beat.keys.every((t, i) => i === 0 || t > (beat.keys[i - 1] as number))).toBe(true);
+      expect(beat.enterAt).toBeGreaterThan(beat.keys[beat.keys.length - 1] as number);
+    }
+    expect(BEATS.map((b) => b.promptAt)).toEqual([...BEATS.map((b) => b.promptAt)].sort((a, b) => a - b));
+  });
+
+  it('scrolls once, and the last prompt then sits inside the visible lines', () => {
+    expect(BEATS.filter((b) => b.scrollAt !== null)).toHaveLength(1);
+    expect(FINAL_LINE - 1 - SCROLL_LINES).toBeLessThan(VISIBLE);
+  });
+
+  it('prints as JSON that compiles to the same IR', async () => {
+    await expectJsonMatches('terminal-explainer', terminal);
+  });
+
+  it('matches the golden frame hashes', async () => {
+    await expectGolden('terminal-explainer', terminal);
   });
 });
