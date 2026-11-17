@@ -39,7 +39,7 @@ scenario('shell', async (open) => {
   check((await ui.text('.nav [aria-current="page"]')).startsWith('Live'), 'the Live page is marked as current');
   const names = await ui.eval<string[]>(`[...document.querySelectorAll('.nav-link')].map((a) => a.textContent)`);
   check(
-    names.join(',') === 'Live,StudioSoon,LibrarySoon,ThemesSoon',
+    names.join(',') === 'Live,Studio,LibrarySoon,ThemesSoon',
     `the navigation lists the four pages (${names.join(',')})`,
   );
   await ui.shot('05-shell-live-1440-light');
@@ -53,11 +53,11 @@ scenario('shell', async (open) => {
   await ui.see('.account-panel');
   await ui.shot('07-account-menu-1440-light');
   await ui.page.press('Escape');
-  await ui.click('.nav-link[href="/studio"]');
+  await ui.click('.nav-link[href="/library"]');
   await ui.see('.soon');
-  check((await ui.text('h1')) === 'The studio canvas', 'the Studio link opens the next-page notice');
-  check((await ui.eval<string>('location.pathname')) === '/studio', 'the address follows the page');
-  await ui.shot('08-studio-soon-1440-light');
+  check((await ui.text('h1')) === 'Your renders', 'the Library link opens the next-page notice');
+  check((await ui.eval<string>('location.pathname')) === '/library', 'the address follows the page');
+  await ui.shot('08-library-soon-1440-light');
   await ui.axe('shell-soon');
   await ui.eval('history.back(), true');
   await ui.page.waitFor('location.pathname === "/live"');

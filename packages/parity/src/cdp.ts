@@ -129,6 +129,8 @@ const KEYS: Record<string, { code: string; vk: number; text?: string }> = {
   ArrowUp: { code: 'ArrowUp', vk: 38 },
   ArrowRight: { code: 'ArrowRight', vk: 39 },
   ArrowDown: { code: 'ArrowDown', vk: 40 },
+  Home: { code: 'Home', vk: 36 },
+  End: { code: 'End', vk: 35 },
 };
 
 /** Bytes per chunk when copying out of a page (as base64, about 5.3 MB per message). */

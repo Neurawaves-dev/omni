@@ -8,3 +8,16 @@ declare module 'virtual:themes' {
     swatch: [string, string, string, string];
   }[];
 }
+
+/** What the theme gallery shows about each built-in theme, computed at build time (scripts/ui-themes.ts). */
+declare module 'virtual:theme-report' {
+  export const THEME_REPORTS: readonly {
+    id: string;
+    name: string;
+    description: string;
+    mode: 'light' | 'dark';
+    fonts: string[];
+    contrast: { use: string; pair: string; ratio: number; min: number; pass: boolean }[];
+    swatch: { role: string; color: string }[];
+  }[];
+}

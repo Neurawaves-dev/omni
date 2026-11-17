@@ -16,6 +16,8 @@ type PopoverProps = {
   buttonLabel?: string;
   buttonClass?: string;
   align?: 'start' | 'end';
+  /** Open under the button (default) or over it, for a button near the bottom of the screen. */
+  placement?: 'below' | 'above';
   children: (close: () => void) => ComponentChildren;
 };
 
@@ -25,6 +27,7 @@ export function Popover({
   buttonLabel,
   buttonClass = 'btn btn-ghost',
   align = 'end',
+  placement = 'below',
   children,
 }: PopoverProps) {
   const [open, setOpen] = useState(false);
@@ -72,7 +75,14 @@ export function Popover({
         {button}
       </button>
       {open && (
-        <dialog open id={id} class="pop" aria-label={label} data-align={align === 'start' ? 'start' : undefined}>
+        <dialog
+          open
+          id={id}
+          class="pop"
+          aria-label={label}
+          data-align={align === 'start' ? 'start' : undefined}
+          data-placement={placement === 'above' ? 'above' : undefined}
+        >
           {children(close)}
         </dialog>
       )}

@@ -1,6 +1,6 @@
 # @omni/studio
 
-The hosted studio's server: a Cloudflare Worker with judge login, a budget ledger under a hard spend cap (USD 50 by default), the model proxy (Workers AI) and the voice proxy (Neurawaves), one Durable Object per live lesson with a WebSocket for cue events, and render storage on R2. The studio UI (Preact, in `browser/`) is built to static files that the Worker serves with a strict CSP: sign-in, an app shell, and the live lesson page.
+The hosted studio's server: a Cloudflare Worker with judge login, a budget ledger under a hard spend cap (USD 50 by default), the model proxy (Workers AI) and the voice proxy (Neurawaves), one Durable Object per live lesson with a WebSocket for cue events, and render storage on R2. The studio UI (Preact, in `browser/`) is built to static files that the Worker serves with a strict CSP: sign-in, an app shell, the live lesson page and the studio canvas (a scene in a player with a timeline, a theme switch and an inspector).
 
 ```text
 GET  /, /live, /studio, /library, /themes   the app shell; /assets/*, /fonts/*, /canvaskit/* the files it loads

@@ -15,7 +15,7 @@ import { builtinModules, createRequire } from 'node:module';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
-import { themeEntries, tokensCss } from './ui-themes.ts';
+import { themeEntries, themeReports, tokensCss } from './ui-themes.ts';
 
 export const STUDIO = fileURLToPath(new URL('..', import.meta.url));
 export const DIST = join(STUDIO, 'dist');
@@ -45,8 +45,14 @@ const themesModule: esbuild.Plugin = {
   name: 'themes',
   setup(build) {
     build.onResolve({ filter: /^virtual:themes$/ }, () => ({ path: 'themes', namespace: 'virtual' }));
-    build.onLoad({ filter: /.*/, namespace: 'virtual' }, () => ({
-      contents: `export const THEMES = ${JSON.stringify(themeEntries())};`,
+    // The gallery's facts (descriptions, fonts, contrast results) are computed here, so the page that shows them
+    // does not carry the checks.
+    build.onResolve({ filter: /^virtual:theme-report$/ }, () => ({ path: 'theme-report', namespace: 'virtual' }));
+    build.onLoad({ filter: /.*/, namespace: 'virtual' }, (args) => ({
+      contents:
+        args.path === 'themes'
+          ? `export const THEMES = ${JSON.stringify(themeEntries())};`
+          : `export const THEME_REPORTS = ${JSON.stringify(themeReports())};`,
       loader: 'js',
     }));
   },
@@ -173,6 +179,21 @@ export function writeBrowser(build: BrowserBuild): void {
   mkdirSync(join(PUBLIC, 'canvaskit'), { recursive: true });
   cpSync(join(canvasKitDir(), 'canvaskit.wasm'), join(PUBLIC, 'canvaskit/canvaskit.wasm'));
   cpSync(join(STUDIO, 'browser/worklet/ptt-tap.js'), join(PUBLIC, 'ptt-tap.js'));
+  copyScenes();
+}
+
+const EXAMPLES = join(STUDIO, '../../examples');
+
+/**
+ * The studio canvas's scenes and the theme gallery's stills, as static files: the JSON example scenes (and the one
+ * image they name, at the relative path the scenes use), and the ten gallery stills.
+ */
+function copyScenes(): void {
+  mkdirSync(join(PUBLIC, 'scenes/json'), { recursive: true });
+  cpSync(join(EXAMPLES, 'json'), join(PUBLIC, 'scenes/json'), { recursive: true });
+  mkdirSync(join(PUBLIC, 'scenes/spine/assets'), { recursive: true });
+  cpSync(join(EXAMPLES, 'spine/assets/tile.png'), join(PUBLIC, 'scenes/spine/assets/tile.png'));
+  cpSync(join(EXAMPLES, 'gallery/themes'), join(PUBLIC, 'gallery/themes'), { recursive: true });
 }
 
 /** Build a Worker entry to `outfile`. The browser app is not in it: the Worker serves dist/public through `ASSETS`. */

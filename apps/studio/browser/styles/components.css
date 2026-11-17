@@ -320,6 +320,17 @@
   transform-origin: top left;
 }
 
+.pop[data-placement="above"] {
+  inset-block: auto calc(100% + var(--s2));
+  transform-origin: bottom right;
+}
+
+@starting-style {
+  .pop[data-placement="above"] {
+    transform: scale(0.96) translateY(4px);
+  }
+}
+
 .pop-title {
   padding: var(--s2) var(--s3);
   color: var(--muted);

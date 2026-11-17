@@ -2,10 +2,6 @@
 import { onLinkClick, PAGES, type PagePath } from '../router.ts';
 
 const ABOUT: Record<string, { title: string; body: string }> = {
-  '/studio': {
-    title: 'The studio canvas',
-    body: 'Play a composition with a timeline, inspect what is on the canvas, switch themes, and export an MP4 in the browser.',
-  },
   '/library': {
     title: 'Your renders',
     body: 'Every render you save lives here. Play it, download it, or delete it.',

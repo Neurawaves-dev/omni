@@ -6,7 +6,7 @@ import { useEffect, useState } from 'preact/hooks';
 
 export const PAGES = [
   { path: '/live', label: 'Live', ready: true },
-  { path: '/studio', label: 'Studio', ready: false },
+  { path: '/studio', label: 'Studio', ready: true },
   { path: '/library', label: 'Library', ready: false },
   { path: '/themes', label: 'Themes', ready: false },
 ] as const;
