@@ -3,7 +3,7 @@
 The hosted studio's server: a Cloudflare Worker with judge login, a budget ledger under a hard spend cap (USD 50 by default), the model proxy (Workers AI) and the voice proxy (Neurawaves), one Durable Object per live lesson with a WebSocket for cue events, and render storage on R2. The studio UI (Preact, in `browser/`) is built to static files that the Worker serves with a strict CSP: sign-in, an app shell, the live lesson page the studio canvas (a scene in a player with a timeline, a theme switch and an inspector, and MP4 export) the render library and the theme gallery.
 
 ```text
-GET  /, /live, /studio, /library, /themes   the app shell; /assets/*, /fonts/*, /canvaskit/*, /scenes/*, /gallery/* the files it loads
+GET  /, /live, /studio, /library, /themes   the app shell (any other page-like path, such as /nope, gets it with a 404 status); /assets/*, /fonts/*, /canvaskit/*, /scenes/*, /gallery/* the files it loads
 GET  /api/config                      which engines are set up, the model, the limits
 POST /api/auth/login                  { username, password } → session cookie + csrf
 POST /api/llm/chat/completions        OpenAI-compatible, metered       (x-csrf-token, x-omni-live-session?)

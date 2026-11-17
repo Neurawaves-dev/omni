@@ -10,6 +10,14 @@
 export const APP_ROUTES: readonly string[] = ['/', '/live', '/studio', '/library', '/themes'];
 
 /**
+ * Whether a path is one a person could have typed into the address bar: its last segment has no file extension
+ * (`/nope`, `/live/extra`). Such a path that is not one of the app's routes answers with the app shell and a 404
+ * status, so the page opens instead of a bare JSON error; a missing file (`/assets/x.js`, `/favicon.ico`) is a JSON
+ * 404 still.
+ */
+export const isPagePath = (pathname: string): boolean => !/\.[^/]*$/.test(pathname);
+
+/**
  * `wasm-unsafe-eval` lets CanvasKit compile its WebAssembly module (no `eval` of text). Fonts, the wasm file and the
  * voice tap's worklet are same-origin files; the live lesson page draws on a canvas and plays audio from buffers.
  */

@@ -5,7 +5,7 @@ The hosted studio is a Cloudflare Worker (`apps/studio`): judges sign in, every 
 ## Routes
 | route | auth | body and answer |
 |---|---|---|
-| `GET /`, `/live`, `/studio`, `/library`, `/themes` | none | the app shell (`index.html`); strict CSP (`script-src 'self' 'wasm-unsafe-eval'`, no inline code) |
+| `GET /`, `/live`, `/studio`, `/library`, `/themes` | none | the app shell (`index.html`); strict CSP (`script-src 'self' 'wasm-unsafe-eval'`, no inline code). Any other path whose last segment has no file extension (`/nope`) gets the same shell with status 404; a missing file (`/assets/x.js`, `/favicon.ico`) and every unknown `/api/*` path get a JSON 404 (`OMNI_STUDIO_NOT_FOUND`) |
 | `GET /assets/*`, `/fonts/*`, `/canvaskit/*`, `/ptt-tap.js`, `/favicon.svg` | none | the browser app's files, from `dist/public` through the `ASSETS` binding; any other path outside `/api` is 404 |
 | `GET /api/health` | none | `{ ok: true }` |
 | `POST /api/auth/login` | origin check | `{ username, password }` → `{ user: { id, username, role }, csrf, expiresAt }` and the session cookie |
