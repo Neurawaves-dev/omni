@@ -13,7 +13,7 @@ These steps create Cloudflare resources and deploy the studio. Only the owner ru
 ## 2. Create the resources
 1. D1: `pnpm exec wrangler d1 create omni-studio`. Copy the printed `database_id` into `wrangler.jsonc` (it holds `00000000-...` until then).
 2. R2: `pnpm exec wrangler r2 bucket create omni-studio-renders`.
-3. AI Gateway: in the dashboard (AI → AI Gateway) create a gateway named `omni`, or set `AI_GATEWAY_ID` in `wrangler.jsonc` to yours. Turn on its logging and rate limiting too, as a second guard behind the studio's ledger.
+3. AI Gateway, only if you set `STUDIO_MODELS` (step 4) for Omni's own engine: in the dashboard (AI → AI Gateway) create a gateway named `omni`, or set `AI_GATEWAY_ID` in `wrangler.jsonc` to yours. Turn on its logging and rate limiting too, as a second guard behind the studio's ledger. With the default empty `STUDIO_MODELS`, skip this step: the model proxy is off and live lessons use the hosted platform's own model.
 4. Schema: `pnpm exec wrangler d1 migrations apply omni-studio --remote`.
 
 The Durable Object (`LiveSession`) is created by the first deploy, from the `migrations` block in `wrangler.jsonc`.
@@ -21,7 +21,10 @@ The Durable Object (`LiveSession`) is created by the first deploy, from the `mig
 ## 3. Set the secrets
 Each command asks for the value; it never goes in a file.
 1. `pnpm exec wrangler secret put NEURAWAVES_API_KEY`: a Neurawaves developer key with the `tts` and `stt` scopes and its own spend cap (T28).
-2. For the hosted agent engine: `pnpm exec wrangler secret put AGENT_ENGINE_URL` (the private adapter's base URL, T21c) and `pnpm exec wrangler secret put AGENT_ENGINE_KEY` (the adapter's key). Then set `STUDIO_ENGINE_CONNECT_SRC` (step 4) to the room server's origins the adapter returns, as a dashboard variable rather than in the repo.
+2. For the hosted agent engine, which is the only live-lesson engine while `STUDIO_MODELS` is empty:
+   1. Host the private adapter first (T21c, T21d). It lives outside this repo and holds the platform's key in its own environment. The studio Worker calls it from Cloudflare's network, so it must answer at a public `https://` address: deploy it as its own Worker, or run it behind an HTTPS tunnel. A `127.0.0.1` address works only for `dev:hosted` on your machine, never for the deployed studio. Check it before going on: `curl -s -o /dev/null -w '%{http_code}\n' -X POST https://<adapter>/v1/sessions` answers `401` (it wants the key), not a connection error.
+   2. `pnpm exec wrangler secret put AGENT_ENGINE_URL` (that `https://` base URL, without `/v1/sessions`) and `pnpm exec wrangler secret put AGENT_ENGINE_KEY` (the adapter's key).
+   3. Set `STUDIO_ENGINE_CONNECT_SRC` (step 4) to the room server's origins the adapter returns, as a dashboard variable rather than in the repo. Without it the page's CSP blocks the call room.
 3. Check: `pnpm exec wrangler secret list` shows the names (never the values).
 
 ## 4. Review the config
@@ -37,7 +40,7 @@ In `wrangler.jsonc` `vars`:
 
 ## 5. Deploy
 1. `pnpm exec wrangler deploy`. It runs `node scripts/build.ts` first (the `build` block), which builds the Worker and the browser app, and uploads `dist/worker.js` and the static files in `dist/public` (the `assets` block of `wrangler.jsonc`: the page, its scripts and styles, the fonts and CanvasKit's wasm; about 25 MB, no single file over 9 MB).
-2. Smoke test: `curl https://<origin>/api/health` gives `{"ok":true}`; open `/` and sign in, then start a lesson with Omni's own engine (the hosted agent needs its two secrets and `STUDIO_ENGINE_CONNECT_SRC`).
+2. Smoke test: `curl https://<origin>/api/health` gives `{"ok":true}`. Then seed yourself or a judge (step 6), open `/`, sign in, and open `https://<origin>/api/config` in the same browser. With the defaults it must show `"engines": { "omni": false, "hosted": true }`; `"hosted": false` means `AGENT_ENGINE_URL` or `AGENT_ENGINE_KEY` is missing. Start one short English lesson on the hosted agent. If it fails with `OMNI_STUDIO_ENGINE`, the Worker reached no adapter: check step 3.2.1. If the room never connects, check `STUDIO_ENGINE_CONNECT_SRC`.
 
 ## 6. Seed the judges
 1. `pnpm -F @omni/studio seed judge-a judge-b --owner <you> --out seed.sql`. The passwords print once, to stderr; the file holds only hashes. Add `--cap-usd <n>` to give these users their own cap.
