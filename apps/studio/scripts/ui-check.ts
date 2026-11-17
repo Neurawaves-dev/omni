@@ -35,6 +35,11 @@ mkdirSync(OUT, { recursive: true });
 type Issue = { id: string; impact: string; nodes: number; help: string };
 const failures: string[] = [];
 const report: string[] = [];
+/** Record a line of the report and print it at once, so a stuck run shows where it stopped. */
+const say = (line: string): void => {
+  report.push(line);
+  console.log(line);
+};
 const axeIssues: Record<string, Issue[]> = {};
 
 /** The page, with the few moves a user makes. */
@@ -89,7 +94,7 @@ export class Ui {
     await this.page.evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))');
     const path = join(OUT, `${name}.png`);
     writeFileSync(path, await this.page.screenshot(this.width, this.height));
-    report.push(`screenshot ${path}`);
+    say(`screenshot ${path}`);
     return path;
   }
   /** Run axe-core over the page as it is now; serious and critical findings fail the run. */
@@ -102,10 +107,10 @@ export class Ui {
     axeIssues[label] = found;
     for (const issue of found) {
       const text = `axe ${label}: ${issue.impact} ${issue.id} (${issue.nodes}): ${issue.help}`;
-      report.push(text);
+      say(text);
       if (issue.impact === 'serious' || issue.impact === 'critical') failures.push(text);
     }
-    report.push(
+    say(
       `axe ${label}: ${found.length} issue${found.length === 1 ? '' : 's'} (${found.filter((i) => i.impact === 'serious' || i.impact === 'critical').length} serious or critical)`,
     );
   }
@@ -161,7 +166,7 @@ export const scenario = (name: string, run: Scenario['run']): void => {
 };
 
 const check = (ok: boolean, message: string): void => {
-  report.push(`${ok ? 'ok  ' : 'FAIL'} ${message}`);
+  say(`${ok ? 'ok  ' : 'FAIL'} ${message}`);
   if (!ok) failures.push(message);
 };
 
@@ -266,6 +271,87 @@ scenario('dark', async (open) => {
   await ui.page.emulateMedia({ 'prefers-color-scheme': 'light' });
 });
 
+/** Leave the signed-in page by the account menu, as a user does. */
+async function signOutIfNeeded(ui: Ui): Promise<void> {
+  await ui.see('form, .topbar');
+  if (!(await ui.has('.topbar'))) return;
+  await ui.click('.account-button');
+  await ui.click('.account-out');
+  await ui.see('form');
+}
+
+/** Submit the sign-in form with these values and wait for the answer. */
+async function attempt(ui: Ui, username: string, password: string): Promise<void> {
+  await ui.fill('#username', username);
+  await ui.fill('#password', password);
+  await ui.page.press('Enter');
+  await ui.page.waitFor(`document.querySelector('button[type=submit]')?.getAttribute('aria-busy') !== 'true'`);
+}
+
+scenario('sign-in-states', async (open) => {
+  const ui = await open(1440, 900);
+  await signOutIfNeeded(ui);
+  check(
+    (await ui.text('.notice')).includes('You are signed out') || !(await ui.has('.notice')),
+    'signing out is acknowledged or silent',
+  );
+  await attempt(ui, 'judge', 'not-the-password');
+  await ui.see('.notice[role="alert"]');
+  check((await ui.text('.notice')).includes('That username or password is not right'), 'a wrong password is explained');
+  check((await ui.eval<string>('document.activeElement?.id')) === 'username', 'the cursor returns to the username');
+  check((await ui.eval<string>('document.querySelector("#password").value')) === '', 'the wrong password is cleared');
+  await ui.shot('12-signin-wrong-1440-light');
+  await ui.axe('signin-wrong');
+  for (let i = 0; i < 6; i++) await attempt(ui, 'probe', `guess-${i}`);
+  await ui.page.waitFor(`document.querySelector('.notice')?.textContent?.includes('Too many tries')`);
+  const label = await ui.text('button[type=submit]');
+  check(/^Try again in \d+:\d\d$/.test(label.trim()), `the pause shows a countdown on the button (${label.trim()})`);
+  check(
+    await ui.eval<boolean>('document.querySelector("button[type=submit]").disabled'),
+    'the button waits for the pause to end',
+  );
+  await ui.shot('13-signin-paused-1440-light');
+  await ui.axe('signin-paused');
+  check(ui.problems().length === 0, `no console errors or CSP violations (${ui.problems().join(' | ')})`);
+});
+
+scenario('sign-in-narrow', async (open) => {
+  const ui = await open(375, 740);
+  await signOutIfNeeded(ui);
+  await ui.page.emulateMedia({ 'prefers-color-scheme': 'dark' });
+  await ui.eval('localStorage.removeItem("omni.theme"), true');
+  await ui.page.evaluate('location.reload()', { awaitPromise: false });
+  await ui.see('form');
+  await ui.shot('14-signin-375-dark');
+  await ui.axe('signin-375-dark');
+  const overflow = await ui.eval<number>('document.documentElement.scrollWidth - document.documentElement.clientWidth');
+  check(overflow <= 0, `no sideways scroll at 375 px (${overflow} px over)`);
+  await ui.keyboard('sign-in 375');
+  await ui.page.emulateMedia({ 'prefers-color-scheme': 'light' });
+});
+
+scenario('session-ended', async (open) => {
+  const first = await open(1440, 900, '/live');
+  await login(first);
+  await first.see('.nav');
+  // The same account signs out in another tab: the cookie is shared, so the first tab's session is gone.
+  const second = await open(1440, 900, '/live');
+  await second.see('.topbar');
+  await second.click('.account-button');
+  await second.click('.account-out');
+  await second.see('form');
+  // A background tab cannot be captured, so the second tab goes away and the first is in front again.
+  await second.page.close();
+  // Back in the first tab (focus returns), the next call finds the session ended.
+  await first.eval('dispatchEvent(new Event("focus")), true');
+  await first.page.waitFor(`document.querySelector('.notice')?.textContent?.includes('Your session ended')`);
+  check(await first.has('form'), 'an ended session returns the page to sign-in');
+  await first.shot('15-signin-expired-1440-light');
+  await first.axe('signin-expired');
+  await login(first);
+  check((await first.text('main h1')) === 'Live lessons', 'signing in again carries on');
+});
+
 async function main(): Promise<void> {
   const mode = gpuModes().find((m) => m.id === 'swiftshader') ?? (gpuModes()[0] as ReturnType<typeof gpuModes>[number]);
   const profile = join(process.env.KIROCREW_SCRATCH ?? '/tmp', 'omni-ui-check-profile');
@@ -275,7 +361,7 @@ async function main(): Promise<void> {
     flags: [...mode.flags, '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
     ...(mode.env === undefined ? {} : { env: mode.env }),
   });
-  report.push(`browser ${browser.version} (${mode.id})`);
+  say(`browser ${browser.version} (${mode.id})`);
   try {
     for (const s of scenarios) {
       if (ONLY.length > 0 && !ONLY.includes(s.name)) continue;
@@ -286,10 +372,10 @@ async function main(): Promise<void> {
           pages.push(page);
           return new Ui(page, w, h);
         }, browser);
-        report.push(`done ${s.name}`);
+        say(`done ${s.name}`);
       } catch (error) {
         failures.push(`${s.name}: ${(error as Error).message}`);
-        report.push(`FAIL ${s.name}: ${(error as Error).message}`);
+        say(`FAIL ${s.name}: ${(error as Error).message}`);
       } finally {
         for (const p of pages) await p.close().catch(() => undefined);
       }
@@ -299,7 +385,6 @@ async function main(): Promise<void> {
   }
   writeFileSync(join(OUT, 'report.txt'), `${report.join('\n')}\n`);
   writeFileSync(join(OUT, 'axe.json'), `${JSON.stringify(axeIssues, null, 2)}\n`);
-  console.log(report.join('\n'));
   console.log(failures.length === 0 ? 'ui-check: all scenarios passed' : `ui-check: ${failures.length} failure(s)`);
   process.exit(failures.length === 0 ? 0 : 1);
 }

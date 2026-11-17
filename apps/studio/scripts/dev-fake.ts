@@ -13,7 +13,12 @@ const args = process.argv.slice(2);
 const at = args.indexOf('--port');
 const port = at >= 0 ? Number(args[at + 1]) : 8788;
 const origin = `http://127.0.0.1:${port}`;
-const studio = await startLocalStudio({ port, vars: { STUDIO_ORIGIN: origin } });
+// Every local request shares one address, so the per-address login limit is lifted here (the per-username limit
+// stays at 5, and test/auth.test.ts covers both): repeated runs of scripts/ui-check.ts must not lock the judge out.
+const studio = await startLocalStudio({
+  port,
+  vars: { STUDIO_ORIGIN: origin, STUDIO_LOGIN_MAX_FAILURES_PER_IP: '1000' },
+});
 const given = args.indexOf('--password');
 const password = given >= 0 ? (args[given + 1] ?? randomToken(15)) : randomToken(15);
 await studio.addUser('judge', password);

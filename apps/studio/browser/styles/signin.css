@@ -1,11 +1,109 @@
-/* The sign-in page. */
+/* The sign-in page: the product on the left, the form on the right, one column on a phone. */
 .signin {
   display: grid;
-  place-items: center;
+  grid-template-rows: auto 1fr;
   min-block-size: 100dvh;
-  padding: var(--s5);
+  max-inline-size: 70rem;
+  margin-inline: auto;
+  padding: var(--s3) var(--s5) var(--s7);
 }
 
-.signin .card {
-  inline-size: min(100%, 26rem);
+.signin-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: var(--bar-h);
+}
+
+.signin-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+  align-items: center;
+  gap: var(--s8);
+  padding-block: var(--s6);
+}
+
+.signin-intro {
+  display: grid;
+  gap: var(--s5);
+  justify-items: start;
+}
+
+.signin-intro h1 {
+  font-size: var(--t-3xl);
+  max-inline-size: 14ch;
+}
+
+.signin-lede {
+  max-inline-size: 34rem;
+  color: var(--muted);
+  font-size: var(--t-lg);
+}
+
+.lesson-art {
+  inline-size: min(100%, 30rem);
+  block-size: auto;
+  margin-block-start: var(--s3);
+}
+
+.lesson-art-formula {
+  fill: var(--ink);
+  font-family: var(--font-display);
+  font-size: 22px;
+}
+
+.signin-form {
+  gap: var(--s5);
+  padding: var(--s6);
+  border-radius: var(--r-lg);
+}
+
+.password-wrap {
+  position: relative;
+}
+
+.password-wrap .input {
+  padding-inline-end: 5.25rem;
+}
+
+.password-toggle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--s1);
+  min-block-size: 0;
+  padding-inline: var(--s3);
+  color: var(--muted);
+}
+
+@media (max-width: 60rem) {
+  .signin-main {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    align-items: start;
+    gap: var(--s5);
+    padding-block: var(--s4);
+  }
+
+  .signin-intro h1 {
+    font-size: var(--t-2xl);
+    max-inline-size: none;
+  }
+
+  .signin-lede {
+    font-size: var(--t-md);
+  }
+
+  .lesson-art {
+    display: none;
+  }
+
+  .signin-form {
+    padding: var(--s5);
+  }
+}
+
+@media (max-width: 30rem) {
+  .signin {
+    padding-inline: var(--s3);
+  }
 }

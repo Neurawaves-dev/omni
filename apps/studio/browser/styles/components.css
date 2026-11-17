@@ -241,6 +241,20 @@
   border-inline-start-color: var(--accent-2);
 }
 
+.notice-icon {
+  flex: none;
+  margin-block-start: 0.1rem;
+  color: var(--warn);
+}
+
+.notice[data-kind="error"] .notice-icon {
+  color: var(--bad);
+}
+
+.notice[data-kind="info"] .notice-icon {
+  color: var(--accent-2);
+}
+
 .notice-body {
   display: grid;
   gap: var(--s1);
@@ -250,6 +264,10 @@
 
 .notice-title {
   font-weight: 600;
+}
+
+.notice-body > p {
+  margin: 0;
 }
 
 .notice-actions {

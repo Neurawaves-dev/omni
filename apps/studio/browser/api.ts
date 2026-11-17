@@ -24,6 +24,12 @@ export class ApiError extends Error {
   }
 }
 
+/** The error for a failed answer: its status, the studio's `{ error }` body and the Retry-After header. */
+export function apiErrorFrom(status: number, error: ErrorBody | undefined, retryAfter: string | null): ApiError {
+  const seconds = Number(retryAfter);
+  return new ApiError(status, error ?? {}, Number.isFinite(seconds) && seconds > 0 ? seconds : undefined);
+}
+
 let csrf = '';
 let onSessionLost: (() => void) | null = null;
 

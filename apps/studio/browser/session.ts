@@ -26,6 +26,14 @@ function enter(me: Me): void {
 
 /** The first thing the app does: is there a live session? */
 export async function bootstrap(): Promise<void> {
+  // Coming back to the tab is when an ended session shows itself: ask the ledger, which needs one.
+  const back = () => {
+    if (authStore.get().status === 'in') void refreshBudget();
+  };
+  addEventListener('focus', back);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') back();
+  });
   setSessionLostHandler(() => {
     if (authStore.get().status !== 'in') return;
     setCsrf('');
