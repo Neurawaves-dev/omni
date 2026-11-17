@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { validateSchema } from '@omni/llm';
 import { afterAll, describe, expect, it } from 'vitest';
 import { BRIEF_SCHEMA_FILE, generateBriefSchema, schemaText } from '../../scripts/schema.ts';
-import { json, tempDir, text } from '../../test/helpers.ts';
+import { filledBrief, json, tempDir, text } from '../../test/helpers.ts';
 import { checkBrief } from './check.ts';
 import { briefTemplate } from './template.ts';
 import { BRIEF_LAYERS, type Brief } from './types.ts';
@@ -11,18 +11,7 @@ import { BRIEF_LAYERS, type Brief } from './types.ts';
 const dir = tempDir('brief');
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
-/** The template with the three layers an author writes, filled in. */
-function filled(): Brief {
-  const brief = briefTemplate('Launch');
-  brief.objective = 'Show product managers how the new planner saves them an hour each week.';
-  brief.story = {
-    audience: 'Product managers who plan in spreadsheets',
-    structure: 'hook, problem, solution, proof, call to action',
-    beats: ['A messy spreadsheet fills the screen', 'The planner sorts it in one move', 'A clock shows an hour saved'],
-  };
-  brief.artDirection = { mood: 'Calm and tidy, like a clean desk in morning light', theme: 'swiss' };
-  return brief;
-}
+const filled = (): Brief => filledBrief();
 
 describe('brief schema', () => {
   it('is up to date with the types (run pnpm -F @omni/agent gen:schema)', () => {

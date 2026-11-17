@@ -28,6 +28,11 @@ export function generateBriefSchema(): Record<string, unknown> {
   return generate('../src/brief/types.ts', 'Brief', 'brief.schema.json', 'Omni brief');
 }
 
+/** The storyboard's JSON Schema, from src/storyboard/types.ts. */
+export function generateStoryboardSchema(): Record<string, unknown> {
+  return generate('../src/storyboard/types.ts', 'Storyboard', 'storyboard.schema.json', 'Omni storyboard');
+}
+
 /** The exact text of a schema file: 2-space JSON with a trailing newline. */
 export function schemaText(schema: Record<string, unknown>): string {
   return `${JSON.stringify(schema, null, 2)}\n`;

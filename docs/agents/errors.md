@@ -708,3 +708,9 @@ A path given to an MCP tool is outside the project folder. Fix: Use paths inside
 
 ### OMNI_AGENT_BAD_BRIEF
 The brief file is missing or is not a JSON object. Fix: Run `omni brief init` to write a template, then `omni brief check brief.json`.
+
+### OMNI_AGENT_BAD_STORYBOARD
+The storyboard file is missing or invalid, or a model's storyboard still did not match after one repair request. Fix: Run `omni storyboard <brief>` again, or fix the paths the message lists; the schema is packages/agent/schema/storyboard.schema.json.
+
+### OMNI_AGENT_NO_MODEL
+No model provider could be built: none was chosen, a credential is missing from the environment, or a required flag is missing. Fix: Pass --provider (cloudflare, openrouter, meta, anthropic, openai-compatible or fake) and set its environment variables; the message names them.

@@ -17,8 +17,9 @@ pnpm omni <command> ...        # in the Omni checkout; `omni` where it is instal
 | `init [dir]` | A starter project (`scene.ts`, `package.json`, `README.md`) that renders as it is. Links the `@omni` packages from this checkout into `node_modules`. `--force` overwrites. |
 | `docs [topic\|OMNI_CODE]` | The one-page index, one topic page, or one error entry. |
 | `brief init [file]`, `brief check <brief>` | A brief template with the nine layers; every missing or thin layer with a fix. See [pipeline.md](pipeline.md). |
+| `storyboard <brief> -o file` | A brief becomes scenes (intent, duration, anchors, assets) through a model; three theme proposals when the brief names none. See [pipeline.md](pipeline.md). |
 | `check <scene>` | Compile errors, IR validation, theme contrast, missing glyphs, layout problems on `--frames n` sampled frames (default 9). Exit 1 on any error. |
-| `stills <scene> --at 0,1.5` | PNG key frames in `-o dir` (default `out/stills`), named `<id>-<frame>.png`, with the frame hash. `--width px` scales down. |
+| `stills <scene> --at 0,1.5` | PNG key frames in `-o dir` (default `out/stills`), named `<id>-<frame>.png`, with the frame hash. `--width px` scales down. `stills --storyboard file` draws one frame per storyboard scene that names a scene module. |
 | `sheet <video\|scene>` | One PNG of `--frames n` labeled frames (default 9, `--cols 3`, `--width 480`), or the times in `--at`. Videos need ffmpeg. |
 | `inspect <scene> --at <t>` | The scene tree as text with resolved values. `--under id`, `--depth n`, `--children n` shorten it. |
 | `why <scene> <id> --at <t>` | One node: position, layout relations, visibility and opacity chain. |

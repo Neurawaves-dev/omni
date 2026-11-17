@@ -14,6 +14,7 @@ import { newCommand } from './commands/new.ts';
 import { scenePrintCommand } from './commands/scene-print.ts';
 import { sheetCommand } from './commands/sheet.ts';
 import { stillsCommand } from './commands/stills.ts';
+import { storyboardCommand } from './commands/storyboard.ts';
 import { themeCheckCommand, themeListCommand, themeShowCommand } from './commands/theme.ts';
 import { createCli } from './framework/run.ts';
 import type { Command } from './framework/types.ts';
@@ -31,6 +32,7 @@ export const COMMANDS: readonly Command[] = [
   docsCommand,
   briefInitCommand,
   briefCheckCommand,
+  storyboardCommand,
   checkCommand,
   stillsCommand,
   sheetCommand,

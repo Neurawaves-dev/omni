@@ -25,3 +25,21 @@ omni brief check brief.json            # every missing or thin layer, with a fix
 - **missing**: absent or empty. **thin**: present but under the minimum, or still a placeholder (`TODO`, `<...>`). **invalid**: wrong type, an unknown field (with the nearest name), an unknown theme, a `preset` of another aspect.
 - The template fills the layers that have a good default (role, rhythm, banned clichés from the research, technical constraints, the QA loop). You write `objective`, `story` and `artDirection`.
 - `--json` gives `{ ok, layers: [{ layer, status }], findings: [{ layer, path, status, message, fix }] }`.
+
+## Storyboard
+`omni storyboard <brief> [-o storyboard.json] --provider <name>` asks a model, through `@omni/llm` structured output, to cut the brief's story into scenes. It refuses a brief with a missing or invalid layer (run `omni brief check` first), and an existing output file unless `--force`.
+
+```sh
+omni storyboard brief.json --provider cloudflare            # Muse Ember through Cloudflare REST
+omni storyboard brief.json --provider fake --script replies.json   # offline, scripted replies
+omni stills --storyboard storyboard.json --width 640        # one key frame per scene that names a module
+```
+
+- **Scenes**: `id` (unique, lower case with hyphens), `intent` (one sentence), `duration` (seconds), `narration`, `anchors` (`kind` is `word`, `cue`, `beat`, `marker` or `time`; `ref`; `effect`) and `assets` (`kind`, `name`). Title, format and theme are copied from the brief, so the model cannot change them. The schema is [`packages/agent/schema/storyboard.schema.json`](../../packages/agent/schema/storyboard.schema.json).
+- **Checks** after the schema: unique scene ids, three different theme ids, and scene durations within 35% of the brief's. The model gets one repair request listing every problem; a second failure is `OMNI_AGENT_BAD_STORYBOARD`. Durations off by more than 10% (but within 35%) become a note in `notes`.
+- **Themes**: when `artDirection.theme` is empty, the storyboard has `themeProposals`: three built-in theme ids with a one-line reason each. Pick one and set `theme` in the storyboard and the brief.
+- **Providers** (`--provider`, or `OMNI_MODEL_PROVIDER`; `--model`, or `OMNI_MODEL`): `cloudflare` (`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, optional `CLOUDFLARE_AI_GATEWAY`; default model `meta/muse-ember-1.0`), `openrouter` (`OPENROUTER_API_KEY`), `meta` (`MODEL_API_KEY`), `anthropic` (`ANTHROPIC_API_KEY`), `openai-compatible` (`--base-url` or `OMNI_MODEL_BASE_URL`, optional `OMNI_MODEL_API_KEY`, needs `--model`) and `fake` (`--script replies.json`: a JSON array of replies, each the reply text). Keys are read from the environment only. `--effort` is passed only when you give it.
+- `--json` adds `usage`, `cost` (from the `@omni/llm` price table, `known: false` for a model with no row), `attempts`, `provider` and `model`.
+
+### Stills per scene
+`omni stills --storyboard <file>` draws one PNG for every scene that has `"scene": "path/to/scene.ts"` (relative to the storyboard file), at its `keyAt` or half its `duration`, clamped to the module's length, as `<dir>/<scene id>-<frame>.png` (`-o`, default `out/stills`). Scenes with no module are `skipped`; a module that fails to load is in `failed` with its error, the others are still drawn, and the exit code is 1. Look at the stills before `omni check` and the render.

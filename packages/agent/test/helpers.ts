@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect } from 'vitest';
-import { type Io, main } from '../src/index.ts';
+import { type Brief, briefTemplate, type Io, main } from '../src/index.ts';
 
 export type MemoryIo = Io & { out: string; err: string };
 
@@ -43,4 +43,20 @@ export async function text(argv: string[], cwd: string): Promise<{ code: number;
   const io = memoryIo(cwd);
   const code = await main(argv, io);
   return { code, out: io.out, err: io.err };
+}
+
+/** The brief template with the three layers an author writes, filled in. */
+export function filledBrief(theme: string | null = 'swiss'): Brief {
+  const brief = briefTemplate('Launch');
+  brief.objective = 'Show product managers how the new planner saves them an hour each week.';
+  brief.story = {
+    audience: 'Product managers who plan in spreadsheets',
+    structure: 'hook, problem, solution, proof, call to action',
+    beats: ['A messy spreadsheet fills the screen', 'The planner sorts it in one move', 'A clock shows an hour saved'],
+  };
+  brief.artDirection = {
+    mood: 'Calm and tidy, like a clean desk in morning light',
+    ...(theme === null ? {} : { theme }),
+  };
+  return brief;
 }

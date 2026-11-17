@@ -6,6 +6,8 @@ The agent surface of Omni: the `omni` command line, its command framework, the M
 pnpm omni help                                  # every command; `omni <command> --help` for its options
 pnpm omni init my-video                         # a starter project that renders
 pnpm omni brief init && pnpm omni brief check brief.json   # a nine-layer brief, and what is missing
+pnpm omni storyboard brief.json --provider cloudflare   # scenes from the brief, with three theme proposals
+pnpm omni stills --storyboard storyboard.json            # one key frame per scene that names a module
 pnpm omni check scene.ts                        # compile, validation, theme contrast, glyphs, layout
 pnpm omni inspect scene.ts --at 1.5             # the scene tree with resolved values, as text
 pnpm omni why scene.ts title --at 1.5           # position, layout relations, visibility chain of one node
