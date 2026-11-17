@@ -27,11 +27,15 @@ const exportProperty = {
 export const omniDocs: Tool = {
   name: 'omni_docs',
   description:
-    'Read the Omni docs. No topic: the one-page index. A topic (core, render, text, speech, themes, ...): that page. An error code such as OMNI_CORE_BAD_ID: its entry and fix.',
+    'Read the Omni docs. No topic: the one-page index. A topic (core, render, text, speech, themes, ...): that page. An error code such as OMNI_CORE_BAD_ID: its entry and fix. api: the packages with an API reference; api/core: its signatures (long, only when needed).',
   inputSchema: {
     type: 'object',
     properties: {
-      topic: { type: 'string', description: 'A topic page name from the index, or an OMNI_* error code.' },
+      topic: {
+        type: 'string',
+        description:
+          'A topic page name from the index, an OMNI_* error code, or api, or api/<package> such as api/core.',
+      },
     },
     additionalProperties: false,
   },

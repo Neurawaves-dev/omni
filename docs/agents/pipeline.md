@@ -78,3 +78,11 @@ omni theme check themes/moodboard          # the folder, its theme.json, or its 
 - **Files**, in `--dir` (default `themes/`): `<id>/index.ts` (registers the theme), `theme.json` (the tokens), `README.md`, `index.test.ts` (passes as written), and a line in `themes/index.ts`. `--id` and `--name` force them (an `--id` already on disk stops the command before the model is called); `--force` overwrites.
 - **Checking**: `omni theme check` takes a registered id, a theme JSON file, a folder with `theme.json`, or a module (`index.ts`): a module is imported and every theme it registers or exports is checked.
 - The same model flags as `storyboard` (`--provider`, `--model`, `--effort`, `--base-url`, `--script`), and the same cost preview: about 1,200 output tokens, plus 1,600 input tokens for an image. An image needs a model that reads images; the provider refuses before sending when it cannot.
+
+## API reference
+The signatures of every package, generated from TSDoc comments into [`docs/api/`](../api/README.md): one page per package (`docs/api/<package>.md`), listed in `docs/api/README.md`. It is **not required reading**: this folder and the topic pages come first, and a page is opened only when you need a signature.
+
+- `omni docs api` lists the packages; `omni docs api <package>` (for example `omni docs api llm`) prints one page. Over MCP: `omni_docs` with `topic: "api"` or `"api/<package>"`.
+- A page has one section per entry point of the package (`@omni/llm`, `@omni/llm/speech`), then Functions, Classes, Interfaces, Types and Constants: a signature and the comment of each, with the properties and methods of a class or interface as a list. Private and `@internal` members are left out.
+- **Regenerate** with `pnpm docs:api` (all packages, about 30 s) or `pnpm -F @omni/agent gen:api core llm`. The tool is TypeDoc (Apache-2.0, `typedoc` 0.28) with a renderer of our own (`packages/agent/scripts/api/render.ts`) that keeps the pages short. TypeDoc reads the compiler API of TypeScript 5.9: the workspace builds with TypeScript 7, which has none, so `.pnpmfile.cjs` gives TypeDoc a 5.9 of its own.
+- Each page records a hash of its package's sources. When the package has changed since, `omni docs api <package>` appends a line saying the page is older than the code.

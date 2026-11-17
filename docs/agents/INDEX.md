@@ -25,3 +25,5 @@ Short pages, one topic each. Read only the ones your task needs. From a shell: `
 | Contracts | [../contracts/hosted-engine.md](../contracts/hosted-engine.md) | The hosted agent engine: minting, the chat route, the session channel, the room protocol, client tools |
 
 Package READMEs: [`packages/core`](../../packages/core/README.md), [`packages/themes`](../../packages/themes/README.md), [`packages/render`](../../packages/render/README.md), [`packages/agent`](../../packages/agent/README.md), [`packages/scene`](../../packages/scene/README.md), [`packages/vector`](../../packages/vector/README.md), [`packages/math`](../../packages/math/README.md), [`packages/live`](../../packages/live/README.md), [`apps/studio`](../../apps/studio/README.md). Reference scenes: [`examples`](../../examples/README.md).
+
+API reference, generated from TSDoc into [`docs/api/`](../api/README.md) and not required reading: `omni docs api <package>` opens one package's signatures.

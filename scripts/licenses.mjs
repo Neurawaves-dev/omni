@@ -27,6 +27,9 @@ const ALLOWED = new Map([
   // A public-domain dedication, more permissive than MIT. Pulled in by
   // @speed-highlight/core under miniflare's error pages (dev only, T22). For owner review.
   ['CC0-1.0', 'CC0 (public domain dedication)'],
+  // The PSF license: permissive and OSI-approved, but not named in tech.md. Pulled in by argparse, which
+  // markdown-it uses, which TypeDoc uses to read TSDoc for docs/api (dev only, T19b). For owner review.
+  ['Python-2.0', 'Python-2.0 (PSF, permissive)'],
 ]);
 
 // Not allowed by tech.md: GPL, AGPL, SSPL, BUSL, non-commercial licenses, or no license.

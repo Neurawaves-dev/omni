@@ -27,6 +27,7 @@ pnpm omni new node my-card                      # also effect, transition, check
 pnpm omni doctor                                # Node, ffmpeg, encoders, CanvasKit, fonts, a browser
 pnpm omni mcp --project .                       # the MCP server on stdio
 pnpm omni docs render                           # the docs index, a topic page, or an error code's entry
+pnpm omni docs api llm                          # the generated API reference of a package (docs/api/, `pnpm docs:api`)
 ```
 
 Voice, captions (from a script), storyboard and render print a cost estimate first and stop above USD 0.50 or 10 minutes of render time unless `--yes` (`--max-usd`, `--max-render-minutes`, `OMNI_MAX_USD`, `OMNI_MAX_RENDER_MINUTES`).
@@ -38,6 +39,7 @@ Every command takes `--json` (machine output on stdout, errors as `{ ok: false, 
 - `src/cli.ts`: the command table (`COMMANDS`) and `main(argv, io)`. `src/commands/`: one file per command; `render-command.ts`, `scene-commands.ts` and `speech-commands.ts` keep the older ones.
 - `src/brief/`, `src/storyboard/`, `src/cost/`, `src/model.ts`: the pipeline: brief layers and their check, storyboard generation and reading, the cost estimate and its limits, and the choice of model provider.
 - `src/cache/`: the disk cache: the store (atomic entries under `.omni/cache/`), the engine fingerprint, the composition key, the speech provider wrapper and the chunked render. It uses `@omni/render` as it is.
+- `scripts/`: `gen-schema.ts` writes `schema/brief.schema.json` and `schema/storyboard.schema.json` from the TS types (`pnpm -F @omni/agent gen:schema`); `gen-api.ts` writes `docs/api/` with TypeDoc and the compact renderer in `scripts/api/` (`pnpm docs:api`).
 - `src/inspect/`: `sceneState(ir, t)` evaluates a scene with `prepare` and `evaluate` and reads every node's resolved props through the evaluator itself (a hidden probe node asks `ctx.prop(id, name)`), so `inspect` and `why` never re-derive a value. `format.ts` writes the text.
 - `src/mcp/`: the MCP server (`createMcpServer`, `serveMcp`) on `@modelcontextprotocol/sdk`, the ten tools, the `omni_exec` worker, the input checker and the project-path rule.
 - `src/scaffold/`: the files of each `omni new` kind. `src/docs.ts`: the docs index and pages. `src/errors.ts`: the `OMNI_AGENT_*` codes.

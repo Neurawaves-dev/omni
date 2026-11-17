@@ -25,7 +25,8 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "gen:schema": "node scripts/gen-schema.ts"
+    "gen:schema": "node scripts/gen-schema.ts",
+    "gen:api": "node scripts/gen-api.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
@@ -43,6 +44,7 @@
     "@omni/vector": "workspace:*",
     "@types/node": "22.20.5",
     "ts-json-schema-generator": "2.9.0",
+    "typedoc": "0.28.20",
     "typescript": "7.0.2",
     "vitest": "5.1.0"
   }

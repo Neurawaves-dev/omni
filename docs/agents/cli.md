@@ -15,7 +15,7 @@ pnpm omni <command> ...        # in the Omni checkout; `omni` where it is instal
 | Command | What it does |
 |---|---|
 | `init [dir]` | A starter project (`scene.ts`, `package.json`, `README.md`) that renders as it is. Links the `@omni` packages from this checkout into `node_modules`. `--force` overwrites. |
-| `docs [topic\|OMNI_CODE]` | The one-page index, one topic page, or one error entry. |
+| `docs [topic\|OMNI_CODE]`, `docs api [package]` | The one-page index, one topic page, or one error entry; the generated API reference (signatures from TSDoc) of one package, opened only when asked. See [pipeline.md](pipeline.md#api-reference). |
 | `brief init [file]`, `brief check <brief>` | A brief template with the nine layers; every missing or thin layer with a fix. See [pipeline.md](pipeline.md). |
 | `storyboard <brief> -o file` | A brief becomes scenes (intent, duration, anchors, assets) through a model; three theme proposals when the brief names none. See [pipeline.md](pipeline.md). |
 | `cache info`, `cache clear [speech\|chunks\|all]` | What the disk cache in `.omni/cache/` holds, and deleting it. Speech results are cached by `voice` and `captions`; `render --disk-cache` caches rendered chunks. See [pipeline.md](pipeline.md#caches). |
