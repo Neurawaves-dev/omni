@@ -55,7 +55,7 @@ export async function signIn(username: string, password: string): Promise<void> 
 export async function signOut(): Promise<void> {
   await api('/api/auth/logout', { method: 'POST', body: '{}' }).catch(() => undefined);
   setCsrf('');
-  budgetStore.set({ budget: null });
+  budgetStore.set({ budget: null, hold: null });
   authStore.set({ status: 'out', user: null, notice: 'signed-out' });
 }
 
@@ -63,15 +63,23 @@ export async function signOut(): Promise<void> {
 export type Scope = { spentUsd: number; capUsd: number; remainingUsd: number };
 export type Budget = { studio: Scope; user: Scope; session?: Scope & { id: string } };
 
-export const budgetStore = createStore<{ budget: Budget | null }>({ budget: null });
+export const budgetStore = createStore<{ budget: Budget | null; hold: number | null }>({ budget: null, hold: null });
 
-/** Read the ledger again (after each turn). A failure keeps the last known numbers. */
+/** Reads of the ledger are numbered; an answer that arrives after a newer read was already shown is dropped. */
+let asked = 0;
+let shown = 0;
+
+/** Read the ledger again (after each turn, and when a hosted call's hold is placed or released). A failure keeps the last known numbers. */
 export async function refreshBudget(sessionId?: string): Promise<void> {
+  const mine = ++asked;
   try {
     const budget = await api<Budget>(
       `/api/budget${sessionId === undefined ? '' : `?session=${encodeURIComponent(sessionId)}`}`,
     );
-    budgetStore.set({ budget });
+    if (mine > shown) {
+      shown = mine;
+      budgetStore.set({ budget });
+    }
   } catch {
     // Keep what is shown; the next call tries again.
   }

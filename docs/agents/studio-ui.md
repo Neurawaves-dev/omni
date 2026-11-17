@@ -26,7 +26,7 @@ Wrong credentials, too many tries (a countdown on the button, from `Retry-After`
 - Transcript: the tutor's sentences appear as each starts to play; the word being spoken is marked, from the voice's own word times (`live/words.ts`; for the hosted engine, the newest word heard). The viewer's typed or spoken questions sit beside it.
 - Cue strip: one mark per cue at the second it was applied; a dot fired, a diamond was dropped, a ring was cancelled by an interruption.
 - Voice: the microphone is requested when the lesson starts; a level meter shows it; hold the button (or Space or Enter on it) to talk, let go to send (`live/mic.ts`). Interrupt stops the tutor. Typing always works.
-- Budget: the top bar shows what is left and re-reads the ledger after each turn, with more digits while little has been spent.
+- Budget: the top bar shows what is left and re-reads the ledger after each turn, with more digits while little has been spent. A hosted call holds its longest duration from the budget while it runs: the page reads the ledger when the hold is placed (the panel says what is held) and again when the call ends or fails to begin, so the chip follows the release. Reads are numbered, and an answer that arrives after a newer one was shown is dropped.
 - Problems (`live/problems.ts`): budget spent (whose limit, or that the next turn would not fit), rate limit, voice not set up, connection dropped (with Try again), no or blocked microphone, a hosted call that cannot join, a reply that did not finish.
 
 ## Studio canvas (`/studio`, `browser/studio/`)

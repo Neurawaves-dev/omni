@@ -295,6 +295,14 @@ scenario('lesson-hosted', async (open) => {
   const chunks = () =>
     ui.eval<string[]>(`performance.getEntriesByType('resource').map((r) => r.name).filter((n) => /livekit/.test(n))`);
   check((await chunks()).length === 0, 'the call client (LiveKit) is not downloaded with the page');
+  // T36a F06: after a call that cannot connect, the chip equals the ledger. The page reads the ledger while the hold is
+  // open (a focus event right after the session is made, as in the audit), and the end of the call is slowed so the
+  // hold is still open at that moment; the chip must then follow the release.
+  const spentBefore = await ledgerSpent(ui);
+  const chipBefore = (await ui.text('.budget-amount')).trim();
+  await ui.eval(
+    `(() => { const f = globalThis.fetch; globalThis.fetch = async (u, i) => { const url = String(u); if (/\\/end$/.test(url)) await new Promise((r) => setTimeout(r, 1500)); const r = await f(u, i); if (url === '/api/live/sessions' && i?.method === 'POST' && r.ok) setTimeout(() => dispatchEvent(new Event('focus')), 30); return r; }; return true; })()`,
+  );
   await pick(ui, 'triangle', 'en', 'hosted');
   await ui.click('.setup button[type=submit]');
   await ui.page.waitFor(`document.querySelector('.notice') !== null`, 60_000);
@@ -304,5 +312,45 @@ scenario('lesson-hosted', async (open) => {
     'a call that cannot connect is explained',
   );
   await ui.shot('31-lesson-hosted-no-call-1440-light');
+  // While the call's hold is open the panel says what is held.
+  await ui.click('.budget-chip');
+  await ui.see('.budget-panel');
+  const held = await ui.text('.budget-panel');
+  check(/held for the call/.test(held), `the budget panel names the hold while the call is open (${held.slice(-110)})`);
+  await ui.shot('69-lesson-hosted-hold-panel-1440-light');
+  await ui.page.press('Escape');
+  // Then the hold is given back (the call is charged for the seconds it was open), and the chip follows the ledger.
+  let spent = Number.NaN;
+  for (let i = 0; i < 120 && !(spent - spentBefore < 0.05); i++) {
+    await sleep(100);
+    spent = await ledgerSpent(ui);
+  }
+  check(
+    spent - spentBefore < 0.05,
+    `the failed call's hold is released in the ledger (${spentBefore} -> ${spent} USD spent)`,
+  );
+  const chipOf = async () => {
+    const left = await ui.page.evaluate<number>(
+      `fetch('/api/budget').then((r) => r.json()).then((b) => Math.min(b.user.remainingUsd, b.studio.remainingUsd))`,
+    );
+    return `$${(Math.floor(left * 100 + 1e-9) / 100).toFixed(2)} left`;
+  };
+  const wanted = await chipOf();
+  await ui.page
+    .waitFor(`document.querySelector('.budget-amount')?.textContent.trim() === ${JSON.stringify(wanted)}`, 6_000)
+    .catch(() => undefined);
+  const chipAfter = (await ui.text('.budget-amount')).trim();
+  check(
+    chipAfter === wanted,
+    `the chip equals the ledger after the failed join (${chipBefore} -> ${chipAfter}, ledger ${wanted})`,
+  );
+  await sleep(1500);
+  const settled = (await ui.text('.budget-amount')).trim();
+  check(settled === (await chipOf()), `and it stays equal to the ledger (${settled})`);
+  await ui.click('.budget-chip');
+  await ui.see('.budget-panel');
+  const after = await ui.text('.budget-panel');
+  check(!/held for the call/.test(after), 'the hold note is gone from the panel with the hold');
+  await ui.page.press('Escape');
   await ui.axe('lesson-hosted');
 });
