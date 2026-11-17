@@ -4,6 +4,11 @@
   "type": "module",
   "description": "Omni: programmatic motion, video and audio for coding agents, by Neurawaves",
   "license": "Apache-2.0",
+  "homepage": "https://github.com/Neurawaves-dev/omni#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Neurawaves-dev/omni.git"
+  },
   "packageManager": "pnpm@11.6.0",
   "engines": {
     "node": ">=22.18.0"

@@ -64,7 +64,7 @@ Both modes share one IR and one drawing path. Topics come from packs and looks c
 | Speech | `speech` | Cue scripts, alignment to spoken words, captions (SRT, VTT, ASS), a spoken-text guard |
 | Scenes and themes | `scene`, `themes` | JSON scenes with a sandboxed expression language; the theme token system and generator |
 | Live | `live` | Streaming cues, scheduling on the audio clock, barge-in, recording, a hosted-agent engine |
-| Agent surface | `agent` | The `omni` CLI (18 commands), the MCP server, briefs, storyboards, caches |
+| Agent surface | `agent` | The `omni` CLI (20 commands), the MCP server, briefs, storyboards, caches |
 | Studio | `apps/studio` | A Cloudflare Worker and a Preact page: login, budget cap, live lessons, canvas, export |
 
 ## Gallery
@@ -88,7 +88,7 @@ Render times with one worker on an i7-10750H and CPU raster run from 7 s (kineti
 
 ## Live lessons and the studio
 
-The studio ([apps/studio](apps/studio/README.md), [docs/agents/studio.md](docs/agents/studio.md)) signs judges in, holds every paid call under a spend ledger with a USD 50 cap for the whole studio and 10 per user, and runs lessons in English or Arabic on two engines: Omni's own, and a hosted voice-agent platform. It also has a canvas that plays any scene with a timeline, a theme switch and an inspector, exports MP4 in the browser, and keeps a library of renders. The first page load is 14.7 KB gzipped. The conductor's browser run passed 164 checks with no axe accessibility issues ([STATUS](docs/progress/STATUS.md), T23b).
+The studio ([apps/studio](apps/studio/README.md), [docs/agents/studio.md](docs/agents/studio.md)) signs judges in, holds every paid call under a spend ledger with a USD 50 cap for the whole studio and 10 per user, and runs lessons in English or Arabic on two engines: Omni's own, and a hosted voice-agent platform. It also has a canvas that plays five example scenes with a timeline, a theme switch and an inspector, exports MP4 in the browser, and keeps a library of renders. The first page load is 14.8 KB gzipped. The conductor's browser run passed 164 checks with no axe accessibility issues ([STATUS](docs/progress/STATUS.md), T23b).
 
 Measured on the live runtime (headless Brave, scripted model, fake voice, [STATUS](docs/progress/STATUS.md) T21): first audio 376 ms at the median, cue error 4.0 ms at p95 over 13 cues, audio silent 85 ms after an interrupt. With a real voice the cue timing at p95 is 16 ms in English and 13 ms in Arabic after snapping to speech onsets; the detector that snaps is also the one that measures, so an independent check with ffmpeg is the more honest figure ([LOG](docs/progress/LOG.md), T7c). On the hosted engine, one real Arabic lesson fired 5 visuals from the tutor's own words, 122 ms after the phrase at the median and 263 ms at p95, over 52.5 s for USD 0.030 ([LOG](docs/progress/LOG.md), T21d).
 

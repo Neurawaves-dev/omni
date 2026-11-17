@@ -26,7 +26,7 @@ The quadratic formula derived step by step on a chalkboard, then tried on `x^2 -
 | `brief.json` | the nine-layer brief (`omni brief check` passes) |
 | `sheet.png` | a frame sheet of the render |
 
-There is no `scene.json`: `omni scene print` writes one, but `omni scene check` and `omni render` cannot read it, because the CLI does not register the math pack (`tex`, `plot.*`) for JSON scenes (see the follow-ups in `docs/progress/entries/T34a.md`).
+`scene.json` is the same piece as a JSON scene (62 nodes, 89 anchors). It compiles to the same composition, and rendered on two workers it matches `scene.ts` byte for byte on the frames checked.
 
 ## Render
 ```sh

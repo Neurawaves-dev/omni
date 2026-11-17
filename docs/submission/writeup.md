@@ -16,7 +16,7 @@ I also run a voice product, Neurawaves, and I wanted a tutor that draws while it
 
 **Live mode, called SALT.** A voice agent teaches on a canvas. Visuals fire from the words it says, you can interrupt it, and a finished session can be rendered to a video.
 
-**The agent surface.** `omni check` compiles a scene and reports problems with a fix for each one. `omni inspect` and `omni why` say what is on screen and why a node is hidden. `omni sheet` makes one picture of nine frames. There are 18 commands, and the same tools run over MCP (ten tools). A Kiro power and four hooks wrap them.
+**The agent surface.** `omni check` compiles a scene and reports problems with a fix for each one. `omni inspect` and `omni why` say what is on screen and why a node is hidden. `omni sheet` makes one picture of nine frames. There are 20 commands, and the same tools run over MCP (ten tools). A Kiro power and four hooks wrap them.
 
 **Text, math and sound.** Text is shaped for English, French and Arabic, and Arabic reveals keep letters joined. TeX renders as outlines, and terms morph into each other by name. Sound is synthesized and mixed to -14 LUFS, with beats usable as anchors.
 
@@ -44,9 +44,9 @@ Kiro's other mechanisms are in the product too. Four hooks check a scene on ever
 
 - 15 packages, an `omni` command line, an MCP server and a Kiro power.
 - Ten built-in themes that all pass WCAG AA contrast, with a generator for new ones.
-- At the last conductor runs: 192 tests in the agent package, 180 in the studio, 107 in the examples, 89 in live.
+- In the last full run: 193 tests in the agent package, 180 in the studio, 116 in the examples (130 with the demo footage on disk), 89 in live, and every other package passing.
 - One real Arabic lesson on the hosted engine fired 5 visuals from the tutor's own words. The delay after the phrase was 122 ms at the median and 263 ms at p95, over 52.5 s and USD 0.030.
-- The studio's first page loads 14.7 KB gzipped, and a browser check ran 164 checks with no accessibility issue reported.
+- The studio's first page loads 14.8 KB gzipped, and a browser check ran 164 checks with no accessibility issue reported.
 
 ## What is next
 
@@ -62,6 +62,7 @@ An offline renderer must be a pure function of time. A live voice agent is a str
 - **Omni's code is new.** The repository's first commit is dated 2026-11-15, and everything under `packages/`, `apps/`, `examples/`, `kiro/` and `scripts/` was written for this entry.
 - **Voice reaches Omni through the Neurawaves API**, called from a server with a developer key. The developer-key feature (tasks T28 and T28b) was built in the Neurawaves repository during the hackathon, on its own branch, and is not deployed. Until it is, my real-voice measurements went through a private adapter outside this repository that plugs into Omni's provider hook. The repository ships only the Neurawaves adapter and a fake voice made by formant synthesis.
 - **Recorded speech in tests** is a small set of Neurawaves house-voice clips with their metadata removed, used to replay timing tests offline.
+- **The demo video's narration** is synthetic speech in a voice designed on the owner's own voice account, made through the same private adapter. The lesson footage in the video comes from two real calls on the hosted voice-agent platform, shown without their audio.
 - **The hosted voice-agent platform** runs the live lessons' model and call. It is a third-party service. Its per-minute price is metered in the studio's spend ledger.
 - **Open-source dependencies** are listed with their licenses in `THIRD_PARTY_LICENSES.md`. Fonts are under the SIL Open Font License. The engine code itself is original.
 - **Not included:** no third-party logo, trademarked name, footage or music appears in the gallery examples.

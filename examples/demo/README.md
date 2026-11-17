@@ -1,6 +1,6 @@
 # The demo film
 
-The Devpost video, made with Omni: about 2 minutes 48 seconds, 1920x1080 at 30 fps, narrated in English, with captions burned in and an `.srt` beside it. Every frame is drawn by an Omni scene and every sound is synthesized or narrated; nothing is a third-party image, font, recording or piece of music. The sheet of the finished film is [`sheet.png`](sheet.png).
+The Devpost video, made with Omni: 2 minutes 49 seconds (169.4 s), 1920x1080 at 30 fps, narrated in English, with captions burned in and an `.srt` beside it. Every frame is drawn by an Omni scene and every sound is synthesized or narrated; nothing is a third-party image, font, recording or piece of music. The sheet of the finished film is [`sheet.png`](sheet.png).
 
 | Scene | What it shows |
 |---|---|

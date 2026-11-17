@@ -29,7 +29,7 @@ The page reads right to left: the margin rule, the title, the numbered steps (ea
 | `brief.json` | the nine-layer brief (`omni brief check` passes) |
 | `sheet.png` | a frame sheet of the render |
 
-There is no `scene.json`: the CLI cannot read a JSON scene that uses the math pack (see the follow-ups in `docs/progress/entries/T34a.md`).
+`scene.json` is the same piece as a JSON scene (49 nodes, 58 anchors), written by `omni scene print`; `omni scene check` passes on it.
 
 ## Render
 ```sh
