@@ -73,7 +73,7 @@ export function LiveLesson() {
   const lesson = useMemo(() => new Lesson(), []);
   const s = useStore(lesson.store);
   const [config, setConfig] = useState<Config | 'loading' | 'failed'>('loading');
-  const [pick, setPick] = useState<Pick>({ topic: TOPICS[0]?.id ?? 'triangle', lang: 'en', engine: 'omni' });
+  const [pick, setPick] = useState<Pick>({ topic: TOPICS[0]?.id ?? 'triangle', lang: 'en', engine: 'hosted' });
   const canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => () => lesson.dispose(), [lesson]);
@@ -83,8 +83,8 @@ export function LiveLesson() {
     api<Config>('/api/config').then(
       (c) => {
         setConfig(c);
-        // Start on an engine that is set up here.
-        setPick((p) => (c.engines[p.engine] ? p : { ...p, engine: c.engines.omni ? 'omni' : 'hosted' }));
+        // Start on the hosted agent, or on an engine that is set up here.
+        setPick((p) => (c.engines[p.engine] ? p : { ...p, engine: c.engines.hosted ? 'hosted' : 'omni' }));
       },
       (error: unknown) => {
         // A 401 has already sent the page back to sign-in.
@@ -108,6 +108,7 @@ export function LiveLesson() {
       lang: pick.lang,
       engine: pick.engine,
       model: config.model,
+      hostedModel: config.hosted.model,
     });
   };
 
@@ -116,10 +117,20 @@ export function LiveLesson() {
       <header class="live-head">
         <h1 id="page-title">{running ? <span lang={lang}>{topic.title[lang]}</span> : 'Live lessons'}</h1>
         {s.phase === 'live' && (
-          <p class="chip state-pill" role="status">
-            <span class="dot" data-on={s.engineState === 'speaking'} aria-hidden="true" />
-            <bdi>{STATE_LABEL[s.engineState]}</bdi>
-          </p>
+          <div class="live-pills">
+            {s.plan !== null && (
+              <p class="chip step-pill">
+                <bdi>
+                  Step {s.plan.number} of {s.plan.of}:
+                </bdi>{' '}
+                <span lang={lang}>{s.plan.title}</span>
+              </p>
+            )}
+            <p class="chip state-pill" role="status">
+              <span class="dot" data-on={s.engineState === 'speaking'} aria-hidden="true" />
+              <bdi>{STATE_LABEL[s.engineState]}</bdi>
+            </p>
+          </div>
         )}
       </header>
       {config === 'failed' && (

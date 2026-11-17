@@ -15,6 +15,7 @@
  *   POST /api/llm/chat/completions         model proxy (OpenAI-compatible)
  *   POST /api/voice/speech, POST /api/voice/transcribe, GET /api/voice/voices
  *   POST /api/live/sessions, GET /api/live/sessions/:id, GET /api/live/sessions/:id/ws
+ *   POST /api/live/sessions/:id/end       the page ends a call; a hosted call metered by time is settled by its real duration
  *   POST /api/engine/:id/chat/completions  the hosted engine's model endpoint (the platform calls it)
  *   POST /api/renders, GET /api/renders[?mine=1], GET /api/renders/:id,
  *   PUT  /api/renders/:id/content, GET /api/renders/:id/content[?download=1]
@@ -27,7 +28,7 @@ import { engineChat } from './engine/chat.ts';
 import type { Env } from './env.ts';
 import { errorResponse, studioError } from './errors.ts';
 import { json, SECURITY_HEADERS, withHeaders } from './http.ts';
-import { createLive, liveSocket, readLive } from './live/routes.ts';
+import { createLive, endLive, liveSocket, readLive } from './live/routes.ts';
 import { modelProxy } from './proxy/model.ts';
 import { voiceProxy } from './proxy/voice.ts';
 import { createRender, deleteRender, downloadRender, listRenders, readRender, uploadRender } from './renders/routes.ts';
@@ -74,6 +75,7 @@ export const router = new Router()
   .on('GET', '/api/voice/voices', voiceProxy)
   .on('POST', '/api/live/sessions', createLive)
   .on('GET', '/api/live/sessions/:id', readLive)
+  .on('POST', '/api/live/sessions/:id/end', endLive)
   .on('GET', '/api/live/sessions/:id/ws', liveSocket)
   .on('POST', '/api/engine/:id/chat/completions', engineChat)
   .on('POST', '/api/renders', createRender)

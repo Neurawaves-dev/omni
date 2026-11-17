@@ -27,7 +27,7 @@ export type Reservation = {
   id: string;
   userId: string;
   sessionId: string | null;
-  kind: 'model' | 'speech' | 'transcribe';
+  kind: 'model' | 'speech' | 'transcribe' | 'agent';
   /** The model id or voice model, for the owner's reports. */
   detail: string;
   micros: number;

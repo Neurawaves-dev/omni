@@ -117,3 +117,11 @@ In `custom` mode, word-timed visuals stay inline cues: a tool call ends the spok
 - `AGENT_ENGINE_URL` and `AGENT_ENGINE_KEY` are Worker secrets. They never reach the page or a log.
 - The per-session key (custom mode) is 32 random bytes in base64url. It is sent only in the minting request; D1 keeps its SHA-256, and the route compares digests in constant time. Platform mode has no such key.
 - The page receives only `connection: { url, token, expiresAt }`. Whether the room URL names the platform in network traffic is measured with the owner's key (design 15b).
+
+## 7. Metering a platform-model call (studio side)
+
+With the platform's own model no studio route sees a token, and the platform bills the call by the minute (recognition, model and voice together). The studio meters the same way, so its spend cap still holds with calls open:
+
+- **Hold.** Creating the session reserves the call's longest duration at the per-minute price (`STUDIO_HOSTED_USD_PER_MINUTE`; unset, $0.035 through 2026-12-31 and $0.07 after) before anything is minted. The duration is the session's limit cut to the whole minutes the per-session cap pays for, and it is the `maxDurationSeconds` the adapter must enforce. A cap that would be crossed refuses the session (402) and the adapter is never called; a refusal by the adapter releases the hold.
+- **Settle.** The page ends the call with `POST /api/live/sessions/<id>/end`; the studio settles the hold with the real duration (whole seconds, rounded up, from the session's creation, at most the limit). A call whose end the studio never hears about keeps its hold.
+- The adapter has nothing to implement for this. The platform's own bill is the check: its session detail reports each call's minutes and cost.

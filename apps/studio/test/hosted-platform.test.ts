@@ -6,7 +6,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FAKE_ENGINE_KEY, type LocalStudio } from '../scripts/local-runtime.ts';
 import { readConfig } from '../src/config.ts';
-import { callSeconds } from '../src/live/routes.ts';
 import { signedIn, start } from './client.ts';
 
 let studio: LocalStudio;
@@ -83,18 +82,10 @@ describe('hosted engine, platform mode', () => {
   });
 });
 
-describe('STUDIO_HOSTED_MODEL and the call limit', () => {
+describe('STUDIO_HOSTED_MODEL', () => {
   it('defaults to the platform model and accepts only platform or custom', () => {
     expect(readConfig({}).hostedModel).toBe('platform');
     expect(readConfig({ STUDIO_HOSTED_MODEL: 'custom' }).hostedModel).toBe('custom');
     expect(() => readConfig({ STUDIO_HOSTED_MODEL: 'both' })).toThrow(/platform or custom/);
-  });
-
-  it('limits the call to whole minutes between 1 and 60', () => {
-    expect(callSeconds(2 * 60_000)).toBe(120);
-    expect(callSeconds(90_000)).toBe(60);
-    expect(callSeconds(30_000)).toBe(60);
-    expect(callSeconds(60 * 60_000)).toBe(3600);
-    expect(callSeconds(600 * 60_000)).toBe(3600);
   });
 });

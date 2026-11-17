@@ -10,8 +10,10 @@ import {
   type HostedChannelEvent,
   type HostedLiveEngine,
   hostedEngine,
+  type LessonOptions,
   type LiveScene,
 } from '@omni/live/hosted';
+import type { livekitRoom } from '@omni/live/livekit';
 import { ApiError, apiErrorFrom, studioFetch } from '../api.ts';
 
 export type HostedLesson = {
@@ -93,11 +95,27 @@ export function socketChannel(
   };
 }
 
+/**
+ * Tell the studio the call is over, so a call metered by time is settled by its real duration. It must survive a page
+ * that is closing, hence `keepalive`; a failure changes nothing (the studio keeps the call's hold, which only
+ * over-counts).
+ */
+export async function endCall(id: string): Promise<void> {
+  await studioFetch(`/api/live/sessions/${encodeURIComponent(id)}/end`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: '{}',
+    keepalive: true,
+  }).catch(() => undefined);
+}
+
 /** Create a hosted session and join its call. Throws the studio's ApiError when the session cannot be made. */
 export async function joinHosted(options: {
   title: string;
   language: string;
   instructions: string;
+  /** The lesson plan, when the platform's own model writes the replies: visuals fire on their phrases (T21d). */
+  lesson?: LessonOptions;
   scene: LiveScene;
   /** Session seconds: the page's clock. */
   clock: { now(): number };
@@ -129,26 +147,32 @@ export async function joinHosted(options: {
   const socketUrl = new URL(created.websocket, location.href);
   socketUrl.protocol = socketUrl.protocol === 'http:' ? 'ws:' : 'wss:';
   const channel = socketChannel(socketUrl.toString(), options.onConnection);
-  // The LiveKit client is a chunk of its own; it downloads here, and only here.
-  const { livekitRoom } = await import('@omni/live/livekit');
-  const room = livekitRoom();
-  const engine = hostedEngine({
-    room,
-    connection: created.connection,
-    channel,
-    scene: options.scene,
-    clock: options.clock,
-    lang: options.language,
-    // Push to talk: the microphone stays muted until the button is held.
-    microphone: false,
-  });
+  let started: { room: ReturnType<typeof livekitRoom>; engine: HostedLiveEngine };
   try {
+    // The LiveKit client is a chunk of its own; it downloads here, and only here.
+    const { livekitRoom } = await import('@omni/live/livekit');
+    const room = livekitRoom();
+    const engine = hostedEngine({
+      room,
+      connection: created.connection,
+      channel,
+      scene: options.scene,
+      clock: options.clock,
+      lang: options.language,
+      ...(options.lesson === undefined ? {} : { lesson: options.lesson }),
+      // Push to talk: the microphone stays muted until the button is held.
+      microphone: false,
+    });
     options.onEngine(engine);
     await engine.start();
+    started = { room, engine };
   } catch (error) {
     channel.close();
+    // The call never began: settle it now.
+    void endCall(created.id);
     throw error;
   }
+  const { room, engine } = started;
   return {
     id: created.id,
     engine,
@@ -156,8 +180,11 @@ export async function joinHosted(options: {
       await room.localParticipant.setMicrophoneEnabled(on);
     },
     async close() {
+      // First, so it still goes out when the page is closing.
+      const ended = endCall(created.id);
       await engine.dispose();
       channel.close();
+      await ended;
     },
   };
 }

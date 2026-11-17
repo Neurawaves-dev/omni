@@ -264,6 +264,8 @@ export async function startLocalStudio(options: LocalOptions = {}): Promise<Loca
           durableObjects: { LIVE: { className: 'LiveSession', useSQLite: true } },
           bindings: {
             ...cfg.vars,
+            // Omni's own engine and the model proxy need a model; the fake Workers AI binding serves this one.
+            STUDIO_MODELS: 'meta/muse-ember-1.0',
             NEURAWAVES_BASE_URL: VOICE_URL,
             STUDIO_ORIGIN: ORIGIN,
             STUDIO_VOICE: 'test-voice',

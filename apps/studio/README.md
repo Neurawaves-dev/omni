@@ -9,7 +9,8 @@ POST /api/auth/login                  { username, password } → session cookie 
 POST /api/llm/chat/completions        OpenAI-compatible, metered       (x-csrf-token, x-omni-live-session?)
 POST /api/voice/speech | /transcribe  the @omni/live speech wire, metered
 POST /api/live/sessions               → { id, websocket: /api/live/sessions/<id>/ws }   ({ engine: "hosted" } also mints the platform's call)
-POST /api/engine/<id>/chat/completions the hosted platform's model endpoint: per-session key, metered, cues published to the session
+POST /api/live/sessions/<id>/end        the page ends a hosted call: metered by time, settled by its real duration
+POST /api/engine/<id>/chat/completions the hosted platform's model endpoint (custom mode): per-session key, metered, cues published to the session
 POST /api/renders, PUT /api/renders/<id>/content, GET /api/renders/<id>/content, DELETE /api/renders/<id>
 ```
 

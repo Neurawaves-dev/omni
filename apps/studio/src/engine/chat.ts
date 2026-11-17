@@ -29,6 +29,7 @@ import { errorResponse, studioError } from '../errors.ts';
 import { readBytes } from '../http.ts';
 import type { LiveSession } from '../live/session.ts';
 import { meteredLlm } from '../proxy/metered-llm.ts';
+import { noModel } from '../proxy/model.ts';
 import type { Context } from '../router.ts';
 import { cueFilter, EventPublisher } from './publish.ts';
 
@@ -80,6 +81,7 @@ export async function engineChat(ctx: Context): Promise<Response> {
     .bind(row.user_id)
     .first<{ cap_micros: number | null; disabled: number }>();
   if (user === null || user.disabled !== 0) throw unauthenticated();
+  if (config.models.length === 0) throw noModel();
   if (env.AI === undefined) {
     throw studioError('OMNI_STUDIO_NOT_CONFIGURED', 'The Workers AI binding (AI) is not configured.', {
       details: { missing: 'AI' },

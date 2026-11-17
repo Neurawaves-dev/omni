@@ -1,11 +1,15 @@
 /** Choosing a lesson: a topic, a language, and which tutor runs it. */
 import { Notice } from '../components/notice.tsx';
+import { formatPrice } from '../money.ts';
 import type { EngineKind } from './lesson.ts';
 import { LANGS, type Lang, TOPICS } from './topics.ts';
 
 export type Config = {
-  model: string;
+  /** The model Omni's own engine asks for; null when the studio sets none, so only the hosted agent is offered. */
+  model: string | null;
   engines: { omni: boolean; hosted: boolean };
+  /** The hosted agent: who writes its replies, what a minute costs, and what a call holds against the budget. */
+  hosted: { model: 'platform' | 'custom'; usdPerMinute: number; callMinutes: number; holdUsd: number };
   limits: { lessonMinutes: number; lessonCapUsd: number };
 };
 
@@ -21,19 +25,23 @@ type Props = {
 };
 
 export function Setup({ config, pick, busy, ended, onPick, onStart }: Props) {
+  const hostedNote =
+    config.hosted.model === 'platform'
+      ? 'A hosted platform runs the call over a live connection, and its own model teaches from a lesson plan. Its call client downloads only if you choose it.'
+      : 'A hosted platform runs the call over a live connection. Its call client downloads only if you choose it.';
+  // The hosted agent comes first. Omni's own tutor is offered only when the studio has a model set for it.
   const engines: { id: EngineKind; title: string; note: string; ready: boolean }[] = [
-    {
-      id: 'omni',
-      title: 'Omni’s own tutor',
-      note: 'Thinks, speaks one sentence at a time, and draws on each word. Hold the button to talk.',
-      ready: config.engines.omni,
-    },
-    {
-      id: 'hosted',
-      title: 'Hosted voice agent',
-      note: 'A hosted platform runs the call over a live connection. Its call client downloads only if you choose it.',
-      ready: config.engines.hosted,
-    },
+    { id: 'hosted', title: 'Hosted voice agent', note: hostedNote, ready: config.engines.hosted },
+    ...(config.model === null
+      ? []
+      : [
+          {
+            id: 'omni' as const,
+            title: 'Omni’s own tutor',
+            note: 'Thinks, speaks one sentence at a time, and draws on each word. Hold the button to talk.',
+            ready: config.engines.omni,
+          },
+        ]),
   ];
   const chosen = engines.find((e) => e.id === pick.engine);
   const canStart = chosen?.ready === true && !busy;
@@ -91,7 +99,7 @@ export function Setup({ config, pick, busy, ended, onPick, onStart }: Props) {
           ))}
         </div>
       </fieldset>
-      <fieldset class="field" disabled={busy}>
+      <fieldset class="field" disabled={busy} data-choices={engines.length}>
         <legend class="label">Tutor</legend>
         <div class="choices">
           {engines.map((e) => (
@@ -120,8 +128,9 @@ export function Setup({ config, pick, busy, ended, onPick, onStart }: Props) {
       </button>
       <p class="hint">
         <bdi>
-          A lesson lasts up to {config.limits.lessonMinutes} minutes and is held to $
-          {config.limits.lessonCapUsd.toFixed(2)}. Every turn uses a little of your budget.
+          {pick.engine === 'hosted' && config.hosted.model === 'platform'
+            ? `A hosted lesson is billed by the minute, at about ${formatPrice(config.hosted.usdPerMinute)} a minute, and lasts up to ${config.hosted.callMinutes} minutes. ${formatPrice(config.hosted.holdUsd)} is held from your budget while it runs, and what it did not use is given back when it ends.`
+            : `A lesson lasts up to ${config.limits.lessonMinutes} minutes and is held to $${config.limits.lessonCapUsd.toFixed(2)}. Every turn uses a little of your budget.`}
         </bdi>
       </p>
     </form>

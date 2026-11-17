@@ -6,7 +6,7 @@
  * strip, the microphone, the budget and any problem. The engines are @omni/live's
  * own; nothing of them is reimplemented here.
  */
-import type { CueEvent, LiveEngine, LiveState, TranscriptEvent } from '@omni/live';
+import type { CueEvent, LiveEngine, LiveState, StepInfo, ToolEvent, TranscriptEvent } from '@omni/live';
 import { ApiError } from '../api.ts';
 import { budgetStore, refreshBudget } from '../session.ts';
 import { createStore } from '../store.ts';
@@ -31,10 +31,15 @@ export type CueMark = {
   reason?: string;
 };
 
+/** Where a hosted lesson on the platform's own model is in its plan. */
+export type PlanStep = { number: number; of: number; title: string };
+
 export type LessonState = {
   phase: 'setup' | 'preparing' | 'live';
   /** What the page is doing while it prepares. */
   step: string;
+  /** The step of the lesson plan the tutor is in, for a hosted lesson on the platform's own model. */
+  plan: PlanStep | null;
   engine: EngineKind;
   lang: Lang;
   topicId: string;
@@ -62,6 +67,7 @@ export type LessonState = {
 const INITIAL: LessonState = {
   phase: 'setup',
   step: '',
+  plan: null,
   engine: 'omni',
   lang: 'en',
   topicId: '',
@@ -84,9 +90,14 @@ export type StartOptions = {
   topic: Topic;
   lang: Lang;
   engine: EngineKind;
-  /** The model the studio serves (from /api/config). */
-  model: string;
+  /** The model the studio serves for Omni's own engine (from /api/config); null when none is set. */
+  model: string | null;
+  /** Who writes a hosted lesson's replies (from /api/config). */
+  hostedModel: 'platform' | 'custom';
 };
+
+/** `?debug` on the page's address makes a lesson log its cues, tools and steps to the console, with times. */
+const DEBUG = typeof location !== 'undefined' && new URLSearchParams(location.search).has('debug');
 
 export class Lesson {
   readonly store = createStore<LessonState>({ ...INITIAL });
@@ -117,6 +128,10 @@ export class Lesson {
   async start(options: StartOptions): Promise<void> {
     if (this.#state.phase !== 'setup') return;
     const { topic, lang } = options;
+    if (options.engine === 'omni' && options.model === null) {
+      this.#set({ ...INITIAL, problem: this.#startProblem(new ApiError(503, { code: 'OMNI_STUDIO_NOT_CONFIGURED' })) });
+      return;
+    }
     this.#kind = options.engine;
     this.#set({
       ...INITIAL,
@@ -141,8 +156,10 @@ export class Lesson {
         lang,
         engine: options.engine,
         model: options.model,
+        hostedModel: options.hostedModel,
         colors: themeColors(),
-        onStep: (step) => this.#set({ step }),
+        onProgress: (step) => this.#set({ step }),
+        onStep: (info) => this.#onPlanStep(info),
         onMic: (mic) => {
           this.#set({ mic });
           if (mic === 'blocked' || mic === 'missing' || mic === 'unsupported') {
@@ -190,7 +207,9 @@ export class Lesson {
     this.#off.push(
       engine.on('transcript', (e) => this.#onTranscript(e)),
       engine.on('cue', (e) => this.#onCue(e)),
+      engine.on('tool', (e) => this.#onTool(e)),
       engine.on('state', (e) => {
+        this.#log('state', { state: e.state });
         this.#set({
           engineState: e.state,
           busy: e.state === 'thinking' || e.state === 'speaking' || e.state === 'holding',
@@ -211,6 +230,7 @@ export class Lesson {
       return;
     }
     const before = this.#heard.get(e.turn) ?? '';
+    this.#log('transcript', { turn: e.turn, final: e.final, text: e.text.slice(-80) });
     if (!e.final && this.#kind === 'omni') {
       // A sentence just began to play: remember when, and what the voice said about its words.
       const added = addedText(before, e.text);
@@ -234,11 +254,48 @@ export class Lesson {
     }
   }
 
+  #onPlanStep(info: StepInfo): void {
+    this.#log('step', { index: info.index, id: info.id });
+    this.#set({ plan: info.index >= info.of ? null : { number: info.number, of: info.of, title: info.title } });
+  }
+
+  #onTool(e: ToolEvent): void {
+    this.#log('tool', {
+      name: e.name,
+      arguments: e.arguments,
+      bytes: e.bytes,
+      ...(e.error === undefined ? {} : { error: e.error }),
+    });
+  }
+
+  /** The console line a debug run reads: what happened, the session time and the page's own clock. */
+  #log(kind: string, data: Record<string, unknown>): void {
+    if (!DEBUG) return;
+    console.debug(
+      'omni-lesson',
+      JSON.stringify({
+        kind,
+        session: Math.round((this.#engine?.time ?? 0) * 1000) / 1000,
+        page: Math.round(performance.now()),
+        ...data,
+      }),
+    );
+  }
+
   #addLine(line: Omit<Line, 'id'>): void {
     this.#set({ lines: [...this.#state.lines, { ...line, id: ++this.#lineId }] });
   }
 
   #onCue(e: CueEvent): void {
+    this.#log('cue', {
+      verb: e.verb,
+      args: e.args,
+      status: e.status,
+      time: Math.round(e.time * 1000) / 1000,
+      at: Math.round(e.at * 1000) / 1000,
+      errorMs: Math.round(e.error * 1000),
+      ...(e.reason === undefined ? {} : { reason: e.reason }),
+    });
     const mark: CueMark = {
       key: ++this.#cueKey,
       verb: e.verb,
