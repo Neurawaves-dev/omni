@@ -20,6 +20,11 @@ const MAX_TAIL = 40;
 export function touchedPackages(changed: string[], root = ROOT): string[] {
   const found = new Set<string>();
   for (const file of changed) {
+    // The hook scripts, the launcher and the Kiro files are tested by the kiro package.
+    if (/^(scripts\/hooks\/|scripts\/link-omni\.ts$|\.kiro\/hooks\/)/.test(file)) {
+      if (existsSync(join(root, 'kiro', 'package.json'))) found.add('kiro');
+      continue;
+    }
     const parts = file.split('/');
     const candidates = [parts.slice(0, 3), parts.slice(0, 2), parts.slice(0, 1)]
       .filter((p) => p.length < parts.length)
@@ -47,22 +52,22 @@ export function changedFiles(root = ROOT): string[] {
     .map((entry) => entry.slice(3));
 }
 
+/** What the hook's confirmCommand prints: `{ skip: true }` for no touched package, else the question and options. */
+export function confirmFor(packages: string[]): object {
+  if (packages.length === 0) return { skip: true };
+  return {
+    question: `Run the tests of ${packages.join(', ')}?`,
+    options: [
+      { id: 'run', label: 'Yes, run them', run: true },
+      { id: 'skip', label: 'Not now', run: false },
+    ],
+  };
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const packages = touchedPackages(changedFiles());
   if (process.argv.includes('--confirm')) {
-    process.stdout.write(
-      JSON.stringify(
-        packages.length === 0
-          ? { skip: true }
-          : {
-              question: `Run the tests of ${packages.join(', ')}?`,
-              options: [
-                { id: 'run', label: 'Yes, run them', run: true },
-                { id: 'skip', label: 'Not now', run: false },
-              ],
-            },
-      ),
-    );
+    process.stdout.write(JSON.stringify(confirmFor(packages)));
     process.exit(0);
   }
   const failed: string[] = [];

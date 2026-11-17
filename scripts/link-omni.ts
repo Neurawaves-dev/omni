@@ -15,7 +15,7 @@ const MARK = '# omni launcher (pnpm omni:link)';
 
 /** The folder the launcher goes into. */
 export function binDir(env: Record<string, string | undefined> = process.env): string {
-  return resolve(env.OMNI_BIN_DIR ?? join(env.HOME ?? homedir(), '.local', 'bin'));
+  return resolve((env.OMNI_BIN_DIR || undefined) ?? join(env.HOME ?? homedir(), '.local', 'bin'));
 }
 
 /** The launcher text: Node runs the checkout's CLI directly (type stripping), from any working folder. */

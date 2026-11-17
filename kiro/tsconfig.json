@@ -1,0 +1,7 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["test", "vitest.config.ts", "../scripts/hooks", "../scripts/link-omni.ts"]
+}
