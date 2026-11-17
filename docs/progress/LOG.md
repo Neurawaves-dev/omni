@@ -319,3 +319,13 @@ Follow-ups:
 - Behavior changes: `omni voice` now rejects `--format` and `--karaoke`, which it used to ignore.
 - Gates: typecheck, agent 94, examples 68, themes 106, lint, licenses (MCP SDK 1.32.2, MIT), secret scan, bundle guard and the vendor scan pass.
 - T23 split for Sonnet: T23 (design system, shell, sign-in, live lesson page) and T23b (studio canvas with timeline, inspector and export, render library, theme gallery). T19b detailed into six steps.
+
+## Conductor, 2026-11-17: accepted T19b
+- T19b (Sonnet xhigh, 62 min) accepted and merged with no conflicts; seven commits, nothing blocked, no real calls. `@omni/render` unchanged: the chunk cache wraps chunk rendering in `@omni/agent`.
+- Conductor's checks on merged `build`:
+  - `omni render examples/spine/math.ts --frames 0-179 --disk-cache` twice: miss 4.6 s (2 chunks drawn), hit 1.6 s (2 of 2 chunks reused, 0 frames drawn), `cmp` byte-identical. `omni cache info` lists 2 chunk entries, 193 KB. `.omni/` is gitignored.
+  - `omni brief init`, then `omni brief check`: 3 of 9 layers need work, 5 problems, each with a fix hint. `omni storyboard --help` states the cost estimate and the `--max-usd` default.
+- Gates: typecheck, agent 187, examples 68, lint, licenses, secret scan and the vendor scan pass.
+- License: TypeDoc (Apache-2.0) pulls `argparse` (Python-2.0, PSF) through markdown-it. Python-2.0 is OSI-approved and permissive, and this is a dev dependency for generating `docs/api/`; accepted like BlueOak and CC0, for owner review.
+- A root `.pnpmfile.cjs` gives TypeDoc its own TypeScript 5.9, because TypeScript 7 has no compiler API. A frozen-lockfile install applies it cleanly.
+- The chunk cache is opt-in because a chunked render's container bytes differ from a single-pass render (frames are identical).
