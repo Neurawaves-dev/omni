@@ -4,9 +4,10 @@
  * as the default registry's theme resolver, so a composition's
  * `theme: { id }` reaches `ctx.theme` and the node types' themed defaults.
  */
-import { didYouMean, type ThemeTokens } from '@omni/core';
+import { didYouMean, type JsonObject, type ThemeTokens } from '@omni/core';
 import { throwIssues } from './define.ts';
 import { themeError } from './errors.ts';
+import { inlineTheme } from './inline.ts';
 import { themeTokens } from './tokens.ts';
 import type { Theme } from './types.ts';
 import { validateTheme } from './validate.ts';
@@ -75,7 +76,11 @@ export function tokensOf(theme: Theme): ThemeTokens {
   return tokens;
 }
 
-/** The theme resolver installed in @omni/core's default registry: a theme id to its flat tokens. */
-export function resolveThemeTokens(id: string): ThemeTokens {
+/**
+ * The theme resolver installed in @omni/core's default registry: a theme id to its flat tokens, or, when the
+ * composition carries an inline theme (`theme: { id, tokens }`), the tokens of that validated theme instead.
+ */
+export function resolveThemeTokens(id: string, inline?: JsonObject): ThemeTokens {
+  if (inline !== undefined) return tokensOf(inlineTheme(id, inline));
   return tokensOf(getTheme(id));
 }

@@ -109,6 +109,34 @@ describe('theme resolution', () => {
     expect(prepare(ir, { registry }).plan.theme).toEqual({});
   });
 
+  it('hands inline theme tokens to the resolver, and only then', () => {
+    const calls: unknown[][] = [];
+    const registry = createRegistry();
+    registry.setThemeResolver((...args) => {
+      calls.push(args);
+      return { 'color.accent': '#123456' };
+    });
+    const inline = { id: 'mine', colors: { bg: '#000000' } };
+    const base = { id: 'a', width: 10, height: 10, fps: 10, duration: 1, registry };
+    const withTokens = composition({ ...base, theme: { id: 'mine', tokens: inline } });
+    const plain = composition({ ...base, theme: { id: 'mine' } });
+    calls.length = 0;
+    expect(prepare(withTokens, { registry }).plan.theme).toEqual({ 'color.accent': '#123456' });
+    expect(calls).toEqual([['mine', inline]]);
+    calls.length = 0;
+    prepare(plain, { registry });
+    expect(calls).toEqual([['mine']]);
+  });
+
+  it('rejects inline theme tokens that are not an object', () => {
+    const registry = createRegistry();
+    const good = composition({ id: 'c', width: 10, height: 10, fps: 10, duration: 1, registry });
+    for (const tokens of ['nope', [1], 3]) {
+      const bad = { ...good, theme: { id: 'x', tokens } } as unknown as typeof good;
+      expect(() => prepare(bad, { registry })).toThrow(/theme\.tokens/);
+    }
+  });
+
   it('refuses a second, different resolver', () => {
     const registry = themedRegistry();
     expect(() => registry.setThemeResolver(() => ({}))).toThrow(/already installed/);

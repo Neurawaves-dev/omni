@@ -51,7 +51,9 @@ export function validateStructure(ir: Composition, issues: OmniError[]): string[
     add('OMNI_CORE_INVALID_IR', 'seed must be an unsigned 32-bit integer.', 'seed');
   }
   if (ir.theme !== undefined && (!isObject(ir.theme) || typeof ir.theme.id !== 'string')) {
-    add('OMNI_CORE_INVALID_IR', 'theme must be { id }.', 'theme');
+    add('OMNI_CORE_INVALID_IR', 'theme must be { id } or { id, tokens }.', 'theme');
+  } else if (ir.theme !== undefined && ir.theme.tokens !== undefined && !isObject(ir.theme.tokens)) {
+    add('OMNI_CORE_INVALID_IR', 'theme.tokens must be an object (a theme definition).', 'theme.tokens');
   }
   if (!isObject(ir.audio)) add('OMNI_CORE_INVALID_IR', 'audio must be an object.', 'audio');
   for (const field of ['nodes', 'anchors', 'assets'] as const) {

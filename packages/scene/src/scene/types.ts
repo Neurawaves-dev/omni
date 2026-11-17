@@ -27,8 +27,10 @@ export type Scene = {
    * The look of the scene: `{ "id": "clay" }`. A built-in (terminal, clay, swiss, blueprint, chalk, noir, newsroom,
    * playful, scientific, paper) or a theme registered with registerTheme(). Nodes take their colors, type, shapes
    * and captions from it, and expressions read it with theme('color.accent').
+   * With `tokens` (a theme definition such as `defineTheme` returns, whose `id` equals this `id`) the scene carries its own theme:
+   * it is checked and used instead of the registry lookup, so it renders in parallel workers and from JSON alone.
    */
-  theme?: { id: string };
+  theme?: { id: string; tokens?: JsonObject };
   anchors?: Record<string, SceneAnchor>;
   assets?: Record<string, AssetRef>;
   audio?: SceneAudio;

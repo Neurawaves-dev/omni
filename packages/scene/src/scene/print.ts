@@ -300,7 +300,8 @@ function printComposition(p: Printer, ir: Composition, path: string, nested: boo
     ...durationOf(ir),
   } as Scene;
   if (!nested || ir.seed !== 0) scene.seed = ir.seed;
-  if (ir.theme !== undefined) scene.theme = { id: ir.theme.id };
+  if (ir.theme !== undefined)
+    scene.theme = ir.theme.tokens === undefined ? { id: ir.theme.id } : { id: ir.theme.id, tokens: ir.theme.tokens };
   const nests = Object.entries(ir.nodes)
     .filter(([, n]) => n.type === 'group' && isObject(n.meta?.nested))
     .map(([nid]) => `${nid}/`);
