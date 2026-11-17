@@ -11,12 +11,24 @@ import { readBytes } from '../http.ts';
 import type { Context } from '../router.ts';
 import { meteredLlm, resolveModel } from './metered-llm.ts';
 
+/** No model is set: Omni's own engine and this proxy are off, and live lessons run on the hosted platform's own model. */
+export const noModel = () =>
+  studioError(
+    'OMNI_STUDIO_NOT_CONFIGURED',
+    "No model is configured for the studio's model proxy (STUDIO_MODELS is empty).",
+    {
+      details: { missing: 'STUDIO_MODELS' },
+      hint: "Set `STUDIO_MODELS` to a model with a price row to turn on Omni's own engine; live lessons on the hosted platform need none.",
+    },
+  );
+
 /** Largest chat-completions body: text and a few inline images. */
 export const MAX_BODY_BYTES = 4_000_000;
 
 export async function modelProxy(ctx: Context): Promise<Response> {
   const session = await authed(ctx);
   const { env, config } = ctx;
+  if (config.models.length === 0) throw noModel();
   if (env.AI === undefined) {
     throw studioError('OMNI_STUDIO_NOT_CONFIGURED', 'The Workers AI binding (AI) is not configured.', {
       details: { missing: 'AI' },

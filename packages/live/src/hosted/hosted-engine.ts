@@ -32,6 +32,8 @@ import { realTimers, type Timers } from '../time.ts';
 import { wordsOf } from './align.ts';
 import { type Snapshot, ToolRunner } from './client-tools.ts';
 import { CueRunner } from './cues.ts';
+import type { PlanFire } from './plan.ts';
+import { type LessonOptions, PlanRunner } from './plan-runner.ts';
 import { type AgentEvent, type ClientEvent, encodeMessage, type HostedProtocol, hostedProtocol } from './protocol.ts';
 import { type HostedCue, HostedTurn, Reply, type Segment } from './reply.ts';
 import type { HostedRoom, RoomAudioTrack, RoomParticipant, RoomTextReader } from './room.ts';
@@ -69,6 +71,11 @@ export type HostedEngineOptions = {
   snapshot?: (source: 'canvas' | 'camera') => Promise<Snapshot>;
   /** Runs the `goto_step` tool: change the board to a step of the lesson plan. */
   gotoStep?: (step: string | number, ctx: ClientToolContext) => Json | Promise<Json>;
+  /**
+   * A lesson plan, for a platform whose own model writes the replies (T21d): visuals with trigger phrases, fired
+   * when the paced transcript reaches them, and `goto_step` moving between steps. Replaces inline cues and `gotoStep`.
+   */
+  lesson?: LessonOptions;
   loadAsset?: AssetLoader;
   /** BCP-47 tag of the lesson, for alignment. Default "en". */
   lang?: string;
@@ -102,6 +109,8 @@ class HostedEngine implements HostedLiveEngine {
   readonly #segments = new Map<string, Segment>();
   readonly #abort = new AbortController();
   readonly #off: (() => void)[] = [];
+  /** The lesson plan's runner, when the platform's own model writes the replies. */
+  readonly #plan: PlanRunner | null;
   #state: LiveState = 'idle';
   #agentState: LiveState | null = null;
   #stateSeen = false;
@@ -132,6 +141,16 @@ class HostedEngine implements HostedLiveEngine {
     const actions = { ...BUILTIN_ACTIONS, ...(options.actions ?? {}) };
     const timers = options.timers ?? realTimers;
     this.#rate = options.charSeconds ?? 0.068;
+    this.#plan =
+      options.lesson === undefined
+        ? null
+        : new PlanRunner({
+            lesson: options.lesson,
+            lang: options.lang ?? 'en',
+            timers,
+            time: () => this.time,
+            fire: (fire) => this.#fireVisual(fire),
+          });
     this.#cues = new CueRunner({
       scene: options.scene,
       actions,
@@ -152,7 +171,7 @@ class HostedEngine implements HostedLiveEngine {
       signal: this.#abort.signal,
       tools: options.tools,
       snapshot: options.snapshot,
-      gotoStep: options.gotoStep,
+      gotoStep: this.#plan === null ? options.gotoStep : (step) => this.#plan?.goto(step) as unknown as Json,
       maxMessageBytes: options.maxMessageBytes,
       publish: (message) => this.#publish(message),
       channel: (message) => options.channel.send(message),
@@ -199,6 +218,8 @@ class HostedEngine implements HostedLiveEngine {
     const onDisconnected = () => {
       if (this.#disposed) return;
       this.#error('OMNI_LIVE_HOSTED', 'The call ended.');
+      // A lesson plan's board is complete when the call is over.
+      this.#plan?.end();
       if (this.#turn !== null && !this.#turn.ended) this.#finishTurn(this.#turn);
     };
     room.on('dataReceived', onData);
@@ -271,6 +292,7 @@ class HostedEngine implements HostedLiveEngine {
     this.#disposed = true;
     this.#abort.abort();
     this.#cues.dispose();
+    this.#plan?.dispose();
     for (const off of this.#off.splice(0)) off();
     await this.#o.room.disconnect().catch(() => undefined);
     this.#setState('disposed');
@@ -389,6 +411,8 @@ class HostedEngine implements HostedLiveEngine {
 
   #onChannel(event: HostedChannelEvent): void {
     if (this.#disposed || !this.#started) return;
+    // With a lesson plan the platform's own model writes the replies: no text or cue comes from the channel.
+    if (this.#plan !== null && ['say', 'cue', 'reply-end', 'blocked'].includes(event.type)) return;
     try {
       switch (event.type) {
         case 'say':
@@ -497,6 +521,7 @@ class HostedEngine implements HostedLiveEngine {
     }
     seg.open = true;
     seg.stream = '';
+    this.#plan?.opened(id);
     try {
       for await (const delta of reader) {
         if (this.#disposed) return;
@@ -514,7 +539,11 @@ class HostedEngine implements HostedLiveEngine {
     this.#userSpeaking = true;
     this.#setState('listening');
     const speaking = this.#turn;
-    if (speaking !== null && !speaking.ended) for (const r of [...speaking.replies]) this.#maybeInterrupted(r);
+    if (speaking !== null && !speaking.ended) {
+      for (const r of [...speaking.replies]) this.#maybeInterrupted(r);
+      // With a lesson plan no reply is known to be cut short, so the viewer speaking over the agent is the interruption.
+      if (this.#plan !== null && speaking.replies.some((r) => r.status === 'speaking')) this.#interruptTurn(speaking);
+    }
     let text = '';
     const turnId = this.#turnCount + 1;
     try {
@@ -540,6 +569,10 @@ class HostedEngine implements HostedLiveEngine {
   }
 
   #onHeard(seg: Segment, delta: string): void {
+    if (this.#plan !== null) {
+      this.#onPlanHeard(seg, delta);
+      return;
+    }
     const at = this.time;
     seg.stream += delta;
     if (seg.stream.length <= seg.text.length) return;
@@ -613,6 +646,10 @@ class HostedEngine implements HostedLiveEngine {
   }
 
   #onSegmentClosed(seg: Segment): void {
+    if (this.#plan !== null) {
+      this.#onPlanClosed(seg);
+      return;
+    }
     const reply = seg.reply;
     if (reply === null) return;
     reply.segments.delete(seg.id);
@@ -622,6 +659,83 @@ class HostedEngine implements HostedLiveEngine {
     else {
       reply.status = 'short';
       this.#maybeInterrupted(reply);
+    }
+  }
+
+  // --- Lesson plan: the platform's own model writes the replies (T21d) ----------
+
+  /** Agent transcript text, with a lesson plan: it is the reply, and what the visuals' phrases are heard in. */
+  #onPlanHeard(seg: Segment, delta: string): void {
+    const plan = this.#plan as PlanRunner;
+    const at = this.time;
+    seg.stream += delta;
+    if (seg.stream.length <= seg.text.length) return;
+    const fresh = seg.stream.slice(seg.text.length);
+    seg.text = seg.stream;
+    let reply = seg.reply;
+    if (reply === null) {
+      const turn = this.#currentTurn();
+      reply = new Reply(`segment:${seg.id}`, turn, {
+        ...(this.#o.lang === undefined ? {} : { lang: this.#o.lang }),
+        charSeconds: this.#rate,
+      });
+      this.#replies.set(reply.id, reply);
+      turn.replies.push(reply);
+      reply.segments.add(seg.id);
+      seg.reply = reply;
+    }
+    // A segment sent again after it closed goes on from where it was.
+    if (reply.status === 'heard') reply.status = 'speaking';
+    if (reply.done) return;
+    reply.text += fresh;
+    reply.align.setSpoken(reply.text);
+    this.#hear(reply, fresh, at);
+    plan.hear(fresh);
+  }
+
+  #onPlanClosed(seg: Segment): void {
+    this.#plan?.closed(seg.id);
+    const reply = seg.reply;
+    if (reply === null) return;
+    reply.segments.delete(seg.id);
+    if (reply.done) return;
+    reply.complete = true;
+    this.#heard(reply);
+  }
+
+  /** Show a visual of the lesson plan: run its cues, anchored to the reply being heard (or the turn's last). */
+  #fireVisual(fire: PlanFire): void {
+    const turn = this.#turn ?? this.#currentTurn();
+    let reply = [...turn.replies].reverse().find((r) => r.status === 'speaking') ?? turn.replies.at(-1);
+    if (reply === undefined) {
+      reply = new Reply(`plan:${turn.id}`, turn, { ...(this.#o.lang === undefined ? {} : { lang: this.#o.lang }) });
+      reply.status = 'heard';
+      reply.complete = true;
+      this.#replies.set(reply.id, reply);
+      turn.replies.push(reply);
+    }
+    const note = fire.reason === 'phrase' ? `phrase "${fire.phrase ?? ''}"` : 'step end';
+    const word = fire.reason === 'phrase' ? turn.firstWord(reply) + Math.max(0, reply.align.heardWords.length - 1) : -1;
+    for (const [verb, ...args] of fire.visual.cues) {
+      const cue: HostedCue = {
+        index: reply.cues.length,
+        offset: 0,
+        verb,
+        args,
+        edge: 'start',
+        delay: 0,
+        span: false,
+        reply,
+        turnIndex: turn.cues++,
+        status: 'pending',
+        timer: null,
+        time: fire.time,
+        note,
+        word,
+      };
+      reply.cues.push(cue);
+      this.#cues.prepare(cue);
+      this.#cues.fire(cue);
     }
   }
 
@@ -642,6 +756,7 @@ class HostedEngine implements HostedLiveEngine {
     if (state === null) return;
     this.#stateSeen = true;
     this.#agentState = state;
+    this.#plan?.state(state === 'speaking' || state === 'thinking');
     const turn = this.#turn;
     if (turn !== null && !turn.ended && state !== 'idle') turn.active = true;
     if (!this.#userSpeaking) this.#setState(state);

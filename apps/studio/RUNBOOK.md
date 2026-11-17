@@ -8,7 +8,7 @@ These steps create Cloudflare resources and deploy the studio. Only the owner ru
 
 ## 1. Sign in to Cloudflare
 1. `pnpm exec wrangler login` (opens a browser), then `pnpm exec wrangler whoami` to check the account.
-2. Make sure the account has Workers Paid (Durable Objects with SQLite, D1 and R2 are used) and AI Gateway credits for Muse Ember (D3).
+2. Make sure the account has Workers Paid (Durable Objects with SQLite, D1 and R2 are used). Live lessons run on the hosted platform's own model, whose tokens are in its per-minute price, so no AI Gateway credits are needed unless you set `STUDIO_MODELS` for Omni's own engine (D3).
 
 ## 2. Create the resources
 1. D1: `pnpm exec wrangler d1 create omni-studio`. Copy the printed `database_id` into `wrangler.jsonc` (it holds `00000000-...` until then).
@@ -29,7 +29,10 @@ In `wrangler.jsonc` `vars`:
 - `STUDIO_CAP_USD` (50, D7), `STUDIO_USER_CAP_USD` (10), `STUDIO_SESSION_CAP_USD` (2).
 - `STUDIO_VOICE`: add the default Neurawaves voice id.
 - `STUDIO_ORIGIN`: the studio's public origin, for example `https://omni-studio.<subdomain>.workers.dev`. The hosted engine's chat route is `<STUDIO_ORIGIN>/api/engine/<session>/chat/completions`, so the platform must reach it.
-- `STUDIO_ENGINE_EFFORT` (`minimal`) and `STUDIO_ENGINE_CONNECT_SRC` (the hosted engine's room origins, `wss://…` and `https://…`, for the page's CSP).
+- `STUDIO_HOSTED_USD_PER_MINUTE`: the hosted call's price per minute, for the ledger. Leave it unset to use the platform's price of the day ($0.035 through 2026-12-31, $0.07 from 2027-01-01); set it if the price changes. A call holds its longest duration at this price (up to the per-session cap) and gives back what it did not use.
+- `STUDIO_MODELS`: empty by default. Set it to a model with a price row only to turn on Omni's own engine and `/api/llm`.
+- `STUDIO_HOSTED_MODEL`: `platform` (default) lets the hosted platform's own model answer, with its tokens in the per-minute price and model fallback off; `custom` has the platform call this studio's chat route, which needs a model in `STUDIO_MODELS` and the AI binding.
+- `STUDIO_ENGINE_EFFORT` (`minimal`, custom mode only) and `STUDIO_ENGINE_CONNECT_SRC` (the hosted engine's room origins, `wss://…` and `https://…`, for the page's CSP).
 - Speech rates (`STUDIO_SPEECH_USD_PER_MBYTE_*`, `STUDIO_TRANSCRIBE_USD_PER_SECOND`): set them to the Neurawaves API's own prices once known. Keep them at or above the real price, since the ledger trusts them.
 
 ## 5. Deploy

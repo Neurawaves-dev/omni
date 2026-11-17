@@ -30,3 +30,6 @@ export function formatSpentUsd(usd: number): string {
 
 /** A limit: two decimals, or four when it is under a cent (a test account's limit would read as $0.00). */
 export const formatCap = (usd: number): string => dollars(usd, usd < 0.01 ? 4 : 2);
+
+/** A price as dollars, without trailing zeros: $0.035, $0.07, $2. */
+export const formatPrice = (usd: number): string => `$${Number(usd.toFixed(4))}`;

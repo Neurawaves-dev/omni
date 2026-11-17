@@ -21,6 +21,14 @@
   gap: var(--s3);
 }
 
+.live-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.step-pill,
 .state-pill {
   margin: 0;
   min-block-size: 2rem;

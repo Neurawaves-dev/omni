@@ -64,12 +64,12 @@ export const STUDIO_ERRORS = {
   OMNI_STUDIO_MODEL_NOT_ALLOWED: {
     status: 400,
     summary: 'The model is not in the studio allowlist, or it has no price row to estimate the call with.',
-    hint: 'Use a model from `STUDIO_MODELS` (default `meta/muse-ember-1.0`), or omit `model` to get the first one.',
+    hint: 'Use a model from `STUDIO_MODELS` (none is set by default), or omit `model` to get the first one.',
   },
   OMNI_STUDIO_NOT_CONFIGURED: {
     status: 503,
     summary:
-      'A binding or secret the route needs is missing (the AI binding, the Neurawaves key, the hosted engine URL or key).',
+      'A binding, secret or setting the route needs is missing (the AI binding, a model in `STUDIO_MODELS`, the Neurawaves key, the hosted engine URL or key).',
     hint: 'Set it as in apps/studio/RUNBOOK.md: `wrangler secret put NEURAWAVES_API_KEY` (or AGENT_ENGINE_URL and AGENT_ENGINE_KEY), and the bindings in wrangler.jsonc.',
   },
   OMNI_STUDIO_ENGINE: {

@@ -29,6 +29,14 @@ export async function liveSessionOf(ctx: Context, userId: string, id: string): P
 export async function meterFor(ctx: Context, session: Session): Promise<Meter> {
   const header = ctx.request.headers.get(LIVE_SESSION_HEADER);
   const live = header === null || header === '' ? null : await liveSessionOf(ctx, session.user.id, header);
+  return meterForSession(ctx, session, live?.id ?? null);
+}
+
+/**
+ * The meter for a user, and for a live session when `sessionId` names one (its Durable Object hears each settlement,
+ * unless `notify` is false: a session being created has no Durable Object yet).
+ */
+export function meterForSession(ctx: Context, session: Session, sessionId: string | null, notify = true): Meter {
   const { config, env } = ctx;
   return new Meter({
     db: env.DB,
@@ -38,14 +46,14 @@ export async function meterFor(ctx: Context, session: Session): Promise<Meter> {
       sessionCapMicros: config.sessionCapMicros,
     },
     userId: session.user.id,
-    sessionId: live?.id ?? null,
+    sessionId,
     now: () => Date.now(),
     waitUntil: (p) => ctx.exec.waitUntil(p),
-    ...(live === null
+    ...(sessionId === null || !notify
       ? {}
       : {
           onSessionSpend: async (spentMicros: number) => {
-            const stub = env.LIVE.get(env.LIVE.idFromName(live.id));
+            const stub = env.LIVE.get(env.LIVE.idFromName(sessionId));
             await stub.meter({ spentMicros, capMicros: config.sessionCapMicros });
           },
         }),

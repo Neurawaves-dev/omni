@@ -139,7 +139,11 @@ export class CueRunner {
     }
     this.#finish(cue);
     cue.reply.turn.errors.push(at - time);
-    this.#o.emit({ ...this.#event(cue, at), status: 'fired' });
+    this.#o.emit({
+      ...this.#event(cue, at),
+      status: 'fired',
+      ...(cue.note === undefined ? {} : { reason: cue.note }),
+    });
     this.#o.changed();
   }
 
@@ -232,7 +236,7 @@ export class CueRunner {
       time,
       at,
       error: at - time,
-      word: target < 0 ? -1 : cue.reply.turn.firstWord(cue.reply) + target,
+      word: cue.word ?? (target < 0 ? -1 : cue.reply.turn.firstWord(cue.reply) + target),
     };
   }
 

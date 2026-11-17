@@ -14,6 +14,7 @@ import {
   omniEngine,
   speechClient,
 } from '@omni/live';
+import type { StepInfo } from '@omni/live/hosted';
 import { openaiCompatible } from '@omni/llm';
 import { createAudioOutput, performanceClock } from '@omni/player';
 import { loadCanvasKit } from '@omni/render/browser';
@@ -32,14 +33,18 @@ export type OpenOptions = {
   topic: Topic;
   lang: Lang;
   engine: 'omni' | 'hosted';
-  /** The model the studio serves (from /api/config). */
-  model: string;
+  /** The model the studio serves for Omni's own engine (from /api/config); null when none is set. */
+  model: string | null;
+  /** Who writes a hosted lesson's replies (from /api/config): the platform's own model, or the studio's chat route. */
+  hostedModel: 'platform' | 'custom';
   colors: ThemeColors;
-  onStep(text: string): void;
+  onProgress(text: string): void;
   onMic(status: MicStatus): void;
   onLevel(level: number): void;
   /** The hosted lesson's session channel went down (false) or came back (true). */
   onConnection(up: boolean): void;
+  /** A hosted lesson on the platform's own model moved to another step of its plan. */
+  onStep(step: StepInfo): void;
   /** The engine exists but has not started: attach listeners here so no event is missed. */
   onEngine(engine: LiveEngine): void;
 };
@@ -71,7 +76,7 @@ export async function openLesson(o: OpenOptions): Promise<Opened> {
   // The permission prompt appears while the canvas loads.
   void mic.request();
 
-  o.onStep('Loading the canvas and fonts (about 10 MB, once)…');
+  o.onProgress('Loading the canvas and fonts (about 10 MB, once)…');
   await loadCanvasKit({ wasmUrl: WASM });
   await loadFonts({ baseUrl: '/fonts/', families: CANVAS_FONTS });
   await textReady();
@@ -87,18 +92,25 @@ export async function openLesson(o: OpenOptions): Promise<Opened> {
       backend: webgl2() ? 'webgl' : 'raster',
     });
 
-  o.onStep('Starting the tutor…');
+  o.onProgress('Starting the tutor…');
   if (o.engine === 'hosted') {
     const clock = performanceClock();
     const live = await view(clock);
     try {
       // Chosen on purpose: this is the only place the hosted engine, and with it the LiveKit client, is downloaded.
       const { joinHosted } = await import('./hosted-session.ts');
-      o.onStep('Joining the hosted agent…');
+      o.onProgress('Joining the hosted agent…');
+      // The platform's own model gets the lesson plan and the words that show each part of the board; the studio's
+      // model (custom mode) gets the cue card with the board's ids instead.
+      const platform = o.hostedModel === 'platform';
+      const { lessonPrompt, planOf } = platform
+        ? await import('./lesson-prompt.ts')
+        : { lessonPrompt: null, planOf: null };
       const hosted = await joinHosted({
         title: o.topic.title.en,
         language: o.lang,
-        instructions: o.topic.instructions,
+        instructions: lessonPrompt === null ? o.topic.instructions : lessonPrompt(o.topic, o.lang),
+        ...(planOf === null ? {} : { lesson: { plan: planOf(o.topic), onStep: o.onStep } }),
         scene,
         clock,
         onConnection: o.onConnection,
@@ -143,7 +155,7 @@ export async function openLesson(o: OpenOptions): Promise<Opened> {
           headers,
           fetch: (input, init) => studioFetch(input, init),
         }),
-        model: o.model,
+        model: o.model ?? '',
         effort: 'minimal',
       },
       speech: tracker.provider,

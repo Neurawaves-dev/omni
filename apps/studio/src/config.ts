@@ -19,7 +19,10 @@ export type StudioConfig = {
   userCapMicros: number;
   /** The most one live session may spend. */
   sessionCapMicros: number;
-  /** Models the proxy serves; the first is the default. */
+  /**
+   * Models the proxy serves; the first is the default. None by default: the hosted platform's own model runs live
+   * lessons, and Omni's own engine and the model proxy need a model set here (D3).
+   */
   models: string[];
   /** AI Gateway id for the Workers AI binding. */
   gatewayId: string | undefined;
@@ -52,7 +55,20 @@ export type StudioConfig = {
   engineEffort: Effort;
   /** Origins the page may connect to for the hosted engine's room, added to the CSP's connect-src. */
   engineConnectSrc: string[];
+  /** Who writes a hosted lesson's replies: the platform's own model, or the studio's chat route (a configured model). */
+  hostedModel: 'platform' | 'custom';
+  /** What a minute of a hosted call costs, in micro-dollars: the platform's per-minute price, which includes its model. */
+  hostedMicrosPerMinute: number;
 };
+
+/** The hosted platform's launch price per minute, USD, through 2026-12-31 (UTC), and its list price from then on. */
+export const HOSTED_LAUNCH_USD_PER_MINUTE = 0.035;
+export const HOSTED_LIST_USD_PER_MINUTE = 0.07;
+export const HOSTED_LAUNCH_ENDS = Date.UTC(2027, 0, 1);
+
+/** The per-minute price when `STUDIO_HOSTED_USD_PER_MINUTE` is not set: the launch price until the launch ends. */
+export const defaultHostedUsdPerMinute = (now: number): number =>
+  now < HOSTED_LAUNCH_ENDS ? HOSTED_LAUNCH_USD_PER_MINUTE : HOSTED_LIST_USD_PER_MINUTE;
 
 export type StudioVars = Partial<Record<(typeof VAR_NAMES)[number], string>>;
 
@@ -81,6 +97,8 @@ export const VAR_NAMES = [
   'STUDIO_ORIGIN',
   'STUDIO_ENGINE_EFFORT',
   'STUDIO_ENGINE_CONNECT_SRC',
+  'STUDIO_HOSTED_MODEL',
+  'STUDIO_HOSTED_USD_PER_MINUTE',
 ] as const;
 
 function number(vars: StudioVars, name: (typeof VAR_NAMES)[number], fallback: number, integer = false): number {
@@ -104,9 +122,9 @@ const text = (vars: StudioVars, name: (typeof VAR_NAMES)[number]): string | unde
   return raw === undefined || raw === '' ? undefined : raw;
 };
 
-/** Read and check the configuration. Throws OMNI_STUDIO_CONFIG for a bad value. */
-export function readConfig(vars: StudioVars): StudioConfig {
-  const models = (text(vars, 'STUDIO_MODELS') ?? 'meta/muse-ember-1.0')
+/** Read and check the configuration at time `now` (for the date-dependent default price). Throws OMNI_STUDIO_CONFIG for a bad value. */
+export function readConfig(vars: StudioVars, now: number = Date.now()): StudioConfig {
+  const models = (text(vars, 'STUDIO_MODELS') ?? '')
     .split(',')
     .map((m) => m.trim())
     .filter((m) => m !== '');
@@ -127,6 +145,12 @@ export function readConfig(vars: StudioVars): StudioConfig {
       },
     );
   }
+  const hostedModel = text(vars, 'STUDIO_HOSTED_MODEL') ?? 'platform';
+  if (hostedModel !== 'platform' && hostedModel !== 'custom') {
+    throw studioError('OMNI_STUDIO_CONFIG', `STUDIO_HOSTED_MODEL must be platform or custom, got "${hostedModel}".`, {
+      details: { name: 'STUDIO_HOSTED_MODEL' },
+    });
+  }
   const connect = (text(vars, 'STUDIO_ENGINE_CONNECT_SRC') ?? '').split(/[\s,]+/).filter((s) => s !== '');
   for (const source of connect) {
     if (!/^(?:wss|https):\/\/[A-Za-z0-9.*-]+(?::\d+)?$/.test(source)) {
@@ -141,7 +165,7 @@ export function readConfig(vars: StudioVars): StudioConfig {
     capMicros: usdToMicros(number(vars, 'STUDIO_CAP_USD', 50)),
     userCapMicros: usdToMicros(number(vars, 'STUDIO_USER_CAP_USD', 10)),
     sessionCapMicros: usdToMicros(number(vars, 'STUDIO_SESSION_CAP_USD', 2)),
-    models: models.length > 0 ? models : ['meta/muse-ember-1.0'],
+    models,
     gatewayId: text(vars, 'AI_GATEWAY_ID'),
     defaultOutputTokens: Math.min(maxOutputTokens, number(vars, 'STUDIO_DEFAULT_OUTPUT_TOKENS', 1024, true)),
     maxOutputTokens,
@@ -164,5 +188,7 @@ export function readConfig(vars: StudioVars): StudioConfig {
     origin: text(vars, 'STUDIO_ORIGIN'),
     engineEffort: effort as Effort,
     engineConnectSrc: connect,
+    hostedModel,
+    hostedMicrosPerMinute: usdToMicros(number(vars, 'STUDIO_HOSTED_USD_PER_MINUTE', defaultHostedUsdPerMinute(now))),
   };
 }

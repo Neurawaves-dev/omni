@@ -11,14 +11,19 @@ import type { Env } from '../env.ts';
 import { studioError } from '../errors.ts';
 
 export type MintRequest = {
-  /** The model endpoint the platform calls: `{baseUrl}/chat/completions` with the bearer `apiKey`. */
-  llm: { baseUrl: string; apiKey: string; extraBody: Record<string, unknown> };
+  /**
+   * The model endpoint the platform calls: `{baseUrl}/chat/completions` with the bearer `apiKey` (custom mode). Absent
+   * in platform mode: the adapter runs the platform's own default model, with model fallback off.
+   */
+  llm?: { baseUrl: string; apiKey: string; extraBody: Record<string, unknown> };
   /** Client tools, in OpenAI function format. */
   tools: Record<string, unknown>[];
   /** BCP-47 tag of the lesson. */
   language: string;
   voice?: string;
   instructions: string;
+  /** The longest the call may run, in seconds (60 to 3,600); the adapter has the platform end the call there. */
+  maxDurationSeconds?: number;
 };
 
 /** What the page gets to join the call. `expiresAt` is milliseconds since the epoch. */

@@ -31,6 +31,22 @@ export {
   type Snapshot,
 } from './hosted/hosted-engine.ts';
 export {
+  type FireReason,
+  forLanguage,
+  type LessonPlan,
+  type PlanCardOptions,
+  type PlanCue,
+  type PlanFire,
+  type PlanStep,
+  PlanTracker,
+  type PlanVisual,
+  phraseTokens,
+  planCard,
+  primaryLanguage,
+  validatePlan,
+} from './hosted/plan.ts';
+export type { GotoResult, LessonOptions, StepInfo } from './hosted/plan-runner.ts';
+export {
   type AgentEvent,
   type ClientEvent,
   DEFAULT_PROTOCOL,

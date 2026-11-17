@@ -29,6 +29,10 @@ export type HostedCue = StrippedCue & {
   timer: TimerHandle | null;
   /** Session time it belongs to, once its word is heard. */
   time: number | null;
+  /** A cue of a lesson plan (T21d): why it fired, shown as the event's `reason`. */
+  note?: string;
+  /** A cue of a lesson plan: the word it is anchored to over the turn's narration (-1: none). */
+  word?: number;
 };
 
 export class Reply {
