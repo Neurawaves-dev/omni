@@ -3,7 +3,7 @@
  * T6 and JSON scenes from T18), now on the command framework.
  */
 import { existsSync } from 'node:fs';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { dirname, extname, join, resolve } from 'node:path';
 import {
   type AudioGraph,
@@ -354,6 +354,7 @@ async function renderRun(a: RenderArgs, io: Io): Promise<number> {
     a.cost ?? { yes: false },
   );
   const carriesAudio = codecSpec(a.codec ?? codecForOutput(output)).audio !== null;
+  await mkdir(dirname(output), { recursive: true });
   let audio: AudioReport;
   let audioPath: string | undefined;
   let scratch: string | undefined;

@@ -154,6 +154,17 @@ describe('omni CLI', () => {
     expect(await ffprobe(output)).toMatchObject({ codec_name: 'h264', width: 320, height: 180, nb_read_frames: '15' });
   });
 
+  it('creates the output folder when it does not exist, with and without an audio graph', async () => {
+    for (const scene of ['card.ts', 'beeps.ts']) {
+      const io = memoryIo();
+      const output = join(OUT, `fresh-${scene}`, 'nested', 'clip.mp4');
+      expect(await main(['render', join(FIXTURES, scene), '-o', output, '--frames', '0-4'], io), io.out + io.err).toBe(
+        0,
+      );
+      expect(existsSync(output)).toBe(true);
+    }
+  });
+
   it('scales a fixed-size composition to a preset with the same aspect ratio', async () => {
     const io = memoryIo();
     const output = join(OUT, 'card-720.mp4');
