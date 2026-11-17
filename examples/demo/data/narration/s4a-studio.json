@@ -1,0 +1,293 @@
+{
+  "version": 1,
+  "script": "The studio runs in the browser. {show canvas}The same engine draws this canvas, {show markers}with a timeline of named moments, {show inspector}and an inspector that says why every node is where it is.",
+  "lang": "en",
+  "provider": "voice-bridge",
+  "model": null,
+  "voice": "73f0ca370b444f75b9bc06149b633814",
+  "voices": {},
+  "speed": 0.85,
+  "timing": "exact",
+  "sampleRate": 44100,
+  "duration": 10.13657596371882,
+  "words": [
+    {
+      "text": "The",
+      "start": 0.19437641723356008,
+      "end": 0.24,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "studio",
+      "start": 0.24,
+      "end": 0.72,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "runs",
+      "start": 0.72,
+      "end": 1.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "in",
+      "start": 1.12,
+      "end": 1.2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 1.2,
+      "end": 1.2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "browser.",
+      "start": 1.2,
+      "end": 1.84,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "The",
+      "start": 1.92,
+      "end": 2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "same",
+      "start": 2,
+      "end": 2.32,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "engine",
+      "start": 2.32,
+      "end": 2.72,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "draws",
+      "start": 2.72,
+      "end": 3.2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "this",
+      "start": 3.2,
+      "end": 3.36,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "canvas,",
+      "start": 3.36,
+      "end": 4,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "with",
+      "start": 4,
+      "end": 4.16,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "a",
+      "start": 4.16,
+      "end": 4.16,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "timeline",
+      "start": 4.16,
+      "end": 4.88,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "of",
+      "start": 4.88,
+      "end": 4.96,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "named",
+      "start": 4.96,
+      "end": 5.44,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "moments,",
+      "start": 5.44,
+      "end": 6,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "and",
+      "start": 6.2621995464852604,
+      "end": 6.4,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "an",
+      "start": 6.4,
+      "end": 6.48,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "inspector",
+      "start": 6.48,
+      "end": 7.28,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "that",
+      "start": 7.28,
+      "end": 7.44,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "says",
+      "start": 7.44,
+      "end": 7.68,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "why",
+      "start": 7.68,
+      "end": 8.16,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "every",
+      "start": 8.16,
+      "end": 8.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "node",
+      "start": 8.56,
+      "end": 8.96,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "is",
+      "start": 8.96,
+      "end": 9.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "where",
+      "start": 9.12,
+      "end": 9.44,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "it",
+      "start": 9.44,
+      "end": 9.52,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "is.",
+      "start": 9.52,
+      "end": 10,
+      "speaker": null,
+      "source": "exact"
+    }
+  ],
+  "cues": [
+    {
+      "kind": "cue",
+      "id": "cue-0",
+      "index": 0,
+      "order": 0,
+      "verb": "show",
+      "args": ["canvas"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 6,
+      "start": 1.92,
+      "end": 2,
+      "ref": "The"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-1",
+      "index": 1,
+      "order": 1,
+      "verb": "show",
+      "args": ["markers"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 12,
+      "start": 4,
+      "end": 4.16,
+      "ref": "with"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-2",
+      "index": 2,
+      "order": 2,
+      "verb": "show",
+      "args": ["inspector"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 18,
+      "start": 6.2621995464852604,
+      "end": 6.4,
+      "ref": "and"
+    }
+  ],
+  "marks": [],
+  "requests": [
+    {
+      "text": "The studio runs in the browser. The same engine draws this canvas, with a timeline of named moments, and an inspector that says why every node is where it is.",
+      "speaker": null,
+      "voice": "73f0ca370b444f75b9bc06149b633814",
+      "start": 0,
+      "duration": 10.13657596371882,
+      "firstWord": 0,
+      "endWord": 30,
+      "timing": "exact",
+      "id": "vb_d2309ff08e9042a49b",
+      "charged": null
+    }
+  ],
+  "alignment": {
+    "words": 30,
+    "matched": 30,
+    "ratio": 1
+  },
+  "sha256": "8392ec8fb282051186bbda2866756e23067199a27e13f63b8c5c5bcb70584aec"
+}

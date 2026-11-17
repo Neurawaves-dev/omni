@@ -1,0 +1,54 @@
+{
+  "commands": [
+    {
+      "shown": "omni check loop/draft.ts",
+      "exit": 1,
+      "lines": [
+        "error OMNI_LAYOUT_UNSAFE at nodes.note.layout.safe [layout]",
+        "  \"note\" (1700,1032 190x36) does not fit inside the safe zone (96,54 1728x972). (first at frame 0)",
+        "  hint: Make the node smaller (or leave out its width so text can wrap), or relax a required relation that holds it outside.",
+        "error OMNI_LAYOUT_OVERLAP at nodes.title.layout.avoid [layout]",
+        "  \"title\" and \"subtitle\" overlap by 25706.7 px² after the collision pass. (first at frame 0)",
+        "  hint: Give them room: loosen a required relation or a fixed size that pins them together, or shrink one of them.",
+        "2 errors"
+      ]
+    },
+    {
+      "shown": "omni check loop/fixed.ts",
+      "exit": 0,
+      "lines": [
+        "ok: demo-loop-fixed, 6 nodes, 0 anchors, 90 frames (3 s), 1920x1080, theme clay; checked compile, validate, theme, glyphs, layout"
+      ]
+    },
+    {
+      "shown": "omni sheet loop/fixed.ts --frames 6 --cols 3 -o data/loop-sheet.png",
+      "exit": 0,
+      "lines": ["data/loop-sheet.png  6 frames in 3x2, 1440x608", "times: 0, 0.6, 1.2, 1.77, 2.37, 2.97"]
+    },
+    {
+      "shown": "omni inspect loop/fixed.ts --at 1.5",
+      "exit": 0,
+      "lines": [
+        "scene demo-loop-fixed: 1920x1080 @ 30 fps, 3 s, theme clay",
+        "t=1.5 s (frame 45): 6 nodes, 5 draw ops",
+        "root group pos=(0,0)",
+        "  ground rect pos=(960,540) width=1920 height=1080 fill=#f8f3e9",
+        "  title text pos=(96,540) fill=#30231b text=\"Launch day: everything ships\" layout:x,y",
+        "  rule rect pos=(206,633.5) width=220 height=8 fill=#bd5833 layout:x,y",
+        "  subtitle text pos=(96,696) opacity=0.97 fill=#30231b text=\"One scene, ten looks.\" layout:x,y",
+        "  note text pos=(1824,1008) fill=#655447 text=\"Made with Omni\" layout:x,y"
+      ]
+    },
+    {
+      "shown": "omni render scene.ts -o title.mp4 --workers 1",
+      "exit": 0,
+      "lines": [
+        "Rendered out/title.mp4",
+        "  480 frames, 1920x1080 at 30 fps, h264 with libx264",
+        "  6.82 s: 14.2 ms per frame, 70.3 fps, 1 worker (draw p50 8.5 ms, p95 15.5 ms)",
+        "  peak memory: 419 MB node, 570 MB ffmpeg; layer cache 270 hits, 20 misses",
+        "  audio: 48 kHz stereo mix, -14.0 LUFS, -1.0 dBTP, mixed in 1.33 s (12x realtime)"
+      ]
+    }
+  ]
+}

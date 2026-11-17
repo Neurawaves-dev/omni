@@ -1,0 +1,270 @@
+{
+  "version": 1,
+  "script": "{show base}The base and the height land on their own words. {pause 1}{show formula}And the formula lands on the word for the rule. {show end}Four visuals, four spoken phrases.",
+  "lang": "en",
+  "provider": "voice-bridge",
+  "model": null,
+  "voice": "73f0ca370b444f75b9bc06149b633814",
+  "voices": {},
+  "speed": 0.85,
+  "timing": "exact",
+  "sampleRate": 44100,
+  "duration": 10.87641723356009,
+  "words": [
+    {
+      "text": "The",
+      "start": 0.2065532879818594,
+      "end": 0.32,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "base",
+      "start": 0.32,
+      "end": 0.72,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "and",
+      "start": 0.72,
+      "end": 0.88,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 0.88,
+      "end": 0.96,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "height",
+      "start": 0.96,
+      "end": 1.28,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "land",
+      "start": 1.28,
+      "end": 1.68,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "on",
+      "start": 1.68,
+      "end": 1.76,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "their",
+      "start": 1.76,
+      "end": 1.92,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "own",
+      "start": 1.92,
+      "end": 2.32,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "words.",
+      "start": 2.32,
+      "end": 2.96,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "And",
+      "start": 4.1912698412698415,
+      "end": 4.351269841269842,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 4.351269841269842,
+      "end": 4.431269841269842,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "formula",
+      "start": 4.431269841269842,
+      "end": 4.991269841269841,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "lands",
+      "start": 4.991269841269841,
+      "end": 5.471269841269841,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "on",
+      "start": 5.471269841269841,
+      "end": 5.631269841269841,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 5.631269841269841,
+      "end": 5.711269841269841,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "word",
+      "start": 5.711269841269841,
+      "end": 6.2712698412698415,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "for",
+      "start": 6.2712698412698415,
+      "end": 6.431269841269842,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 6.431269841269842,
+      "end": 6.511269841269842,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "rule.",
+      "start": 6.511269841269842,
+      "end": 7.071269841269841,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Four",
+      "start": 7.711269841269841,
+      "end": 8.031269841269841,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "visuals,",
+      "start": 8.031269841269841,
+      "end": 8.751269841269842,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "four",
+      "start": 9.02641723356009,
+      "end": 9.391269841269843,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "spoken",
+      "start": 9.391269841269843,
+      "end": 9.951269841269841,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "phrases.",
+      "start": 9.951269841269841,
+      "end": 10.751269841269842,
+      "speaker": null,
+      "source": "exact"
+    }
+  ],
+  "cues": [
+    {
+      "kind": "cue",
+      "id": "cue-0",
+      "index": 0,
+      "order": 0,
+      "verb": "show",
+      "args": ["base"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 0,
+      "start": 0.2065532879818594,
+      "end": 0.32,
+      "ref": "The"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-1",
+      "index": 1,
+      "order": 1,
+      "verb": "show",
+      "args": ["formula"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 10,
+      "start": 4.1912698412698415,
+      "end": 4.351269841269842,
+      "ref": "And"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-2",
+      "index": 2,
+      "order": 2,
+      "verb": "show",
+      "args": ["end"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 20,
+      "start": 7.711269841269841,
+      "end": 8.031269841269841,
+      "ref": "Four"
+    }
+  ],
+  "marks": [],
+  "requests": [
+    {
+      "text": "The base and the height land on their own words.",
+      "speaker": null,
+      "voice": "73f0ca370b444f75b9bc06149b633814",
+      "start": 0,
+      "duration": 3.0312698412698413,
+      "firstWord": 0,
+      "endWord": 10,
+      "timing": "exact",
+      "id": "vb_8f322f5323554d86a1",
+      "charged": null
+    },
+    {
+      "text": "And the formula lands on the word for the rule. Four visuals, four spoken phrases.",
+      "speaker": null,
+      "voice": "73f0ca370b444f75b9bc06149b633814",
+      "start": 4.031269841269841,
+      "duration": 6.845147392290249,
+      "firstWord": 10,
+      "endWord": 25,
+      "timing": "exact",
+      "id": "vb_d77d2a67195c47e4bd",
+      "charged": null
+    }
+  ],
+  "alignment": {
+    "words": 25,
+    "matched": 25,
+    "ratio": 1
+  },
+  "sha256": "69eb60521dfb080e48465348ce43a63f05cf1817f4845ab4f3130e289da397ec"
+}

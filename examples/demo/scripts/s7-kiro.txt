@@ -1,0 +1,1 @@
+Omni was built with Kiro. {show spec}A spec of requirements, a design and tasks drove every step. {show steering}Steering files told each agent how to work. {show hooks}Hooks check a scene when it is saved, and keep keys and vendor names out. {show power}And a power gives any project Omni's ten tools.

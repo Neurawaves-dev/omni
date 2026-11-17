@@ -1,0 +1,1 @@
+Coding agents can write video code. {show blind}They just can't see what it draws, {show unchecked}can't check it, {show drift}and can't keep a visual on the word it belongs to. {show answer}Omni is built so they can.

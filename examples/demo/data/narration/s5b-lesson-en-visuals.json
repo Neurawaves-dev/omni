@@ -1,0 +1,262 @@
+{
+  "version": 1,
+  "script": "Watch the board. {show tri}The triangle is drawn on the word triangle. {pause 1.4}{show parts}Then the base and the height appear as the tutor moves to the next step.",
+  "lang": "en",
+  "provider": "voice-bridge",
+  "model": null,
+  "voice": "73f0ca370b444f75b9bc06149b633814",
+  "voices": {},
+  "speed": 0.85,
+  "timing": "exact",
+  "sampleRate": 44100,
+  "duration": 9.57845804988662,
+  "words": [
+    {
+      "text": "Watch",
+      "start": 0.16,
+      "end": 0.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 0.56,
+      "end": 0.64,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "board.",
+      "start": 0.64,
+      "end": 1.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "The",
+      "start": 1.36,
+      "end": 1.44,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "triangle",
+      "start": 1.44,
+      "end": 2.16,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "is",
+      "start": 2.16,
+      "end": 2.32,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "drawn",
+      "start": 2.32,
+      "end": 2.88,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "on",
+      "start": 2.88,
+      "end": 3.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 3.12,
+      "end": 3.2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "word",
+      "start": 3.2,
+      "end": 3.68,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "triangle.",
+      "start": 3.68,
+      "end": 4.546371882086167,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Then",
+      "start": 6.106371882086168,
+      "end": 6.346371882086168,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 6.346371882086168,
+      "end": 6.426371882086167,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "base",
+      "start": 6.426371882086167,
+      "end": 6.746371882086168,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "and",
+      "start": 6.746371882086168,
+      "end": 6.826371882086168,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 6.826371882086168,
+      "end": 6.906371882086168,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "height",
+      "start": 6.906371882086168,
+      "end": 7.146371882086168,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "appear",
+      "start": 7.146371882086168,
+      "end": 7.546371882086168,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "as",
+      "start": 7.546371882086168,
+      "end": 7.786371882086168,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 7.786371882086168,
+      "end": 7.866371882086168,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "tutor",
+      "start": 7.866371882086168,
+      "end": 8.186371882086167,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "moves",
+      "start": 8.186371882086167,
+      "end": 8.666371882086167,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "to",
+      "start": 8.666371882086167,
+      "end": 8.746371882086168,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 8.746371882086168,
+      "end": 8.826371882086168,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "next",
+      "start": 8.826371882086168,
+      "end": 9.146371882086168,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "step.",
+      "start": 9.146371882086168,
+      "end": 9.466371882086168,
+      "speaker": null,
+      "source": "exact"
+    }
+  ],
+  "cues": [
+    {
+      "kind": "cue",
+      "id": "cue-0",
+      "index": 0,
+      "order": 0,
+      "verb": "show",
+      "args": ["tri"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 3,
+      "start": 1.36,
+      "end": 1.44,
+      "ref": "The"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-1",
+      "index": 1,
+      "order": 1,
+      "verb": "show",
+      "args": ["parts"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 11,
+      "start": 6.106371882086168,
+      "end": 6.346371882086168,
+      "ref": "Then"
+    }
+  ],
+  "marks": [],
+  "requests": [
+    {
+      "text": "Watch the board. The triangle is drawn on the word triangle.",
+      "speaker": null,
+      "voice": "73f0ca370b444f75b9bc06149b633814",
+      "start": 0,
+      "duration": 4.546371882086167,
+      "firstWord": 0,
+      "endWord": 11,
+      "timing": "exact",
+      "id": "vb_1ae8391ec8494275b0",
+      "charged": null
+    },
+    {
+      "text": "Then the base and the height appear as the tutor moves to the next step.",
+      "speaker": null,
+      "voice": "73f0ca370b444f75b9bc06149b633814",
+      "start": 5.946371882086168,
+      "duration": 3.6320861678004537,
+      "firstWord": 11,
+      "endWord": 26,
+      "timing": "exact",
+      "id": "vb_6afae0fb4e10400da6",
+      "charged": null
+    }
+  ],
+  "alignment": {
+    "words": 26,
+    "matched": 26,
+    "ratio": 1
+  },
+  "sha256": "4e4b948c7cd2358fcb31de9d84ff54b7a0aea78ad9db6d6bc05c77edf7521959"
+}

@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "script": "{show themes}Switch the theme and the whole scene changes its look, while the playhead stays right where it was.",
+  "lang": "en",
+  "provider": "voice-bridge",
+  "model": null,
+  "voice": "73f0ca370b444f75b9bc06149b633814",
+  "voices": {},
+  "speed": 0.85,
+  "timing": "exact",
+  "sampleRate": 44100,
+  "duration": 6.035351473922902,
+  "words": [
+    {
+      "text": "Switch",
+      "start": 0.1920861678004535,
+      "end": 0.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 0.56,
+      "end": 0.64,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "theme",
+      "start": 0.64,
+      "end": 1.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "and",
+      "start": 1.12,
+      "end": 1.2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 1.2,
+      "end": 1.28,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "whole",
+      "start": 1.28,
+      "end": 1.6,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "scene",
+      "start": 1.6,
+      "end": 2.08,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "changes",
+      "start": 2.08,
+      "end": 2.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "its",
+      "start": 2.56,
+      "end": 2.72,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "look,",
+      "start": 2.72,
+      "end": 3.2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "while",
+      "start": 3.262108843537415,
+      "end": 3.44,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 3.44,
+      "end": 3.52,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "playhead",
+      "start": 3.52,
+      "end": 4.16,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "stays",
+      "start": 4.16,
+      "end": 4.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "right",
+      "start": 4.56,
+      "end": 4.88,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "where",
+      "start": 4.88,
+      "end": 5.2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "it",
+      "start": 5.2,
+      "end": 5.28,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "was.",
+      "start": 5.28,
+      "end": 5.84,
+      "speaker": null,
+      "source": "exact"
+    }
+  ],
+  "cues": [
+    {
+      "kind": "cue",
+      "id": "cue-0",
+      "index": 0,
+      "order": 0,
+      "verb": "show",
+      "args": ["themes"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 0,
+      "start": 0.1920861678004535,
+      "end": 0.56,
+      "ref": "Switch"
+    }
+  ],
+  "marks": [],
+  "requests": [
+    {
+      "text": "Switch the theme and the whole scene changes its look, while the playhead stays right where it was.",
+      "speaker": null,
+      "voice": "73f0ca370b444f75b9bc06149b633814",
+      "start": 0,
+      "duration": 6.035351473922902,
+      "firstWord": 0,
+      "endWord": 18,
+      "timing": "exact",
+      "id": "vb_d71d044fd2134255b7",
+      "charged": null
+    }
+  ],
+  "alignment": {
+    "words": 18,
+    "matched": 18,
+    "ratio": 1
+  },
+  "sha256": "3df75488fa6e426b3738169d387283b6f32e7d5f8af08e20ae2491ce2327f5cd"
+}

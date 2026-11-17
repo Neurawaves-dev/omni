@@ -1,0 +1,1 @@
+An agent works in a loop. {show check}Omni check lists every problem, with its path. {show fixed}The agent fixes them, and checks again. {show sheet}Omni sheet draws the frames, so it can look. {show inspect}And omni inspect reads the scene as text, so even a model that can't see knows where every node is.

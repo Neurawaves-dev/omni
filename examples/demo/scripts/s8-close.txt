@@ -1,0 +1,1 @@
+{show name}Omni. Open source under Apache two, made by Neurawaves. {show try}Clone it, render a gallery scene, and let your agent see its own work.

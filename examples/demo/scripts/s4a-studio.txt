@@ -1,0 +1,1 @@
+The studio runs in the browser. {show canvas}The same engine draws this canvas, {show markers}with a timeline of named moments, {show inspector}and an inspector that says why every node is where it is.
