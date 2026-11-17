@@ -1,0 +1,13 @@
+{
+  "scene": "gallery-vertical-short",
+  "recordedWith": {
+    "node": "v26.8.1",
+    "v8": "14.6.202.34-node.28",
+    "canvaskit": "0.42.0"
+  },
+  "frames": {
+    "135": "5eb71f5a7c325c95e89d4fcedd2b18a439588e6890276385b2c28aeedfad36b8",
+    "330": "ad3e4c383a42a755233cc909d6a9012cee6bff7458d76e48457e89493d6bdcbc",
+    "585": "4892c854ce2bc1a57ef379b93db71952fd4fce942c8d98d6f86396497ee73901"
+  }
+}

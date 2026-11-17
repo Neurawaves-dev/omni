@@ -1,0 +1,455 @@
+{
+  "version": 1,
+  "script": "{show tag}Quick quiz! {show title}How long is a million seconds?{pause 0.7}\n{show million}About eleven days.{pause 0.5}\n{show billion}Now a billion seconds?{pause 0.3} {show years}That is almost thirty two years!{pause 0.5}\n{show gap}Same word, one thousand times more.{pause 0.4}\n{show cta}Follow for more numbers that feel fake.\n",
+  "lang": "en",
+  "provider": "fake",
+  "model": null,
+  "voice": "narrator",
+  "voices": {},
+  "speed": 1.2,
+  "timing": "exact",
+  "sampleRate": 16000,
+  "duration": 19.2,
+  "words": [
+    {
+      "text": "Quick",
+      "start": 0.12,
+      "end": 0.595,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "quiz!",
+      "start": 0.655,
+      "end": 0.9966666666666667,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "How",
+      "start": 1.3066666666666666,
+      "end": 1.54,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "long",
+      "start": 1.6,
+      "end": 1.9666666666666668,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "is",
+      "start": 2.026666666666667,
+      "end": 2.2350000000000003,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "a",
+      "start": 2.2950000000000004,
+      "end": 2.4783333333333335,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "million",
+      "start": 2.5383333333333336,
+      "end": 3.0383333333333336,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "seconds?",
+      "start": 3.0983333333333336,
+      "end": 3.731666666666667,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "About",
+      "start": 4.7516875,
+      "end": 5.2016875,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "eleven",
+      "start": 5.2616875,
+      "end": 5.7366875,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "days.",
+      "start": 5.7966875,
+      "end": 6.138354166666667,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Now",
+      "start": 6.958375,
+      "end": 7.191708333333334,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "a",
+      "start": 7.251708333333333,
+      "end": 7.435041666666667,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "billion",
+      "start": 7.495041666666667,
+      "end": 7.995041666666667,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "seconds?",
+      "start": 8.055041666666668,
+      "end": 8.688375,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "That",
+      "start": 9.308375,
+      "end": 9.675041666666667,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "is",
+      "start": 9.735041666666667,
+      "end": 9.943375000000001,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "almost",
+      "start": 10.003375,
+      "end": 10.503375,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "thirty",
+      "start": 10.563375,
+      "end": 11.063375,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "two",
+      "start": 11.123375000000001,
+      "end": 11.356708333333334,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "years!",
+      "start": 11.416708333333334,
+      "end": 11.866708333333335,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Same",
+      "start": 12.6866875,
+      "end": 13.028354166666666,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "word,",
+      "start": 13.088354166666667,
+      "end": 13.3466875,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "one",
+      "start": 13.540020833333333,
+      "end": 13.8566875,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "thousand",
+      "start": 13.9166875,
+      "end": 14.658354166666667,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "times",
+      "start": 14.718354166666668,
+      "end": 15.085020833333335,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "more.",
+      "start": 15.145020833333334,
+      "end": 15.4866875,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Follow",
+      "start": 16.2066875,
+      "end": 16.598354166666667,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "for",
+      "start": 16.658354166666665,
+      "end": 16.8916875,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "more",
+      "start": 16.9516875,
+      "end": 17.293354166666667,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "numbers",
+      "start": 17.353354166666666,
+      "end": 17.878354166666668,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "that",
+      "start": 17.938354166666667,
+      "end": 18.305020833333334,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "feel",
+      "start": 18.365020833333332,
+      "end": 18.598354166666667,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "fake.",
+      "start": 18.65835416666667,
+      "end": 19.000020833333334,
+      "speaker": null,
+      "source": "exact"
+    }
+  ],
+  "cues": [
+    {
+      "kind": "cue",
+      "id": "cue-0",
+      "index": 0,
+      "order": 0,
+      "verb": "show",
+      "args": [
+        "tag"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 0,
+      "start": 0.12,
+      "end": 0.595,
+      "ref": "Quick"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-1",
+      "index": 1,
+      "order": 1,
+      "verb": "show",
+      "args": [
+        "title"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 2,
+      "start": 1.3066666666666666,
+      "end": 1.54,
+      "ref": "How"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-2",
+      "index": 2,
+      "order": 2,
+      "verb": "show",
+      "args": [
+        "million"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 8,
+      "start": 4.7516875,
+      "end": 5.2016875,
+      "ref": "About"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-3",
+      "index": 3,
+      "order": 3,
+      "verb": "show",
+      "args": [
+        "billion"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 11,
+      "start": 6.958375,
+      "end": 7.191708333333334,
+      "ref": "Now"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-4",
+      "index": 4,
+      "order": 4,
+      "verb": "show",
+      "args": [
+        "years"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 15,
+      "start": 9.308375,
+      "end": 9.675041666666667,
+      "ref": "That"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-5",
+      "index": 5,
+      "order": 5,
+      "verb": "show",
+      "args": [
+        "gap"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 21,
+      "start": 12.6866875,
+      "end": 13.028354166666666,
+      "ref": "Same"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-6",
+      "index": 6,
+      "order": 6,
+      "verb": "show",
+      "args": [
+        "cta"
+      ],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 27,
+      "start": 16.2066875,
+      "end": 16.598354166666667,
+      "ref": "Follow"
+    }
+  ],
+  "marks": [],
+  "requests": [
+    {
+      "text": "Quick quiz! How long is a million seconds?",
+      "speaker": null,
+      "voice": "narrator",
+      "start": 0,
+      "duration": 3.9316875,
+      "firstWord": 0,
+      "endWord": 8,
+      "timing": "exact",
+      "id": "fake_d180aa5f660e29f8",
+      "charged": 0
+    },
+    {
+      "text": "About eleven days.",
+      "speaker": null,
+      "voice": "narrator",
+      "start": 4.6316875,
+      "duration": 1.7066875,
+      "firstWord": 8,
+      "endWord": 11,
+      "timing": "exact",
+      "id": "fake_ae96eca609a505cd",
+      "charged": 0
+    },
+    {
+      "text": "Now a billion seconds?",
+      "speaker": null,
+      "voice": "narrator",
+      "start": 6.838375,
+      "duration": 2.05,
+      "firstWord": 11,
+      "endWord": 15,
+      "timing": "exact",
+      "id": "fake_8e4b892a274b7211",
+      "charged": 0
+    },
+    {
+      "text": "That is almost thirty two years!",
+      "speaker": null,
+      "voice": "narrator",
+      "start": 9.188375,
+      "duration": 2.8783125,
+      "firstWord": 15,
+      "endWord": 21,
+      "timing": "exact",
+      "id": "fake_9ec7b7a56dd9cdab",
+      "charged": 0
+    },
+    {
+      "text": "Same word, one thousand times more.",
+      "speaker": null,
+      "voice": "narrator",
+      "start": 12.5666875,
+      "duration": 3.12,
+      "firstWord": 21,
+      "endWord": 27,
+      "timing": "exact",
+      "id": "fake_9dea48db218db18a",
+      "charged": 0
+    },
+    {
+      "text": "Follow for more numbers that feel fake.",
+      "speaker": null,
+      "voice": "narrator",
+      "start": 16.0866875,
+      "duration": 3.1133125,
+      "firstWord": 27,
+      "endWord": 34,
+      "timing": "exact",
+      "id": "fake_8ddc020a3e4976a7",
+      "charged": 0
+    }
+  ],
+  "alignment": {
+    "words": 34,
+    "matched": 34,
+    "ratio": 1
+  },
+  "sha256": "421e31f771f6e82b27dda5ac8c470c49251d03a66df2b945b7b3bc9b0fe46335"
+}

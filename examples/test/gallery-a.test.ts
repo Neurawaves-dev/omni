@@ -10,10 +10,13 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { mixComposition } from '@omni/audio';
 import { loadAudioAssets } from '@omni/audio/node';
-import { serialize } from '@omni/core';
+import { type Composition, evaluateFrame, serialize } from '@omni/core';
+import { layoutReport, safeZone } from '@omni/layout';
 import { compileScene } from '@omni/scene';
 import { narrationData } from '@omni/speech';
 import { narrationWav } from '@omni/speech/node';
+import { type TextOpData, textReady } from '@omni/text';
+import { getTheme } from '@omni/themes';
 import { describe, expect, it } from 'vitest';
 import { makeNarration, type NarratedName } from '../gallery/make-narration-a.ts';
 import { GALLERY_A, galleryDir, galleryGolden } from './gallery-a-golden.ts';
@@ -73,5 +76,36 @@ describe.each(GALLERY_A)('gallery example $name', (example) => {
     const compiled = compileScene(JSON.parse(readFileSync(join(dir, 'scene.json'), 'utf8')));
     if (!compiled.ok) throw new Error(compiled.errors.map((e) => `${e.code} at ${e.path}: ${e.message}`).join('\n'));
     expect(serialize(compiled.ir)).toBe(serialize(await example.load()));
+  });
+});
+
+describe('gallery example vertical-short: the safe zone', () => {
+  it('keeps every flagged node and every caption box inside the vertical safe zone', async () => {
+    await textReady();
+    const scene = (await GALLERY_A.find((e) => e.name === 'vertical-short')?.load()) as Composition;
+    const zone = safeZone(scene.width, scene.height);
+    expect(zone).toEqual({ x: 120, y: 288, width: 660, height: 960 });
+    const [padX, padY] = getTheme('playful').caption.padding;
+    let captionFrames = 0;
+    for (let frame = 0; frame < scene.durationFrames; frame += 6) {
+      const report = layoutReport(scene, frame);
+      expect(
+        (report?.issues ?? []).filter((i) => i.code === 'OMNI_LAYOUT_UNSAFE'),
+        `frame ${frame}`,
+      ).toEqual([]);
+      const op = evaluateFrame(scene, frame).ops.find((o) => o.id === 'captions' && o.op === 'custom');
+      if (op?.op !== 'custom') continue;
+      captionFrames++;
+      const { box } = op.data as unknown as TextOpData;
+      const left = (op.matrix[4] as number) + box.x - (padX as number);
+      const right = left + box.width + 2 * (padX as number);
+      const top = (op.matrix[5] as number) + box.y - (padY as number);
+      const bottom = top + box.height + 2 * (padY as number);
+      expect(left, `frame ${frame} left`).toBeGreaterThanOrEqual(zone.x);
+      expect(right, `frame ${frame} right`).toBeLessThanOrEqual(zone.x + zone.width);
+      expect(top, `frame ${frame} top`).toBeGreaterThanOrEqual(zone.y);
+      expect(bottom, `frame ${frame} bottom`).toBeLessThanOrEqual(zone.y + zone.height);
+    }
+    expect(captionFrames).toBeGreaterThan(60);
   });
 });

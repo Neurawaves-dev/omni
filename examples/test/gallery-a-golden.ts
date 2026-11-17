@@ -48,6 +48,16 @@ export const GALLERY_A: GalleryExample[] = [
     json: true,
     load: async () => (await import('../gallery/kinetic-title/scene.ts')).default,
   },
+  {
+    name: 'vertical-short',
+    width: 1080,
+    height: 1920,
+    seconds: 21,
+    frames: [135, 330, 585],
+    narrated: true,
+    json: true,
+    load: async () => (await import('../gallery/vertical-short/scene.ts')).default,
+  },
 ];
 
 /** The folder of an example: where its assets resolve from. */
