@@ -82,10 +82,10 @@ describe('the built site', () => {
     expect(checked).toBeGreaterThan(500);
   });
 
-  it('reports no missing heading and only the files that later deliverables add', () => {
+  it('reports no missing heading and only the demo folder that another task adds', () => {
     expect(report.warnings.filter((w) => w.includes('no heading'))).toEqual([]);
     const missing = report.warnings.filter((w) => w.endsWith('does not exist'));
-    expect(missing.every((w) => w.includes('examples/demo/') || w.includes('docs/submission/'))).toBe(true);
+    expect(missing.every((w) => w.includes('examples/demo/'))).toBe(true);
   });
 
   it('loads nothing from outside and runs no script', () => {
