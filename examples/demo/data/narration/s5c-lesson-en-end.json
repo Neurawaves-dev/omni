@@ -1,0 +1,278 @@
+{
+  "version": 1,
+  "script": "{pause 3}{show formula}The formula lands on the phrase half the base times the height, a tenth of a second after the tutor says it. {show end}When the lesson ends, the board is complete.",
+  "lang": "en",
+  "provider": "voice-bridge",
+  "model": null,
+  "voice": null,
+  "voices": {},
+  "speed": 0.75,
+  "timing": "exact",
+  "sampleRate": 44100,
+  "duration": 12.927596371882085,
+  "words": [
+    {
+      "text": "The",
+      "start": 3.126938775510204,
+      "end": 3.32,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "formula",
+      "start": 3.32,
+      "end": 3.8,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "lands",
+      "start": 3.8,
+      "end": 4.2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "on",
+      "start": 4.2,
+      "end": 4.36,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 4.36,
+      "end": 4.4399999999999995,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "phrase",
+      "start": 4.4399999999999995,
+      "end": 4.92,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "half",
+      "start": 5,
+      "end": 5.32,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 5.32,
+      "end": 5.32,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "base",
+      "start": 5.32,
+      "end": 5.8,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "times",
+      "start": 5.8,
+      "end": 6.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 6.12,
+      "end": 6.279999999999999,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "height,",
+      "start": 6.279999999999999,
+      "end": 6.68,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "a",
+      "start": 7.120748299319728,
+      "end": 7.24,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "tenth",
+      "start": 7.24,
+      "end": 7.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "of",
+      "start": 7.56,
+      "end": 7.72,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "a",
+      "start": 7.72,
+      "end": 7.8,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "second",
+      "start": 7.8,
+      "end": 8.280000000000001,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "after",
+      "start": 8.280000000000001,
+      "end": 8.68,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 8.68,
+      "end": 8.76,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "tutor",
+      "start": 8.76,
+      "end": 9.16,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "says",
+      "start": 9.16,
+      "end": 9.4,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "it.",
+      "start": 9.4,
+      "end": 9.559999999999999,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "When",
+      "start": 10.416621315192744,
+      "end": 10.68,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 10.68,
+      "end": 10.76,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "lesson",
+      "start": 10.76,
+      "end": 11.16,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "ends,",
+      "start": 11.16,
+      "end": 11.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 11.56,
+      "end": 11.8,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "board",
+      "start": 11.8,
+      "end": 12.04,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "is",
+      "start": 12.04,
+      "end": 12.2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "complete.",
+      "start": 12.2,
+      "end": 12.76,
+      "speaker": null,
+      "source": "exact"
+    }
+  ],
+  "cues": [
+    {
+      "kind": "cue",
+      "id": "cue-0",
+      "index": 0,
+      "order": 0,
+      "verb": "show",
+      "args": ["formula"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 0,
+      "start": 3.126938775510204,
+      "end": 3.32,
+      "ref": "The"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-1",
+      "index": 1,
+      "order": 1,
+      "verb": "show",
+      "args": ["end"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 22,
+      "start": 10.416621315192744,
+      "end": 10.68,
+      "ref": "When"
+    }
+  ],
+  "marks": [],
+  "requests": [
+    {
+      "text": "The formula lands on the phrase half the base times the height, a tenth of a second after the tutor says it. When the lesson ends, the board is complete.",
+      "speaker": null,
+      "voice": null,
+      "start": 3,
+      "duration": 9.927596371882085,
+      "firstWord": 0,
+      "endWord": 30,
+      "timing": "exact",
+      "id": "vb_adc848a8ac2d4c14be",
+      "charged": null
+    }
+  ],
+  "alignment": {
+    "words": 30,
+    "matched": 30,
+    "ratio": 1
+  },
+  "sha256": "23c2181a9bd9cc27116a27a70832fd8ccdd904a20f13a0658156dac9237a5a9c"
+}

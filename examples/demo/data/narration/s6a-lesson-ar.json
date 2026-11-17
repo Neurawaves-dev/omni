@@ -1,0 +1,215 @@
+{
+  "version": 1,
+  "script": "The same lesson runs in Arabic, {show rtl}laid out right to left. {show tri}The triangle is drawn on the Arabic word for triangle.",
+  "lang": "en",
+  "provider": "voice-bridge",
+  "model": null,
+  "voice": null,
+  "voices": {},
+  "speed": 0.75,
+  "timing": "exact",
+  "sampleRate": 44100,
+  "duration": 7.628820861678005,
+  "words": [
+    {
+      "text": "The",
+      "start": 0.15702947845804988,
+      "end": 0.32,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "same",
+      "start": 0.32,
+      "end": 0.64,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "lesson",
+      "start": 0.64,
+      "end": 1.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "runs",
+      "start": 1.12,
+      "end": 1.36,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "in",
+      "start": 1.36,
+      "end": 1.52,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Arabic,",
+      "start": 1.52,
+      "end": 2.08,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "laid",
+      "start": 2.3407482993197277,
+      "end": 2.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "out",
+      "start": 2.56,
+      "end": 2.88,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "right",
+      "start": 2.88,
+      "end": 3.04,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "to",
+      "start": 3.12,
+      "end": 3.2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "left.",
+      "start": 3.2,
+      "end": 3.6,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "The",
+      "start": 4.260430839002267,
+      "end": 4.4,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "triangle",
+      "start": 4.4,
+      "end": 4.96,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "is",
+      "start": 4.96,
+      "end": 5.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "drawn",
+      "start": 5.12,
+      "end": 5.44,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "on",
+      "start": 5.44,
+      "end": 5.68,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 5.68,
+      "end": 5.84,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Arabic",
+      "start": 5.84,
+      "end": 6.24,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "word",
+      "start": 6.24,
+      "end": 6.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "for",
+      "start": 6.56,
+      "end": 6.72,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "triangle.",
+      "start": 6.72,
+      "end": 7.36,
+      "speaker": null,
+      "source": "exact"
+    }
+  ],
+  "cues": [
+    {
+      "kind": "cue",
+      "id": "cue-0",
+      "index": 0,
+      "order": 0,
+      "verb": "show",
+      "args": ["rtl"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 6,
+      "start": 2.3407482993197277,
+      "end": 2.56,
+      "ref": "laid"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-1",
+      "index": 1,
+      "order": 1,
+      "verb": "show",
+      "args": ["tri"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 11,
+      "start": 4.260430839002267,
+      "end": 4.4,
+      "ref": "The"
+    }
+  ],
+  "marks": [],
+  "requests": [
+    {
+      "text": "The same lesson runs in Arabic, laid out right to left. The triangle is drawn on the Arabic word for triangle.",
+      "speaker": null,
+      "voice": null,
+      "start": 0,
+      "duration": 7.628820861678005,
+      "firstWord": 0,
+      "endWord": 21,
+      "timing": "exact",
+      "id": "vb_d6854633262f4ccdbc",
+      "charged": null
+    }
+  ],
+  "alignment": {
+    "words": 21,
+    "matched": 21,
+    "ratio": 1
+  },
+  "sha256": "9b985d247f1f798ac7dfd23b1f0fbd23e31d8c0f42baa3a22027470faffbb547"
+}

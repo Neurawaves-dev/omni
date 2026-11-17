@@ -1,0 +1,229 @@
+{
+  "version": 1,
+  "script": "{show name}Omni. Open source under Apache two, made by Neurawaves. {show try}Clone it, render a gallery scene, and let your agent see its own work.",
+  "lang": "en",
+  "provider": "voice-bridge",
+  "model": null,
+  "voice": null,
+  "voices": {},
+  "speed": 0.75,
+  "timing": "exact",
+  "sampleRate": 44100,
+  "duration": 9.97984126984127,
+  "words": [
+    {
+      "text": "Omni.",
+      "start": 0.27390022675736964,
+      "end": 0.816950113378685,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Open",
+      "start": 1.323469387755102,
+      "end": 1.76,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "source",
+      "start": 1.76,
+      "end": 2.08,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "under",
+      "start": 2.08,
+      "end": 2.4,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Apache",
+      "start": 2.48,
+      "end": 2.96,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "two,",
+      "start": 2.96,
+      "end": 3.36,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "made",
+      "start": 3.52,
+      "end": 3.84,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "by",
+      "start": 3.84,
+      "end": 4,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Neurawaves.",
+      "start": 4,
+      "end": 4.8,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Clone",
+      "start": 5.4911791383219954,
+      "end": 5.76,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "it,",
+      "start": 5.76,
+      "end": 6,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "render",
+      "start": 6.371383219954649,
+      "end": 6.8,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "a",
+      "start": 6.8,
+      "end": 6.8,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "gallery",
+      "start": 6.8,
+      "end": 7.28,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "scene,",
+      "start": 7.28,
+      "end": 7.84,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "and",
+      "start": 7.84,
+      "end": 8.08,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "let",
+      "start": 8.08,
+      "end": 8.24,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "your",
+      "start": 8.24,
+      "end": 8.4,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "agent",
+      "start": 8.4,
+      "end": 8.88,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "see",
+      "start": 8.88,
+      "end": 9.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "its",
+      "start": 9.12,
+      "end": 9.28,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "own",
+      "start": 9.28,
+      "end": 9.52,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "work.",
+      "start": 9.52,
+      "end": 9.92,
+      "speaker": null,
+      "source": "exact"
+    }
+  ],
+  "cues": [
+    {
+      "kind": "cue",
+      "id": "cue-0",
+      "index": 0,
+      "order": 0,
+      "verb": "show",
+      "args": ["name"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 0,
+      "start": 0.27390022675736964,
+      "end": 0.816950113378685,
+      "ref": "Omni."
+    },
+    {
+      "kind": "cue",
+      "id": "cue-1",
+      "index": 1,
+      "order": 1,
+      "verb": "show",
+      "args": ["try"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 9,
+      "start": 5.4911791383219954,
+      "end": 5.76,
+      "ref": "Clone"
+    }
+  ],
+  "marks": [],
+  "requests": [
+    {
+      "text": "Omni. Open source under Apache two, made by Neurawaves. Clone it, render a gallery scene, and let your agent see its own work.",
+      "speaker": null,
+      "voice": null,
+      "start": 0,
+      "duration": 9.97984126984127,
+      "firstWord": 0,
+      "endWord": 23,
+      "timing": "exact",
+      "id": "vb_757ae490e8d1475795",
+      "charged": null
+    }
+  ],
+  "alignment": {
+    "words": 23,
+    "matched": 23,
+    "ratio": 1
+  },
+  "sha256": "021627453a31dbf760774c06f671b35235795570a2e39a3e7e760499878f2282"
+}

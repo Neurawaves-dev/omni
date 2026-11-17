@@ -1,0 +1,1 @@
+{show base}The base and the height land on their own words. {pause 1.0}{show formula}And the formula lands on the word for the rule. {show end}Four visuals, four spoken phrases.

@@ -38,6 +38,17 @@
         "  subtitle text pos=(96,696) opacity=0.97 fill=#30231b text=\"One scene, ten looks.\" layout:x,y",
         "  note text pos=(1824,1008) fill=#655447 text=\"Made with Omni\" layout:x,y"
       ]
+    },
+    {
+      "shown": "omni render scene.ts -o title.mp4 --workers 1",
+      "exit": 0,
+      "lines": [
+        "Rendered out/title.mp4",
+        "  480 frames, 1920x1080 at 30 fps, h264 with libx264",
+        "  6.82 s: 14.2 ms per frame, 70.3 fps, 1 worker (draw p50 8.5 ms, p95 15.5 ms)",
+        "  peak memory: 419 MB node, 570 MB ffmpeg; layer cache 270 hits, 20 misses",
+        "  audio: 48 kHz stereo mix, -14.0 LUFS, -1.0 dBTP, mixed in 1.33 s (12x realtime)"
+      ]
     }
   ]
 }

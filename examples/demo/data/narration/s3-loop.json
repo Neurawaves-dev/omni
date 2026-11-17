@@ -1,0 +1,448 @@
+{
+  "version": 1,
+  "script": "An agent works in a loop. {show check}Omni check lists every problem, with its path. {show fixed}The agent fixes them, and checks again. {show sheet}Omni sheet draws the frames, so it can look. {show inspect}And omni inspect reads the scene as text, so even a model that can't see knows where every node is.",
+  "lang": "en",
+  "provider": "voice-bridge",
+  "model": null,
+  "voice": null,
+  "voices": {},
+  "speed": 0.75,
+  "timing": "exact",
+  "sampleRate": 44100,
+  "duration": 19.018208616780047,
+  "words": [
+    {
+      "text": "An",
+      "start": 0.16,
+      "end": 0.32,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "agent",
+      "start": 0.32,
+      "end": 0.8,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "works",
+      "start": 0.8,
+      "end": 1.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "in",
+      "start": 1.12,
+      "end": 1.2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "a",
+      "start": 1.2,
+      "end": 1.28,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "loop.",
+      "start": 1.28,
+      "end": 1.68,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Omni",
+      "start": 2.439387755102041,
+      "end": 2.8,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "check",
+      "start": 2.8,
+      "end": 3.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "lists",
+      "start": 3.12,
+      "end": 3.52,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "every",
+      "start": 3.6,
+      "end": 3.92,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "problem,",
+      "start": 3.92,
+      "end": 4.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "with",
+      "start": 4.64,
+      "end": 4.8,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "its",
+      "start": 4.88,
+      "end": 5.04,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "path.",
+      "start": 5.04,
+      "end": 5.44,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "The",
+      "start": 6.24,
+      "end": 6.48,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "agent",
+      "start": 6.48,
+      "end": 6.88,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "fixes",
+      "start": 6.88,
+      "end": 7.36,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "them,",
+      "start": 7.36,
+      "end": 7.76,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "and",
+      "start": 7.84,
+      "end": 8,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "checks",
+      "start": 8,
+      "end": 8.32,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "again.",
+      "start": 8.32,
+      "end": 8.8,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Omni",
+      "start": 9.44,
+      "end": 9.84,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "sheet",
+      "start": 9.84,
+      "end": 10.16,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "draws",
+      "start": 10.16,
+      "end": 10.48,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 10.48,
+      "end": 10.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "frames,",
+      "start": 10.56,
+      "end": 11.04,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "so",
+      "start": 11.04,
+      "end": 11.36,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "it",
+      "start": 11.36,
+      "end": 11.52,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "can",
+      "start": 11.52,
+      "end": 11.76,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "look.",
+      "start": 11.76,
+      "end": 12.08,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "And",
+      "start": 12.68766439909297,
+      "end": 12.88,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "omni",
+      "start": 12.88,
+      "end": 13.2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "inspect",
+      "start": 13.2,
+      "end": 13.84,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "reads",
+      "start": 13.84,
+      "end": 14.24,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 14.24,
+      "end": 14.4,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "scene",
+      "start": 14.4,
+      "end": 14.64,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "as",
+      "start": 14.64,
+      "end": 14.8,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "text,",
+      "start": 14.8,
+      "end": 15.36,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "so",
+      "start": 15.629523809523809,
+      "end": 15.76,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "even",
+      "start": 15.76,
+      "end": 16.08,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "a",
+      "start": 16.08,
+      "end": 16.16,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "model",
+      "start": 16.16,
+      "end": 16.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "that",
+      "start": 16.56,
+      "end": 16.8,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "can't",
+      "start": 16.8,
+      "end": 17.04,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "see",
+      "start": 17.04,
+      "end": 17.36,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "knows",
+      "start": 17.36,
+      "end": 17.76,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "where",
+      "start": 17.76,
+      "end": 17.92,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "every",
+      "start": 17.92,
+      "end": 18.24,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "node",
+      "start": 18.24,
+      "end": 18.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "is.",
+      "start": 18.56,
+      "end": 18.88,
+      "speaker": null,
+      "source": "exact"
+    }
+  ],
+  "cues": [
+    {
+      "kind": "cue",
+      "id": "cue-0",
+      "index": 0,
+      "order": 0,
+      "verb": "show",
+      "args": ["check"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 6,
+      "start": 2.439387755102041,
+      "end": 2.8,
+      "ref": "Omni"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-1",
+      "index": 1,
+      "order": 1,
+      "verb": "show",
+      "args": ["fixed"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 14,
+      "start": 6.24,
+      "end": 6.48,
+      "ref": "The"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-2",
+      "index": 2,
+      "order": 2,
+      "verb": "show",
+      "args": ["sheet"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 21,
+      "start": 9.44,
+      "end": 9.84,
+      "ref": "Omni"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-3",
+      "index": 3,
+      "order": 3,
+      "verb": "show",
+      "args": ["inspect"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 30,
+      "start": 12.68766439909297,
+      "end": 12.88,
+      "ref": "And"
+    }
+  ],
+  "marks": [],
+  "requests": [
+    {
+      "text": "An agent works in a loop. Omni check lists every problem, with its path. The agent fixes them, and checks again. Omni sheet draws the frames, so it can look. And omni inspect reads the scene as text, so even a model that can't see knows where every node is.",
+      "speaker": null,
+      "voice": null,
+      "start": 0,
+      "duration": 19.018208616780047,
+      "firstWord": 0,
+      "endWord": 50,
+      "timing": "exact",
+      "id": "vb_92ec96cbf5814211a4",
+      "charged": null
+    }
+  ],
+  "alignment": {
+    "words": 50,
+    "matched": 50,
+    "ratio": 1
+  },
+  "sha256": "47b4c392302dc18ff0207c6fbd0c3a1a229c6339afb475ad8a9d241d8e8ea546"
+}

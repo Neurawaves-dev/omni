@@ -1,0 +1,1 @@
+This is Omni. {show code}A scene is code: shapes, text, a theme, and anchors instead of hand-counted seconds. {show render}One command renders it, the same bytes every time.

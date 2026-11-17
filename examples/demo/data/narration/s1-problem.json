@@ -1,0 +1,329 @@
+{
+  "version": 1,
+  "script": "Coding agents can write video code. {show blind}They just can't see what it draws, {show unchecked}can't check it, {show drift}and can't keep a visual on the word it belongs to. {show answer}Omni is built so they can.",
+  "lang": "en",
+  "provider": "voice-bridge",
+  "model": null,
+  "voice": null,
+  "voices": {},
+  "speed": 0.75,
+  "timing": "exact",
+  "sampleRate": 44100,
+  "duration": 10.920249433106576,
+  "words": [
+    {
+      "text": "Coding",
+      "start": 0.16,
+      "end": 0.48,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "agents",
+      "start": 0.48,
+      "end": 0.96,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "can",
+      "start": 0.96,
+      "end": 1.2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "write",
+      "start": 1.2,
+      "end": 1.44,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "video",
+      "start": 1.44,
+      "end": 1.84,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "code.",
+      "start": 1.84,
+      "end": 2.24,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "They",
+      "start": 2.8,
+      "end": 2.96,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "just",
+      "start": 2.96,
+      "end": 3.28,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "can't",
+      "start": 3.28,
+      "end": 3.52,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "see",
+      "start": 3.52,
+      "end": 3.68,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "what",
+      "start": 3.68,
+      "end": 3.92,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "it",
+      "start": 3.92,
+      "end": 4.08,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "draws,",
+      "start": 4.08,
+      "end": 4.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "can't",
+      "start": 4.833514739229025,
+      "end": 5.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "check",
+      "start": 5.12,
+      "end": 5.44,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "it,",
+      "start": 5.44,
+      "end": 5.6,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "and",
+      "start": 5.876213151927438,
+      "end": 6.08,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "can't",
+      "start": 6.08,
+      "end": 6.32,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "keep",
+      "start": 6.32,
+      "end": 6.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "a",
+      "start": 6.56,
+      "end": 6.64,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "visual",
+      "start": 6.64,
+      "end": 7.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "on",
+      "start": 7.12,
+      "end": 7.36,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 7.36,
+      "end": 7.44,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "word",
+      "start": 7.44,
+      "end": 7.68,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "it",
+      "start": 7.68,
+      "end": 7.84,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "belongs",
+      "start": 7.84,
+      "end": 8.24,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "to.",
+      "start": 8.32,
+      "end": 8.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Omni",
+      "start": 9.242902494331066,
+      "end": 9.6,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "is",
+      "start": 9.6,
+      "end": 9.76,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "built",
+      "start": 9.76,
+      "end": 10.16,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "so",
+      "start": 10.16,
+      "end": 10.24,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "they",
+      "start": 10.24,
+      "end": 10.48,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "can.",
+      "start": 10.48,
+      "end": 10.88,
+      "speaker": null,
+      "source": "exact"
+    }
+  ],
+  "cues": [
+    {
+      "kind": "cue",
+      "id": "cue-0",
+      "index": 0,
+      "order": 0,
+      "verb": "show",
+      "args": ["blind"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 6,
+      "start": 2.8,
+      "end": 2.96,
+      "ref": "They"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-1",
+      "index": 1,
+      "order": 1,
+      "verb": "show",
+      "args": ["unchecked"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 13,
+      "start": 4.833514739229025,
+      "end": 5.12,
+      "ref": "can't"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-2",
+      "index": 2,
+      "order": 2,
+      "verb": "show",
+      "args": ["drift"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 16,
+      "start": 5.876213151927438,
+      "end": 6.08,
+      "ref": "and"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-3",
+      "index": 3,
+      "order": 3,
+      "verb": "show",
+      "args": ["answer"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 27,
+      "start": 9.242902494331066,
+      "end": 9.6,
+      "ref": "Omni"
+    }
+  ],
+  "marks": [],
+  "requests": [
+    {
+      "text": "Coding agents can write video code. They just can't see what it draws, can't check it, and can't keep a visual on the word it belongs to. Omni is built so they can.",
+      "speaker": null,
+      "voice": null,
+      "start": 0,
+      "duration": 10.920249433106576,
+      "firstWord": 0,
+      "endWord": 33,
+      "timing": "exact",
+      "id": "vb_d8030cd4a81c45eaa4",
+      "charged": null
+    }
+  ],
+  "alignment": {
+    "words": 33,
+    "matched": 33,
+    "ratio": 1
+  },
+  "sha256": "a80da864a614037680dfdece49026c042b8016b084c43f7a69b7404c1c59f72b"
+}

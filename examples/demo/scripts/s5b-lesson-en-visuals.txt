@@ -1,0 +1,1 @@
+Watch the board. {show tri}The triangle is drawn on the word triangle. {pause 1.4}{show parts}Then the base and the height appear as the tutor moves to the next step.

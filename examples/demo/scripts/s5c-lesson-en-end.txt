@@ -1,0 +1,1 @@
+{pause 3.0}{show formula}The formula lands on the phrase half the base times the height, a tenth of a second after the tutor says it. {show end}When the lesson ends, the board is complete.

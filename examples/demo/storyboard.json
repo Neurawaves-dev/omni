@@ -3,30 +3,60 @@
   "version": 1,
   "title": "Omni: the demo, made with Omni",
   "brief": "brief.json",
-  "format": { "aspect": "16:9", "durationSeconds": 162, "fps": 30 },
+  "format": {
+    "aspect": "16:9",
+    "durationSeconds": 168.27,
+    "fps": 30
+  },
   "theme": "clay",
   "scenes": [
     {
       "id": "s1-problem",
       "intent": "Agents write video code but cannot see, check or sync it; Omni is the engine built for that.",
-      "duration": 17,
+      "duration": 12.5,
       "narration": "Coding agents can write video code. They just can't see what it draws, can't check it, and can't keep a visual on the word it belongs to. Omni is built so they can.",
       "anchors": [
-        { "kind": "word", "ref": "see", "effect": "an eye-slash chip pops in beside the first line" },
-        { "kind": "word", "ref": "check", "effect": "a check mark crosses out" },
-        { "kind": "word", "ref": "word", "effect": "a visual on the timeline slides 0.9 s off its word, in red" },
-        { "kind": "cue", "ref": "answer", "effect": "the wordmark wipes in and the drift snaps onto the word" }
+        {
+          "kind": "word",
+          "ref": "see",
+          "effect": "an eye-slash chip pops in beside the first line"
+        },
+        {
+          "kind": "word",
+          "ref": "check",
+          "effect": "a check mark crosses out"
+        },
+        {
+          "kind": "word",
+          "ref": "word",
+          "effect": "a visual on the timeline slides 0.9 s off its word, in red"
+        },
+        {
+          "kind": "cue",
+          "ref": "answer",
+          "effect": "the wordmark wipes in and the drift snaps onto the word"
+        }
       ],
-      "assets": []
+      "assets": [],
+      "scene": "scenes/s1-problem.ts",
+      "keyAt": 9.9
     },
     {
       "id": "s2a-code",
       "intent": "A scene is code, and one command renders it frame by frame.",
-      "duration": 14,
+      "duration": 13.5,
       "narration": "This is Omni. A scene is code: shapes, text, a theme, and anchors instead of hand-counted seconds. One command renders it, the same bytes every time.",
       "anchors": [
-        { "kind": "cue", "ref": "code", "effect": "the scene source types out line by line" },
-        { "kind": "word", "ref": "anchors", "effect": "the anchor lines of the source are highlighted" },
+        {
+          "kind": "cue",
+          "ref": "code",
+          "effect": "the scene source types out line by line"
+        },
+        {
+          "kind": "word",
+          "ref": "anchors",
+          "effect": "the anchor lines of the source are highlighted"
+        },
         {
           "kind": "cue",
           "ref": "render",
@@ -34,136 +64,325 @@
         }
       ],
       "assets": [
-        { "kind": "data", "name": "excerpt of a gallery scene", "source": "examples/gallery/kinetic-title/scene.ts" }
-      ]
+        {
+          "kind": "data",
+          "name": "excerpt of a gallery scene",
+          "source": "examples/gallery/kinetic-title/scene.ts"
+        }
+      ],
+      "scene": "scenes/s2a-code.ts",
+      "keyAt": 12
     },
     {
       "id": "s2b-gallery",
       "intent": "Eight finished pieces in eight themes, with no outside image, font or music.",
-      "duration": 10,
+      "duration": 9.5,
       "narration": "Eight finished pieces ship in the gallery, each in its own theme, with no outside image, font or music.",
       "anchors": [
-        { "kind": "cue", "ref": "wall", "effect": "the eight gallery sheets tile in, one every 0.2 s" },
-        { "kind": "word", "ref": "theme", "effect": "each tile gets its theme's name" }
+        {
+          "kind": "cue",
+          "ref": "wall",
+          "effect": "the eight gallery sheets tile in, one every 0.2 s"
+        },
+        {
+          "kind": "word",
+          "ref": "theme",
+          "effect": "each tile gets its theme's name"
+        }
       ],
       "assets": [
-        { "kind": "image", "name": "the gallery's own frame sheets", "source": "examples/gallery/*/sheet.png" }
-      ]
+        {
+          "kind": "image",
+          "name": "the gallery's own frame sheets",
+          "source": "examples/gallery/*/sheet.png"
+        }
+      ],
+      "scene": "scenes/s2b-gallery.ts",
+      "keyAt": 6
     },
     {
       "id": "s3-loop",
       "intent": "The agent loop in the terminal theme: check, sheet and inspect, with real output.",
-      "duration": 26,
-      "narration": "An agent works in a loop. Omni check lists every problem with its path. Omni sheet draws the frames so the agent can look. And omni inspect reads the scene as text, so even a model that cannot see knows where each node is.",
+      "duration": 24.5,
+      "narration": "An agent works in a loop. Omni check lists every problem, with its path. The agent fixes them, and checks again. Omni sheet draws the frames, so it can look. And omni inspect reads the scene as text, so even a model that can't see knows where every node is.",
       "anchors": [
-        { "kind": "cue", "ref": "check", "effect": "omni check is typed and its real output prints" },
+        {
+          "kind": "cue",
+          "ref": "check",
+          "effect": "omni check is typed and its real output prints"
+        },
         {
           "kind": "cue",
           "ref": "sheet",
           "effect": "omni sheet is typed and the sheet it wrote slides in on the right"
         },
-        { "kind": "cue", "ref": "inspect", "effect": "omni inspect is typed and the node tree prints" }
+        {
+          "kind": "cue",
+          "ref": "inspect",
+          "effect": "omni inspect is typed and the node tree prints"
+        }
       ],
-      "assets": [{ "kind": "data", "name": "real command output", "source": "terminal.ts" }]
+      "assets": [
+        {
+          "kind": "data",
+          "name": "real command output",
+          "source": "terminal.ts"
+        }
+      ],
+      "scene": "scenes/s3-loop.ts",
+      "keyAt": 15
     },
     {
       "id": "s4a-studio",
       "intent": "The studio runs the same engine in the browser, with a timeline and an inspector.",
-      "duration": 10,
-      "narration": "The studio runs in the browser. The same engine draws this canvas, with a timeline of named moments, and an inspector that says why each node is where it is.",
+      "duration": 12.5,
+      "narration": "The studio runs in the browser. The same engine draws this canvas, with a timeline of named moments, and an inspector that says why every node is where it is.",
       "anchors": [
-        { "kind": "cue", "ref": "canvas", "effect": "the studio footage opens, playing" },
-        { "kind": "cue", "ref": "timeline", "effect": "a ring marks the timeline's marker lane" },
-        { "kind": "cue", "ref": "inspector", "effect": "a ring marks the inspector" }
+        {
+          "kind": "cue",
+          "ref": "canvas",
+          "effect": "the studio footage plays and a ring marks the canvas"
+        },
+        {
+          "kind": "cue",
+          "ref": "markers",
+          "effect": "a ring marks the timeline's marker lane"
+        },
+        {
+          "kind": "cue",
+          "ref": "inspector",
+          "effect": "a ring marks the inspector"
+        }
       ],
-      "assets": [{ "kind": "video", "name": "studio footage, captured frames", "source": "out/demo/footage/studio" }]
+      "assets": [
+        {
+          "kind": "video",
+          "name": "studio footage, captured frames",
+          "source": "out/demo/footage/studio"
+        }
+      ],
+      "scene": "scenes/s4a-studio.ts",
+      "keyAt": 9
     },
     {
       "id": "s4b-themes",
       "intent": "One scene, any look: the theme switch keeps the playhead.",
-      "duration": 10,
-      "narration": "Switch the theme and the whole scene changes its look, while the playhead stays where it was.",
-      "anchors": [{ "kind": "cue", "ref": "switch", "effect": "a chip names each theme as the canvas changes" }],
-      "assets": [{ "kind": "video", "name": "studio footage, theme switch", "source": "out/demo/footage/studio" }]
+      "duration": 8.5,
+      "narration": "Switch the theme and the whole scene changes its look, while the playhead stays right where it was.",
+      "anchors": [
+        {
+          "kind": "cue",
+          "ref": "themes",
+          "effect": "the theme list lights each theme as the canvas takes its look"
+        }
+      ],
+      "assets": [
+        {
+          "kind": "video",
+          "name": "studio footage, theme switch",
+          "source": "out/demo/footage/studio"
+        }
+      ],
+      "scene": "scenes/s4b-themes.ts",
+      "keyAt": 3.4
     },
     {
       "id": "s5a-lesson-en-start",
       "intent": "A real hosted lesson starts: topic, language and the platform's tutor.",
-      "duration": 8,
-      "narration": "Now a live lesson. The tutor is a voice agent on the platform's own model, started from the studio.",
+      "duration": 7.9,
+      "narration": "Now a live lesson. A real call to a voice agent, started from the studio.",
       "anchors": [
-        { "kind": "cue", "ref": "setup", "effect": "a ring marks the topic, language and engine choices" },
-        { "kind": "cue", "ref": "join", "effect": "a chip says: real call, run on this machine" }
+        {
+          "kind": "cue",
+          "ref": "setup",
+          "effect": "a ring marks the setup choices; chips name the hosted agent and the real call"
+        }
       ],
-      "assets": [{ "kind": "video", "name": "hosted lesson footage, English", "source": "out/demo/footage/hosted-en" }]
+      "assets": [
+        {
+          "kind": "video",
+          "name": "hosted lesson footage, English",
+          "source": "out/demo/footage/hosted-en"
+        }
+      ],
+      "scene": "scenes/s5a-lesson-en-start.ts",
+      "keyAt": 6
     },
     {
       "id": "s5b-lesson-en-visuals",
       "intent": "Each visual lands on the word that names it.",
-      "duration": 9,
-      "narration": "Watch the board. Each visual appears on the word that names it.",
+      "duration": 12.4,
+      "narration": "Watch the board. The triangle is drawn on the word triangle. Then the base and the height appear as the tutor moves to the next step.",
       "anchors": [
-        { "kind": "cue", "ref": "board", "effect": "a ring marks the board" },
         {
-          "kind": "word",
-          "ref": "word",
-          "effect": "a chip shows the phrase that fired the last cue and its delay in milliseconds"
+          "kind": "cue",
+          "ref": "tri",
+          "effect": "a ring marks the board and a chip shows the real cue the page logged on the word triangle"
+        },
+        {
+          "kind": "cue",
+          "ref": "parts",
+          "effect": "a chip shows the base and the height drawn at the step end"
         }
       ],
-      "assets": [{ "kind": "video", "name": "hosted lesson footage, English", "source": "out/demo/footage/hosted-en" }]
+      "assets": [
+        {
+          "kind": "video",
+          "name": "hosted lesson footage, English",
+          "source": "out/demo/footage/hosted-en"
+        }
+      ],
+      "scene": "scenes/s5b-lesson-en-visuals.ts",
+      "keyAt": 5
     },
     {
       "id": "s5c-lesson-en-end",
       "intent": "The lesson walks through its steps and the board is complete at the end.",
-      "duration": 7,
-      "narration": "The tutor moves through its steps, and every visual is on the board when the lesson ends.",
-      "anchors": [{ "kind": "cue", "ref": "steps", "effect": "the step pill is marked" }],
-      "assets": [{ "kind": "video", "name": "hosted lesson footage, English", "source": "out/demo/footage/hosted-en" }]
+      "duration": 13.73,
+      "narration": "The formula lands on the phrase half the base times the height, a tenth of a second after the tutor says it. When the lesson ends, the board is complete.",
+      "anchors": [
+        {
+          "kind": "cue",
+          "ref": "formula",
+          "effect": "a chip shows the formula cue, its phrase and its delay in milliseconds"
+        },
+        {
+          "kind": "cue",
+          "ref": "end",
+          "effect": "the last step ends the lesson; a chip shows its length and cost from the ledger"
+        }
+      ],
+      "assets": [
+        {
+          "kind": "video",
+          "name": "hosted lesson footage, English",
+          "source": "out/demo/footage/hosted-en"
+        }
+      ],
+      "scene": "scenes/s5c-lesson-en-end.ts",
+      "keyAt": 8
     },
     {
       "id": "s6a-lesson-ar",
       "intent": "The same lesson in Arabic, laid out right to left.",
-      "duration": 9,
-      "narration": "The same lesson runs in Arabic, laid out right to left.",
-      "anchors": [{ "kind": "cue", "ref": "arabic", "effect": "a chip says Arabic, right to left" }],
-      "assets": [{ "kind": "video", "name": "hosted lesson footage, Arabic", "source": "out/demo/footage/hosted-ar" }]
+      "duration": 8.43,
+      "narration": "The same lesson runs in Arabic, laid out right to left. The triangle is drawn on the Arabic word for triangle.",
+      "anchors": [
+        {
+          "kind": "cue",
+          "ref": "rtl",
+          "effect": "a ring marks the right-to-left transcript"
+        },
+        {
+          "kind": "cue",
+          "ref": "tri",
+          "effect": "a chip shows the cue the page logged on the Arabic word for triangle"
+        }
+      ],
+      "assets": [
+        {
+          "kind": "video",
+          "name": "hosted lesson footage, Arabic",
+          "source": "out/demo/footage/hosted-ar"
+        }
+      ],
+      "scene": "scenes/s6a-lesson-ar.ts",
+      "keyAt": 7
     },
     {
       "id": "s6b-lesson-ar-end",
       "intent": "The visuals still land on the spoken words in Arabic.",
-      "duration": 8,
-      "narration": "The visuals still land on the spoken words.",
-      "anchors": [{ "kind": "cue", "ref": "lands", "effect": "a chip shows the phrase and delay of the last cue" }],
-      "assets": [{ "kind": "video", "name": "hosted lesson footage, Arabic", "source": "out/demo/footage/hosted-ar" }]
+      "duration": 10.8,
+      "narration": "The base and the height land on their own words. And the formula lands on the word for the rule. Four visuals, four spoken phrases.",
+      "anchors": [
+        {
+          "kind": "cue",
+          "ref": "base",
+          "effect": "chips show the base and the height cues with their Arabic phrases"
+        },
+        {
+          "kind": "cue",
+          "ref": "formula",
+          "effect": "a chip shows the formula cue on the Arabic word for the rule"
+        },
+        {
+          "kind": "cue",
+          "ref": "end",
+          "effect": "the board is complete"
+        }
+      ],
+      "assets": [
+        {
+          "kind": "video",
+          "name": "hosted lesson footage, Arabic",
+          "source": "out/demo/footage/hosted-ar"
+        }
+      ],
+      "scene": "scenes/s6b-lesson-ar-end.ts",
+      "keyAt": 8
     },
     {
       "id": "s7-kiro",
       "intent": "Omni was built with Kiro: a spec, steering, hooks and a power, drawn as a blueprint.",
-      "duration": 20,
-      "narration": "Omni was built with Kiro. A spec of requirements, a design and tasks drove every step. Steering files told each agent how to work. Hooks check a scene when it is saved. And a power gives any project Omni's ten tools.",
+      "duration": 21,
+      "narration": "Omni was built with Kiro. A spec of requirements, a design and tasks drove every step. Steering files told each agent how to work. Hooks check a scene when it is saved, and keep keys and vendor names out. And a power gives any project Omni's ten tools.",
       "anchors": [
-        { "kind": "cue", "ref": "spec", "effect": "the spec box draws on, with its three files" },
-        { "kind": "cue", "ref": "steering", "effect": "the steering box draws on" },
-        { "kind": "cue", "ref": "hooks", "effect": "the four real hook names appear and one fires on a saved scene" },
-        { "kind": "cue", "ref": "power", "effect": "the power box draws on with the ten tool names" }
+        {
+          "kind": "cue",
+          "ref": "spec",
+          "effect": "the spec box draws on, with its three files"
+        },
+        {
+          "kind": "cue",
+          "ref": "steering",
+          "effect": "the steering box draws on"
+        },
+        {
+          "kind": "cue",
+          "ref": "hooks",
+          "effect": "the four real hook names appear and one fires on a saved scene"
+        },
+        {
+          "kind": "cue",
+          "ref": "power",
+          "effect": "the power box draws on with the ten tool names"
+        }
       ],
-      "assets": [{ "kind": "data", "name": "real hook and power files", "source": ".kiro/hooks, kiro/power-omni" }]
+      "assets": [
+        {
+          "kind": "data",
+          "name": "real hook and power files",
+          "source": ".kiro/hooks, kiro/power-omni"
+        }
+      ],
+      "scene": "scenes/s7-kiro.ts",
+      "keyAt": 18
     },
     {
       "id": "s8-close",
       "intent": "Open source, by Neurawaves; try it in a minute.",
-      "duration": 14,
+      "duration": 13,
       "narration": "Omni. Open source under Apache two, made by Neurawaves. Clone it, render a gallery scene, and let your agent see its own work.",
       "anchors": [
-        { "kind": "cue", "ref": "name", "effect": "the wordmark settles" },
-        { "kind": "cue", "ref": "try", "effect": "three install lines type out in the terminal look" }
+        {
+          "kind": "cue",
+          "ref": "name",
+          "effect": "the wordmark settles"
+        },
+        {
+          "kind": "cue",
+          "ref": "try",
+          "effect": "three install lines type out in the terminal look"
+        }
       ],
-      "assets": []
+      "assets": [],
+      "scene": "scenes/s8-close.ts",
+      "keyAt": 12
     }
   ],
   "notes": [
-    "Scene durations sum to 162 s; each scene's final length is its narration plus a 0.35 s lead and a 0.45 s tail, and the film must stay between 150 and 175 s.",
-    "A scene is a render unit with its own narration file, so a changed line is narrated again alone. The lesson footage is split into units of at most about 50 captured frames, which keeps a render under 1 GB.",
-    "Footage scenes are written after the footage is captured; the lesson lines describe what the real tutor did."
+    "Scene durations sum to 168.27 s, inside the 150 to 175 s budget. Each scene is as long as its narration plus a 0.35 s lead and a 0.45 s tail, or longer where the pictures need it (examples/demo/timeline.ts).",
+    "A scene is a render unit with its own narration file, so a changed line is narrated again alone. The lesson footage is split into scenes of at most about 55 captured frames, which keeps a render under 1 GB.",
+    "The footage scenes were written after the footage was captured: what a chip says is read from what the page logged during the real call (data/footage.json)."
   ]
 }

@@ -1,0 +1,434 @@
+{
+  "version": 1,
+  "script": "Omni was built with Kiro. {show spec}A spec of requirements, a design and tasks drove every step. {show steering}Steering files told each agent how to work. {show hooks}Hooks check a scene when it is saved, and keep keys and vendor names out. {show power}And a power gives any project Omni's ten tools.",
+  "lang": "en",
+  "provider": "voice-bridge",
+  "model": null,
+  "voice": null,
+  "voices": {},
+  "speed": 0.75,
+  "timing": "exact",
+  "sampleRate": 44100,
+  "duration": 18.600249433106576,
+  "words": [
+    {
+      "text": "Omni",
+      "start": 0.32,
+      "end": 0.72,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "was",
+      "start": 0.72,
+      "end": 0.96,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "built",
+      "start": 0.96,
+      "end": 1.28,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "with",
+      "start": 1.28,
+      "end": 1.52,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Kiro.",
+      "start": 1.52,
+      "end": 2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "A",
+      "start": 2.461609977324263,
+      "end": 2.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "spec",
+      "start": 2.56,
+      "end": 2.96,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "of",
+      "start": 2.96,
+      "end": 3.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "requirements,",
+      "start": 3.12,
+      "end": 3.92,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "a",
+      "start": 4.064875283446712,
+      "end": 4.16,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "design",
+      "start": 4.16,
+      "end": 4.64,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "and",
+      "start": 4.64,
+      "end": 4.88,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "tasks",
+      "start": 4.88,
+      "end": 5.36,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "drove",
+      "start": 5.36,
+      "end": 5.76,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "every",
+      "start": 5.76,
+      "end": 6.08,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "step.",
+      "start": 6.08,
+      "end": 6.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Steering",
+      "start": 7.28,
+      "end": 7.68,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "files",
+      "start": 7.68,
+      "end": 8.08,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "told",
+      "start": 8.08,
+      "end": 8.32,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "each",
+      "start": 8.32,
+      "end": 8.64,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "agent",
+      "start": 8.64,
+      "end": 9.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "how",
+      "start": 9.12,
+      "end": 9.28,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "to",
+      "start": 9.28,
+      "end": 9.36,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "work.",
+      "start": 9.36,
+      "end": 9.84,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Hooks",
+      "start": 10.48,
+      "end": 10.8,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "check",
+      "start": 10.8,
+      "end": 11.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "a",
+      "start": 11.12,
+      "end": 11.2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "scene",
+      "start": 11.2,
+      "end": 11.52,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "when",
+      "start": 11.52,
+      "end": 11.68,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "it",
+      "start": 11.68,
+      "end": 11.84,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "is",
+      "start": 11.84,
+      "end": 12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "saved,",
+      "start": 12,
+      "end": 12.48,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "and",
+      "start": 12.72,
+      "end": 12.96,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "keep",
+      "start": 12.96,
+      "end": 13.2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "keys",
+      "start": 13.2,
+      "end": 13.52,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "and",
+      "start": 13.52,
+      "end": 13.76,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "vendor",
+      "start": 13.76,
+      "end": 14,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "names",
+      "start": 14,
+      "end": 14.4,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "out.",
+      "start": 14.4,
+      "end": 14.8,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "And",
+      "start": 15.36,
+      "end": 15.6,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "a",
+      "start": 15.6,
+      "end": 15.68,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "power",
+      "start": 15.68,
+      "end": 16.08,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "gives",
+      "start": 16.08,
+      "end": 16.32,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "any",
+      "start": 16.32,
+      "end": 16.64,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "project",
+      "start": 16.64,
+      "end": 17.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Omni's",
+      "start": 17.12,
+      "end": 17.68,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "ten",
+      "start": 17.68,
+      "end": 17.92,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "tools.",
+      "start": 17.92,
+      "end": 18.48,
+      "speaker": null,
+      "source": "exact"
+    }
+  ],
+  "cues": [
+    {
+      "kind": "cue",
+      "id": "cue-0",
+      "index": 0,
+      "order": 0,
+      "verb": "show",
+      "args": ["spec"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 5,
+      "start": 2.461609977324263,
+      "end": 2.56,
+      "ref": "A"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-1",
+      "index": 1,
+      "order": 1,
+      "verb": "show",
+      "args": ["steering"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 16,
+      "start": 7.28,
+      "end": 7.68,
+      "ref": "Steering"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-2",
+      "index": 2,
+      "order": 2,
+      "verb": "show",
+      "args": ["hooks"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 24,
+      "start": 10.48,
+      "end": 10.8,
+      "ref": "Hooks"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-3",
+      "index": 3,
+      "order": 3,
+      "verb": "show",
+      "args": ["power"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 39,
+      "start": 15.36,
+      "end": 15.6,
+      "ref": "And"
+    }
+  ],
+  "marks": [],
+  "requests": [
+    {
+      "text": "Omni was built with Kiro. A spec of requirements, a design and tasks drove every step. Steering files told each agent how to work. Hooks check a scene when it is saved, and keep keys and vendor names out. And a power gives any project Omni's ten tools.",
+      "speaker": null,
+      "voice": null,
+      "start": 0,
+      "duration": 18.600249433106576,
+      "firstWord": 0,
+      "endWord": 48,
+      "timing": "exact",
+      "id": "vb_1463f465cf134d0e9e",
+      "charged": null
+    }
+  ],
+  "alignment": {
+    "words": 48,
+    "matched": 48,
+    "ratio": 1
+  },
+  "sha256": "356e11ce0f35308aefb0c68ea94482d21f679414e6b3d1a86b2a132ae8126383"
+}

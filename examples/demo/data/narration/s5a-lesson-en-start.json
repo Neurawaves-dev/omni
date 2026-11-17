@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "script": "Now a live lesson. {show setup}A real call to a voice agent, started from the studio.",
+  "lang": "en",
+  "provider": "voice-bridge",
+  "model": null,
+  "voice": null,
+  "voices": {},
+  "speed": 0.75,
+  "timing": "exact",
+  "sampleRate": 44100,
+  "duration": 5.330045351473923,
+  "words": [
+    {
+      "text": "Now",
+      "start": 0.14426303854875283,
+      "end": 0.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "a",
+      "start": 0.56,
+      "end": 0.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "live",
+      "start": 0.56,
+      "end": 0.88,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "lesson.",
+      "start": 0.88,
+      "end": 1.44,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "A",
+      "start": 1.84,
+      "end": 2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "real",
+      "start": 2,
+      "end": 2.24,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "call",
+      "start": 2.24,
+      "end": 2.64,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "to",
+      "start": 2.64,
+      "end": 2.8,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "a",
+      "start": 2.8,
+      "end": 2.88,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "voice",
+      "start": 2.88,
+      "end": 3.2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "agent,",
+      "start": 3.2,
+      "end": 3.76,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "started",
+      "start": 3.947528344671202,
+      "end": 4.4,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "from",
+      "start": 4.4,
+      "end": 4.64,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 4.64,
+      "end": 4.72,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "studio.",
+      "start": 4.72,
+      "end": 5.28,
+      "speaker": null,
+      "source": "exact"
+    }
+  ],
+  "cues": [
+    {
+      "kind": "cue",
+      "id": "cue-0",
+      "index": 0,
+      "order": 0,
+      "verb": "show",
+      "args": ["setup"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 4,
+      "start": 1.84,
+      "end": 2,
+      "ref": "A"
+    }
+  ],
+  "marks": [],
+  "requests": [
+    {
+      "text": "Now a live lesson. A real call to a voice agent, started from the studio.",
+      "speaker": null,
+      "voice": null,
+      "start": 0,
+      "duration": 5.330045351473923,
+      "firstWord": 0,
+      "endWord": 15,
+      "timing": "exact",
+      "id": "vb_69e5b753a28643b1b9",
+      "charged": null
+    }
+  ],
+  "alignment": {
+    "words": 15,
+    "matched": 15,
+    "ratio": 1
+  },
+  "sha256": "abd8bf11cd4b80e8e010091931aa01d6f35392883fa3324bd7e3a93fd8b30046"
+}

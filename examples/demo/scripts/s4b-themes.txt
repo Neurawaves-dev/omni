@@ -1,0 +1,1 @@
+{show themes}Switch the theme and the whole scene changes its look, while the playhead stays right where it was.

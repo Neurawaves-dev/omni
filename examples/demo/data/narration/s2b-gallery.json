@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "script": "{show wall}Eight finished pieces ship in the gallery, each in its own theme, with no outside image, font or music.",
+  "lang": "en",
+  "provider": "voice-bridge",
+  "model": null,
+  "voice": null,
+  "voices": {},
+  "speed": 0.75,
+  "timing": "exact",
+  "sampleRate": 44100,
+  "duration": 7.184739229024943,
+  "words": [
+    {
+      "text": "Eight",
+      "start": 0.4,
+      "end": 0.64,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "finished",
+      "start": 0.64,
+      "end": 1.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "pieces",
+      "start": 1.12,
+      "end": 1.52,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "ship",
+      "start": 1.52,
+      "end": 1.84,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "in",
+      "start": 1.84,
+      "end": 2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 2,
+      "end": 2.08,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "gallery,",
+      "start": 2.08,
+      "end": 2.64,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "each",
+      "start": 2.88,
+      "end": 3.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "in",
+      "start": 3.12,
+      "end": 3.2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "its",
+      "start": 3.2,
+      "end": 3.44,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "own",
+      "start": 3.44,
+      "end": 3.76,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "theme,",
+      "start": 3.76,
+      "end": 4.16,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "with",
+      "start": 4.50265306122449,
+      "end": 4.64,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "no",
+      "start": 4.64,
+      "end": 4.96,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "outside",
+      "start": 4.96,
+      "end": 5.44,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "image,",
+      "start": 5.44,
+      "end": 5.92,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "font",
+      "start": 6,
+      "end": 6.32,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "or",
+      "start": 6.32,
+      "end": 6.4,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "music.",
+      "start": 6.4,
+      "end": 6.96,
+      "speaker": null,
+      "source": "exact"
+    }
+  ],
+  "cues": [
+    {
+      "kind": "cue",
+      "id": "cue-0",
+      "index": 0,
+      "order": 0,
+      "verb": "show",
+      "args": ["wall"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 0,
+      "start": 0.4,
+      "end": 0.64,
+      "ref": "Eight"
+    }
+  ],
+  "marks": [],
+  "requests": [
+    {
+      "text": "Eight finished pieces ship in the gallery, each in its own theme, with no outside image, font or music.",
+      "speaker": null,
+      "voice": null,
+      "start": 0,
+      "duration": 7.184739229024943,
+      "firstWord": 0,
+      "endWord": 19,
+      "timing": "exact",
+      "id": "vb_cc2bab2f6ed0401490",
+      "charged": null
+    }
+  ],
+  "alignment": {
+    "words": 19,
+    "matched": 19,
+    "ratio": 1
+  },
+  "sha256": "1840089c3b47dd13a88ec4ccebd6231a3d05bf9a6d7c2ab8abce28ca17b055f8"
+}
