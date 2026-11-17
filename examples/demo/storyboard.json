@@ -27,9 +27,15 @@
       "anchors": [
         { "kind": "cue", "ref": "code", "effect": "the scene source types out line by line" },
         { "kind": "word", "ref": "anchors", "effect": "the anchor lines of the source are highlighted" },
-        { "kind": "cue", "ref": "render", "effect": "the render command prints and the gallery piece plays beside the code" }
+        {
+          "kind": "cue",
+          "ref": "render",
+          "effect": "the render command prints and the gallery piece plays beside the code"
+        }
       ],
-      "assets": [{ "kind": "data", "name": "excerpt of a gallery scene", "source": "examples/gallery/kinetic-title/scene.ts" }]
+      "assets": [
+        { "kind": "data", "name": "excerpt of a gallery scene", "source": "examples/gallery/kinetic-title/scene.ts" }
+      ]
     },
     {
       "id": "s2b-gallery",
@@ -40,7 +46,9 @@
         { "kind": "cue", "ref": "wall", "effect": "the eight gallery sheets tile in, one every 0.2 s" },
         { "kind": "word", "ref": "theme", "effect": "each tile gets its theme's name" }
       ],
-      "assets": [{ "kind": "image", "name": "the gallery's own frame sheets", "source": "examples/gallery/*/sheet.png" }]
+      "assets": [
+        { "kind": "image", "name": "the gallery's own frame sheets", "source": "examples/gallery/*/sheet.png" }
+      ]
     },
     {
       "id": "s3-loop",
@@ -49,7 +57,11 @@
       "narration": "An agent works in a loop. Omni check lists every problem with its path. Omni sheet draws the frames so the agent can look. And omni inspect reads the scene as text, so even a model that cannot see knows where each node is.",
       "anchors": [
         { "kind": "cue", "ref": "check", "effect": "omni check is typed and its real output prints" },
-        { "kind": "cue", "ref": "sheet", "effect": "omni sheet is typed and the sheet it wrote slides in on the right" },
+        {
+          "kind": "cue",
+          "ref": "sheet",
+          "effect": "omni sheet is typed and the sheet it wrote slides in on the right"
+        },
         { "kind": "cue", "ref": "inspect", "effect": "omni inspect is typed and the node tree prints" }
       ],
       "assets": [{ "kind": "data", "name": "real command output", "source": "terminal.ts" }]
@@ -71,9 +83,7 @@
       "intent": "One scene, any look: the theme switch keeps the playhead.",
       "duration": 10,
       "narration": "Switch the theme and the whole scene changes its look, while the playhead stays where it was.",
-      "anchors": [
-        { "kind": "cue", "ref": "switch", "effect": "a chip names each theme as the canvas changes" }
-      ],
+      "anchors": [{ "kind": "cue", "ref": "switch", "effect": "a chip names each theme as the canvas changes" }],
       "assets": [{ "kind": "video", "name": "studio footage, theme switch", "source": "out/demo/footage/studio" }]
     },
     {
@@ -94,7 +104,11 @@
       "narration": "Watch the board. Each visual appears on the word that names it.",
       "anchors": [
         { "kind": "cue", "ref": "board", "effect": "a ring marks the board" },
-        { "kind": "word", "ref": "word", "effect": "a chip shows the phrase that fired the last cue and its delay in milliseconds" }
+        {
+          "kind": "word",
+          "ref": "word",
+          "effect": "a chip shows the phrase that fired the last cue and its delay in milliseconds"
+        }
       ],
       "assets": [{ "kind": "video", "name": "hosted lesson footage, English", "source": "out/demo/footage/hosted-en" }]
     },
@@ -103,9 +117,7 @@
       "intent": "The lesson walks through its steps and the board is complete at the end.",
       "duration": 7,
       "narration": "The tutor moves through its steps, and every visual is on the board when the lesson ends.",
-      "anchors": [
-        { "kind": "cue", "ref": "steps", "effect": "the step pill is marked" }
-      ],
+      "anchors": [{ "kind": "cue", "ref": "steps", "effect": "the step pill is marked" }],
       "assets": [{ "kind": "video", "name": "hosted lesson footage, English", "source": "out/demo/footage/hosted-en" }]
     },
     {
@@ -113,9 +125,7 @@
       "intent": "The same lesson in Arabic, laid out right to left.",
       "duration": 9,
       "narration": "The same lesson runs in Arabic, laid out right to left.",
-      "anchors": [
-        { "kind": "cue", "ref": "arabic", "effect": "a chip says Arabic, right to left" }
-      ],
+      "anchors": [{ "kind": "cue", "ref": "arabic", "effect": "a chip says Arabic, right to left" }],
       "assets": [{ "kind": "video", "name": "hosted lesson footage, Arabic", "source": "out/demo/footage/hosted-ar" }]
     },
     {
@@ -123,9 +133,7 @@
       "intent": "The visuals still land on the spoken words in Arabic.",
       "duration": 8,
       "narration": "The visuals still land on the spoken words.",
-      "anchors": [
-        { "kind": "cue", "ref": "lands", "effect": "a chip shows the phrase and delay of the last cue" }
-      ],
+      "anchors": [{ "kind": "cue", "ref": "lands", "effect": "a chip shows the phrase and delay of the last cue" }],
       "assets": [{ "kind": "video", "name": "hosted lesson footage, Arabic", "source": "out/demo/footage/hosted-ar" }]
     },
     {
