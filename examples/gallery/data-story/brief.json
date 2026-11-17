@@ -1,0 +1,80 @@
+{
+  "$schema": "https://omni.neurawaves.dev/schema/brief.schema.json",
+  "title": "Data story: bike trips up, car share down",
+  "role": "A motion designer who writes Omni scenes as code, looks at a still of every scene before rendering, and fixes what the stills show.",
+  "objective": "Show a general audience, in about twenty seconds, how yearly bike trips in a mid-sized city grew 4.4 times while the car share of commutes fell 16 points.",
+  "format": {
+    "aspect": "16:9",
+    "durationSeconds": 22,
+    "fps": 30,
+    "platform": "web article embed",
+    "sound": "none",
+    "language": "en"
+  },
+  "story": {
+    "audience": "Readers of a city newsletter who skim charts and decide in a few seconds whether to read on.",
+    "structure": "Headline first, then the evidence in two layers (bars, then a line), then one moment worth pausing on, then the takeaway.",
+    "beats": [
+      "A headline states the finding: bike trips are up 4.4 times since 2018.",
+      "Eight bars grow one year at a time, and the last one turns red to mark where the story lands.",
+      "A line for the car share draws on across the same years and ends on 45 percent.",
+      "The chart dims everything but 2020 to point at the year trips jumped by 60 percent.",
+      "Two key figures and one closing sentence say what the chart showed."
+    ],
+    "callToAction": "Read the full commute report."
+  },
+  "artDirection": {
+    "mood": "Broadcast newsroom: confident, brisk, deep navy with a red accent",
+    "theme": "newsroom",
+    "palette": "Navy ground, pale blue bars, one red highlight, gold for the line and for the second figure.",
+    "typography": "Heavy Inter headline, Source Serif 4 for explanation, small uppercase labels with wide tracking.",
+    "references": ["Evening news graphics", "Print data journalism"]
+  },
+  "motionLanguage": {
+    "rhythm": "Something meaningful changes every one to two seconds: bars land one by one, the line draws year by year, then a single focus beat and a takeaway.",
+    "easing": "Cubic-out for entrances and cubic-in-out for moves, both from the theme; no springs.",
+    "camera": "Still, apart from a slow push-in over the last seconds.",
+    "transitions": "No cuts: one chart is built up and then re-focused with opacity.",
+    "bpm": 120
+  },
+  "bannedCliches": [
+    "random particle bursts",
+    "excessive glow",
+    "lens flares",
+    "gradients with no reason",
+    "RGB split",
+    "constant camera shake",
+    "bouncy easing everywhere",
+    "meaningless 3D rotation",
+    "generic SaaS illustrations",
+    "3D bar charts and pie charts"
+  ],
+  "technical": {
+    "constraints": [
+      "Every text pair passes WCAG AA contrast.",
+      "Titles and key shapes stay inside the 16:9 safe zone.",
+      "Fonts come from the bundled OFL families; no third-party logos or trademarked names.",
+      "Scenes are deterministic: no wall clock and no unseeded randomness.",
+      "The data is a small invented CSV committed next to the scene and labeled as illustrative on screen."
+    ],
+    "packs": ["layout", "text", "vector", "themes"],
+    "captions": false
+  },
+  "qaLoop": {
+    "steps": [
+      "Write the storyboard and check it against the story beats.",
+      "Draw one still per beat with `omni stills` and read them.",
+      "Look at each still and read `omni inspect` for the frames that look wrong.",
+      "Run `omni check` on the scene and fix what it lists.",
+      "Revise, then render the whole piece with `--workers 1`."
+    ],
+    "checks": [
+      "Visual hierarchy: one thing leads in every frame.",
+      "Spacing and alignment on a shared grid.",
+      "Nothing clipped or outside the safe zone.",
+      "Color contrast and a limited palette.",
+      "Type size readable at the target screen."
+    ],
+    "maxRounds": 3
+  }
+}

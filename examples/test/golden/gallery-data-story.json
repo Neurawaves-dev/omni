@@ -1,0 +1,13 @@
+{
+  "scene": "gallery-data-story",
+  "recordedWith": {
+    "node": "v26.8.1",
+    "v8": "14.6.202.34-node.28",
+    "canvaskit": "0.42.0"
+  },
+  "frames": {
+    "120": "24dcb128ed171cfb1264566f6976548daf62e758341251b2afaf5a33d1d1f1de",
+    "255": "c77a7d401c772bf6f6591245823bed448bfc45c887bfad28632ef5062b904e9f",
+    "396": "ce2b52a82183522c8635efe5920ccc12b27960e49d3618b1c50af5d324fdfed7"
+  }
+}
