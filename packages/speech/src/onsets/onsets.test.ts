@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { fakeProvider } from '../src/fake/fake-provider.ts';
-import { narrate } from '../src/narrate/narrate.ts';
+import { cueClock, onsetClock } from '../../test/recorded.ts';
+import { fakeProvider } from '../fake/fake-provider.ts';
+import { narrate } from '../narrate/narrate.ts';
 import { pairEdges, speechEdges } from './onsets.ts';
-import { cueClock, onsetClock } from './recorded.ts';
 
 const RATE = 16_000;
 

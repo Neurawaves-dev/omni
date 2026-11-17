@@ -7,9 +7,9 @@
  */
 import { readFileSync } from 'node:fs';
 import type { NarrationResult } from '../src/narrate/result.ts';
+import { pairEdges, speechEdges } from '../src/onsets/onsets.ts';
 import type { MetaEvent, SpeechProvider, SpokenWord, Synthesis, Transcript } from '../src/provider/types.ts';
 import { endsClause, endsSentence } from '../src/text/tokens.ts';
-import { pairEdges, speechEdges } from './onsets.ts';
 
 export type RecordedRequest = {
   text: string;

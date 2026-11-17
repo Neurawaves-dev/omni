@@ -1,10 +1,12 @@
 /**
  * An onset clock: where speech starts again after a silence, and where it
- * stops before one, found from the decoded audio alone. It knows nothing of a
- * provider's word timings or of a transcription, so it is a third clock for
- * cue error (T7b). It only sees words that follow (onsets) or precede
- * (offsets) a silence of at least `minGap`; a word inside running speech has
- * no edge it can find.
+ * stops before one, found from the decoded audio alone: pure PCM in, times
+ * out, with no provider, Node module or clock, so it runs in a browser. It
+ * knows nothing of a provider's word timings or of a transcription, so it is
+ * a third clock for cue error (T7b) and the audio that `narrate` can snap
+ * word starts to (snap.ts, T7c). It only sees words that follow (onsets) or
+ * precede (offsets) a silence of at least `minGap`; a word inside running
+ * speech has no edge it can find.
  *
  * Method: a level envelope (mean square over `window`, every millisecond, in
  * dB). The loudest frames set the reference (`peakDb`, the 98th percentile)

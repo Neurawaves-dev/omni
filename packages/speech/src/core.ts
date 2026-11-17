@@ -38,6 +38,7 @@ export {
   type GuardOptions,
   guardText,
 } from './guard/guard.ts';
+export { type EdgeOptions, pairEdges, type SpeechEdges, speechEdges } from './onsets/onsets.ts';
 export { collectStream, decodePcm16, joinAudio, pureDecoder, repairWav, toMono } from './provider/collect.ts';
 export { decodeBase64 } from './provider/neurawaves-events.ts';
 export { parseSse, type SseEvent, streamChunks } from './provider/sse.ts';
