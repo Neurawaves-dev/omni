@@ -158,7 +158,9 @@ describe('omni CLI', () => {
     for (const scene of ['card.ts', 'beeps.ts']) {
       const io = memoryIo();
       const output = join(OUT, `fresh-${scene}`, 'nested', 'clip.mp4');
-      expect(await main(['render', join(FIXTURES, scene), '-o', output, '--frames', '0-4'], io), io.out + io.err).toBe(0);
+      expect(await main(['render', join(FIXTURES, scene), '-o', output, '--frames', '0-4'], io), io.out + io.err).toBe(
+        0,
+      );
       expect(existsSync(output)).toBe(true);
     }
   });
