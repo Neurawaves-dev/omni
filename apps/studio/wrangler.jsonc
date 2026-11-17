@@ -31,6 +31,7 @@
   "ai": { "binding": "AI" },
   "vars": {
     "AI_GATEWAY_ID": "omni",
+    "STUDIO_HOSTED_MODEL": "platform",
     "STUDIO_MODELS": "meta/muse-ember-1.0",
     "STUDIO_CAP_USD": "50",
     "STUDIO_USER_CAP_USD": "10",

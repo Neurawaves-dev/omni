@@ -22,6 +22,7 @@ describe('GET /api/config', () => {
     expect(res.headers.get('cache-control')).toBe('no-store');
     expect(await res.json()).toEqual({
       model: 'meta/muse-ember-1.0',
+      hostedModel: 'platform',
       languages: ['en', 'ar'],
       engines: { omni: true, hosted: true },
       limits: { lessonMinutes: 60, lessonCapUsd: 2 },

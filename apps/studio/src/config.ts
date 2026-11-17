@@ -52,6 +52,8 @@ export type StudioConfig = {
   engineEffort: Effort;
   /** Origins the page may connect to for the hosted engine's room, added to the CSP's connect-src. */
   engineConnectSrc: string[];
+  /** Who writes a hosted lesson's replies: the platform's own model, or the studio's chat route (a configured model). */
+  hostedModel: 'platform' | 'custom';
 };
 
 export type StudioVars = Partial<Record<(typeof VAR_NAMES)[number], string>>;
@@ -81,6 +83,7 @@ export const VAR_NAMES = [
   'STUDIO_ORIGIN',
   'STUDIO_ENGINE_EFFORT',
   'STUDIO_ENGINE_CONNECT_SRC',
+  'STUDIO_HOSTED_MODEL',
 ] as const;
 
 function number(vars: StudioVars, name: (typeof VAR_NAMES)[number], fallback: number, integer = false): number {
@@ -127,6 +130,12 @@ export function readConfig(vars: StudioVars): StudioConfig {
       },
     );
   }
+  const hostedModel = text(vars, 'STUDIO_HOSTED_MODEL') ?? 'platform';
+  if (hostedModel !== 'platform' && hostedModel !== 'custom') {
+    throw studioError('OMNI_STUDIO_CONFIG', `STUDIO_HOSTED_MODEL must be platform or custom, got "${hostedModel}".`, {
+      details: { name: 'STUDIO_HOSTED_MODEL' },
+    });
+  }
   const connect = (text(vars, 'STUDIO_ENGINE_CONNECT_SRC') ?? '').split(/[\s,]+/).filter((s) => s !== '');
   for (const source of connect) {
     if (!/^(?:wss|https):\/\/[A-Za-z0-9.*-]+(?::\d+)?$/.test(source)) {
@@ -164,5 +173,6 @@ export function readConfig(vars: StudioVars): StudioConfig {
     origin: text(vars, 'STUDIO_ORIGIN'),
     engineEffort: effort as Effort,
     engineConnectSrc: connect,
+    hostedModel,
   };
 }

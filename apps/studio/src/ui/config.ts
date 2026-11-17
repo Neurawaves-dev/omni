@@ -23,6 +23,8 @@ export async function uiConfig(ctx: Context): Promise<Response> {
       /** The hosted agent needs its adapter's URL and key. */
       hosted: set(env.AGENT_ENGINE_URL) && set(env.AGENT_ENGINE_KEY),
     },
+    /** Who writes a hosted lesson's replies: the platform's own model, or the studio's chat route. */
+    hostedModel: config.hostedModel,
     limits: {
       lessonMinutes: Math.round(config.liveMs / 60_000),
       lessonCapUsd: config.sessionCapMicros / MICROS_PER_USD,

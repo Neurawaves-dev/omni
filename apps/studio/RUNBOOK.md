@@ -29,7 +29,8 @@ In `wrangler.jsonc` `vars`:
 - `STUDIO_CAP_USD` (50, D7), `STUDIO_USER_CAP_USD` (10), `STUDIO_SESSION_CAP_USD` (2).
 - `STUDIO_VOICE`: add the default Neurawaves voice id.
 - `STUDIO_ORIGIN`: the studio's public origin, for example `https://omni-studio.<subdomain>.workers.dev`. The hosted engine's chat route is `<STUDIO_ORIGIN>/api/engine/<session>/chat/completions`, so the platform must reach it.
-- `STUDIO_ENGINE_EFFORT` (`minimal`) and `STUDIO_ENGINE_CONNECT_SRC` (the hosted engine's room origins, `wss://…` and `https://…`, for the page's CSP).
+- `STUDIO_HOSTED_MODEL`: `platform` (default) lets the hosted platform's own model answer, with its tokens in the per-minute price and model fallback off; `custom` has the platform call this studio's chat route, which needs a model in `STUDIO_MODELS` and the AI binding.
+- `STUDIO_ENGINE_EFFORT` (`minimal`, custom mode only) and `STUDIO_ENGINE_CONNECT_SRC` (the hosted engine's room origins, `wss://…` and `https://…`, for the page's CSP).
 - Speech rates (`STUDIO_SPEECH_USD_PER_MBYTE_*`, `STUDIO_TRANSCRIBE_USD_PER_SECOND`): set them to the Neurawaves API's own prices once known. Keep them at or above the real price, since the ledger trusts them.
 
 ## 5. Deploy

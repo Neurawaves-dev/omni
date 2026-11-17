@@ -10,7 +10,7 @@ import { type Client, signedIn, start } from './client.ts';
 
 let studio: LocalStudio;
 beforeAll(async () => {
-  studio = await start();
+  studio = await start({ vars: { STUDIO_HOSTED_MODEL: 'custom' } });
 });
 afterAll(() => studio.dispose());
 

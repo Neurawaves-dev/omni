@@ -1,5 +1,5 @@
 /** /api/live/sessions: create a live lesson (Omni's engine or the hosted one), read its state, and open its WebSocket. */
-import { toolDefinitions } from '@omni/live';
+import { HOSTED_TOOLS, toolDefinitions } from '@omni/live/hosted';
 import { randomToken, sha256Hex } from '../auth/password.ts';
 import { authed, publicUser } from '../auth/routes.ts';
 import { checkOrigin, requireSession, studioOrigin } from '../auth/session.ts';
@@ -11,6 +11,12 @@ import { json, readJson } from '../http.ts';
 import type { Context } from '../router.ts';
 
 const stub = (ctx: Context, id: string) => ctx.env.LIVE.get(ctx.env.LIVE.idFromName(id));
+
+/** Platform mode: the model that answers is the platform's, so only the tools that act on the page alone are offered. */
+const PLATFORM_TOOLS: readonly string[] = ['goto_step'];
+
+/** The platform's call limit for a live session: whole minutes, from 1 to 60. */
+export const callSeconds = (liveMs: number): number => Math.min(3600, Math.max(60, Math.floor(liveMs / 60_000) * 60));
 
 /** The hosted session's options from the page: language, voice and the lesson's instructions. */
 function hostedOptions(body: Record<string, unknown>): { language: string; voice?: string; instructions: string } {
@@ -51,24 +57,33 @@ export async function createLive(ctx: Context): Promise<Response> {
   const id = randomId();
   const { now, config } = ctx;
   const expiresAt = now + config.liveMs;
-  // The hosted engine: mint the platform's session first, with a random key for the chat route. Nothing is
-  // stored if minting fails, and only the key's hash is kept.
+  // The hosted engine: mint the platform's session first. In custom mode the platform calls the studio's chat route
+  // with a random key; only the key's hash is kept. In platform mode the platform's own model answers: no key, no
+  // route. Nothing is stored if minting fails.
   let minted: MintedSession | null = null;
   let keyHash: string | null = null;
   if (engine === 'hosted') {
     const options = hostedOptions(body);
-    const key = randomToken(32);
-    keyHash = await sha256Hex(key);
-    const origin = studioOrigin(ctx.request, config.origin);
-    minted = await mintSession(ctx.env, {
-      llm: {
-        baseUrl: `${origin}/api/engine/${id}`,
-        apiKey: key,
-        extraBody: { omni_session: id, omni_effort: config.engineEffort, omni_lang: options.language },
-      },
-      tools: toolDefinitions(),
-      ...options,
-    });
+    if (config.hostedModel === 'custom') {
+      const key = randomToken(32);
+      keyHash = await sha256Hex(key);
+      const origin = studioOrigin(ctx.request, config.origin);
+      minted = await mintSession(ctx.env, {
+        llm: {
+          baseUrl: `${origin}/api/engine/${id}`,
+          apiKey: key,
+          extraBody: { omni_session: id, omni_effort: config.engineEffort, omni_lang: options.language },
+        },
+        tools: toolDefinitions(),
+        ...options,
+      });
+    } else {
+      minted = await mintSession(ctx.env, {
+        tools: toolDefinitions(HOSTED_TOOLS.filter((t) => PLATFORM_TOOLS.includes(t.name))),
+        maxDurationSeconds: callSeconds(config.liveMs),
+        ...options,
+      });
+    }
   }
   await ctx.env.DB.prepare(
     'INSERT INTO live_sessions (id, user_id, title, created_at, expires_at, engine, engine_key_hash, engine_session) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)',
