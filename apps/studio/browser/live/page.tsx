@@ -14,29 +14,24 @@ import { Lesson } from './lesson.ts';
 import type { Problem } from './problems.ts';
 import { type Config, type Pick, Setup } from './setup.tsx';
 import { Stage } from './stage.tsx';
-import { TOPICS, topicById } from './topics.ts';
+import { words } from './strings.ts';
+import { type Lang, TOPICS, topicById } from './topics.ts';
 import { Transcript } from './transcript.tsx';
-
-const STATE_LABEL = {
-  idle: 'Ready',
-  listening: 'Listening',
-  thinking: 'Thinking…',
-  speaking: 'Speaking',
-  holding: 'Waiting for a picture',
-  disposed: 'Ended',
-} as const;
 
 function ProblemNotice({
   problem,
+  lang,
   onRetry,
   onEnd,
   onDismiss,
 }: {
   problem: Problem;
+  lang: Lang;
   onRetry(): void;
   onEnd(): void;
   onDismiss(): void;
 }) {
+  const t = words(lang);
   const spent = problem.kind === 'budget';
   const kind =
     spent || problem.kind === 'connection' || problem.kind === 'start' || problem.kind === 'config' ? 'error' : 'warn';
@@ -48,17 +43,17 @@ function ProblemNotice({
         <>
           {problem.retry === true && (
             <button type="button" class="btn btn-primary" onClick={onRetry}>
-              Try again
+              {t.tryAgain}
             </button>
           )}
           {spent && (
             <button type="button" class="btn" onClick={onEnd}>
-              End lesson
+              {t.endLesson}
             </button>
           )}
           {!spent && (
             <button type="button" class="btn btn-ghost" onClick={onDismiss}>
-              Dismiss
+              {t.dismiss}
             </button>
           )}
         </>
@@ -98,6 +93,7 @@ export function LiveLesson() {
   const lang = running ? s.lang : pick.lang;
   const topic = topicById(running ? s.topicId : pick.topic);
   const rtl = lang === 'ar';
+  const t = words(lang);
 
   const start = () => {
     const el = canvas.current;
@@ -113,22 +109,20 @@ export function LiveLesson() {
   };
 
   return (
-    <div class="live" dir={rtl ? 'rtl' : 'ltr'}>
+    <div class="live" dir={rtl ? 'rtl' : 'ltr'} lang={lang}>
       <header class="live-head">
-        <h1 id="page-title">{running ? <span lang={lang}>{topic.title[lang]}</span> : 'Live lessons'}</h1>
+        <h1 id="page-title">{running ? topic.title[lang] : t.title}</h1>
         {s.phase === 'live' && (
           <div class="live-pills">
             {s.plan !== null && (
               <p class="chip step-pill">
-                <bdi>
-                  Step {s.plan.number} of {s.plan.of}:
-                </bdi>{' '}
-                <span lang={lang}>{s.plan.title}</span>
+                {/* The number and its colon stay one piece in either direction. */}
+                <bdi class="num">{t.step(s.plan.number, s.plan.of)}</bdi> <span>{s.plan.title}</span>
               </p>
             )}
-            <p class="chip state-pill" role="status">
+            <p class="chip state-pill" role="status" data-state={s.engineState}>
               <span class="dot" data-on={s.engineState === 'speaking'} aria-hidden="true" />
-              <bdi>{STATE_LABEL[s.engineState]}</bdi>
+              <bdi>{t.state[s.engineState]}</bdi>
             </p>
           </div>
         )}
@@ -136,19 +130,20 @@ export function LiveLesson() {
       {config === 'failed' && (
         <Notice
           kind="error"
-          title="The studio did not answer"
+          title={t.noStudio.title}
           actions={
             <button type="button" class="btn btn-primary" onClick={load}>
-              Try again
+              {t.tryAgain}
             </button>
           }
         >
-          Lessons need the studio. Check your connection and try again.
+          {t.noStudio.body}
         </Notice>
       )}
       {s.problem !== null && (
         <ProblemNotice
           problem={s.problem}
+          lang={lang}
           onRetry={() => lesson.retry()}
           onEnd={() => void lesson.end()}
           onDismiss={() => lesson.dismissProblem()}
@@ -166,8 +161,8 @@ export function LiveLesson() {
           />
           {s.phase === 'live' && (
             <>
-              <CueStrip cues={s.cues} elapsed={s.elapsed} />
-              <Controls lesson={lesson} state={s} hosted={s.engine === 'hosted'} />
+              <CueStrip cues={s.cues} elapsed={s.elapsed} lang={lang} />
+              <Controls lesson={lesson} state={s} hosted={s.engine === 'hosted'} lang={lang} />
             </>
           )}
         </div>
@@ -178,7 +173,7 @@ export function LiveLesson() {
             config === 'loading' ? (
               <div class="card" role="status">
                 <span class="spin" aria-hidden="true" />
-                <span class="sr-only">Loading…</span>
+                <span class="sr-only">{t.loading}</span>
               </div>
             ) : null
           ) : (

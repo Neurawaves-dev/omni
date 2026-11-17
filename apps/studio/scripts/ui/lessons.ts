@@ -35,7 +35,7 @@ export const ledgerSpent = (ui: Ui) =>
 
 export const live = (ui: Ui) => ui.page.waitFor(`document.querySelector('.state-pill') !== null`, 90_000);
 export const idle = (ui: Ui) =>
-  ui.page.waitFor(`document.querySelector('.state-pill')?.textContent?.includes('Ready')`, 90_000);
+  ui.page.waitFor(`document.querySelector('.state-pill')?.dataset.state === 'idle'`, 90_000);
 export const count = (ui: Ui, selector: string) =>
   ui.eval<number>(`document.querySelectorAll(${JSON.stringify(selector)}).length`);
 
@@ -87,7 +87,10 @@ scenario('lesson-en', async (open) => {
   );
   await ask(ui, 'Why must the height go straight up?', 2);
   check((await count(ui, '.line[data-role="user"]')) === 1, 'a typed question appears in the transcript');
-  check((await ui.text('.strip-latest')).includes('Latest: pulse'), 'the strip names the latest cue of the answer');
+  check(
+    (await ui.text('.strip-latest')).includes('Latest: Highlight'),
+    'the strip names the latest cue of the answer in words',
+  );
   check(!(await ui.has('.notice')), 'no problem is shown');
 
   // Push to talk with the browser's fake microphone: hold the button, let go, and the words come back transcribed.
@@ -134,6 +137,9 @@ scenario('lesson-ar', async (open) => {
     await ui.eval<boolean>(`document.querySelector('.live').dir === 'rtl'`),
     'choosing Arabic lays the page out right to left',
   );
+  // T36a F08: the setup reads in Arabic once Arabic is chosen.
+  check((await ui.text('#setup-title')) === 'ابدأ درسًا', 'the setup title is in Arabic');
+  check((await ui.text('.setup button[type=submit]')) === 'ابدأ الدرس', 'the start button is in Arabic');
   await ui.shot('21-live-setup-ar-1440-light');
   await ui.axe('live-setup-ar');
   await ui.click('.setup button[type=submit]');
@@ -148,11 +154,48 @@ scenario('lesson-ar', async (open) => {
     `(() => { const e = document.querySelector('.strip-head bdi'); return getComputedStyle(e).direction + ':' + e.textContent; })()`,
   );
   check(
-    /^ltr:\d+ so far · \d+:\d\d$/.test(count),
-    `English labels in the Arabic lesson keep their own order (${count})`,
+    /^rtl:[٠-٩]+ حتى الآن · [٠-٩]+:[٠-٩]{2}$/.test(count),
+    `the cue count and the clock are in Arabic with Arabic-Indic digits (${count})`,
+  );
+  const chrome = await ui.eval<string>(
+    `JSON.stringify([document.querySelector('#transcript-title').textContent, document.querySelector('#strip-title').textContent, document.querySelector('.line[data-role=assistant] .who').textContent, document.querySelector('.talk').textContent, document.querySelector('.interrupt').textContent, document.querySelector('.ask .send').textContent, document.querySelector('.state-pill').textContent])`,
+  );
+  check(
+    chrome === JSON.stringify(['النص', 'الإشارات', 'المعلّم', 'اضغط مطوّلًا للتحدث', 'مقاطعة', 'إرسال', 'جاهز']),
+    `the lesson's interface is in Arabic (${chrome})`,
+  );
+  const latest = await ui.text('.strip-latest');
+  check(
+    latest.startsWith('الأحدث: ') && !/[a-z]/i.test(latest),
+    `the latest cue is named in Arabic words, with no raw id (${latest})`,
+  );
+  check(
+    await ui.eval<boolean>(
+      `getComputedStyle(document.querySelector('.ask .send svg')).transform.startsWith('matrix(-1')`,
+    ),
+    'the Send icon points right to left',
   );
   await ui.shot('23-lesson-ar-done-1440-light');
   await ui.axe('lesson-ar');
+  check(ui.problems().length === 0, `no console errors or CSP violations (${ui.problems().join(' | ')})`);
+  await ui.click('.end');
+  await ui.see('.setup');
+  check((await ui.text('.notice')).includes('انتهى الدرس'), 'the note after the lesson is in Arabic');
+});
+
+scenario('lesson-ar-narrow', async (open) => {
+  const ui = await open(375, 740, '/live');
+  await ready(ui, 'clay-night');
+  await pick(ui, 'speed', 'ar');
+  await ui.shot('27-live-setup-ar-375-dark');
+  await ui.click('.setup button[type=submit]');
+  await live(ui);
+  await ui.page.waitFor(`document.querySelectorAll('.mark').length >= 3`, 60_000);
+  await idle(ui);
+  await ui.shot('28-lesson-ar-375-dark');
+  const overflow = await ui.eval<number>('document.documentElement.scrollWidth - document.documentElement.clientWidth');
+  check(overflow <= 0, `no sideways scroll in an Arabic lesson at 375 px (${overflow} px over)`);
+  await ui.axe('lesson-ar-375');
   check(ui.problems().length === 0, `no console errors or CSP violations (${ui.problems().join(' | ')})`);
   await ui.click('.end');
   await ui.see('.setup');

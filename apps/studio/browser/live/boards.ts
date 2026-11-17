@@ -1,12 +1,14 @@
 /**
  * The boards: what each topic draws on the canvas, in the colors of the active
  * theme. Hidden parts start at opacity 0 or an untrimmed stroke, and the tutor's
- * cues reveal them. This file needs the drawing packages, so the page loads it
- * only when a lesson starts.
+ * cues reveal them. Arabic boards write their numbers in Arabic-Indic digits, as
+ * the Arabic gallery piece does. This file needs the drawing packages, so the page
+ * loads it only when a lesson starts.
  */
 import { type Composition, composition, ellipse, path, rect } from '@omni/core';
 import { text } from '@omni/text/browser';
 import type { ThemeColors } from '../theme.ts';
+import { digits } from './strings.ts';
 import { H, type Lang, W } from './topics.ts';
 
 type Board = (c: ThemeColors, lang: Lang, title: string) => Composition;
@@ -57,7 +59,7 @@ const triangle: Board = (c, lang, title) =>
     }),
   ]);
 
-const fractions: Board = (c, _lang, title) => {
+const fractions: Board = (c, lang, title) => {
   const rows = [250, 400, 550] as const;
   const bar = (n: number, y: number) =>
     rect({
@@ -96,9 +98,9 @@ const fractions: Board = (c, _lang, title) => {
     fill(2, rows[1], 2, c.accent2),
     fill(3, rows[2], 6, c.accent),
     path({ id: 'ticks', d: ticks, stroke: c.muted, strokeWidth: 2 }),
-    label(1, rows[0], '1/2'),
-    label(2, rows[1], '1/4'),
-    label(3, rows[2], '3/4'),
+    label(1, rows[0], digits('1/2', lang)),
+    label(2, rows[1], digits('1/4', lang)),
+    label(3, rows[2], digits('3/4', lang)),
     text({ id: 'plus', x: 1130, y: 325, text: '+', size: 64, fill: c.ink, opacity: 0 }),
     text({ id: 'equals', x: 1130, y: 475, text: '=', size: 64, fill: c.ink, opacity: 0 }),
   ]);
@@ -125,7 +127,7 @@ const speed: Board = (c, lang, title) => {
       id: 'distance-label',
       x: 640,
       y: 540,
-      text: ar ? 'المسافة: 120 كم' : 'distance: 120 km',
+      text: ar ? 'المسافة: ١٢٠ كم' : 'distance: 120 km',
       size: 42,
       fill: c.ink,
       opacity: 0,

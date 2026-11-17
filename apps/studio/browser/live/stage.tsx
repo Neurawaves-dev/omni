@@ -6,6 +6,7 @@
  */
 import type { RefObject } from 'preact';
 import type { LessonState } from './lesson.ts';
+import { words } from './strings.ts';
 import type { Lang } from './topics.ts';
 import { H, W } from './topics.ts';
 
@@ -21,9 +22,9 @@ type Props = {
 export function Stage({ canvasRef, phase, step, title, blurb, lang }: Props) {
   return (
     <div class="stage" data-phase={phase}>
-      <canvas ref={canvasRef} class="stage-canvas" width={W} height={H} aria-label="The lesson canvas" role="img" />
+      <canvas ref={canvasRef} class="stage-canvas" width={W} height={H} aria-label={words(lang).canvas} role="img" />
       {phase !== 'live' && (
-        <div class="stage-cover" lang={lang}>
+        <div class="stage-cover">
           {phase === 'preparing' ? (
             <p class="stage-step" role="status">
               <span class="spin" aria-hidden="true" />
