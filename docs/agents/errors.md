@@ -650,3 +650,49 @@ Every studio error answers `{ error: { code, message, hint, type, status, detail
 
 ### OMNI_STUDIO_INTERNAL
 500. Something unexpected failed inside the Worker; its message is not echoed. Fix: retry; the owner reads the logs with `wrangler tail`.
+
+## Agent surface (`@omni/agent`)
+
+The `omni` CLI and the MCP server. A command with `--json` prints these as `{ "ok": false, "error": { code, message, hint, docAnchor } }` on stdout. `omni docs <CODE>` prints one entry.
+
+### OMNI_AGENT_USAGE
+The command line is wrong: an unknown command or flag, a missing argument, or a value out of range. Fix: Run `omni <command> --help` for the usage and every flag.
+
+### OMNI_AGENT_INTERNAL
+A command failed with an error that is not an Omni error. Fix: Run the command again without --json to see the stack, and report it with the command line.
+
+### OMNI_AGENT_BAD_SOURCE
+The scene file is missing or is not a .ts, .mts, .js, .mjs or .json file. Fix: Pass the path of a scene module that default-exports a composition, or of a JSON scene.
+
+### OMNI_AGENT_BAD_TIME
+A time list could not be read, or a time is after the end of the scene. Fix: Give seconds separated by commas, for example `--at 0,1.5,3`, each inside the scene duration.
+
+### OMNI_AGENT_UNKNOWN_NODE
+The scene has no node with that id. Fix: Run `omni inspect <scene> --at <t>` to list the node ids.
+
+### OMNI_AGENT_UNKNOWN_TOPIC
+There is no docs topic or error entry with that name. Fix: Run `omni docs` to list the topics, then `omni docs <topic>`.
+
+### OMNI_AGENT_UNKNOWN_THEME
+The theme id is not registered, or the theme file is missing or not JSON. Fix: Run `omni theme list` for the ids, or pass the path of a theme JSON file.
+
+### OMNI_AGENT_EXISTS
+The target files already exist, and Omni will not overwrite them. Fix: Pick another folder or name, or pass --force to overwrite the files Omni writes.
+
+### OMNI_AGENT_UNKNOWN_KIND
+`omni new` does not know that kind. Fix: Use node, effect, transition, check, theme, sound or pack.
+
+### OMNI_AGENT_BAD_NAME
+A name for `omni new` is not valid: it has characters outside lower case letters, digits and hyphens, is a JavaScript keyword, or is already a node type. Fix: Use lower case letters, digits and hyphens, starting with a letter, for example `my-card`.
+
+### OMNI_AGENT_CONFIRM
+An MCP tool that spends money or calls a paid model was called without `confirm: true`. Fix: Ask the person first, then call the tool again with `confirm: true`.
+
+### OMNI_AGENT_EXEC_TIMEOUT
+A scene ran longer than its time limit in the sandbox worker of omni_exec. Fix: Remove loops that do not end, or raise `timeoutMs` (default 20000, at most 60000).
+
+### OMNI_AGENT_EXEC_LIMIT
+A scene used more memory than the sandbox worker of omni_exec allows. Fix: Build smaller compositions (fewer nodes, smaller arrays), or raise `memoryMb` (default 512, at most 2048).
+
+### OMNI_AGENT_PROJECT_PATH
+A path given to an MCP tool is outside the project folder. Fix: Use paths inside the project folder (relative paths resolve against it); the server never touches files elsewhere.

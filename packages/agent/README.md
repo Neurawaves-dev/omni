@@ -1,35 +1,39 @@
 # @omni/agent
 
-The `omni` command line. T2 shipped `omni render` and `omni presets`, T6 added sound, and T7 added `omni voice` and `omni captions`, and T18 added JSON scenes (`omni render scene.json`, `omni scene check`); the rest of the agent surface (init, check, the MCP server, the docs index, briefs and scaffolds) comes with T19.
+The agent surface of Omni: the `omni` command line, its command framework, the MCP server, the docs index and the `omni new` scaffolds. Agents read a scene as text (`inspect`, `why`, `check`), look at it (`stills`, `sheet`), and write it (`render`, `voice`, `captions`).
 
 ```sh
-pnpm omni render examples/spine/shapes.ts -o out/shapes.mp4
-pnpm omni render examples/spine/sound.ts -o out/sound.mp4                 # mixes and muxes the audio graph
-pnpm omni render examples/spine/sound.ts -o out/sound.wav --audio-format s16   # the mix alone
-pnpm omni render scene.ts -o out/scene.mp4 --loudness spotify               # or --loudness -16 (LUFS)
-pnpm omni render scene.ts -o out/scene.mp4 --codec h264-nvenc --workers 2 --frames 0-89
-pnpm omni render scene.ts -o out/vertical.mp4 --preset 9:16-1080p30 --audio voice.wav
-pnpm omni render scene.ts -o out/frames/ --frames 120-150        # PNG sequence
-pnpm omni render examples/spine/narration.ts --export arabic -o out/narration-ar.mp4
-pnpm omni voice script.txt -o assets/voice.wav --voice <id>       # Neurawaves; writes voice.wav and voice.json
-pnpm omni voice script.txt -o out/voice.wav --provider fake       # offline, deterministic
-pnpm omni voice script.txt -o out/voice.wav --provider module:/abs/path/provider.ts   # a provider module
-pnpm omni captions assets/voice.json -o out/voice.srt             # or .vtt / .ass, --karaoke, --format 9:16
-pnpm omni render examples/json/shapes.json -o out/shapes.mp4  # a JSON scene (.json); workers load it too
-pnpm omni scene check scene.json                            # every problem with path, code and hint, or ok: N nodes, M anchors
-pnpm omni presets
+pnpm omni help                                  # every command; `omni <command> --help` for its options
+pnpm omni init my-video                         # a starter project that renders
+pnpm omni check scene.ts                        # compile, validation, theme contrast, glyphs, layout
+pnpm omni inspect scene.ts --at 1.5             # the scene tree with resolved values, as text
+pnpm omni why scene.ts title --at 1.5           # position, layout relations, visibility chain of one node
+pnpm omni stills scene.ts --at 0,1.5 --width 640   # PNG key frames
+pnpm omni sheet out/scene.mp4                   # one PNG of labeled frames of a video or a scene
+pnpm omni render scene.ts -o out/scene.mp4 --preset 9:16-1080p30 --workers 2
+pnpm omni render scene.json -o out/scene.mp4    # a JSON scene (.json); workers load it too
+pnpm omni scene check scene.json                # every problem with path, code and hint, or ok
+pnpm omni scene print scene.ts -o scene.json    # a TS scene as a JSON scene
+pnpm omni theme check clay                      # schema and WCAG AA contrast, by id or JSON file
+pnpm omni voice script.txt -o assets/voice.wav --provider fake   # offline; neurawaves needs NEURAWAVES_API_KEY
+pnpm omni captions assets/voice.json -o out/voice.srt            # or .vtt / .ass, --karaoke, --format 9:16
+pnpm omni new node my-card                      # also effect, transition, check, theme, sound, pack
+pnpm omni doctor                                # Node, ffmpeg, encoders, CanvasKit, fonts, a browser
+pnpm omni mcp --project .                       # the MCP server on stdio
+pnpm omni docs render                           # the docs index, a topic page, or an error code's entry
 ```
 
-The module default-exports a composition, or a function that returns one. With `--preset`, a function receives `{ preset, aspect, width, height, fps }`; a fixed-size composition is scaled when its aspect ratio matches the preset. Relative asset paths resolve against the module's directory. `--json` prints the full render result (time per frame, fps, peak memory, encoder and fallback reason, and `audio`: loudness, true peak, normalization, mix time and speed); `omni help` lists every option.
+Every command takes `--json` (machine output on stdout, errors as `{ ok: false, error: { code, message, hint, docAnchor } }`) and `--help`. Exit codes: 0 done, 1 the work failed (an Omni error printed with its code, hint and doc anchor, or `check` found errors), 2 a wrong command line.
 
-Audio: when the composition has an audio graph (`Composition.audio`, see [audio.md](../../docs/agents/audio.md)), the render mixes it to a float WAV next to the output, muxes it (AAC in MP4, Opus in WebM, PCM with ProRes) and deletes the WAV. `--audio <file>` muxes a file instead, `--no-audio` leaves sound out, `--loudness` overrides the graph's normalization target, and GIF and PNG outputs have no audio. An output ending in `.wav` renders the mix alone (`--audio-format s16|s24|f32`, default s24).
+## Layout
+- `src/framework/`: the command framework. `defineCommand({ name, summary, usage, args, flags, run })` with typed flags (`string`, `int`, `number`, `boolean`, `list`; `required`, `default`, `choices`, `min`, `max`), generated help, `--json`, exit codes. `createCli(commands, intro)` returns `{ main, usage }`.
+- `src/cli.ts`: the command table (`COMMANDS`) and `main(argv, io)`. `src/commands/`: one file per command; `render-command.ts`, `scene-commands.ts` and `speech-commands.ts` keep the older ones.
+- `src/inspect/`: `sceneState(ir, t)` evaluates a scene with `prepare` and `evaluate` and reads every node's resolved props through the evaluator itself (a hidden probe node asks `ctx.prop(id, name)`), so `inspect` and `why` never re-derive a value. `format.ts` writes the text.
+- `src/mcp/`: the MCP server (`createMcpServer`, `serveMcp`) on `@modelcontextprotocol/sdk`, the ten tools, the `omni_exec` worker, the input checker and the project-path rule.
+- `src/scaffold/`: the files of each `omni new` kind. `src/docs.ts`: the docs index and pages. `src/errors.ts`: the `OMNI_AGENT_*` codes.
 
-Speech ([speech.md](../../docs/agents/speech.md)): `omni voice` reads a cue script, narrates it, and writes the WAV plus a JSON of words, cues and markers for scenes to load with `loadNarration`. `--provider` picks the voice: `neurawaves` (needs `NEURAWAVES_API_KEY` in the environment), `fake` (offline) or `module:<path>` (a provider module; a relative path resolves against the working directory; its status lines, such as costs, go to stderr). `OMNI_VOICE_PROVIDER` sets the default, else it is `neurawaves`. `omni captions` writes SRT, VTT or ASS from that JSON, or from a script it narrates in memory.
+API: `main(argv, io)`, `COMMANDS`, `defineCommand`, `parseRenderArgs(args)`, `parseSpeechArgs(command, args)`, `summary(result, cwd, audio?)`, `AGENT_ERRORS`.
 
-The `bin` entry is `bin/omni.ts`, which Node 22.18+ runs directly. Exit codes: 0 on success, 1 on a render or speech error (printed with its code, hint and doc anchor), 2 on a usage error.
+Tests include a scan that fails when any `OMNI_*` code in the repo's source has no entry with a fix in [errors.md](../../docs/agents/errors.md), and a run of the generated tests of every `omni new` kind.
 
-API: `main(argv, io)`, `parseRenderArgs(args)`, `parseSpeechArgs(command, args)`, `summary(result, cwd, audio?)`.
-
-JSON scenes ([scene.md](../../docs/agents/scene.md)): a render source ending in `.json` is compiled by `@omni/scene`; if it has problems, all of them are printed and the exit code is 1. `omni scene check --json` prints the result as JSON.
-
-Docs: [docs/agents/render.md](../../docs/agents/render.md), [docs/agents/audio.md](../../docs/agents/audio.md) and [docs/agents/speech.md](../../docs/agents/speech.md).
+Docs: [cli.md](../../docs/agents/cli.md), [mcp.md](../../docs/agents/mcp.md), [render.md](../../docs/agents/render.md), [audio.md](../../docs/agents/audio.md), [speech.md](../../docs/agents/speech.md), [scene.md](../../docs/agents/scene.md) and [errors.md](../../docs/agents/errors.md#agent-surface-omniagent).
