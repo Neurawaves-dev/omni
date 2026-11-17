@@ -251,7 +251,7 @@
       "charged": 0
     },
     {
-      "text": "ثلاث تصنع مثلثا. ٤ تصنع مربعا. الهندسة، كلمة بكلمة.",
+      "text": "ثلاث تصنع مثلثا. أربعة تصنع مربعا. الهندسة، كلمة بكلمة.",
       "speaker": null,
       "voice": "narrator-ar",
       "start": 4.3566875,
@@ -259,7 +259,7 @@
       "firstWord": 8,
       "endWord": 17,
       "timing": "exact",
-      "id": "fake_9acd9432ac1fa9d2",
+      "id": "fake_475e7e7012a83047",
       "charged": 0
     }
   ],
@@ -268,5 +268,5 @@
     "matched": 17,
     "ratio": 1
   },
-  "sha256": "729be53a07b220c07f9e5331b04bfd075ee7da83d04a9e8cde4da829982f5da5"
+  "sha256": "1ad6b4853e13e66ce58b7b583037883c805ccc4608f1bd57b5b8a1e85f2d60e1"
 }

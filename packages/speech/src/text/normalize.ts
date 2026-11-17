@@ -10,9 +10,11 @@
  *   "forty-two" and "l'eau" become two parts each;
  * - numbers become their spoken words in the script's language, so "42" and
  *   "forty-two" (or "٤٢" and "اثنان وأربعون") normalize to the same parts.
+ *   Arabic dates and times too ("15/11/2026", "10:30"), as in spoken-ar.ts.
  * Browser-safe.
  */
 import { asciiDigits, numberLanguage, spellNumber, spellSymbol } from './numbers.ts';
+import { spellArabicNumbers } from './spoken-ar.ts';
 
 const ARABIC_FOLDS: Record<string, string> = {
   '\u0671': '\u0627', // ٱ alef wasla
@@ -114,7 +116,10 @@ function mixedWords(part: string, lang: string): string[] {
  */
 export function normalizeToken(token: string, lang?: string): string[] {
   const tag = numberLanguage(lang);
-  const text = asciiDigits(token.normalize('NFKC'));
+  const nfkc = token.normalize('NFKC');
+  // Arabic numbers are spelled by the function that spells the text sent to the voice (spoken-ar.ts), so a
+  // written token and the words spoken for it normalize to the same parts.
+  const text = asciiDigits(tag === 'ar' ? spellArabicNumbers(nfkc) : nfkc);
   const out: string[] = [];
   const push = (words: string) => {
     for (const w of words.split(/[\s\-\u2010\u2011'\u2019]+/u)) {

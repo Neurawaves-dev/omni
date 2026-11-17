@@ -33,10 +33,10 @@
       "359": "3a39aefd27ae3eb4cae7f778f27cc1f6c26c5d9cb4cedaeb8df9cfd3013be251"
     },
     "audio": {
-      "blake3": "cd83a7e8be184c28fd922b036e7cd83e57a9228141e9d06de29b22004e718be6",
+      "blake3": "aeeb8a7427ee033fda6c45692e4a0ee68dbb264196b5ef4083a526688b85fcdb",
       "frames": 576000,
       "integrated": -14,
-      "truePeak": -2.886
+      "truePeak": -2.877
     }
   }
 }

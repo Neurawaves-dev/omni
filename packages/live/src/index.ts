@@ -10,6 +10,7 @@
  *
  * Browser-first: nothing here imports a Node module (Biome checks src/).
  */
+export { audioContextDecoder } from './engine/decoder.ts';
 export { Emitter } from './engine/emitter.ts';
 export { cueStats, percentile } from './engine/metrics.ts';
 export { type OmniEngineOptions, type OmniLiveEngine, omniEngine, type Recording } from './engine/omni-engine.ts';

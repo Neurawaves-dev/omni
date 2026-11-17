@@ -19,6 +19,7 @@ import { type Script, stripLocs } from '../script/ast.ts';
 import { parseScript } from '../script/parse.ts';
 import { checkRange, type PlanWord, planScript } from '../script/plan.ts';
 import { printScript } from '../script/print.ts';
+import { spokenText } from '../text/spoken-ar.ts';
 import { planChunks, type SpeechChunk } from './chunks.ts';
 import {
   NARRATION_VERSION,
@@ -27,6 +28,7 @@ import {
   type NarrationTimed,
   type NarrationWord,
 } from './result.ts';
+import { checkSnapOptions, type SnapOptions, snapToOnsets } from './snap.ts';
 
 export type NarrateOptions = {
   provider: SpeechProvider;
@@ -48,6 +50,13 @@ export type NarrateOptions = {
   /** Share of narration words that must match the provider's words. Default 0.5. */
   minMatch?: number;
   guard?: GuardOptions;
+  /**
+   * Move the start of each word that follows a pause (the first word of a request, or one after sentence or
+   * clause punctuation) to the sound's onset in the decoded audio, when the provider's time is more than
+   * `toleranceMs` (default 20) and at most `maxShiftMs` away from it; the words between move with them (snap.ts).
+   * Off by default. Real voices time words on an 80 ms grid and can be a second off after digits.
+   */
+  snapToOnsets?: SnapOptions;
   signal?: AbortSignal;
   /** Called after each request, for progress. */
   onChunk?: (done: number, total: number) => void;
@@ -95,6 +104,7 @@ export async function narrate(script: string | Script, options: NarrateOptions):
   );
   const minMatch = checkRange('minMatch', options.minMatch ?? 0.5, 0, 1);
   if (options.sampleRate !== undefined) checkRange('sampleRate', options.sampleRate, 8000, 192_000);
+  if (options.snapToOnsets !== undefined) checkSnapOptions(options.snapToOnsets);
   const plan = planScript(ast);
   const blocked = blockedError(guardScript(ast, options.guard), 'narration');
   if (blocked !== null) throw blocked;
@@ -110,6 +120,7 @@ export async function narrate(script: string | Script, options: NarrateOptions):
   const chunks = planChunks(plan, {
     maxBytes: provider.capabilities.maxTextBytes,
     directions: provider.capabilities.directions,
+    speak: (text) => spokenText(text, lang),
   });
 
   const pieces: Piece[] = [];
@@ -148,7 +159,13 @@ export async function narrate(script: string | Script, options: NarrateOptions):
       transcribed = true;
     }
     const texts = plan.words.slice(chunk.firstWord, chunk.endWord).map((w) => w.text);
-    const alignment = alignWords(texts, words, { lang, duration });
+    let alignment = alignWords(texts, words, { lang, duration });
+    if (options.snapToOnsets !== undefined) {
+      alignment = {
+        ...alignment,
+        words: snapToOnsets(alignment.words, texts, samples, decoded.sampleRate, options.snapToOnsets),
+      };
+    }
     pieces.push({
       chunk,
       samples,

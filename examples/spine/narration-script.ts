@@ -44,6 +44,11 @@ export const AR_WORDS: Record<string, string> = {
 export const NARRATION_RATE = 16_000;
 export const NARRATION_SPEED = 1.2;
 export const VOICES = { en: 'narrator', ar: 'narrator-ar' } as const;
+/**
+ * Word starts after a pause snap to the sound (T7c). The fake voice's times are exact, so nothing moves; a real
+ * voice's narration made for this scene (T7b) gets its cues on the sound.
+ */
+export const NARRATION_SNAP = { maxShiftMs: 2000 } as const;
 
 export function narrationProvider(): SpeechProvider & ReturnType<typeof fakeProvider> {
   return fakeProvider({ sampleRate: NARRATION_RATE });
@@ -53,7 +58,13 @@ export function narrationProvider(): SpeechProvider & ReturnType<typeof fakeProv
 export async function makeNarrations(
   provider = narrationProvider(),
 ): Promise<{ en: NarrationResult; ar: NarrationResult; arScript: string }> {
-  const en = await narrate(SCRIPT_EN, { provider, lang: 'en', voice: VOICES.en, speed: NARRATION_SPEED });
+  const en = await narrate(SCRIPT_EN, {
+    provider,
+    lang: 'en',
+    voice: VOICES.en,
+    speed: NARRATION_SPEED,
+    snapToOnsets: NARRATION_SNAP,
+  });
   const ar = await revoice(SCRIPT_EN, {
     provider,
     translator: fakeTranslator(AR_WORDS),
@@ -61,6 +72,7 @@ export async function makeNarrations(
     to: 'ar',
     voice: VOICES.ar,
     speed: NARRATION_SPEED,
+    snapToOnsets: NARRATION_SNAP,
   });
   return { en, ar: ar.narration, arScript: ar.script };
 }

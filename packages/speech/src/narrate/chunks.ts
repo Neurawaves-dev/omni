@@ -15,7 +15,7 @@ export type SpeechChunk = {
   /** Global indices of the words this request speaks: [firstWord, endWord). */
   firstWord: number;
   endWord: number;
-  /** The text sent to the provider. */
+  /** The text sent to the provider (Arabic numbers written as words). */
   text: string;
 };
 
@@ -46,14 +46,22 @@ export function chunkText(
   return out.replace(/\s+/gu, ' ').trim();
 }
 
-/** Requests for a plan, each at most `maxBytes` of UTF-8. */
-export function planChunks(plan: SpeechPlan, options: { maxBytes: number; directions: boolean }): SpeechChunk[] {
+/**
+ * Requests for a plan, each at most `maxBytes` of UTF-8. `speak` turns a
+ * chunk's text into the text sent (numbers written as words, for Arabic):
+ * the limit counts what is sent.
+ */
+export function planChunks(
+  plan: SpeechPlan,
+  options: { maxBytes: number; directions: boolean; speak?: (text: string) => string },
+): SpeechChunk[] {
+  const speak = options.speak ?? ((text: string) => text);
   const chunks: SpeechChunk[] = [];
   for (const segment of plan.segments) {
     let from = segment.firstWord;
     while (from < segment.endWord) {
       const fits = (end: number) =>
-        bytesOf(chunkText(segment, plan.words, from, end, options.directions)) <= options.maxBytes;
+        bytesOf(speak(chunkText(segment, plan.words, from, end, options.directions))) <= options.maxBytes;
       if (!fits(from + 1)) {
         throw speechError(
           'OMNI_SPEECH_BAD_OPTIONS',
@@ -82,7 +90,7 @@ export function planChunks(plan: SpeechPlan, options: { maxBytes: number; direct
         speaker: segment.speaker,
         firstWord: from,
         endWord: to,
-        text: chunkText(segment, plan.words, from, to, options.directions),
+        text: speak(chunkText(segment, plan.words, from, to, options.directions)),
       });
       from = to;
     }
