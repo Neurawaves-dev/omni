@@ -1,9 +1,25 @@
 /**
  * @omni/themes: the theme token schema, a validator, `defineTheme`, WCAG
- * contrast checks with lightness-only repair, ten built-in themes, a registry
- * that hands tokens to every pack, and CSS variables for the studio.
- * Browser-safe.
+ * contrast checks with lightness-only repair, a registry that hands tokens to
+ * every pack, and CSS variables for the studio.
+ *
+ * Importing this module installs the theme resolver in @omni/core's default
+ * registry (`installThemes(registry)` for another one) and adds itself to the
+ * render worker modules, so a composition's `theme: { id }` resolves to tokens
+ * in parallel renders too. Browser-safe.
  */
+import { defaultRegistry, type NodeTypeRegistry } from '@omni/core';
+import { registerWorkerModule } from '@omni/render';
+import { resolveThemeTokens } from './registry.ts';
+
+/** Install the theme resolver in `registry`, so compositions in it can name a theme. */
+export function installThemes(registry: NodeTypeRegistry = defaultRegistry): void {
+  registry.setThemeResolver(resolveThemeTokens);
+}
+
+installThemes(defaultRegistry);
+registerWorkerModule(import.meta.url);
+
 export {
   AA_BODY,
   AA_LARGE,
@@ -17,6 +33,7 @@ export {
   type RepairResult,
   repairContrast,
 } from './contrast.ts';
+export { cssFontStack, toCssText, toCssVariables } from './css.ts';
 export { type DefineOptions, defineTheme, throwIssues } from './define.ts';
 export { THEME_ERRORS, type ThemeErrorCode, themeError } from './errors.ts';
 export {
@@ -29,5 +46,26 @@ export {
   parseOklch,
   relativeLuminance,
 } from './oklch.ts';
+export {
+  findTheme,
+  getTheme,
+  hasTheme,
+  listThemes,
+  type RegisterOptions,
+  registerTheme,
+  resolveThemeTokens,
+  themeIds,
+  tokensOf,
+} from './registry.ts';
+export { soundPalette } from './sound.ts';
+export { token } from './token.ts';
+export {
+  captionProps,
+  TYPE_STYLE_NAMES,
+  type TypeStyle,
+  type TypeStyleName,
+  themeTokens,
+  typeStyles,
+} from './tokens.ts';
 export * from './types.ts';
 export { DEFAULT_CAPTION, type ThemeValidation, themeFontFamilies, validateTheme } from './validate.ts';

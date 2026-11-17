@@ -439,7 +439,7 @@ The sound palette names a role outside `SOUND_ROLES` or a preset outside `PRESET
 `assertContrast` or `defineTheme(input, { aa: true })` found text colors that fail WCAG AA against their background: 4.5 for body text (ink and muted on bg and surface, and captions), 3 for large text (accents and status colors). `details.failures` lists each pair with its ratio. Fix: `repairContrast(theme)` moves only OKLCH lightness until every pair passes, or edit the colors.
 
 ### OMNI_THEME_UNKNOWN
-A composition's `theme: { id }`, `getTheme`, or a scene names a theme that is not registered. The message suggests the closest id. Fix: use a built-in (terminal, clay, swiss, blueprint, chalk, noir, newsroom, playful, scientific, paper), or `registerTheme(defineTheme({ ... }))` before evaluating.
+A composition's `theme: { id }`, `getTheme` or a scene names a theme that is not registered (the message suggests the closest id), or `token('color.accent')` found no such token because the composition has no theme. Fix: use a built-in (terminal, clay, swiss, blueprint, chalk, noir, newsroom, playful, scientific, paper), `registerTheme(defineTheme({ ... }))` before evaluating, or give `token()` a fallback.
 
 ### OMNI_THEME_DUPLICATE
 A different theme is already registered under this id. Fix: use another id, or `registerTheme(theme, { replace: true })`.

@@ -36,8 +36,8 @@ export const THEME_ERRORS = {
     hint: 'Run checkContrast(theme) to see every failing pair, then repairContrast(theme), which moves only OKLCH lightness until each pair passes.',
   },
   OMNI_THEME_UNKNOWN: {
-    summary: 'No theme with this id is registered.',
-    hint: 'Use a built-in id (terminal, clay, swiss, blueprint, chalk, noir, newsroom, playful, scientific, paper), or call registerTheme(defineTheme({ ... })) first.',
+    summary: 'No theme with this id is registered, or a token() lookup found no such token.',
+    hint: 'Use a built-in id (terminal, clay, swiss, blueprint, chalk, noir, newsroom, playful, scientific, paper), or call registerTheme(defineTheme({ ... })) first. For a token, set a theme on the composition or give token() a fallback.',
   },
   OMNI_THEME_DUPLICATE: {
     summary: 'A different theme is already registered under this id.',

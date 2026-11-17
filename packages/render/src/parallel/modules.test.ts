@@ -1,7 +1,7 @@
 /**
  * Worker modules (R3.4): what render workers import before drawing, and the
- * OMNI_RENDER_WORKER_MODULE error when a worker lacks a node type or the
- * layout pass the main thread has.
+ * OMNI_RENDER_WORKER_MODULE error when a worker lacks a node type, the layout
+ * pass or the theme resolver the main thread has.
  */
 import { join } from 'node:path';
 import { composition, createRegistry, node, rect, registerNodeType } from '@omni/core';
@@ -74,6 +74,22 @@ describe('worker modules', () => {
       expect.objectContaining({
         code: 'OMNI_RENDER_WORKER_MODULE',
         message: expect.stringContaining('the layout pass'),
+      }),
+    );
+    expect(() => checkWorker(expected, [], registry)).not.toThrow();
+  });
+
+  it('reports a missing theme resolver when the composition has a theme', () => {
+    const registry = createRegistry();
+    registry.setThemeResolver(() => ({}));
+    const themed = { ...scene(), theme: { id: 'clay' } };
+    expect(workerExpectations(themed, registry).themes).toEqual({ origin: import.meta.url, node: 'root' });
+    expect(workerExpectations(scene(), registry).themes).toBeUndefined();
+    const expected = { types: {}, themes: { origin: 'file:///virtual/themes/src/index.ts', node: 'root' } };
+    expect(() => checkWorker(expected, [], createRegistry())).toThrow(
+      expect.objectContaining({
+        code: 'OMNI_RENDER_WORKER_MODULE',
+        message: expect.stringContaining('the theme resolver'),
       }),
     );
     expect(() => checkWorker(expected, [], registry)).not.toThrow();
