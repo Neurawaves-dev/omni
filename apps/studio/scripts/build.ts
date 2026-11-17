@@ -52,6 +52,18 @@ const themesModule: esbuild.Plugin = {
   },
 };
 
+/**
+ * CanvasKit's loader (Emscripten) mentions `fs` and `path` in a branch that runs only under Node. In a browser those
+ * branches never run, so the two names resolve to empty modules, as bundlers for the web do.
+ */
+const emptyNodeModules: esbuild.Plugin = {
+  name: 'empty-node-modules',
+  setup(build) {
+    build.onResolve({ filter: /^(?:fs|path)$/ }, (args) => ({ path: args.path, namespace: 'empty-node' }));
+    build.onLoad({ filter: /.*/, namespace: 'empty-node' }, () => ({ contents: 'module.exports = {};', loader: 'js' }));
+  },
+};
+
 const common = {
   bundle: true,
   write: false,
@@ -101,7 +113,7 @@ export async function buildBrowser(entry = join(STUDIO, 'browser/main.tsx')): Pr
     jsx: 'automatic',
     jsxImportSource: 'preact',
     absWorkingDir: STUDIO,
-    plugins: [themesModule],
+    plugins: [themesModule, emptyNodeModules],
     metafile: true,
   });
   const boot = await esbuild.build({

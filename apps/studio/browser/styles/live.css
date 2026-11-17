@@ -1,0 +1,367 @@
+/*
+ * The live lesson page. The canvas and what steers it on the left, the setup or
+ * the transcript on the right; one column on a phone. Logical properties only,
+ * so `dir="rtl"` on .live mirrors the whole page for Arabic.
+ */
+.live {
+  display: grid;
+  gap: var(--s5);
+}
+
+.live-loading {
+  display: grid;
+  gap: var(--s3);
+}
+
+.live-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.state-pill {
+  margin: 0;
+  min-block-size: 2rem;
+  padding-inline: var(--s4);
+}
+
+.state-pill .dot {
+  transition: background-color var(--d-base) ease;
+}
+
+.lesson {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24rem;
+  gap: var(--s5);
+  align-items: start;
+}
+
+.lesson-main {
+  display: grid;
+  gap: var(--s4);
+  min-inline-size: 0;
+}
+
+.lesson-rail {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.rail-title {
+  font-family: var(--font-body);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* The canvas: 16 by 9, a tonal surface with a soft frame. */
+.stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.stage-canvas {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.stage-cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--s3);
+  padding: var(--s6);
+  background: var(--surface);
+  text-align: center;
+}
+
+.stage-title {
+  font-size: var(--t-2xl);
+  max-inline-size: 22ch;
+}
+
+.stage-blurb {
+  max-inline-size: 34rem;
+  font-size: var(--t-lg);
+}
+
+.stage-step {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s3);
+  margin: 0;
+  color: var(--muted);
+}
+
+/* The setup form. */
+.setup {
+  gap: var(--s5);
+  padding: var(--s5);
+}
+
+.setup h2 {
+  font-size: var(--t-xl);
+}
+
+.setup fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.setup legend {
+  padding: 0;
+  margin-block-end: var(--s2);
+}
+
+.choices {
+  display: grid;
+  gap: var(--s2);
+}
+
+/* Cues. */
+.strip {
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.strip-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s3);
+  font-size: var(--t-xs);
+}
+
+.track {
+  position: relative;
+  block-size: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.track::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  block-size: 2px;
+  border-radius: 2px;
+  background: var(--hair);
+  transform: translateY(-50%);
+}
+
+.mark {
+  position: absolute;
+  inset-block-start: 50%;
+  inline-size: 0.8125rem;
+  block-size: 0.8125rem;
+  margin-inline-start: -0.40625rem;
+  border-radius: 50%;
+  background: var(--accent-strong);
+  transform: translateY(-50%);
+  transition:
+    transform var(--d-base) var(--ease-out),
+    opacity var(--d-base) ease;
+}
+
+/* A cue that just fired lands with a small pop; the strip itself stays still. */
+@starting-style {
+  .mark {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.5);
+  }
+}
+
+.mark[data-status="dropped"] {
+  border-radius: 2px;
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--warn);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.mark[data-status="cancelled"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--muted);
+}
+
+.strip-latest {
+  margin: 0;
+  font-size: var(--t-xs);
+}
+
+/* Controls. */
+.controls {
+  display: grid;
+  gap: var(--s3);
+}
+
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.talk {
+  min-inline-size: 13rem;
+  touch-action: none;
+  user-select: none;
+}
+
+.mic-line {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.level {
+  flex: none;
+  inline-size: 6rem;
+  block-size: 0.375rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--sunken);
+}
+
+.level > i {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--good);
+  transform-origin: left center;
+}
+
+[dir="rtl"] .level > i {
+  transform-origin: right center;
+}
+
+.level[data-on="false"] {
+  opacity: 0.5;
+}
+
+.ask {
+  display: flex;
+  gap: var(--s2);
+}
+
+.ask .input {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/* The transcript. */
+.transcript-wrap {
+  display: grid;
+  gap: var(--s2);
+}
+
+.transcript {
+  display: grid;
+  align-content: start;
+  gap: var(--s4);
+  block-size: clamp(18rem, 56vh, 38rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--s4);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.transcript-empty {
+  margin: 0;
+  font-size: var(--t-sm);
+}
+
+.line {
+  display: grid;
+  gap: var(--s1);
+}
+
+.who {
+  color: var(--muted);
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+
+.said {
+  margin: 0;
+  font-size: var(--t-lg);
+  line-height: 1.65;
+}
+
+/* The word being spoken: a soft marker behind it, no movement. */
+.w {
+  padding-inline: 0.12em;
+  margin-inline: -0.12em;
+  border-radius: 0.25em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-color var(--d-fast) ease;
+}
+
+.w[data-on="true"] {
+  background: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.line[data-role="user"] {
+  justify-self: end;
+  max-inline-size: 90%;
+}
+
+.asked {
+  margin: 0;
+  padding: var(--s2) var(--s3);
+  border-radius: var(--r-sm);
+  background: var(--sunken);
+  font-size: var(--t-sm);
+}
+
+@media (max-width: 64rem) {
+  .lesson {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .transcript {
+    block-size: clamp(14rem, 40vh, 26rem);
+  }
+}
+
+@media (max-width: 30rem) {
+  .talk {
+    flex: 1 1 100%;
+  }
+
+  .controls-row > .btn:not(.talk) {
+    flex: 1;
+  }
+
+  .stage {
+    border-radius: var(--r-md);
+  }
+
+  .stage-title {
+    font-size: var(--t-xl);
+  }
+
+  .stage-blurb {
+    font-size: var(--t-md);
+  }
+
+  .stage-cover {
+    padding: var(--s4);
+  }
+}

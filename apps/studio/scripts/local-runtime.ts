@@ -57,9 +57,9 @@ export type VoiceBehaviour = 'ok' | 'refuse' | 'error-event' | 'cut';
 
 const sse = (event: string, data: unknown) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
 
-/** A tiny valid WAV: 0.1 s of silence at 8 kHz, 16-bit mono. */
-function silentWav(): Uint8Array {
-  const samples = 800;
+/** A valid WAV of silence at 8 kHz, 16-bit mono: 0.1 s unless told otherwise. */
+function silentWav(seconds = 0.1): Uint8Array {
+  const samples = Math.max(800, Math.round(8000 * seconds));
   const b = new Uint8Array(44 + samples * 2);
   const v = new DataView(b.buffer);
   const tag = (at: number, s: string) => {
@@ -84,6 +84,8 @@ function silentWav(): Uint8Array {
 export class FakeVoice {
   readonly requests: VoiceRequest[] = [];
   next: VoiceBehaviour[] = [];
+  /** The audio lasts as long as its words do (0.3 s a word), like a real voice. Tests keep the short clip. */
+  paced = false;
 
   async handle(request: Request): Promise<Response> {
     const url = new URL(request.url);
@@ -108,7 +110,7 @@ export class FakeVoice {
         .split(/\s+/)
         .filter(Boolean)
         .map((t, i) => ({ t, s: i * 0.3, e: i * 0.3 + 0.25 }));
-      const wav = silentWav();
+      const wav = this.paced ? silentWav(words.length * 0.3 + 0.1) : silentWav();
       const parts = [
         sse('meta', {
           id: 'req_fake',

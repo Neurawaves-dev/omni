@@ -33,8 +33,8 @@ In `wrangler.jsonc` `vars`:
 - Speech rates (`STUDIO_SPEECH_USD_PER_MBYTE_*`, `STUDIO_TRANSCRIBE_USD_PER_SECOND`): set them to the Neurawaves API's own prices once known. Keep them at or above the real price, since the ledger trusts them.
 
 ## 5. Deploy
-1. `pnpm exec wrangler deploy`. It runs `node scripts/build.ts` first (the `build` block) and uploads `dist/worker.js`.
-2. Smoke test: `curl https://<origin>/api/health` gives `{"ok":true}`; open `/` and sign in.
+1. `pnpm exec wrangler deploy`. It runs `node scripts/build.ts` first (the `build` block), which builds the Worker and the browser app, and uploads `dist/worker.js` and the static files in `dist/public` (the `assets` block of `wrangler.jsonc`: the page, its scripts and styles, the fonts and CanvasKit's wasm; about 25 MB, no single file over 9 MB).
+2. Smoke test: `curl https://<origin>/api/health` gives `{"ok":true}`; open `/` and sign in, then start a lesson with Omni's own engine (the hosted agent needs its two secrets and `STUDIO_ENGINE_CONNECT_SRC`).
 
 ## 6. Seed the judges
 1. `pnpm -F @omni/studio seed judge-a judge-b --owner <you> --out seed.sql`. The passwords print once, to stderr; the file holds only hashes. Add `--cap-usd <n>` to give these users their own cap.

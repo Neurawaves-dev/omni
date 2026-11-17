@@ -20,7 +20,12 @@ describe('local run', () => {
     const script = /src="(\/assets\/main-[^"]+\.js)"/.exec(html)?.[1] as string;
     const app = await studio.fetch(script);
     expect(app.headers.get('content-type')).toContain('javascript');
-    expect(await app.text()).toContain('/api/auth/login');
+    // The sign-in call lives in a chunk the entry imports, so read the entry and what it imports.
+    const entry = await app.text();
+    const imported = [...entry.matchAll(/from"\.\/([\w-]+\.js)"/g)].map((m) => m[1] as string);
+    const code = [entry];
+    for (const name of imported) code.push(await (await studio.fetch(`/assets/${name}`)).text());
+    expect(code.join('\n')).toContain('/api/auth/login');
     expect((await studio.fetch('/api/health')).status).toBe(200);
   });
 

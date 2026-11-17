@@ -1,5 +1,5 @@
 /** The budget left, in the top bar: the amount at a glance, the detail in a panel. */
-import { budgetStore, formatUsd, remainingShare, remainingUsd } from '../session.ts';
+import { budgetStore, formatLeft, formatPrecise, formatUsd, remainingShare, remainingUsd } from '../session.ts';
 import { useStore } from '../store.ts';
 import { WalletIcon } from './icons.tsx';
 import { Popover } from './popover.tsx';
@@ -21,13 +21,13 @@ export function BudgetChip() {
   return (
     <Popover
       label="Budget"
-      buttonLabel={`${state}: ${formatUsd(left)} left. Open the details.`}
+      buttonLabel={`${state}: ${formatLeft(budget)} left. Open the details.`}
       buttonClass="btn btn-ghost budget-chip"
       button={
         <>
           <WalletIcon />
           <span class="budget-amount num" data-low={low} data-empty={empty}>
-            {formatUsd(left)}
+            {formatLeft(budget)}
             <span class="budget-left"> left</span>
           </span>
         </>
@@ -39,7 +39,7 @@ export function BudgetChip() {
           <div class="budget-row">
             <span>Your limit</span>
             <span class="num">
-              {formatUsd(budget.user.spentUsd)} of {formatUsd(budget.user.capUsd)}
+              {formatPrecise(budget.user.spentUsd, budget.user.spentUsd)} of {formatUsd(budget.user.capUsd)}
             </span>
           </div>
           <span class="meter" data-low={low} data-empty={empty} style={{ '--fill': `${(share * 100).toFixed(1)}%` }}>

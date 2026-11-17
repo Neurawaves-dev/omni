@@ -308,9 +308,18 @@ async function start(options: LaunchOptions, noSandbox: boolean): Promise<Browse
         throw new Error(`timed out waiting for ${expression}`);
       },
       async screenshot(w, h) {
+        // The clip is in page coordinates, so a scrolled page needs the viewport's own position.
+        const metrics = (await send('Page.getLayoutMetrics', {}, sessionId)) as {
+          cssVisualViewport?: { pageX: number; pageY: number };
+        };
+        const at = metrics.cssVisualViewport ?? { pageX: 0, pageY: 0 };
         const shot = (await send(
           'Page.captureScreenshot',
-          { format: 'png', clip: { x: 0, y: 0, width: w, height: h, scale: 1 }, captureBeyondViewport: false },
+          {
+            format: 'png',
+            clip: { x: at.pageX, y: at.pageY, width: w, height: h, scale: 1 },
+            captureBeyondViewport: false,
+          },
           sessionId,
         )) as { data: string };
         return new Uint8Array(Buffer.from(shot.data, 'base64'));

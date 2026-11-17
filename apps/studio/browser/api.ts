@@ -41,15 +41,21 @@ export const setSessionLostHandler = (handler: (() => void) | null): void => {
   onSessionLost = handler;
 };
 
-/** A fetch that adds the session's CSRF value to calls that change state. The proxies' clients use it too. */
-export const studioFetch = (input: string, init: RequestInit = {}): Promise<Response> => {
+/**
+ * A fetch for the studio's own routes: it adds the session's CSRF value to calls that change state, and treats a 401
+ * as the end of the session (the page returns to sign-in). The model and voice clients of a lesson use it too, so a
+ * session that ends in the middle of a lesson is noticed on the next turn.
+ */
+export const studioFetch = async (input: string, init: RequestInit = {}): Promise<Response> => {
   const headers = new Headers(init.headers);
   if (csrf !== '' && init.method !== undefined && init.method !== 'GET') headers.set('x-csrf-token', csrf);
-  return fetch(input, { ...init, headers, credentials: 'same-origin' });
+  const response = await fetch(input, { ...init, headers, credentials: 'same-origin' });
+  if (response.status === 401) onSessionLost?.();
+  return response;
 };
 
-/** A JSON call to the studio. `auth: false` is for sign-in and the first session check, where a 401 is an answer. */
-export async function api<T>(path: string, init: RequestInit = {}, options: { auth?: boolean } = {}): Promise<T> {
+/** A JSON call to the studio. Sign-in and the first session check also use it: a 401 there is an answer, not an ended session (the handler only acts on a signed-in page). */
+export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body !== undefined) headers.set('content-type', 'application/json');
   let response: Response;
@@ -71,7 +77,6 @@ export async function api<T>(path: string, init: RequestInit = {}, options: { au
       body.error ?? {},
       Number.isFinite(retry) && retry > 0 ? retry : undefined,
     );
-    if (response.status === 401 && options.auth !== false) onSessionLost?.();
     throw error;
   }
   return body;

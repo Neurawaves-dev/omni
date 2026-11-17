@@ -11,6 +11,7 @@
  *   GET  /api/health
  *   POST /api/auth/login, POST /api/auth/logout, GET /api/auth/me
  *   GET  /api/budget[?session=<id>]
+ *   GET  /api/config                       what the live page can offer (engines set up, model, limits)
  *   POST /api/llm/chat/completions         model proxy (OpenAI-compatible)
  *   POST /api/voice/speech, POST /api/voice/transcribe, GET /api/voice/voices
  *   POST /api/live/sessions, GET /api/live/sessions/:id, GET /api/live/sessions/:id/ws
@@ -30,6 +31,7 @@ import { modelProxy } from './proxy/model.ts';
 import { voiceProxy } from './proxy/voice.ts';
 import { createRender, downloadRender, listRenders, readRender, uploadRender } from './renders/routes.ts';
 import { type Context, Router } from './router.ts';
+import { uiConfig } from './ui/config.ts';
 import { APP_ROUTES, cacheControl, pageCsp } from './ui/page.ts';
 
 export { LiveSession } from './live/session.ts';
@@ -64,6 +66,7 @@ export const router = new Router()
   .on('POST', '/api/auth/logout', logout)
   .on('GET', '/api/auth/me', me)
   .on('GET', '/api/budget', budget)
+  .on('GET', '/api/config', uiConfig)
   .on('POST', '/api/llm/chat/completions', modelProxy)
   .on('POST', '/api/voice/speech', voiceProxy)
   .on('POST', '/api/voice/transcribe', voiceProxy)

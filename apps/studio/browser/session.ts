@@ -40,7 +40,7 @@ export async function bootstrap(): Promise<void> {
     authStore.set({ status: 'out', user: null, notice: 'expired' });
   });
   try {
-    enter(await api<Me>('/api/auth/me', {}, { auth: false }));
+    enter(await api<Me>('/api/auth/me', {}));
   } catch {
     authStore.set({ status: 'out', user: null, notice: null });
   }
@@ -48,13 +48,11 @@ export async function bootstrap(): Promise<void> {
 
 /** Sign in. Throws the server's ApiError (wrong credentials, rate limited) for the form to show. */
 export async function signIn(username: string, password: string): Promise<void> {
-  enter(
-    await api<Me>('/api/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) }, { auth: false }),
-  );
+  enter(await api<Me>('/api/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) }));
 }
 
 export async function signOut(): Promise<void> {
-  await api('/api/auth/logout', { method: 'POST', body: '{}' }, { auth: false }).catch(() => undefined);
+  await api('/api/auth/logout', { method: 'POST', body: '{}' }).catch(() => undefined);
   setCsrf('');
   budgetStore.set({ budget: null });
   authStore.set({ status: 'out', user: null, notice: 'signed-out' });
@@ -93,4 +91,34 @@ export const formatUsd = (usd: number): string =>
     currency: 'USD',
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
+  }).format(usd);
+
+/**
+ * An amount, with more digits while little has been spent, so each turn of a lesson visibly changes what is left
+ * ($9.9988 after the first turn, $9.972 after a few, $9.12 once a dollar is gone).
+ */
+export function formatPrecise(usd: number, spentUsd: number): string {
+  const small = usd > 0 && usd < 0.01;
+  const digits = small ? 4 : spentUsd <= 0 ? 2 : spentUsd < 0.01 ? 4 : spentUsd < 1 ? 3 : 2;
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(usd);
+}
+
+/** What the user can still spend, with the digits that show what has been spent. */
+export function formatLeft(b: Budget): string {
+  const scope = b.user.remainingUsd <= b.studio.remainingUsd ? b.user : b.studio;
+  return formatPrecise(scope.remainingUsd, scope.spentUsd);
+}
+
+/** A limit: two decimals, or four when it is under a cent (a test account's limit would read as $0.00). */
+export const formatCap = (usd: number): string =>
+  new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: usd < 0.01 ? 4 : 2,
+    maximumFractionDigits: usd < 0.01 ? 4 : 2,
   }).format(usd);

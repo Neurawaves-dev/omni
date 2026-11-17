@@ -18,6 +18,7 @@ await browser.close(); await server.close();
 
 - `ssim`, `bestAlignedSsim`, `toGray`, `crop`, `inkBounds`, `compareRgba`: SSIM (Wang et al. 2004, 11x11 Gaussian, sigma 1.5) on Rec. 709 luminance, from T3.
 - `launch`: one headless Chromium over the DevTools protocol with a private profile (wiped before and after), the debugging port on 127.0.0.1, every host name except 127.0.0.1 unresolvable, Brave's canvas and audio farbling turned off (`NO_FARBLING`), and the sandbox when it works (else `--no-sandbox`, as the pages are local). Run one at a time.
+- `Page`: besides `evaluate`, `bytes`, `waitFor` and `screenshot` (of the viewport, scrolled or not), it can `press` a key (`Tab`, `Shift+Tab`, `Enter`, `Space`, `Escape`, an arrow, one character), `typeText`, send `mouse` events (`move`, `down`, `up`) and `emulateMedia` (`prefers-color-scheme`, `prefers-reduced-motion`), so a page can be driven the way a person drives it (`apps/studio/scripts/ui-check.ts`).
 - `serveStatic`: mounts URL prefixes on directories, refuses paths that escape them, sends cross-origin isolation headers and no caching.
 - `findChromium` prefers `/usr/lib/brave-browser/brave` over the `/usr/bin/brave` wrapper, whose desktop flags leave headless Chromium without WebGL; `OMNI_CHROMIUM` overrides.
 

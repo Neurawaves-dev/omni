@@ -26,14 +26,9 @@ function saved(): ThemeChoice {
 export const themeStore = createStore<{ choice: ThemeChoice }>({ choice: saved() });
 
 /** The colors the active theme gives the page, as the hex strings the canvas draws with. */
-export function themeColors(): {
-  bg: string;
-  surface: string;
-  ink: string;
-  muted: string;
-  accent: string;
-  accent2: string;
-} {
+export type ThemeColors = { bg: string; surface: string; ink: string; muted: string; accent: string; accent2: string };
+
+export function themeColors(): ThemeColors {
   const style = getComputedStyle(document.documentElement);
   const read = (role: string, fallback: string) => style.getPropertyValue(`--omni-color-${role}`).trim() || fallback;
   return {
