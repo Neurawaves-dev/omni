@@ -306,7 +306,7 @@
   - Deliverables, in this order, one commit each:
     1. Contract: `llm` becomes optional in `docs/contracts/hosted-engine.md`. Without it the adapter uses the platform's own default model with model fallback off, so no token-billed model can answer. The custom-endpoint path stays and is chosen by `STUDIO_HOSTED_MODEL=platform|custom` (default `platform`).
     2. Keyword cues in `@omni/live`'s hosted engine: lesson steps carry visuals with trigger phrases in English and Arabic; a visual fires once, in order, when the paced agent transcript reaches its phrase (normalized with `@omni/speech`'s normalizer, Arabic diacritics and digits included); visuals left at the end of a step show when the step ends, so the board is always complete; a `go_to_step` client tool moves between steps. Property tests: never before the phrase is spoken, each once, in order, complete at step end.
-    3. Studio: the lesson boards in `apps/studio/browser` get trigger phrases in both languages; the system prompt carries the lesson plan; platform-model sessions are metered by time (reserve the session's maximum duration at the per-minute rate when it starts, settle by the real duration when it ends), so the D7 cap still holds.
+    3. Studio: the lesson boards in `apps/studio/browser` get trigger phrases in both languages; the system prompt carries the lesson plan; platform-model sessions are metered by time (reserve the session's maximum duration at the per-minute rate when it starts, settle by the real duration when it ends), so the D7 cap still holds. Ember is dropped (D3): the hosted engine is the default and only choice on the live page unless the studio has a model configured for Omni's own engine (`STUDIO_MODELS`), in which case both show; `/api/llm` refuses with a clear error when no model is configured.
     4. Private adapter (the voice bridge, never pushed): a second agent for the platform-model mode with no custom endpoint, fallback off, client tools, and per-session overrides for the system prompt, language and voice; `max_duration_seconds` set from the session's limit.
     5. A local real run: the adapter on 127.0.0.1, the studio in a new `dev:hosted` mode (fake Omni engine, real hosted adapter), one headless browser with a fake microphone that joins the room and asks by typed input. One English and one Arabic lesson of at most 2 minutes each. Record the transcript, tool calls, cue firings and their delay after the spoken phrase, then read the session detail to confirm which model answered and the cost.
   - Done when: the tests pass; both real lessons fire at least three visuals from phrases and at least one `go_to_step`; the session detail shows the platform's included model answered every reply; real spend stays under USD 0.50 and is logged; the vendor scan is clean.
@@ -383,7 +383,7 @@
   - Done when: two audits in a row find nothing blocking.
 
 ## Owner actions (outside the build)
-- Load Cloudflare AI Gateway credits so Ember can run.
+- (Dropped 2026-11-17 with Ember, D3: no AI Gateway credits are needed.)
 - Approve deploying the Neurawaves developer keys (T28) and the studio (T22, T23).
 - Create the X, LinkedIn and Bluesky apps and accounts, and enter their OAuth credentials as secrets.
 - Enter the Tavily key as a secret for the studio and the Crew app.
