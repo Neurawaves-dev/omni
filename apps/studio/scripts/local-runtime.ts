@@ -13,7 +13,7 @@ import { convertV4MiniflareOptions, Miniflare } from 'miniflare';
 import { hashPassword } from '../src/auth/password.ts';
 import type { Db } from '../src/db.ts';
 import type { FakeReply } from '../test/fixtures/fake-ai.ts';
-import { buildAll, DIST, STUDIO } from './build.ts';
+import { buildAll, DIST, PUBLIC, STUDIO } from './build.ts';
 
 export const ORIGIN = 'https://studio.test';
 export const VOICE_URL = 'https://voice.test';
@@ -250,6 +250,13 @@ export async function startLocalStudio(options: LocalOptions = {}): Promise<Loca
           scriptPath: join(DIST, 'test-worker.js'),
           compatibilityDate: cfg.compatibility_date,
           compatibilityFlags: cfg.compatibility_flags ?? [],
+          // The browser app, as wrangler's `assets` config sets it up: the Worker runs first and asks for files.
+          assets: {
+            directory: PUBLIC,
+            binding: 'ASSETS',
+            run_worker_first: true,
+            routerConfig: { has_user_worker: true },
+          },
           d1Databases: { DB: 'omni-studio' },
           r2Buckets: { RENDERS: 'omni-studio-renders' },
           durableObjects: { LIVE: { className: 'LiveSession', useSQLite: true } },

@@ -4,7 +4,7 @@
  * --smoke it signs in, makes one proxied chat call over real HTTP, prints both
  * answers and exits (the local-run check). Nothing leaves the machine.
  *
- *   node scripts/dev-fake.ts [--port 8788] [--smoke]
+ *   node scripts/dev-fake.ts [--port 8788] [--smoke] [--password <judge password>]
  */
 import { randomToken } from '../src/auth/password.ts';
 import { startLocalStudio } from './local-runtime.ts';
@@ -14,7 +14,8 @@ const at = args.indexOf('--port');
 const port = at >= 0 ? Number(args[at + 1]) : 8788;
 const origin = `http://127.0.0.1:${port}`;
 const studio = await startLocalStudio({ port, vars: { STUDIO_ORIGIN: origin } });
-const password = randomToken(15);
+const given = args.indexOf('--password');
+const password = given >= 0 ? (args[given + 1] ?? randomToken(15)) : randomToken(15);
 await studio.addUser('judge', password);
 console.log(`studio on ${origin} (fake model, fake voice). Sign in as judge / ${password}`);
 

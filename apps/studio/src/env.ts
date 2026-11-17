@@ -7,6 +7,8 @@ import type { StudioVars } from './config.ts';
 import type { LiveSession } from './live/session.ts';
 
 export type Env = StudioVars & {
+  /** The browser app: static files from dist/public (wrangler `assets`), served with the page's CSP. */
+  ASSETS: Fetcher;
   /** Users, login sessions, login attempts, rate limits, the budget ledger, live sessions and render metadata. */
   DB: D1Database;
   /** Render files. */

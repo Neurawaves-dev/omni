@@ -10,13 +10,15 @@ beforeAll(async () => {
 afterAll(() => studio.dispose());
 
 describe('local run', () => {
-  it('serves the sign-in page and its script with a strict CSP', async () => {
+  it('serves the studio page and its script with a strict CSP', async () => {
     const page = await studio.fetch('/');
     expect(page.status).toBe(200);
     expect(page.headers.get('content-security-policy')).toContain("script-src 'self'");
     expect(page.headers.get('x-content-type-options')).toBe('nosniff');
-    expect(await page.text()).toContain('<form id="login"');
-    const app = await studio.fetch('/app.js');
+    const html = await page.text();
+    expect(html).toContain('<div id="app">');
+    const script = /src="(\/assets\/main-[^"]+\.js)"/.exec(html)?.[1] as string;
+    const app = await studio.fetch(script);
     expect(app.headers.get('content-type')).toContain('javascript');
     expect(await app.text()).toContain('/api/auth/login');
     expect((await studio.fetch('/api/health')).status).toBe(200);

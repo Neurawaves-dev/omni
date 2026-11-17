@@ -1,0 +1,231 @@
+/*
+ * The studio's design system, part 1: tokens and base elements.
+ *
+ * Colors, font stacks, radii and durations come from the active theme
+ * (assets/tokens-*.css, generated from @omni/themes with toCssVariables). This
+ * file names how the UI uses them. Layout uses logical properties throughout, so
+ * a right-to-left page (Arabic lessons) needs no second stylesheet.
+ */
+:root {
+  /* Spacing: a 4 px base. */
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+  --s8: 4.5rem;
+
+  /* Type scale, 1.2 steps from 16 px; the display face is the theme's. */
+  --t-xs: 0.8125rem;
+  --t-sm: 0.9375rem;
+  --t-md: 1rem;
+  --t-lg: 1.1875rem;
+  --t-xl: 1.5rem;
+  --t-2xl: 2rem;
+  --t-3xl: 2.75rem;
+
+  /* Motion: strong ease-out curves, short durations. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --d-fast: 140ms;
+  --d-base: 200ms;
+
+  /* Roles. Text on --on-accent passes AA because accent text passes AA on --bg (the theme checks it). */
+  --bg: var(--omni-color-bg);
+  --surface: var(--omni-color-surface);
+  --ink: var(--omni-color-ink);
+  --muted: var(--omni-color-muted);
+  --accent: var(--omni-color-accent);
+  --accent-2: var(--omni-color-accent2);
+  --good: var(--omni-color-positive);
+  --warn: var(--omni-color-caution);
+  --bad: var(--omni-color-negative);
+  /* Themes check the accent as large text (3:1). Small text and button labels need 4.5:1, so they use the accent
+     pulled toward the ink, which always contrasts with the ground. */
+  --accent-strong: color-mix(in oklab, var(--accent) 76%, var(--ink));
+  --on-accent: var(--omni-color-bg);
+
+  /* Tints of the ink, for edges, fields and hover. */
+  --hair: color-mix(in srgb, var(--ink) 13%, transparent);
+  --sunken: color-mix(in srgb, var(--ink) 5%, var(--bg));
+  --hover: color-mix(in srgb, var(--ink) 7%, transparent);
+  --shadow:
+    0 1px 2px color-mix(in srgb, var(--ink) 10%, transparent),
+    0 14px 36px -10px color-mix(in srgb, var(--ink) 28%, transparent);
+
+  --r-sm: var(--omni-radius-sm, 8px);
+  --r-md: var(--omni-radius-md, 16px);
+  --r-lg: var(--omni-radius-lg, 28px);
+
+  --font-display: var(--omni-font-display, "Source Serif 4", serif);
+  --font-body: var(--omni-font-body, "Inter", system-ui, sans-serif);
+  --font-mono: var(--omni-font-mono, "JetBrains Mono", monospace);
+
+  --bar-h: 4rem;
+  --page-w: 80rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-block-start: calc(var(--bar-h) + var(--s4));
+}
+
+body {
+  margin: 0;
+  min-block-size: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 var(--t-md) / 1.55 var(--font-body);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Arabic: the lesson language sets lang="ar" and dir="rtl" on its own region. */
+:lang(ar) {
+  font-family: "Noto Sans Arabic", var(--font-body);
+  line-height: 1.8;
+}
+
+:lang(ar) :is(h1, h2, h3, .display) {
+  font-family: "Noto Naskh Arabic", var(--font-display);
+  letter-spacing: 0;
+}
+
+h1,
+h2,
+h3,
+.display {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 520;
+  letter-spacing: -0.015em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--t-2xl);
+}
+
+h2 {
+  font-size: var(--t-xl);
+}
+
+h3 {
+  font-size: var(--t-lg);
+  font-weight: 560;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--accent-strong);
+  text-underline-offset: 0.2em;
+}
+
+small,
+.small {
+  font-size: var(--t-xs);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+  max-inline-size: 100%;
+}
+
+/* A visible focus ring on everything that takes focus: 2 px of ink, spaced off the control. */
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip {
+  position: fixed;
+  inset-block-start: var(--s3);
+  inset-inline-start: var(--s3);
+  z-index: 100;
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-sm);
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 560;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip:focus-visible {
+  transform: none;
+}
+
+/* Numbers that change (budget, time) keep their width. */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Reduced motion: transitions and animations collapse to an instant change. Opacity and color still change. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: this one override has to beat every rule that sets a duration */
+    animation-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: same override */
+    animation-iteration-count: 1 !important;
+    /* biome-ignore lint/complexity/noImportantStyles: same override */
+    transition-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: same override */
+    scroll-behavior: auto !important;
+  }
+}

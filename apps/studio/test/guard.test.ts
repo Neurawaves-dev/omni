@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { repoFiles, scanFiles } from '../../../scripts/secret-scan.ts';
-import { guardBundle } from '../scripts/bundle-guard.ts';
+import { guardBundle, INITIAL_GZIP_BUDGET } from '../scripts/bundle-guard.ts';
 
 const dir = mkdtempSync(join(tmpdir(), 'omni-guard-test-'));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -27,6 +27,21 @@ describe('bundle guard', () => {
     const result = await guardBundle();
     expect(result.findings).toEqual([]);
     expect(result.browserBytes).toBeGreaterThan(500);
+    expect(result.initialGzip).toBeGreaterThan(0);
+    expect(result.initialGzip).toBeLessThanOrEqual(INITIAL_GZIP_BUDGET);
+  });
+
+  it('scans the chunks that load on demand, not only the entry', async () => {
+    const vendor = `${['Fi', 'sh'].join('')} ${['Au', 'dio'].join('')}`;
+    entry('lazy-part.ts', `export const name = ${JSON.stringify(vendor)};\n`);
+    const planted = await guardBundle({
+      entry: entry(
+        'lazy.ts',
+        "document.title = 'x';\nvoid import('./lazy-part.ts').then((m) => console.log(m.name));\n",
+      ),
+    });
+    expect(planted.chunks.length).toBeGreaterThanOrEqual(2);
+    expect(planted.findings.map((f) => `${f.source}:${f.rule}`)).toEqual(['browser bundle:vendor-name']);
   });
 
   it('fails on a planted key, and does not print it', async () => {
@@ -43,19 +58,12 @@ describe('bundle guard', () => {
     const planted = await guardBundle({
       entry: entry('vendor.ts', `document.title = ${JSON.stringify(`Voices by ${vendor}`)};\n`),
     });
-    // The browser bundle is inlined in the Worker, so both report it.
-    expect(planted.findings.map((f) => `${f.source}:${f.rule}`)).toEqual([
-      'browser bundle:vendor-name',
-      'worker bundle:vendor-name',
-    ]);
+    expect(planted.findings.map((f) => `${f.source}:${f.rule}`)).toEqual(['browser bundle:vendor-name']);
     const custom = await guardBundle({
       entry: entry('custom.ts', 'document.title = "Powered by Acmevoice";\n'),
       env: { OMNI_FORBIDDEN_NAMES: 'acmevoice' },
     });
-    expect(custom.findings.map((f) => `${f.source}:${f.rule}`)).toEqual([
-      'browser bundle:vendor-name',
-      'worker bundle:vendor-name',
-    ]);
+    expect(custom.findings.map((f) => `${f.source}:${f.rule}`)).toEqual(['browser bundle:vendor-name']);
   });
 
   it('fails when browser code names a Worker secret', async () => {
