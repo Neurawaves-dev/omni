@@ -1,0 +1,13 @@
+{
+  "scene": "gallery-blueprint-system",
+  "recordedWith": {
+    "node": "v26.8.1",
+    "v8": "14.6.202.34-node.28",
+    "canvaskit": "0.42.0"
+  },
+  "frames": {
+    "150": "18841c491ca75d2640faa8d2270ad6b74afa1dc644ae5f964767b9fdf3b31d6c",
+    "345": "2dc17b31261ed85008f797fcddb730e4fc13c29f522934b2f74230decb46a0fa",
+    "480": "9491563c54ea53e06b15d618dab967dd65f8a3bf8f9aa5a3a5a4aab18f89c3f7"
+  }
+}

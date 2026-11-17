@@ -12,6 +12,17 @@ import { type Composition, serialize } from '@omni/core';
 import { loadScene } from '@omni/scene/node';
 import { textReady } from '@omni/text';
 import { beforeAll, describe, expect, it } from 'vitest';
+import blueprint, {
+  ARROWS,
+  BOX_H,
+  BOX_W,
+  COLS,
+  HOPS,
+  ROUTE,
+  ROWS,
+  SERVICES,
+  TOTAL_MS,
+} from '../gallery/blueprint-system/scene.ts';
 import dataStory, { DATA, GROWTH, SHARE_DROP } from '../gallery/data-story/scene.ts';
 import terminal, {
   BEATS,
@@ -34,6 +45,7 @@ beforeAll(async () => {
 const FRAMES: Record<string, readonly number[]> = {
   'data-story': [120, 255, 396],
   'terminal-explainer': [100, 447, 700],
+  'blueprint-system': [150, 345, 480],
 };
 
 /** Hash the frames twice, the second time in reverse on a fresh renderer, and compare with the committed golden. */
@@ -126,5 +138,58 @@ describe('gallery/terminal-explainer', () => {
 
   it('matches the golden frame hashes', async () => {
     await expectGolden('terminal-explainer', terminal);
+  });
+});
+
+describe('gallery/blueprint-system', () => {
+  it('is 20 s at 1080p30 in the blueprint theme, with a mask for the traced path and no expressions', () => {
+    expect(blueprint).toMatchObject({ width: 1920, height: 1080, fps: { num: 30, den: 1 }, durationFrames: 600 });
+    expect(blueprint.theme).toEqual({ id: 'blueprint' });
+    const nodes = Object.values(blueprint.nodes);
+    const masks = nodes.filter((n) => n.type === 'mask');
+    expect(masks).toHaveLength(1);
+    expect(masks[0]?.children).toHaveLength(2);
+    const exprs = nodes
+      .flatMap((n) => Object.values(n.props))
+      .filter((v) => typeof v === 'object' && v !== null && (v as { kind?: string }).kind === 'expr');
+    expect(exprs).toEqual([]);
+  });
+
+  it('puts nine services and eight arrows on a 20 px grid, every arrow running from one box edge to another', () => {
+    expect(SERVICES).toHaveLength(9);
+    expect(ARROWS).toHaveLength(8);
+    for (const v of [...COLS, ...ROWS, BOX_W / 2, BOX_H / 2]) expect(v % 20).toBe(0);
+    const onEdge = ([x, y]: [number, number]): boolean =>
+      SERVICES.some((s) => {
+        const cx = COLS[s.col] as number;
+        const cy = ROWS[s.row] as number;
+        const inside = Math.abs(x - cx) <= BOX_W / 2 && Math.abs(y - cy) <= BOX_H / 2;
+        const edge = Math.abs(x - cx) === BOX_W / 2 || Math.abs(y - cy) === BOX_H / 2;
+        return inside && edge;
+      });
+    for (const a of ARROWS) {
+      for (const p of a.points) expect([p[0] % 20, p[1] % 20]).toEqual([0, 0]);
+      expect(onEdge(a.points[0] as [number, number]), `${a.id} start`).toBe(true);
+      expect(onEdge(a.points[a.points.length - 1] as [number, number]), `${a.id} end`).toBe(true);
+    }
+  });
+
+  it('traces a connected route whose hop times add up to the total the note shows', () => {
+    expect(ROUTE).toHaveLength(HOPS.length + 1);
+    expect(TOTAL_MS).toBe(118);
+    for (const [i, hop] of HOPS.entries()) {
+      const arrow = ARROWS.find((a) => a.id === hop.arrow);
+      expect(arrow?.id, `hop ${i}`).toBe(`${ROUTE[i]}-${ROUTE[i + 1]}`);
+    }
+    const note = blueprint.nodes['note-total'];
+    expect(note?.props.text).toBe(`${TOTAL_MS} ms`);
+  });
+
+  it('prints as JSON that compiles to the same IR', async () => {
+    await expectJsonMatches('blueprint-system', blueprint);
+  });
+
+  it('matches the golden frame hashes', async () => {
+    await expectGolden('blueprint-system', blueprint);
   });
 });

@@ -1,0 +1,80 @@
+{
+  "$schema": "https://omni.neurawaves.dev/schema/brief.schema.json",
+  "title": "Blueprint system: how an order moves through the system",
+  "role": "A motion designer who writes Omni scenes as code, looks at a still of every scene before rendering, and fixes what the stills show.",
+  "objective": "Show engineers and product owners, in twenty seconds, the nine services of an invented order system and the path one order takes through it, with the time each hop costs.",
+  "format": {
+    "aspect": "16:9",
+    "durationSeconds": 20,
+    "fps": 30,
+    "platform": "architecture review deck",
+    "sound": "none",
+    "language": "en"
+  },
+  "story": {
+    "audience": "Engineers and product owners in an architecture review who need the shape of the system before the details.",
+    "structure": "Draw the structure first, in the order data flows, then trace one request through it and put a number on it.",
+    "beats": [
+      "The sheet border and grid draw in, and the title says what the drawing shows.",
+      "Boxes and arrows draw on in the order data flows, wave by wave, each service labeled when its outline closes.",
+      "A title block and a legend complete the drawing sheet.",
+      "A scan line wipes left to right and reveals the traced order path in yellow with the time of each hop.",
+      "A note totals the hops at 118 ms, and one marker travels the traced path to close the piece."
+    ],
+    "callToAction": "Review the hop that costs the most: the order database write."
+  },
+  "artDirection": {
+    "mood": "Engineering drawing: quiet, exact, white hairlines on drafting blue",
+    "theme": "blueprint",
+    "palette": "Drafting blue ground, white lines, cyan for references and async flows, yellow only for the traced path and the measurements.",
+    "typography": "JetBrains Mono for names and numbers, Inter for the one-line descriptions, small caps labels.",
+    "references": ["Drafting sheets with title blocks", "Wiring diagrams"]
+  },
+  "motionLanguage": {
+    "rhythm": "A new wave of boxes and arrows every 0.85 seconds, a 4 second scan, then a 3 second marker trip; something changes at least every 1.5 seconds.",
+    "easing": "Quadratic ease-out for entrances and sine in-out for moves, both from the theme; the scan and the marker move at constant speed.",
+    "camera": "A slow push-in over the whole piece, as the theme says.",
+    "transitions": "One mask reveal, a feathered wipe, for the traced path.",
+    "bpm": 120
+  },
+  "bannedCliches": [
+    "random particle bursts",
+    "excessive glow",
+    "lens flares",
+    "gradients with no reason",
+    "RGB split",
+    "constant camera shake",
+    "bouncy easing everywhere",
+    "meaningless 3D rotation",
+    "generic SaaS illustrations",
+    "cloud and server clip art"
+  ],
+  "technical": {
+    "constraints": [
+      "Every text pair passes WCAG AA contrast.",
+      "Titles, the title block and the legend stay inside the 16:9 safe zone.",
+      "Fonts come from the bundled OFL families; every service and number is invented, with no real product names.",
+      "Scenes are deterministic: no wall clock and no unseeded randomness.",
+      "Boxes and arrows sit on a 20 px grid so lines meet exactly."
+    ],
+    "packs": ["layout", "text", "vector", "themes"],
+    "captions": false
+  },
+  "qaLoop": {
+    "steps": [
+      "Write the box list and the arrows with their coordinates and check them against the story beats.",
+      "Draw one still per beat with `omni stills` and read them.",
+      "Look at each still and read `omni inspect` for the frames that look wrong.",
+      "Run `omni check` on the scene and fix what it lists.",
+      "Revise, then render the whole piece with `--workers 1`."
+    ],
+    "checks": [
+      "Visual hierarchy: one thing leads in every frame.",
+      "Spacing and alignment on a shared grid.",
+      "Nothing clipped or outside the safe zone.",
+      "Color contrast and a limited palette.",
+      "Type size readable at the target screen."
+    ],
+    "maxRounds": 3
+  }
+}
