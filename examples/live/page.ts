@@ -13,6 +13,7 @@
 import { encodeWav } from '@omni/audio';
 import { serialize } from '@omni/core';
 import {
+  audioContextDecoder,
   type CueEvent,
   compileRecording,
   createLiveView,
@@ -26,9 +27,9 @@ import {
   type VadSource,
 } from '@omni/live';
 import { openaiCompatible } from '@omni/llm';
-import { createAudioOutput, decodeAudioBytes } from '@omni/player';
+import { createAudioOutput } from '@omni/player';
 import { loadCanvasKit } from '@omni/render/browser';
-import { type AudioDecoder, fakeProvider, pureDecoder, type SpeechProvider } from '@omni/speech/core';
+import { fakeProvider, type SpeechProvider } from '@omni/speech/core';
 import { loadFonts, textReady } from '@omni/text/browser';
 import { INSTRUCTIONS, lessonScene, pacedModel } from './lesson.ts';
 
@@ -78,10 +79,7 @@ async function session(options: { mode: Mode; assetDelay?: number; vad?: (ctx: A
         };
   const config = options.mode === 'real' ? await serverConfig() : null;
   const real = options.mode === 'real' && config?.llm !== null && config?.llm !== undefined && config.voice;
-  const decode: AudioDecoder = (bytes, meta) =>
-    meta.format === 'wav' || meta.format === 'pcm'
-      ? pureDecoder(bytes, meta)
-      : decodeAudioBytes(bytes, 'speech', { context: ctx });
+  const decode = audioContextDecoder(ctx);
   const vad = options.vad === undefined ? undefined : await options.vad(ctx);
   const engine = omniEngine({
     model: real

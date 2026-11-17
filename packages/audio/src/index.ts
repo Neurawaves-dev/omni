@@ -99,6 +99,7 @@ export {
   mixComposition,
   type NormalizationReport,
 } from './mix/mix.ts';
+export { MP3_DECODER_DELAY, MP3_ENCODER_DELAY, type Mp3Priming, mp3Priming, trimMp3Priming } from './mp3.ts';
 export { Curve, type CurveSpec, Envelope, type EnvelopeSpec } from './synth/envelope.ts';
 export { NOISE_COLORS, Noise, type NoiseColor } from './synth/noise.ts';
 export { Oscillator, polyBlamp, polyBlep, WAVES, type Wave, waveSample } from './synth/oscillator.ts';

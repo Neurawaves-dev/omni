@@ -4,7 +4,7 @@
  * decodes with @omni/audio's own decoder, so the samples equal what Node
  * mixes; other formats go to the AudioContext's decodeAudioData.
  */
-import { type AudioData, decodeWav } from '@omni/audio';
+import { type AudioData, decodeWav, trimMp3Priming } from '@omni/audio';
 import type { AssetRef, Composition } from '@omni/core';
 import { type BrowserAssetOptions, fetchAsset } from '@omni/render/browser';
 import { playerError } from './errors.ts';
@@ -21,6 +21,12 @@ export type AudioDecodingContext = {
 export type AudioAssetOptions = BrowserAssetOptions & {
   /** Decodes formats other than WAV. */
   context?: AudioDecodingContext;
+  /**
+   * Drop an MP3's priming (the encoder and decoder delay) from what `context` decodes, so that sample 0 is the
+   * start of the encoded audio. Default true; MP3 with a Xing, Info or VBRI tag, and every other format, are
+   * left as decoded. Set false for a browser whose decoder already trims untagged MP3.
+   */
+  trimPriming?: boolean;
   /** A custom decoder, tried first. */
   decode?: (bytes: Uint8Array, asset: AssetRef, id: string) => AudioData | Promise<AudioData>;
 };
@@ -34,7 +40,7 @@ const isWav = (bytes: Uint8Array) =>
 export async function decodeAudioBytes(
   bytes: Uint8Array,
   id: string,
-  options: Pick<AudioAssetOptions, 'context'> & { name?: string } = {},
+  options: Pick<AudioAssetOptions, 'context' | 'trimPriming'> & { name?: string } = {},
 ): Promise<AudioData> {
   if (isWav(bytes)) {
     try {
@@ -61,7 +67,10 @@ export async function decodeAudioBytes(
     const decoded = await options.context.decodeAudioData(copy);
     const channels: Float32Array[] = [];
     for (let c = 0; c < decoded.numberOfChannels; c++) channels.push(decoded.getChannelData(c).slice());
-    return { sampleRate: decoded.sampleRate, channels };
+    const audio = { sampleRate: decoded.sampleRate, channels };
+    // Chromium's decoder (ffmpeg) leaves the MP3 priming in unless the file carries a Xing or Info tag, which
+    // puts every word timing of a voice early on its audio; drop it so sample 0 is the voice's time 0.
+    return options.trimPriming === false ? audio : trimMp3Priming(audio, bytes);
   } catch (cause) {
     throw playerError('OMNI_PLAYER_AUDIO_DECODE', `The browser could not decode audio asset "${id}".`, {
       path: `assets.${id}`,
@@ -80,6 +89,7 @@ export async function fetchAudioAsset(
   if (options.decode !== undefined) return options.decode(bytes, asset, id);
   return decodeAudioBytes(bytes, id, {
     ...(options.context === undefined ? {} : { context: options.context }),
+    ...(options.trimPriming === undefined ? {} : { trimPriming: options.trimPriming }),
     name: asset.src,
   });
 }

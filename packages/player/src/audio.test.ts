@@ -150,6 +150,46 @@ describe('audio assets', () => {
     expect((await decodeAudioBytes(new Uint8Array([1, 2, 3]), 'mp3', { context })).sampleRate).toBe(8000);
   });
 
+  it("drops the MP3 priming of what the context decodes, so sample 0 is the voice's time 0", async () => {
+    // MPEG-1 layer III, 64 kb/s, 44.1 kHz, mono frames of 208 bytes: an all-zero reserved frame, then speech.
+    const frame = (fill: number) => {
+      const f = new Uint8Array(208).fill(fill);
+      f.set([0xff, 0xfb, 0x50, 0xc4], 0);
+      return f;
+    };
+    const reserved = new Uint8Array([...frame(0), ...frame(7)]);
+    const tagged = new Uint8Array([
+      ...frame(0).map((b, i) => (i >= 21 && i < 25 ? 'Info'.charCodeAt(i - 21) : b)),
+      ...frame(7),
+    ]);
+    const ramp = (rate: number) => ({
+      decodeAudioData: async () => ({
+        numberOfChannels: 2,
+        sampleRate: rate,
+        getChannelData: (c: number) => Float32Array.from({ length: 6000 }, (_, i) => (c === 0 ? i : -i)),
+      }),
+    });
+    const at44 = await decodeAudioBytes(reserved, 'vo', { context: ramp(44_100) });
+    expect(at44.channels[0]?.length).toBe(6000 - 2257);
+    expect(at44.channels[0]?.[0]).toBe(2257);
+    expect(at44.channels[1]?.[0]).toBe(-2257);
+    // A context at 48 kHz decodes to 48 kHz: the skip is scaled.
+    const at48 = await decodeAudioBytes(reserved, 'vo', { context: ramp(48_000) });
+    expect(at48.channels[0]?.[0]).toBe(Math.round((2257 * 48_000) / 44_100));
+    // Tagged MP3 (the decoder trims it) and `trimPriming: false` come back as decoded.
+    expect((await decodeAudioBytes(tagged, 'vo', { context: ramp(44_100) })).channels[0]?.[0]).toBe(0);
+    expect(
+      (await decodeAudioBytes(reserved, 'vo', { context: ramp(44_100), trimPriming: false })).channels[0]?.[0],
+    ).toBe(0);
+    // The same through fetchAudioAssets.
+    const assets = await fetchAudioAssets({ assets: { vo: { kind: 'audio', src: 'vo.mp3' } } } as never, {
+      baseUrl: 'http://127.0.0.1:1/media/',
+      context: ramp(44_100),
+      fetch: async () => ({ ok: true, status: 200, arrayBuffer: async () => reserved.slice().buffer }),
+    });
+    expect(assets.vo?.channels[0]?.[0]).toBe(2257);
+  });
+
   it('fetches every audio asset of a composition relative to a base URL', async () => {
     const wav = encodeWav({ sampleRate: 24_000, channels: [new Float32Array(10)] }, { format: 's16' });
     const urls: string[] = [];
