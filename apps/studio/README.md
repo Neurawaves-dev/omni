@@ -16,7 +16,7 @@ POST /api/renders, PUT /api/renders/<id>/content, GET /api/renders/<id>/content,
 
 ```sh
 pnpm -F @omni/studio test                 # Vitest on Miniflare (workerd): D1, R2, Durable Objects, fakes for the model and voice
-pnpm -F @omni/studio dev:fake             # the Worker on 127.0.0.1:8788 with the fakes and two seeded accounts (--smoke: one login and chat call)
+pnpm -F @omni/studio dev:fake             # the Worker on 127.0.0.1:8788 with the fakes and two seeded accounts, Omni's own tutor only (--smoke: one login and chat call; --mock-hosted: also the hosted agent, which cannot connect)
 node apps/studio/scripts/ui-check.ts --password <p>   # one headless browser over dev:fake: screenshots to out/t23/ (--out out/t23b), axe-core, Tab walk
 pnpm -F @omni/studio seed judge-a --out seed.sql   # judge accounts: SQL with hashes, passwords on stderr
 pnpm check:bundle                         # bundle guard: no secret, secret name or vendor name in the bundles

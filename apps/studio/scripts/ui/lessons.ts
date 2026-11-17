@@ -8,7 +8,7 @@ import { attempt, check, LOW, login, PASSWORD, say, scenario, signOutIfNeeded, t
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Start from a known theme and a signed-in page on /live. */
-async function ready(ui: Ui, theme: string): Promise<void> {
+export async function ready(ui: Ui, theme: string): Promise<void> {
   await login(ui);
   await ui.eval(`localStorage.setItem('omni.theme', ${JSON.stringify(theme)}), true`);
   await ui.page.evaluate('location.reload()', { awaitPromise: false });
@@ -30,17 +30,17 @@ const where = (ui: Ui) =>
   );
 
 /** What the signed-in user has spent so far, read from the ledger itself. */
-const ledgerSpent = (ui: Ui) =>
+export const ledgerSpent = (ui: Ui) =>
   ui.page.evaluate<number>(`fetch('/api/budget').then((r) => r.json()).then((b) => b.user.spentUsd)`);
 
-const live = (ui: Ui) => ui.page.waitFor(`document.querySelector('.state-pill') !== null`, 90_000);
-const idle = (ui: Ui) =>
+export const live = (ui: Ui) => ui.page.waitFor(`document.querySelector('.state-pill') !== null`, 90_000);
+export const idle = (ui: Ui) =>
   ui.page.waitFor(`document.querySelector('.state-pill')?.textContent?.includes('Ready')`, 90_000);
-const count = (ui: Ui, selector: string) =>
+export const count = (ui: Ui, selector: string) =>
   ui.eval<number>(`document.querySelectorAll(${JSON.stringify(selector)}).length`);
 
 /** Wait through a first turn: the tutor's words, the marked word, the cues. Takes a screenshot in the middle. */
-async function firstTurn(ui: Ui, label: string, shot: string, cues: number): Promise<void> {
+export async function firstTurn(ui: Ui, label: string, shot: string, cues: number): Promise<void> {
   await ui.page.waitFor(`document.querySelectorAll('.said .w').length > 4`, 60_000);
   await ui.page.waitFor(`document.querySelector('.w[data-on="true"]') !== null`, 20_000);
   check(true, `${label}: the tutor's words reach the transcript and the spoken word is marked`);
@@ -254,9 +254,44 @@ scenario('lesson-dropped', async (open) => {
   await ui.see('.setup');
 });
 
+/** Which engines the studio says are set up: what the page reads from /api/config. */
+export const engines = (ui: Ui) =>
+  ui.page.evaluate<{ omni: boolean; hosted: boolean }>(
+    `fetch('/api/config').then((r) => r.json()).then((c) => c.engines)`,
+  );
+
+// T36a F01: on dev:fake the first click of "Start lesson" runs a lesson. The hosted agent is not offered there (the mock
+// platform cannot hold a call), so nothing is picked and the page does not start on a tutor that cannot work.
+scenario('lesson-first-click', async (open) => {
+  const ui = await open(1440, 900, '/live');
+  await ready(ui, 'auto');
+  const set = await engines(ui);
+  if (set.hosted) {
+    say('skip lesson-first-click: this studio offers the hosted agent (dev:fake --mock-hosted)');
+    return;
+  }
+  check(set.omni, 'the studio sets up Omni’s own engine');
+  const offered = await ui.eval<string>(
+    `[...document.querySelectorAll('.setup input[name="engine"]')].map((i) => i.value + (i.checked ? ' (chosen)' : '') + (i.disabled ? ' (off)' : '')).join(', ')`,
+  );
+  check(offered === 'omni (chosen)', `only Omni’s own tutor is offered, and it is chosen (${offered})`);
+  await ui.shot('67-live-setup-first-click-1440-light');
+  await ui.click('.setup button[type=submit]');
+  await live(ui);
+  check(!(await ui.has('.notice')), 'the first click opens no error');
+  await firstTurn(ui, 'First click', '68-lesson-first-click-1440-light', 5);
+  check(!(await ui.has('.notice')), 'no problem is shown after the first turn');
+  await ui.click('.end');
+  await ui.see('.setup');
+});
+
 scenario('lesson-hosted', async (open) => {
   const ui = await open(1440, 900, '/live');
   await ready(ui, 'auto');
+  if (!(await engines(ui)).hosted) {
+    say('skip lesson-hosted: no hosted agent here; run dev:fake with --mock-hosted for this scenario');
+    return;
+  }
   const chunks = () =>
     ui.eval<string[]>(`performance.getEntriesByType('resource').map((r) => r.name).filter((n) => /livekit/.test(n))`);
   check((await chunks()).length === 0, 'the call client (LiveKit) is not downloaded with the page');

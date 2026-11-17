@@ -43,7 +43,9 @@ export function Setup({ config, pick, busy, ended, onPick, onStart }: Props) {
           },
         ]),
   ];
-  const chosen = engines.find((e) => e.id === pick.engine);
+  // A tutor that is not set up is offered only when none is, so the page can say so; next to one that works it is noise.
+  const shown = engines.some((e) => e.ready) ? engines.filter((e) => e.ready) : engines;
+  const chosen = shown.find((e) => e.id === pick.engine);
   const canStart = chosen?.ready === true && !busy;
   return (
     <form
@@ -99,10 +101,10 @@ export function Setup({ config, pick, busy, ended, onPick, onStart }: Props) {
           ))}
         </div>
       </fieldset>
-      <fieldset class="field" disabled={busy} data-choices={engines.length}>
+      <fieldset class="field" disabled={busy} data-choices={shown.length}>
         <legend class="label">Tutor</legend>
         <div class="choices">
-          {engines.map((e) => (
+          {shown.map((e) => (
             <label key={e.id} class="choice">
               <input
                 type="radio"

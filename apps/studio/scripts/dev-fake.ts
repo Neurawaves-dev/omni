@@ -7,7 +7,11 @@
  * over real HTTP, prints both answers and exits (the local-run check). Nothing
  * leaves the machine.
  *
- *   node scripts/dev-fake.ts [--port 8788] [--smoke] [--password <judge password>]
+ * The page offers Omni's own tutor only, so the first click of "Start lesson" runs a lesson. The hosted agent needs a
+ * platform that can be reached, and the mock one cannot hold a call; `--mock-hosted` adds it, for checking what the
+ * page says when a call cannot connect (scripts/ui-check.ts does this for its `lesson-hosted` scenario).
+ *
+ *   node scripts/dev-fake.ts [--port 8788] [--smoke] [--mock-hosted] [--password <judge password>]
  */
 import { randomToken } from '../src/auth/password.ts';
 import { lessonReply } from './fake-lessons.ts';
@@ -21,7 +25,12 @@ const origin = `http://127.0.0.1:${port}`;
 // stays at 5, and test/auth.test.ts covers both): repeated runs of scripts/ui-check.ts must not lock the judge out.
 const studio = await startLocalStudio({
   port,
-  vars: { STUDIO_ORIGIN: origin, STUDIO_LOGIN_MAX_FAILURES_PER_IP: '1000' },
+  vars: {
+    STUDIO_ORIGIN: origin,
+    STUDIO_LOGIN_MAX_FAILURES_PER_IP: '1000',
+    // Unset, the hosted agent is not offered (/api/config says engines.hosted is false).
+    ...(args.includes('--mock-hosted') ? {} : { AGENT_ENGINE_URL: '' }),
+  },
 });
 const given = args.indexOf('--password');
 const password = given >= 0 ? (args[given + 1] ?? randomToken(15)) : randomToken(15);
