@@ -377,3 +377,11 @@ Follow-ups:
 - Spend for T21d: USD 0.0799 of the 0.50 allowed; the bridge's cost log is USD 0.194 in all. The platform's credit endpoint did not move after the sessions, so the account's billing page is the real check.
 - Unverified: that the platform's default model is outside its "premium LLM" add-on; the pricing text implies it, but no page lists the premium models.
 - Polish for T36: the step pill mixes "Step 2 of 3:" with the Arabic step name without isolation, so the colon lands at the end; the budget chip did not drop while the call's hold was open.
+
+## Conductor, 2026-11-17: accepted T35a
+- T35a (Sonnet high, 17 min) accepted and merged with no conflicts; seven commits, no real calls.
+- The agent's fresh-clone run of the README found a real bug: `omni render -o out/x.mp4` crashed with ENOENT when `out/` did not exist. Fixed in `packages/agent/src/render-command.ts` with a test.
+- Conductor's fresh clone of `build` after the merge: `pnpm install --frozen-lockfile`, `omni doctor` ready, `omni render examples/gallery/kinetic-title/scene.ts -o out/kinetic-title.mp4 --workers 1` in 11 s to a 16 s 1920x1080 H.264 and AAC file.
+- Conductor read the write-up and posts against the repo: the first commit date (2026-11-15 00:07 +01:00), 15 packages, 15 properties, the byte-identical worker renders, parity figures, the Arabic cue figures (with the by-construction caveat and the independent check), the hosted run, the bundle size and the ui-check count all match STATUS and LOG. No speed claim is made against Remotion or HyperFrames. The vendor is not named; the disclosure says a private adapter carried the real-voice measurements.
+- Owner edits flagged by the agent: add the repo, studio and video links to the posts; put the studio address and judge sign-in in Devpost's testing instructions once deployed; the write-up is in the first person.
+- Gates: typecheck, agent 193, kiro 77 (docs-site and post-length tests included), `pnpm docs:site` (73 pages; the one note is `examples/demo/`, which T35b adds), lint, licenses, secret scan and the vendor scan pass.
