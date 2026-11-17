@@ -20,6 +20,7 @@ const SKIP_DIRS = new Set([
   'docs',
   'fixtures',
   'scaffold-run',
+  'theme-run',
 ]);
 
 /** Source files: code that can throw. Tests and their fixtures only mention codes they expect. */

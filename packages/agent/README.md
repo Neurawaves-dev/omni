@@ -17,7 +17,8 @@ pnpm omni render scene.ts -o out/scene.mp4 --preset 9:16-1080p30 --workers 2
 pnpm omni render scene.json -o out/scene.mp4    # a JSON scene (.json); workers load it too
 pnpm omni scene check scene.json                # every problem with path, code and hint, or ok
 pnpm omni scene print scene.ts -o scene.json    # a TS scene as a JSON scene
-pnpm omni theme check clay                      # schema and WCAG AA contrast, by id or JSON file
+pnpm omni theme check clay                      # schema and WCAG AA contrast, by id, JSON file, theme folder or module
+pnpm omni theme new --brief "warm, hand-made" --provider cloudflare   # a theme module from a brief (or --image), repaired to AA
 pnpm omni voice script.txt -o assets/voice.wav --provider fake   # offline; neurawaves needs NEURAWAVES_API_KEY
 pnpm omni captions assets/voice.json -o out/voice.srt            # or .vtt / .ass, --karaoke, --format 9:16
 pnpm omni cache info                           # the disk cache in .omni/cache: speech results and rendered chunks (`cache clear`)

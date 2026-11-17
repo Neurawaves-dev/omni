@@ -26,7 +26,8 @@ pnpm omni <command> ...        # in the Omni checkout; `omni` where it is instal
 | `why <scene> <id> --at <t>` | One node: position, layout relations, visibility and opacity chain. |
 | `render <scene> -o <file>` | MP4, MOV, WebM, GIF, WAV or PNG frames. See [render.md](render.md). |
 | `scene check <file.json>` | Every problem of a JSON scene. `scene print <scene.ts>` writes a TS scene as JSON. See [scene.md](scene.md). |
-| `theme list`, `theme show <id>`, `theme check <id\|file.json>` | The registered themes; one theme's tokens; schema and WCAG AA contrast. See [themes.md](themes.md). |
+| `theme list`, `theme show <id>`, `theme check <id\|file.json\|folder\|module>` | The registered themes; one theme's tokens; schema and WCAG AA contrast of an id, a JSON file, a theme folder or a theme module. See [themes.md](themes.md). |
+| `theme new --brief "..."` or `--image <file>` | A model makes a theme from a brief or a reference image, repaired to AA, written as a theme module. See [pipeline.md](pipeline.md#theme-new). |
 | `voice <script> -o <wav>`, `captions <script\|json> -o <srt\|vtt\|ass>` | Narration and captions. See [speech.md](speech.md). |
 | `presets` | The output formats for `--preset`. |
 | `new <kind> <name>` | A scaffold with a passing test (below). |
