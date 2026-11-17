@@ -610,7 +610,10 @@ class OmniEngine implements LiveEngine {
   }
 
   #remember(user: string, assistant: string): void {
-    this.#history.push({ role: 'user', content: user }, { role: 'assistant', content: assistant });
+    // A turn that failed before the model said anything still keeps the turns in step (user, assistant), and an empty
+    // assistant message is refused by every model adapter, which would fail each turn after it.
+    const said = assistant === '' ? '(no answer: the turn failed)' : assistant;
+    this.#history.push({ role: 'user', content: user }, { role: 'assistant', content: said });
     while (this.#history.length > this.#o.maxHistory) this.#history.shift();
   }
 

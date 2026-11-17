@@ -306,6 +306,38 @@ describe('omni engine', () => {
     expect(() => engine.sendText('x')).toThrowError(expect.objectContaining({ code: 'OMNI_LIVE_DISPOSED' }));
   });
 
+  it('goes on after a turn whose model call failed: the next request carries no empty assistant message', async () => {
+    const time = fakeTime(10);
+    const audio = fakeAudioSink(time, { lead: 0.03 });
+    const speech = slowSpeech(time, 0.05);
+    const model = fakeLlm({ script: [{ text: 'Back again. Here is a {show dot}dot.' }], chunkSize: 7 });
+    let calls = 0;
+    const flaky = {
+      ...model,
+      async *stream(request: Parameters<typeof model.stream>[0]) {
+        if (calls++ === 0) throw new TypeError('Failed to fetch');
+        yield* model.stream(request);
+      },
+    };
+    const engine = omniEngine({
+      model: { provider: flaky, model: 'fake' },
+      speech: speech.provider,
+      audio,
+      scene: scene(),
+      timers: time.timers,
+    });
+    const errors: string[] = [];
+    engine.on('error', (e) => errors.push(e.error.code));
+    await engine.start();
+    await runUntil(time, engine.sendText('Hello?'));
+    expect(errors).toEqual(['OMNI_LIVE_MODEL']);
+    await runUntil(time, engine.sendText('Hello again?'));
+    expect(errors).toEqual(['OMNI_LIVE_MODEL']);
+    const sent = model.requests[0]?.messages ?? [];
+    expect(sent.map((m) => m.role)).toEqual(['user', 'assistant', 'user']);
+    expect(sent.every((m) => (m.content?.length ?? 0) > 0)).toBe(true);
+  });
+
   it('records what was heard: segments in session time, cut where the viewer interrupted', async () => {
     const { time, engine, audio } = setup(FIVE);
     await engine.start();

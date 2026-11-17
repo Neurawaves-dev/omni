@@ -1,0 +1,490 @@
+/*
+ * The studio's design system, part 2: the parts every page builds from.
+ * Buttons, fields, notices, menus and the small marks that carry state.
+ * Surfaces are told apart by tone, not by outlines; a hairline appears only
+ * where it carries meaning (a field's edge, a divider between regions).
+ */
+
+/* Buttons: 44 px tall, a press shrinks them a little, hover only where a pointer hovers. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-block-size: 2.75rem;
+  padding-inline: var(--s5);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--t-sm);
+  font-weight: 560;
+  line-height: 1.1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--d-fast) ease,
+    transform var(--d-fast) var(--ease-out);
+}
+
+.btn:active:not(:disabled, [aria-disabled="true"]) {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled, [aria-disabled="true"]) {
+    background: color-mix(in srgb, var(--ink) 9%, var(--surface));
+  }
+
+  .btn-primary:hover:not(:disabled, [aria-disabled="true"]) {
+    background: color-mix(in oklab, var(--accent-strong) 88%, var(--ink));
+  }
+
+  .btn-ghost:hover:not(:disabled, [aria-disabled="true"]) {
+    background: var(--hover);
+  }
+}
+
+.btn-primary {
+  background: var(--accent-strong);
+  color: var(--on-accent);
+}
+
+.btn-ghost {
+  background: transparent;
+}
+
+.btn-sunken {
+  background: var(--sunken);
+}
+
+.btn-lg {
+  min-block-size: 3.25rem;
+  padding-inline: var(--s6);
+  font-size: var(--t-md);
+}
+
+.btn-icon {
+  inline-size: 2.75rem;
+  padding-inline: 0;
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn svg {
+  flex: none;
+}
+
+/* A button that is held (push-to-talk). */
+.btn[aria-pressed="true"] {
+  background: var(--accent-strong);
+  color: var(--on-accent);
+}
+
+/* A card is a tonal surface, not an outlined box. */
+.card {
+  display: grid;
+  gap: var(--s4);
+  padding: var(--s6);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+/* Fields. */
+.field {
+  display: grid;
+  gap: var(--s2);
+}
+
+.field > label,
+.label {
+  font-size: var(--t-sm);
+  font-weight: 560;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+
+.input {
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding-inline: var(--s4);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--sunken);
+  box-shadow: inset 0 0 0 1px var(--hair);
+  color: var(--ink);
+  transition: box-shadow var(--d-fast) ease;
+}
+
+.input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.input[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 2px var(--bad);
+}
+
+.input:focus-visible {
+  outline-offset: 2px;
+}
+
+/* Choices: a segmented control and radio cards, both built on native radios. */
+.seg {
+  display: inline-flex;
+  padding: var(--s1);
+  gap: var(--s1);
+  border: 0;
+  border-radius: calc(var(--r-sm) + var(--s1));
+  background: var(--sunken);
+}
+
+.seg > label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 2.25rem;
+  padding-inline: var(--s4);
+  border-radius: var(--r-sm);
+  font-size: var(--t-sm);
+  font-weight: 560;
+  cursor: pointer;
+  transition: background-color var(--d-fast) ease;
+}
+
+.seg input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.seg > label:has(input:checked) {
+  background: var(--surface);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+.seg > label:has(input:focus-visible),
+.choice:has(input:focus-visible),
+.theme-row:has(input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.choice {
+  position: relative;
+  display: grid;
+  gap: var(--s1);
+  padding: var(--s4);
+  border-radius: var(--r-md);
+  background: var(--sunken);
+  cursor: pointer;
+  transition:
+    background-color var(--d-fast) ease,
+    box-shadow var(--d-fast) ease;
+}
+
+.choice input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.choice:has(input:checked) {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.choice:has(input:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.choice-title {
+  font-weight: 560;
+}
+
+.choice-note {
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+
+/* Notices: a message that needs attention. The bar carries the kind; the words stay in ink. */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+  padding: var(--s4);
+  border-inline-start: 4px solid var(--warn);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  font-size: var(--t-sm);
+}
+
+.notice[data-kind="error"] {
+  border-inline-start-color: var(--bad);
+}
+
+.notice[data-kind="info"] {
+  border-inline-start-color: var(--accent-2);
+}
+
+.notice-icon {
+  flex: none;
+  margin-block-start: 0.1rem;
+  color: var(--warn);
+}
+
+.notice[data-kind="error"] .notice-icon {
+  color: var(--bad);
+}
+
+.notice[data-kind="info"] .notice-icon {
+  color: var(--accent-2);
+}
+
+.notice-body {
+  display: grid;
+  gap: var(--s1);
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.notice-title {
+  font-weight: 600;
+}
+
+.notice-body > p {
+  margin: 0;
+}
+
+.notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-block-start: var(--s2);
+}
+
+/* A popover opens from a button in the top bar. It scales in from its button and leaves at once. */
+.pop-wrap {
+  position: relative;
+}
+
+.pop {
+  position: absolute;
+  margin: 0;
+  border: 0;
+  color: inherit;
+  inset-block-start: calc(100% + var(--s2));
+  inset-inline: auto 0;
+  z-index: 40;
+  min-inline-size: 15rem;
+  max-inline-size: min(22rem, calc(100vw - 2 * var(--s4)));
+  padding: var(--s2);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transform-origin: top right;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--d-fast) ease,
+    transform var(--d-base) var(--ease-out);
+}
+
+@starting-style {
+  .pop {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+}
+
+.pop[data-align="start"] {
+  inset-inline: 0 auto;
+  transform-origin: top left;
+}
+
+[dir="rtl"] .pop {
+  transform-origin: top left;
+}
+
+.pop-title {
+  padding: var(--s2) var(--s3);
+  color: var(--muted);
+  font-size: var(--t-xs);
+  font-weight: 560;
+}
+
+/* Theme rows. */
+.theme-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  max-block-size: min(26rem, 70dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.theme-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s2) var(--s3);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+
+.theme-row input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .theme-row:hover {
+    background: var(--hover);
+  }
+}
+
+.theme-row:has(input:checked) {
+  background: var(--hover);
+}
+
+.theme-name {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+  font-size: var(--t-sm);
+  font-weight: 560;
+  line-height: 1.25;
+}
+
+.theme-name small {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.swatch {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  inline-size: 2rem;
+  block-size: 2rem;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--hair);
+}
+
+.swatch i {
+  background: var(--sw-bg);
+}
+
+.swatch i:last-child {
+  background: var(--sw-accent);
+}
+
+.check {
+  color: var(--accent);
+  opacity: 0;
+}
+
+.theme-row:has(input:checked) .check {
+  opacity: 1;
+}
+
+/* A meter: how much of a limit is left. */
+.meter {
+  display: block;
+  inline-size: 100%;
+  block-size: 0.375rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--sunken);
+}
+
+.meter > i {
+  display: block;
+  block-size: 100%;
+  inline-size: var(--fill, 100%);
+  border-radius: inherit;
+  background: var(--accent);
+  transition:
+    inline-size var(--d-base) var(--ease-out),
+    background-color var(--d-base) ease;
+}
+
+.meter[data-low="true"] > i {
+  background: var(--warn);
+}
+
+.meter[data-empty="true"] > i {
+  background: var(--bad);
+}
+
+/* A small marker for state. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 0.25rem var(--s3);
+  border-radius: 999px;
+  background: var(--sunken);
+  font-size: var(--t-xs);
+  font-weight: 560;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.dot {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.dot[data-on="true"] {
+  background: var(--good);
+}
+
+.spin {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border: 2.5px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-block-start-color: currentColor;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+    border-inline-end-color: currentColor;
+  }
+
+  .pop {
+    transition-property: opacity;
+  }
+}

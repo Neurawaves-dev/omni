@@ -13,7 +13,7 @@ import { convertV4MiniflareOptions, Miniflare } from 'miniflare';
 import { hashPassword } from '../src/auth/password.ts';
 import type { Db } from '../src/db.ts';
 import type { FakeReply } from '../test/fixtures/fake-ai.ts';
-import { buildAll, DIST, STUDIO } from './build.ts';
+import { buildAll, DIST, PUBLIC, STUDIO } from './build.ts';
 
 export const ORIGIN = 'https://studio.test';
 export const VOICE_URL = 'https://voice.test';
@@ -57,9 +57,9 @@ export type VoiceBehaviour = 'ok' | 'refuse' | 'error-event' | 'cut';
 
 const sse = (event: string, data: unknown) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
 
-/** A tiny valid WAV: 0.1 s of silence at 8 kHz, 16-bit mono. */
-function silentWav(): Uint8Array {
-  const samples = 800;
+/** A valid WAV of silence at 8 kHz, 16-bit mono: 0.1 s unless told otherwise. */
+function silentWav(seconds = 0.1): Uint8Array {
+  const samples = Math.max(800, Math.round(8000 * seconds));
   const b = new Uint8Array(44 + samples * 2);
   const v = new DataView(b.buffer);
   const tag = (at: number, s: string) => {
@@ -84,6 +84,8 @@ function silentWav(): Uint8Array {
 export class FakeVoice {
   readonly requests: VoiceRequest[] = [];
   next: VoiceBehaviour[] = [];
+  /** The audio lasts as long as its words do (0.3 s a word), like a real voice. Tests keep the short clip. */
+  paced = false;
 
   async handle(request: Request): Promise<Response> {
     const url = new URL(request.url);
@@ -108,7 +110,7 @@ export class FakeVoice {
         .split(/\s+/)
         .filter(Boolean)
         .map((t, i) => ({ t, s: i * 0.3, e: i * 0.3 + 0.25 }));
-      const wav = silentWav();
+      const wav = this.paced ? silentWav(words.length * 0.3 + 0.1) : silentWav();
       const parts = [
         sse('meta', {
           id: 'req_fake',
@@ -250,6 +252,13 @@ export async function startLocalStudio(options: LocalOptions = {}): Promise<Loca
           scriptPath: join(DIST, 'test-worker.js'),
           compatibilityDate: cfg.compatibility_date,
           compatibilityFlags: cfg.compatibility_flags ?? [],
+          // The browser app, as wrangler's `assets` config sets it up: the Worker runs first and asks for files.
+          assets: {
+            directory: PUBLIC,
+            binding: 'ASSETS',
+            run_worker_first: true,
+            routerConfig: { has_user_worker: true },
+          },
           d1Databases: { DB: 'omni-studio' },
           r2Buckets: { RENDERS: 'omni-studio-renders' },
           durableObjects: { LIVE: { className: 'LiveSession', useSQLite: true } },

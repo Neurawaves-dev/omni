@@ -11,6 +11,9 @@
   // scripts/build.ts bundles src/ (with the browser bundle inlined) before wrangler runs.
   "build": { "command": "node scripts/build.ts" },
   "no_bundle": true,
+  // The browser app (Preact), built by the same script into dist/public. The Worker runs first for every request, so
+  // each file is served with the page's CSP and cache rules (src/ui/page.ts).
+  "assets": { "directory": "dist/public", "binding": "ASSETS", "run_worker_first": true },
   "compatibility_date": "2026-11-01",
   "observability": { "enabled": true },
   "d1_databases": [

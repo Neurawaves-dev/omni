@@ -49,7 +49,7 @@ export const SPEECH_ERRORS = {
   },
   OMNI_SPEECH_NO_KEY: {
     summary: 'The Neurawaves adapter has no API key.',
-    hint: 'Set NEURAWAVES_API_KEY in the environment of the server or CLI (never in browser code), or pass `apiKey`. For offline work use the fake provider (`--provider fake`).',
+    hint: 'Set the Neurawaves API key in the environment of the server or CLI (never in browser code; docs/agents/speech.md names the variable), or pass `apiKey`. For offline work use the fake provider (`--provider fake`).',
   },
   OMNI_SPEECH_BROWSER: {
     summary: 'The Neurawaves adapter was used from browser code.',

@@ -93,6 +93,14 @@ export type Page = {
   waitFor(expression: string, timeoutMs?: number): Promise<void>;
   /** A PNG of the viewport. */
   screenshot(width: number, height: number): Promise<Uint8Array>;
+  /** Press and release a key like a user: "Tab", "Shift+Tab", "Enter", "Space", "Escape", "ArrowDown", or one character. */
+  press(key: string): Promise<void>;
+  /** Insert text where the focus is, as typing would. */
+  typeText(text: string): Promise<void>;
+  /** A left-button mouse event at a point of the viewport (a press and a release make a click or a hold). */
+  mouse(type: 'move' | 'down' | 'up', x: number, y: number): Promise<void>;
+  /** Emulate media features, for example { "prefers-color-scheme": "dark", "prefers-reduced-motion": "reduce" }. */
+  emulateMedia(features: Record<string, string>): Promise<void>;
   close(): Promise<void>;
 };
 
@@ -110,6 +118,18 @@ export type Browser = {
 };
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+const MODIFIERS: Record<string, number> = { Alt: 1, Control: 2, Meta: 4, Shift: 8 };
+const KEYS: Record<string, { code: string; vk: number; text?: string }> = {
+  Tab: { code: 'Tab', vk: 9 },
+  Enter: { code: 'Enter', vk: 13, text: '\r' },
+  Space: { code: 'Space', vk: 32, text: ' ' },
+  Escape: { code: 'Escape', vk: 27 },
+  ArrowLeft: { code: 'ArrowLeft', vk: 37 },
+  ArrowUp: { code: 'ArrowUp', vk: 38 },
+  ArrowRight: { code: 'ArrowRight', vk: 39 },
+  ArrowDown: { code: 'ArrowDown', vk: 40 },
+};
 
 /** Bytes per chunk when copying out of a page (as base64, about 5.3 MB per message). */
 const CHUNK = 4 * 1024 * 1024;
@@ -288,12 +308,58 @@ async function start(options: LaunchOptions, noSandbox: boolean): Promise<Browse
         throw new Error(`timed out waiting for ${expression}`);
       },
       async screenshot(w, h) {
+        // The clip is in page coordinates, so a scrolled page needs the viewport's own position.
+        const metrics = (await send('Page.getLayoutMetrics', {}, sessionId)) as {
+          cssVisualViewport?: { pageX: number; pageY: number };
+        };
+        const at = metrics.cssVisualViewport ?? { pageX: 0, pageY: 0 };
         const shot = (await send(
           'Page.captureScreenshot',
-          { format: 'png', clip: { x: 0, y: 0, width: w, height: h, scale: 1 }, captureBeyondViewport: false },
+          {
+            format: 'png',
+            clip: { x: at.pageX, y: at.pageY, width: w, height: h, scale: 1 },
+            captureBeyondViewport: false,
+          },
           sessionId,
         )) as { data: string };
         return new Uint8Array(Buffer.from(shot.data, 'base64'));
+      },
+      async press(key) {
+        const parts = key.split('+');
+        const name = parts.pop() as string;
+        const modifiers = parts.reduce((m, p) => m | (MODIFIERS[p] ?? 0), 0);
+        const named = KEYS[name];
+        const text = named?.text ?? (name.length === 1 ? name : undefined);
+        const base = {
+          key: name === 'Space' ? ' ' : name,
+          code: named?.code ?? '',
+          windowsVirtualKeyCode: named?.vk ?? 0,
+          modifiers,
+        };
+        await send(
+          'Input.dispatchKeyEvent',
+          { type: text === undefined ? 'rawKeyDown' : 'keyDown', ...base, ...(text === undefined ? {} : { text }) },
+          sessionId,
+        );
+        await send('Input.dispatchKeyEvent', { type: 'keyUp', ...base }, sessionId);
+      },
+      async typeText(text) {
+        await send('Input.insertText', { text }, sessionId);
+      },
+      async mouse(type, x, y) {
+        const kind = { move: 'mouseMoved', down: 'mousePressed', up: 'mouseReleased' }[type];
+        await send(
+          'Input.dispatchMouseEvent',
+          { type: kind, x, y, button: type === 'move' ? 'none' : 'left', clickCount: type === 'move' ? 0 : 1 },
+          sessionId,
+        );
+      },
+      async emulateMedia(features) {
+        await send(
+          'Emulation.setEmulatedMedia',
+          { features: Object.entries(features).map(([name, value]) => ({ name, value })) },
+          sessionId,
+        );
       },
       async close() {
         logs.delete(sessionId);

@@ -2,7 +2,9 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
-    "types": ["node", "@cloudflare/workers-types"]
+    "types": ["node", "@cloudflare/workers-types"],
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact"
   },
   "include": ["browser", "scripts", "test", "vitest.config.ts"],
   "exclude": ["test/fixtures/worker.ts", "test/fixtures/fake-ai.ts"]

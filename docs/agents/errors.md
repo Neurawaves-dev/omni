@@ -639,6 +639,12 @@ Every studio error answers `{ error: { code, message, hint, type, status, detail
 ### OMNI_STUDIO_NOT_FOUND
 404. No such route, or the render or live session does not exist for this user (another user's are reported as missing). Fix: check the path and the id.
 
+### OMNI_STUDIO_OFFLINE
+Browser only, status 0. The studio UI could not reach the studio at all: the network is down, the Worker is unreachable, or the request was blocked before it left the browser. Nothing was charged. Fix: check the connection, then reload the page or try the action again.
+
+### OMNI_STUDIO_UNKNOWN
+Browser only. The studio answered with an error the UI could not read as `{ error: { code } }`, for example a proxy's HTML error page. `status` keeps the HTTP status. Fix: reload; if it repeats, read the Worker's logs for that request.
+
 ### OMNI_STUDIO_METHOD
 405 with `Allow`. The route exists for another method. Fix: use the method in `Allow`.
 

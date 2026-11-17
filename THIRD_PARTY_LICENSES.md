@@ -16,11 +16,11 @@ Platform-specific binary packages are listed once, with `<platform>` in the name
 - CC0-1.0: 1
 - ISC: 10
 - MIT OR Apache-2.0: 6
-- MIT: 169
-- MPL-2.0: 3
+- MIT: 170
+- MPL-2.0: 4
 - Python-2.0: 1
 
-## Runtime dependencies (127)
+## Runtime dependencies (128)
 
 | Package | Version | License | Homepage |
 |---|---|---|---|
@@ -116,6 +116,7 @@ Platform-specific binary packages are listed once, with `<platform>` in the name
 | parseurl | 1.3.3 | MIT | https://github.com/pillarjs/parseurl#readme |
 | path-key | 3.1.1 | MIT | https://github.com/sindresorhus/path-key#readme |
 | pkce-challenge | 5.0.1 | MIT | https://github.com/crouchcd/pkce-challenge#readme |
+| preact | 11.2.0 | MIT | https://preactjs.com |
 | proxy-addr | 2.0.8 | MIT | https://github.com/jshttp/proxy-addr#readme |
 | qs | 6.17.1 | BSD-3-Clause | https://github.com/ljharb/qs |
 | range-parser | 1.3.0 | MIT | https://github.com/jshttp/range-parser#readme |
@@ -152,7 +153,7 @@ Platform-specific binary packages are listed once, with `<platform>` in the name
 | zod | 4.6.7 | MIT | https://zod.dev |
 | zod-to-json-schema | 3.25.2 | ISC | https://github.com/StefanTerdell/zod-to-json-schema#readme |
 
-## Development dependencies (99)
+## Development dependencies (100)
 
 | Package | Version | License | Homepage |
 |---|---|---|---|
@@ -194,6 +195,7 @@ Platform-specific binary packages are listed once, with `<platform>` in the name
 | @vitest/spy | 5.1.0 | MIT | https://vitest.dev/api/mock |
 | argparse | 2.0.1 | Python-2.0 | https://github.com/nodeca/argparse#readme |
 | assertion-error | 2.0.1 | MIT | https://github.com/chaijs/assertion-error#readme |
+| axe-core | 4.14.0 | MPL-2.0 | https://www.deque.com/axe/ |
 | blake3-wasm | 2.1.5 | MIT | https://github.com/connor4312/blake3#readme |
 | chai | 6.3.0 | MIT | http://chaijs.com |
 | cookie | 0.7.2, 1.1.1 | MIT | https://github.com/jshttp/cookie#readme |
