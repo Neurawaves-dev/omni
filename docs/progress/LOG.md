@@ -393,3 +393,10 @@ Follow-ups:
 - Spend: T35b USD 0.169 (two hosted lessons 0.047, narration in the old voice 0.066, in the new voice 0.056); the bridge's cost log is USD 0.369 over 117 lines, all parse.
 - Not checked by ear (the conductor cannot listen): the voice, the music balance and the duck amount. The owner should listen before submission.
 - Gates: typecheck, examples 130 (3 skipped), agent 193, kiro 77, lint, secret scan, docs site and the vendor scan pass.
+
+## Conductor, 2026-11-17: T36 round 1 processed
+- T36 round 1 (Sonnet xhigh, 31 min, independent, report only) merged: 0 blocking, 7 should-fix, 7 polish. The judge path from a fresh clone, the studio on `dev:fake`, the Devpost checklist (video 169.4 s, no third-party marks or music, `.kiro/` committed, LICENSE), docs links, scans and the full `pnpm -r test` (4 min 47 s, every package passing) were clean.
+- Conductor fixed the doc findings (`964f22a`): F04 (20 commands, not 18), F05 (the two math examples' READMEs now describe their `scene.json`), F07 (the studio canvas plays five example scenes), F09 (193, 116 or 130, 14.8 KB, 2:49), F10 (the quadratic sheet re-made at 30.2 s instead of the mid-crossfade 30.8 s, and looked at), F11 (the disclosure names the demo's synthetic narration and the two real hosted calls), and F14's `homepage` and `repository` fields.
+- F03: 18 merge commits carry the owner's personal email. Cause: the conductor's `git merge --no-ff -m` without `-c user.email` uses the global git email. From now on every merge passes the no-reply email on the command line (the T36 merge is the first). Rewriting the 18 commits needs a force push of `build`, so it waits for the owner's decision before the repo goes public.
+- A push inside a compound command was blocked by the push-target policy; the conductor ran the checks and commit first and pushed with a plain `git push -q origin build`.
+- Next: T36a (studio fixes F01, F06, F14, F13, F02, F08) on Sonnet xhigh, then T35c (video zoom and a re-captured Arabic lesson), then audit round 2.

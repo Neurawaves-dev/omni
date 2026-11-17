@@ -392,6 +392,9 @@
   - Review UI polish against the frontend skills, docs accuracy, examples quality and the demo video.
   - Every finding becomes a task.
   - Done when: two audits in a row find nothing blocking.
+  - Round 1 (2026-11-17, `docs/progress/audits/T36-round-1.md`): 0 blocking, 7 should-fix, 7 polish. The conductor fixed F04, F05, F07, F09, F10, F11 and the package fields of F14. F03 (personal email on 18 merge commits) waits for the owner. The rest:
+- [ ] T36a [SONNET xhigh] Studio fixes from audit round 1, in this order, one commit each: F01 (`dev:fake` offers only Omni's own engine, or defaults the pick to it when it is ready); F06 (refresh the budget after a failed hosted join, and while a hosted call's hold is open); F14 (the Worker serves the app shell for unknown page routes, JSON stays for `/api/*`); F13 (find the studio test that leaves a request open and close it, so no "Worker hung" line prints); F02 (RUNBOOK: the hosted adapter must be reachable over public HTTPS from the Worker, how to check `/api/config`, and step 2.3 only for `STUDIO_MODELS`); F08 (Arabic lessons: interface strings in Arabic, readable cue names, Arabic-Indic digits on Arabic boards, a mirrored Send icon, and the step pill isolated so "Step 2 of 3:" does not reorder). Done when T23's checks hold (bundle guard, initial bundle at most 250 KB gzipped, axe clean, keyboard reach), the full ui-check passes, and Arabic screenshots at 1440 and 375 px have been looked at.
+- [ ] T35c [SONNET high] Demo video update after T36a: crop or zoom the studio and lesson footage to the canvas, transcript and cue strip so interface text reads at 720p (F12), and re-capture the Arabic lesson footage with T36a's Arabic interface (one real hosted run, at most 100 s). Re-render with the existing narration and mix; no new narration.
 
 ## Owner actions (outside the build)
 - (Dropped 2026-11-17 with Ember, D3: no AI Gateway credits are needed.)
