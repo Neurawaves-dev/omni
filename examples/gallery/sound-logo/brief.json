@@ -1,0 +1,80 @@
+{
+  "$schema": "https://omni.neurawaves.dev/schema/brief.schema.json",
+  "title": "Sound logo: a logo sting cut to synthesized sound",
+  "role": "A motion designer and sound designer who writes Omni scenes as code, looks at a still of every beat before rendering, and checks the loudness of the mix.",
+  "objective": "Open a short film with an eight second logo sting for an invented film company, where every visual change lands on a beat of a synthesized score and the mix sits at the platform loudness.",
+  "format": {
+    "aspect": "16:9",
+    "durationSeconds": 8,
+    "fps": 30,
+    "platform": "film opener",
+    "sound": "music",
+    "language": "en"
+  },
+  "story": {
+    "audience": "Viewers of a short film who should feel a studio's identity in the first eight seconds, with the sound on.",
+    "structure": "Darkness and a pulse, a build to one impact, the mark and the name, a bright note for the tagline, then black.",
+    "beats": [
+      "In the dark a heartbeat starts and a thin crimson line draws from the center, brightening on every pulse.",
+      "A riser builds for two seconds while the line reaches its full length.",
+      "On the beat before the impact the line opens into a split disc, half ink and half crimson, under a whoosh.",
+      "On the impact a flash, a small punch of scale, the studio name appears letter by letter, and its spacing closes in.",
+      "A chime on the next beat brings in the tagline between two gold rules; one low thud closes the piece and the picture fades to black."
+    ],
+    "callToAction": "Cut your film in after the last frame."
+  },
+  "artDirection": {
+    "mood": "Cinematic, restrained and heavy with silence, like a noir title card",
+    "theme": "noir",
+    "palette": "Near black, bone white for the name, crimson for the line and half of the mark, gold only for the tagline and its rules.",
+    "typography": "A thin Source Serif 4 for the name, set wide and closing in, and a small Inter label with wide tracking for the tagline.",
+    "references": ["Studio ident sequences", "Black and white title cards"]
+  },
+  "motionLanguage": {
+    "rhythm": "A beat every half second at 120 BPM: the pulse starts on the first beat, the riser on the second, the opening on the fifth, the impact on the sixth, the chime on the eighth.",
+    "easing": "Long cubic-bezier moves and quartic ease-outs from the theme, no springs, no overshoot.",
+    "camera": "A slow push-in over the whole piece, as the theme says.",
+    "transitions": "One flash on the impact and one fade to black.",
+    "bpm": 120
+  },
+  "bannedCliches": [
+    "random particle bursts",
+    "excessive glow",
+    "lens flares",
+    "gradients with no reason",
+    "RGB split",
+    "constant camera shake",
+    "bouncy easing everywhere",
+    "meaningless 3D rotation",
+    "generic SaaS illustrations",
+    "borrowed music or a real studio's mark"
+  ],
+  "technical": {
+    "constraints": [
+      "Every text pair passes WCAG AA contrast.",
+      "The name and tagline stay inside the 16:9 safe zone.",
+      "Everything is drawn or synthesized in code: no image, font, music or sample from outside, and the studio is invented.",
+      "The mix measures -14 LUFS within 0.5 LU with the true peak at or under -1 dBTP.",
+      "Scenes are deterministic: noise comes from seeded generators and the grain's phase is the frame number."
+    ],
+    "packs": ["audio", "text", "vector", "themes"],
+    "captions": false
+  },
+  "qaLoop": {
+    "steps": [
+      "Mix the audio alone and read the beats, the loudness and the peaks.",
+      "Draw one still per beat with `omni stills` and read them.",
+      "Look at each still and read `omni inspect` for the frames that look wrong.",
+      "Run `omni check` on the scene and fix what it lists.",
+      "Revise, then render the whole piece with `--workers 1` and measure the file with ffmpeg."
+    ],
+    "checks": [
+      "Visual hierarchy: one thing leads in every frame.",
+      "Every picture change sits on a beat anchor.",
+      "Nothing clipped or outside the safe zone.",
+      "Color contrast and a limited palette.",
+      "Loudness within 0.5 LU of the target and no clipping."
+    ],
+    "maxRounds": 3
+  }
+}

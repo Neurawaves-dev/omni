@@ -1,0 +1,21 @@
+{
+  "scene": "gallery-sound-logo",
+  "recordedWith": {
+    "node": "v26.8.1",
+    "v8": "14.6.202.34-node.28",
+    "canvaskit": "0.42.0"
+  },
+  "frames": {
+    "78": "e0ad996f0f7d5b0a90c5848cade0c474865f7688b98f62a67d32729df1ce1cf3",
+    "92": "d00a15f5a72c8ccc7a92ffcf33c5d10ace02eea8a3cdcba1a425e4d67a7106a6",
+    "150": "1151b93ba999194a08965cdaf6c75ce6ed1b1ce795cd5eca45d4de31cb24d9a2"
+  },
+  "audio": {
+    "blake3": "68624585143408617488b865f206db4f5b5494975dd240e980b3fa1fbcc130e8",
+    "frames": 384000,
+    "sampleRate": 48000,
+    "channels": 2,
+    "integrated": -14.014,
+    "truePeak": -1.02
+  }
+}
