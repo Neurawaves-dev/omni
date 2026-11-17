@@ -41,6 +41,11 @@ export const omniRender: Tool = {
       preset: { type: 'string', description: 'Output format, for example 9:16-1080p30 (see omni_assets formats).' },
       workers: { type: 'integer', minimum: 1, maximum: 2, description: 'Worker threads (default 1; at most 2).' },
       noAudio: { type: 'boolean', description: 'Render without sound.' },
+      diskCache: {
+        type: 'boolean',
+        description:
+          'Keep rendered 120-frame chunks in .omni/cache and reuse them: an unchanged scene, or a new voice track, is not drawn again. The reply has chunkCache with the hits and misses.',
+      },
       confirm: {
         type: 'boolean',
         description:
@@ -58,6 +63,7 @@ export const omniRender: Tool = {
     if (args.preset !== undefined) argv.push('--preset', args.preset as string);
     argv.push('--workers', String((args.workers as number | undefined) ?? 1));
     if (args.noAudio === true) argv.push('--no-audio');
+    if (args.diskCache === true) argv.push('--disk-cache');
     if (args.confirm === true) argv.push('--yes');
     await mkdir(dirname(output), { recursive: true });
     const result = await runJson(ctx.run, ctx.project, argv);

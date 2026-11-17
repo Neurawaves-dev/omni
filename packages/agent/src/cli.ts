@@ -4,6 +4,7 @@
  * lists them and `omni <command> --help` shows one command's options.
  */
 import { briefCheckCommand, briefInitCommand } from './commands/brief.ts';
+import { cacheClearCommand, cacheInfoCommand } from './commands/cache.ts';
 import { checkCommand } from './commands/check.ts';
 import { docsCommand } from './commands/docs.ts';
 import { doctorCommand } from './commands/doctor.ts';
@@ -42,6 +43,8 @@ export const COMMANDS: readonly Command[] = [
   sceneCheckCommand,
   scenePrintCommand,
   newCommand,
+  cacheInfoCommand,
+  cacheClearCommand,
   mcpCommand((argv, io) => cli.main(argv, io)),
   themeListCommand,
   themeShowCommand,

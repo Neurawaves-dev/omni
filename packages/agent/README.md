@@ -20,6 +20,8 @@ pnpm omni scene print scene.ts -o scene.json    # a TS scene as a JSON scene
 pnpm omni theme check clay                      # schema and WCAG AA contrast, by id or JSON file
 pnpm omni voice script.txt -o assets/voice.wav --provider fake   # offline; neurawaves needs NEURAWAVES_API_KEY
 pnpm omni captions assets/voice.json -o out/voice.srt            # or .vtt / .ass, --karaoke, --format 9:16
+pnpm omni cache info                           # the disk cache in .omni/cache: speech results and rendered chunks (`cache clear`)
+pnpm omni render scene.ts -o out/scene.mp4 --disk-cache   # reuse rendered chunks; a hit is byte-identical to a miss
 pnpm omni new node my-card                      # also effect, transition, check, theme, sound, pack
 pnpm omni doctor                                # Node, ffmpeg, encoders, CanvasKit, fonts, a browser
 pnpm omni mcp --project .                       # the MCP server on stdio
@@ -34,6 +36,7 @@ Every command takes `--json` (machine output on stdout, errors as `{ ok: false, 
 - `src/framework/`: the command framework. `defineCommand({ name, summary, usage, args, flags, run })` with typed flags (`string`, `int`, `number`, `boolean`, `list`; `required`, `default`, `choices`, `min`, `max`), generated help, `--json`, exit codes. `createCli(commands, intro)` returns `{ main, usage }`.
 - `src/cli.ts`: the command table (`COMMANDS`) and `main(argv, io)`. `src/commands/`: one file per command; `render-command.ts`, `scene-commands.ts` and `speech-commands.ts` keep the older ones.
 - `src/brief/`, `src/storyboard/`, `src/cost/`, `src/model.ts`: the pipeline: brief layers and their check, storyboard generation and reading, the cost estimate and its limits, and the choice of model provider.
+- `src/cache/`: the disk cache: the store (atomic entries under `.omni/cache/`), the engine fingerprint, the composition key, the speech provider wrapper and the chunked render. It uses `@omni/render` as it is.
 - `src/inspect/`: `sceneState(ir, t)` evaluates a scene with `prepare` and `evaluate` and reads every node's resolved props through the evaluator itself (a hidden probe node asks `ctx.prop(id, name)`), so `inspect` and `why` never re-derive a value. `format.ts` writes the text.
 - `src/mcp/`: the MCP server (`createMcpServer`, `serveMcp`) on `@modelcontextprotocol/sdk`, the ten tools, the `omni_exec` worker, the input checker and the project-path rule.
 - `src/scaffold/`: the files of each `omni new` kind. `src/docs.ts`: the docs index and pages. `src/errors.ts`: the `OMNI_AGENT_*` codes.

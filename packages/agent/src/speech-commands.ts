@@ -25,9 +25,12 @@ import {
   parseProviderSpec,
   VOICE_PROVIDER_ENV,
 } from '@omni/speech/node';
+import { type CachedProvider, cachedProvider, speechKey } from './cache/speech.ts';
+import { CacheStore, cacheRoot } from './cache/store.ts';
 import type { Estimate } from './cost/estimate.ts';
 import { COST_FLAGS, type CostFlags, previewCost } from './cost/gate.ts';
 import { estimateVoice } from './cost/steps.ts';
+import { shown } from './frames.ts';
 import { parseCommand } from './framework/flags.ts';
 import { defineCommand, type FlagSpecs, type Io, UsageError } from './framework/types.ts';
 
@@ -45,6 +48,10 @@ const NARRATION_FLAGS = {
   'no-word-timing': {
     type: 'boolean',
     description: 'Ask for audio only and find word times by transcription.',
+  },
+  'no-disk-cache': {
+    type: 'boolean',
+    description: 'Do not read or write the speech cache (.omni/cache/speech). Provider modules are never cached.',
   },
   ...COST_FLAGS,
 } as const satisfies FlagSpecs;
@@ -69,6 +76,8 @@ export type SpeechArgs = {
   speed?: number;
   model?: string;
   wordTiming: boolean;
+  /** False with --no-disk-cache. */
+  diskCache: boolean;
   /** --yes, --max-usd and --max-render-minutes: the limits of the cost preview. */
   cost: CostFlags;
   format?: CaptionFormat;
@@ -108,6 +117,7 @@ function toSpeechArgs(
     ...(speed === undefined ? {} : { speed }),
     ...(typeof v.model === 'string' ? { model: v.model } : {}),
     wordTiming: v['no-word-timing'] !== true,
+    diskCache: v['no-disk-cache'] !== true,
     cost: {
       yes: v.yes === true,
       ...(typeof v['max-usd'] === 'number' ? { 'max-usd': v['max-usd'] } : {}),
@@ -145,22 +155,64 @@ const narrateOptions = async (a: SpeechArgs, io: Io) => ({
 
 type NarrateOptionsOf = Awaited<ReturnType<typeof narrateOptions>>;
 
-/** Estimate the speech of a script, print it, and stop above the limits (OMNI_AGENT_COST) before anything is sent. */
-function previewVoice(script: string, options: NarrateOptionsOf, a: SpeechArgs, io: Io): Estimate {
+/** What a narration is going to do: the options to narrate with (the speech cache wrapped around the provider), its estimate and its cache. */
+type Prepared = { options: NarrateOptionsOf; estimate: Estimate; cache: CachedProvider | undefined };
+
+/**
+ * Estimate the speech of a script, print it, and stop above the limits (OMNI_AGENT_COST) before anything is sent.
+ * Pieces the speech cache already holds are not billed. Provider modules are not cached: their code cannot be fingerprinted.
+ */
+async function prepareNarration(script: string, a: SpeechArgs, io: Io): Promise<Prepared> {
+  const options = await narrateOptions(a, io);
   const spec = a.provider ?? (process.env[VOICE_PROVIDER_ENV] || DEFAULT_PROVIDER);
   const kind = parseProviderSpec(absoluteProviderSpec(spec, io.cwd)).kind;
-  return previewCost(
+  const store = a.diskCache && kind !== 'module' ? new CacheStore(cacheRoot(io.cwd)) : undefined;
+  const estimate = previewCost(
     io,
     a.json,
-    estimateVoice(script, options.provider, { kind, lang: a.lang, model: a.model }),
+    estimateVoice(script, options.provider, {
+      kind,
+      lang: a.lang,
+      model: a.model,
+      ...(store === undefined
+        ? {}
+        : {
+            isCached: (piece: string) =>
+              store.has(
+                'speech',
+                speechKey(options.provider, {
+                  text: piece,
+                  ...(a.voice === undefined ? {} : { voice: a.voice }),
+                  ...(a.model === undefined ? {} : { model: a.model }),
+                  speed: a.speed ?? 1,
+                  lang: a.lang,
+                  wordTiming: a.wordTiming,
+                }),
+              ),
+          }),
+    }),
     a.cost,
   );
+  if (store === undefined) return { options, estimate, cache: undefined };
+  const cache = cachedProvider(options.provider, store);
+  return { options: { ...options, provider: cache }, estimate, cache };
+}
+
+/** What the cache did, for --json, and a line for stderr when it saved a request. */
+function cacheReport(cache: CachedProvider | undefined, a: SpeechArgs, io: Io) {
+  if (cache === undefined) return { enabled: false, hits: 0, misses: 0, savedCharacters: 0 };
+  const { hits, misses, savedCharacters } = cache.stats;
+  if (hits > 0 && !a.json) {
+    io.stderr(
+      `speech cache: ${hits} of ${hits + misses} requests served from ${shown(io.cwd, cacheRoot(io.cwd))}, ${savedCharacters} characters not sent\n`,
+    );
+  }
+  return { enabled: true, hits, misses, savedCharacters };
 }
 
 async function voiceRun(a: SpeechArgs, io: Io): Promise<number> {
   const script = await readFile(resolve(io.cwd, a.input), 'utf8');
-  const options = await narrateOptions(a, io);
-  const estimate = previewVoice(script, options, a, io);
+  const { options, estimate, cache } = await prepareNarration(script, a, io);
   const written = await narrateToFile(script, resolve(io.cwd, a.output), options);
   const summary = {
     wav: written.wav,
@@ -174,6 +226,7 @@ async function voiceRun(a: SpeechArgs, io: Io): Promise<number> {
     requests: written.requests.length,
     timing: written.timing,
     estimate,
+    cache: cacheReport(cache, a, io),
   };
   if (a.json) io.stdout(`${JSON.stringify(summary, null, 2)}\n`);
   else {
@@ -203,9 +256,9 @@ async function captionsRun(a: SpeechArgs, io: Io): Promise<number> {
   if (extname(input).toLowerCase() === '.json') n = await loadNarration(input);
   else {
     const script = await readFile(input, 'utf8');
-    const options = await narrateOptions(a, io);
-    previewVoice(script, options, a, io);
+    const { options, cache } = await prepareNarration(script, a, io);
     n = await narrate(script, { ...options, decoder: ffmpegDecoder });
+    cacheReport(cache, a, io);
   }
   const captions = buildCaptions(n.words, { lang: n.lang, ...(a.format === undefined ? {} : { format: a.format }) });
   const ext = extname(a.output).toLowerCase();

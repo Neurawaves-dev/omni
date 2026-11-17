@@ -43,7 +43,13 @@ export function estimateThemeNew(
 export function estimateVoice(
   script: string,
   provider: SpeechProvider,
-  options: { kind: 'fake' | 'neurawaves' | 'module'; lang: string; model: string | undefined },
+  options: {
+    kind: 'fake' | 'neurawaves' | 'module';
+    lang: string;
+    model: string | undefined;
+    /** True for a piece of text the speech cache already holds: it is not billed. */
+    isCached?: (piece: string) => boolean;
+  },
 ): Estimate {
   const plan = planScript(parseScript(script));
   const pieces = planChunks(plan, {
@@ -51,8 +57,15 @@ export function estimateVoice(
     directions: provider.capabilities.directions,
     speak: (text) => spokenText(text, options.lang),
   }).map((chunk) => chunk.text);
+  const cached = options.isCached === undefined ? [] : pieces.filter(options.isCached);
+  const billed = options.isCached === undefined ? pieces : pieces.filter((p) => !options.isCached?.(p));
   return combine('voice', {
-    speech: estimateSpeech(pieces, { id: provider.id, kind: options.kind, model: options.model }),
+    speech: estimateSpeech(
+      billed,
+      { id: provider.id, kind: options.kind, model: options.model },
+      process.env,
+      cached.length,
+    ),
   });
 }
 

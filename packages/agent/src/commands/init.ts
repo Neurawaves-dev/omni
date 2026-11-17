@@ -112,7 +112,7 @@ export async function initProject(dir: string, options: { force: boolean }): Pro
       2,
     )}\n`,
     'README.md': readme(name, bin),
-    '.gitignore': 'node_modules/\nout/\n',
+    '.gitignore': 'node_modules/\nout/\n.omni/\n',
   };
   const existing = Object.keys(files).filter((f) => existsSync(join(dir, f)));
   if (existing.length > 0 && !options.force) {

@@ -16,7 +16,7 @@ Every path a tool takes (scenes, outputs, scripts) is relative to `--project` (d
 |---|---|---|
 | `omni_docs` | `topic?` | The index; a topic page (`core`, `render`, `speech`, ...); or the entry of an error code (`OMNI_CORE_BAD_ID`). |
 | `omni_exec` | `code` + `language` (`ts` or `json`), or `path`; `timeoutMs?`, `memoryMb?`, `frames?` | Compile errors and the check summary of a scene, run in a worker thread. Try code here before you save it. |
-| `omni_render` | `scene`, `output?`, `frames?` (`0-89`), `preset?`, `workers?` (1 or 2), `noAudio?`, `confirm?` | Writes the video, WAV or PNG frames; returns the render summary (time per frame, encoder, audio). |
+| `omni_render` | `scene`, `output?`, `frames?` (`0-89`), `preset?`, `workers?` (1 or 2), `noAudio?`, `diskCache?`, `confirm?` | Writes the video, WAV or PNG frames; returns the render summary (time per frame, encoder, audio). |
 | `omni_stills` | `scene`, `at` (seconds), `width?` (640), `output?`, `inline?` | PNG key frames, written and returned as images, with their frame hashes. |
 | `omni_sheet` | `source` (scene or video), `frames?` (9), `at?`, `cols?`, `width?`, `output?`, `inline?` | One labeled PNG, written and returned as an image. |
 | `omni_check` | `scene`, `frames?` | Compile, validation, theme contrast, glyphs and layout problems, collected. |

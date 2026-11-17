@@ -378,6 +378,19 @@ describe('the cost preview over MCP', () => {
     }
   });
 
+  it('omni_render with diskCache reuses the chunks of the first render', async () => {
+    const client = await connect();
+    const first = await call(client, 'omni_render', { scene: 'card.ts', output: 'out/cached-a.mp4', diskCache: true });
+    expect(first.isError, text(first)).toBeUndefined();
+    expect(first.structuredContent).toMatchObject({ chunkCache: { chunks: 1, misses: 1 } });
+    const second = await call(client, 'omni_render', { scene: 'card.ts', output: 'out/cached-b.mp4', diskCache: true });
+    expect(second.structuredContent).toMatchObject({ chunkCache: { hits: 1, misses: 0 } });
+    expect(
+      readFileSync(join(PROJECT, 'out/cached-a.mp4')).equals(readFileSync(join(PROJECT, 'out/cached-b.mp4'))),
+    ).toBe(true);
+    await client.close();
+  });
+
   it('omni_voice carries the estimate of what it narrated', async () => {
     const client = await connect();
     const result = await call(client, 'omni_voice', {

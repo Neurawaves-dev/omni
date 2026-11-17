@@ -33,6 +33,8 @@ import {
   render,
   renderError,
 } from '@omni/render';
+import { type ChunkCacheReport, type ChunkPlan, planCachedRender, unsupportedReason } from './cache/render.ts';
+import { CacheStore, cacheRoot } from './cache/store.ts';
 import { COST_FLAGS, type CostFlags, previewCost } from './cost/gate.ts';
 import { recordSpeed } from './cost/speed.ts';
 import { estimateRenderRange } from './cost/steps.ts';
@@ -90,6 +92,11 @@ export const RENDER_FLAGS = {
   'no-cache': { type: 'boolean', description: 'Draw everything directly, without cached layers.' },
   export: { type: 'string', value: 'name', description: 'Use a named export instead of the default.' },
   hashes: { type: 'boolean', description: 'Print the SHA-256 of every frame (with --json).' },
+  'disk-cache': {
+    type: 'boolean',
+    description:
+      'Keep rendered 120-frame chunks in .omni/cache/chunks and reuse them, so an unchanged scene (or a new voice track) is not drawn again. The file is cut into chunks and joined, so its bytes differ from a render without it, and are the same on every run.',
+  },
   ...COST_FLAGS,
 } as const satisfies FlagSpecs;
 
@@ -111,6 +118,8 @@ export type RenderArgs = {
   cache: boolean;
   exportName?: string;
   hashes: boolean;
+  /** --disk-cache, when given. */
+  diskCache?: boolean;
   /** --yes, --max-usd and --max-render-minutes, when given: the limits of the cost preview. */
   cost?: CostFlags;
   json: boolean;
@@ -162,6 +171,7 @@ function toRenderArgs(v: Record<string, unknown>, positionals: readonly string[]
     cache: v['no-cache'] !== true,
     ...(typeof v.export === 'string' ? { exportName: v.export } : {}),
     hashes: v.hashes === true,
+    ...(v['disk-cache'] === true ? { diskCache: true } : {}),
     ...(v.yes === true || v['max-usd'] !== undefined || v['max-render-minutes'] !== undefined
       ? {
           cost: {
@@ -176,6 +186,11 @@ function toRenderArgs(v: Record<string, unknown>, positionals: readonly string[]
 }
 
 const mb = (bytes: number | null): string => (bytes === null ? 'n/a' : `${Math.round(bytes / (1024 * 1024))} MB`);
+
+function chunkCacheLine(c: ChunkCacheReport | undefined): string {
+  if (c === undefined) return '';
+  return `  disk cache: ${c.hits} of ${c.chunks} chunks reused (${c.framesFromCache} frames), ${c.misses} drawn (${c.framesDrawn} frames)\n`;
+}
 
 /** What the CLI reports about the audio of a render. */
 export type AudioReport = {
@@ -306,10 +321,36 @@ async function renderRun(a: RenderArgs, io: Io): Promise<number> {
   const geometry = outputGeometry(ir, size);
   const range = a.frames === undefined ? undefined : parseFrameRange(a.frames, geometry.frameCount);
   const frames = range === undefined ? geometry.frameCount : range.end - range.start;
+  const options: RenderOptions = {
+    output,
+    ...(a.codec === undefined ? {} : { codec: a.codec }),
+    ...size,
+    workers: a.workers,
+    ...(range === undefined ? {} : { frames: [range.start, range.end - 1] as const }),
+    ...(a.crf === undefined && !a.lossless
+      ? {}
+      : { quality: { ...(a.crf === undefined ? {} : { crf: a.crf }), ...(a.lossless ? { lossless: true } : {}) } }),
+    ...(a.background === undefined ? {} : { background: a.background }),
+    ...(a.cache ? {} : { layerCache: false }),
+    assets: { baseDir },
+    source,
+    hashes: a.hashes,
+  };
+  let plan: ChunkPlan | undefined;
+  if (a.diskCache === true) {
+    const reason = unsupportedReason(options);
+    if (reason === undefined) {
+      plan = await planCachedRender(ir, options, {
+        store: new CacheStore(cacheRoot(io.cwd)),
+        baseDir,
+        sceneFile: modulePath,
+      });
+    } else if (!a.json) io.stderr(`disk cache: not used (${reason})\n`);
+  }
   const estimate = previewCost(
     io,
     a.json,
-    estimateRenderRange(io.cwd, frames, geometry, a.workers),
+    estimateRenderRange(io.cwd, plan?.missingFrames ?? frames, geometry, a.workers),
     a.cost ?? { yes: false },
   );
   const carriesAudio = codecSpec(a.codec ?? codecForOutput(output)).audio !== null;
@@ -334,33 +375,23 @@ async function renderRun(a: RenderArgs, io: Io): Promise<number> {
   }
   try {
     let shown = -1;
-    const result = await render(ir, {
-      output,
-      ...(a.codec === undefined ? {} : { codec: a.codec }),
-      ...size,
-      workers: a.workers,
-      ...(range === undefined ? {} : { frames: [range.start, range.end - 1] as const }),
-      ...(audioPath === undefined ? {} : { audio: { path: audioPath } }),
-      ...(a.crf === undefined && !a.lossless
-        ? {}
-        : { quality: { ...(a.crf === undefined ? {} : { crf: a.crf }), ...(a.lossless ? { lossless: true } : {}) } }),
-      ...(a.background === undefined ? {} : { background: a.background }),
-      ...(a.cache ? {} : { layerCache: false }),
-      assets: { baseDir },
-      source,
-      hashes: a.hashes,
-      onProgress: (done, total) => {
-        if (!io.isTTY || a.json) return;
-        const percent = Math.floor((done * 100) / total);
-        if (percent === shown) return;
-        shown = percent;
-        io.stderr(`\rrendering ${done}/${total} (${percent}%)`);
-        if (done === total) io.stderr('\n');
-      },
-    });
-    await recordSpeed(io.cwd, result);
+    const onProgress = (done: number, total: number): void => {
+      if (!io.isTTY || a.json) return;
+      const percent = Math.floor((done * 100) / total);
+      if (percent === shown) return;
+      shown = percent;
+      io.stderr(`\rrendering ${done}/${total} (${percent}%)`);
+      if (done === total) io.stderr('\n');
+    };
+    const withAudio = audioPath === undefined ? undefined : { path: audioPath };
+    const result: RenderResult & { chunkCache?: ChunkCacheReport } =
+      plan === undefined
+        ? await render(ir, { ...options, ...(withAudio === undefined ? {} : { audio: withAudio }), onProgress })
+        : await plan.run({ ...(withAudio === undefined ? {} : { audio: withAudio }), onProgress });
+    // A render that reused chunks is not a measurement of drawing speed.
+    if (result.chunkCache === undefined || result.chunkCache.hits === 0) await recordSpeed(io.cwd, result);
     if (a.json) io.stdout(`${JSON.stringify({ ...result, audio, estimate }, null, 2)}\n`);
-    else io.stdout(summary(result, io.cwd, audio));
+    else io.stdout(summary(result, io.cwd, audio) + chunkCacheLine(result.chunkCache));
     return 0;
   } finally {
     if (scratch !== undefined) await rm(scratch, { recursive: true, force: true });

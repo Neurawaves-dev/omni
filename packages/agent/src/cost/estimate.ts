@@ -14,8 +14,10 @@ export type SpeechPart = {
   characters: number;
   /** UTF-8 bytes of the text the provider is billed for. */
   bytes: number;
-  /** Requests the text splits into. */
+  /** Requests the text splits into that the provider is asked for. */
   requests: number;
+  /** Requests answered by the speech cache: not in the totals above, and not billed. */
+  fromCache: number;
   usd: number;
   /** False when the provider has no known rate. */
   priced: boolean;
@@ -110,11 +112,12 @@ export function estimateSpeech(
   pieces: readonly string[],
   provider: { id: string; kind: 'fake' | 'neurawaves' | 'module'; model: string | undefined },
   env: Readonly<Record<string, string | undefined>> = process.env,
+  fromCache = 0,
 ): SpeechPart {
   const characters = pieces.reduce((n, p) => n + [...p].length, 0);
   const bytes = pieces.reduce((n, p) => n + Buffer.byteLength(p, 'utf8'), 0);
   const model = provider.model ?? 'standard';
-  const base = { provider: provider.id, model, characters, bytes, requests: pieces.length };
+  const base = { provider: provider.id, model, characters, bytes, requests: pieces.length, fromCache };
   if (provider.kind === 'fake') return { ...base, usd: 0, priced: true, basis: 'the fake provider is free' };
   if (provider.kind === 'module') {
     return { ...base, usd: 0, priced: true, basis: 'a provider module of your own is not priced here' };
@@ -188,7 +191,7 @@ export function estimateLines(e: Estimate): string[] {
   if (e.speech !== undefined) {
     const s = e.speech;
     lines.push(
-      `${thousands(s.characters)} characters (${thousands(s.bytes)} bytes) in ${s.requests} request${s.requests === 1 ? '' : 's'} to ${s.provider}: ${s.priced ? dollars(s.usd) : 'price unknown'} (${s.basis})`,
+      `${thousands(s.characters)} characters (${thousands(s.bytes)} bytes) in ${s.requests} request${s.requests === 1 ? '' : 's'} to ${s.provider}: ${s.priced ? dollars(s.usd) : 'price unknown'} (${s.basis}${s.fromCache > 0 ? `; ${s.fromCache} more from the speech cache` : ''})`,
     );
   }
   if (e.model !== undefined) {
