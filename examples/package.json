@@ -18,9 +18,11 @@
     "timing:layout": "node test/layout-timing.ts",
     "parity:browser": "node browser/parity.ts",
     "live:run": "node live/run.ts",
-    "live:serve": "node live/server.ts"
+    "live:serve": "node live/server.ts",
+    "live:agent": "node live-agent/run.ts"
   },
   "dependencies": {
+    "@omni/acp": "workspace:*",
     "@omni/audio": "workspace:*",
     "@omni/core": "workspace:*",
     "@omni/layout": "workspace:*",

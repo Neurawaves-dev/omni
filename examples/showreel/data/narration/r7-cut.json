@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "script": "Then a viewer cuts in.",
+  "lang": "en",
+  "provider": "voice-bridge",
+  "model": null,
+  "voice": "73f0ca370b444f75b9bc06149b633814",
+  "voices": {},
+  "speed": 1.04,
+  "timing": "exact",
+  "sampleRate": 44100,
+  "duration": 1.2810657596371882,
+  "words": [
+    {
+      "text": "Then",
+      "start": 0.16,
+      "end": 0.32,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "a",
+      "start": 0.32,
+      "end": 0.4,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "viewer",
+      "start": 0.4,
+      "end": 0.72,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "cuts",
+      "start": 0.72,
+      "end": 0.96,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "in.",
+      "start": 0.96,
+      "end": 1.2,
+      "speaker": null,
+      "source": "exact"
+    }
+  ],
+  "cues": [],
+  "marks": [],
+  "requests": [
+    {
+      "text": "Then a viewer cuts in.",
+      "speaker": null,
+      "voice": "73f0ca370b444f75b9bc06149b633814",
+      "start": 0,
+      "duration": 1.2810657596371882,
+      "firstWord": 0,
+      "endWord": 5,
+      "timing": "exact",
+      "id": "vb_a70957354ab841a697",
+      "charged": null
+    }
+  ],
+  "alignment": {
+    "words": 5,
+    "matched": 5,
+    "ratio": 1
+  },
+  "sha256": "8e1905ac9c7fba596d48db66227aee9546607a7b8e0b0554f205f6822f5885e8"
+}

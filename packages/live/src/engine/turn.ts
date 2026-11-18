@@ -35,7 +35,18 @@ export type PendingCue = {
   drop?: string;
 };
 
-export type Segment = { turn: number; start: number; audio: AudioData; cut: number | null; fade: number };
+/** A word of a recorded segment, in session seconds. */
+export type SegmentWord = { text: string; start: number; end: number };
+
+export type Segment = {
+  turn: number;
+  start: number;
+  audio: AudioData;
+  cut: number | null;
+  fade: number;
+  /** The words spoken in it, for captions of a recorded session. */
+  words?: SegmentWord[];
+};
 
 export class Turn {
   readonly id: number;

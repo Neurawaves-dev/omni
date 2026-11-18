@@ -104,6 +104,30 @@ describe('nest()', () => {
     ],
   });
 
+  it('prefixes the node ids that layout relations name, and leaves frame, safe and parent alone', () => {
+    const inner = composition({
+      id: 'laid-out',
+      width: 400,
+      height: 100,
+      fps: 30,
+      duration: 1,
+      check: false,
+      children: [
+        rect({ id: 'card', fill: '#fff', width: 100, height: 40 }),
+        {
+          ...rect({ id: 'label', fill: '#000', width: 50, height: 20 }),
+          layout: { centerIn: 'card', below: { to: 'card', margin: 4 }, inside: 'frame' },
+        },
+      ],
+    });
+    const ir = comp([nest(inner, { id: 'n' })]);
+    expect(ir.nodes['n/label']?.layout).toEqual({
+      centerIn: 'n/card',
+      below: { to: 'n/card', margin: 4 },
+      inside: 'frame',
+    });
+  });
+
   it('inlines a composition with prefixed ids, its own timeline and clip', () => {
     const ir = comp([nest(lowerThird, { id: 'lt', start: 3, x: 10, y: 20 })]);
     expect(ir.nodes.lt?.children).toEqual(['lt/root']);

@@ -10,6 +10,14 @@
     "live/page.ts",
     "live/lesson.ts",
     "live/run.ts",
-    "live/server.ts"
+    "live/server.ts",
+    "live-agent/run.ts",
+    "live-agent/session.ts",
+    "live-agent/mcp.ts",
+    "live-agent/knowledge.ts",
+    "live-agent/film.ts",
+    "live-agent/bench.ts",
+    "showreel/showreel.ts",
+    "showreel/narrate.ts"
   ]
 }

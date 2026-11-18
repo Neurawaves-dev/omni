@@ -1,0 +1,349 @@
+{
+  "version": 1,
+  "script": "So how live is live? {mark rate}It comes down to how fast your model writes. {mark voice}A voice speaks about fifteen characters a second. {mark fast}A fast model writes many times that, so the picture is ready before the word arrives.",
+  "lang": "en",
+  "provider": "voice-bridge",
+  "model": null,
+  "voice": "73f0ca370b444f75b9bc06149b633814",
+  "voices": {},
+  "speed": 1.04,
+  "timing": "exact",
+  "sampleRate": 44100,
+  "duration": 12.121882086167801,
+  "words": [
+    {
+      "text": "So",
+      "start": 0.16,
+      "end": 0.32,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "how",
+      "start": 0.32,
+      "end": 0.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "live",
+      "start": 0.56,
+      "end": 0.96,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "is",
+      "start": 0.96,
+      "end": 1.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "live?",
+      "start": 1.12,
+      "end": 1.6,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "It",
+      "start": 1.8657142857142857,
+      "end": 1.92,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "comes",
+      "start": 1.92,
+      "end": 2.24,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "down",
+      "start": 2.24,
+      "end": 2.48,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "to",
+      "start": 2.48,
+      "end": 2.48,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "how",
+      "start": 2.48,
+      "end": 2.72,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "fast",
+      "start": 2.72,
+      "end": 3.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "your",
+      "start": 3.12,
+      "end": 3.28,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "model",
+      "start": 3.28,
+      "end": 3.6,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "writes.",
+      "start": 3.6,
+      "end": 4.08,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "A",
+      "start": 4.291609977324263,
+      "end": 4.32,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "voice",
+      "start": 4.32,
+      "end": 4.64,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "speaks",
+      "start": 4.64,
+      "end": 4.96,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "about",
+      "start": 4.96,
+      "end": 5.28,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "fifteen",
+      "start": 5.36,
+      "end": 5.84,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "characters",
+      "start": 5.84,
+      "end": 6.4,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "a",
+      "start": 6.4,
+      "end": 6.4,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "second.",
+      "start": 6.4,
+      "end": 6.96,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "A",
+      "start": 7.137278911564626,
+      "end": 7.28,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "fast",
+      "start": 7.28,
+      "end": 7.68,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "model",
+      "start": 7.68,
+      "end": 8,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "writes",
+      "start": 8,
+      "end": 8.24,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "many",
+      "start": 8.24,
+      "end": 8.64,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "times",
+      "start": 8.64,
+      "end": 9.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "that,",
+      "start": 9.12,
+      "end": 9.36,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "so",
+      "start": 9.506938775510203,
+      "end": 9.6,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 9.6,
+      "end": 9.68,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "picture",
+      "start": 9.68,
+      "end": 10.08,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "is",
+      "start": 10.08,
+      "end": 10.24,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "ready",
+      "start": 10.24,
+      "end": 10.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "before",
+      "start": 10.56,
+      "end": 11.04,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 11.04,
+      "end": 11.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "word",
+      "start": 11.12,
+      "end": 11.44,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "arrives.",
+      "start": 11.44,
+      "end": 12.08,
+      "speaker": null,
+      "source": "exact"
+    }
+  ],
+  "cues": [],
+  "marks": [
+    {
+      "kind": "mark",
+      "id": "rate",
+      "index": 0,
+      "order": 0,
+      "verb": "mark",
+      "args": ["rate"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 5,
+      "start": 1.8657142857142857,
+      "end": 1.92,
+      "ref": "It"
+    },
+    {
+      "kind": "mark",
+      "id": "voice",
+      "index": 1,
+      "order": 1,
+      "verb": "mark",
+      "args": ["voice"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 14,
+      "start": 4.291609977324263,
+      "end": 4.32,
+      "ref": "A"
+    },
+    {
+      "kind": "mark",
+      "id": "fast",
+      "index": 2,
+      "order": 2,
+      "verb": "mark",
+      "args": ["fast"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 22,
+      "start": 7.137278911564626,
+      "end": 7.28,
+      "ref": "A"
+    }
+  ],
+  "requests": [
+    {
+      "text": "So how live is live? It comes down to how fast your model writes. A voice speaks about fifteen characters a second. A fast model writes many times that, so the picture is ready before the word arrives.",
+      "speaker": null,
+      "voice": "73f0ca370b444f75b9bc06149b633814",
+      "start": 0,
+      "duration": 12.121882086167801,
+      "firstWord": 0,
+      "endWord": 38,
+      "timing": "exact",
+      "id": "vb_0ff36486c5744b1c9d",
+      "charged": null
+    }
+  ],
+  "alignment": {
+    "words": 38,
+    "matched": 38,
+    "ratio": 1
+  },
+  "sha256": "b1151004256f80018716526a194b07bc125d106248bb34661938f2b0c3e4bb8e"
+}

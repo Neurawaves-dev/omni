@@ -1,0 +1,370 @@
+{
+  "version": 1,
+  "script": "Offline, Omni is a renderer you can trust. {mark code}You write a scene in TypeScript or JSON. {mark same}It renders the same frames in Node and in the browser. {mark packs}Equations, charts, vector effects, ten themes and a full audio mixer come built in.",
+  "lang": "en",
+  "provider": "voice-bridge",
+  "model": null,
+  "voice": "73f0ca370b444f75b9bc06149b633814",
+  "voices": {},
+  "speed": 1.04,
+  "timing": "exact",
+  "sampleRate": 44100,
+  "duration": 12.409229024943311,
+  "words": [
+    {
+      "text": "Offline,",
+      "start": 0.16,
+      "end": 0.72,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Omni",
+      "start": 0.8,
+      "end": 1.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "is",
+      "start": 1.12,
+      "end": 1.2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "a",
+      "start": 1.2,
+      "end": 1.2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "renderer",
+      "start": 1.2,
+      "end": 1.6,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "you",
+      "start": 1.6,
+      "end": 1.76,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "can",
+      "start": 1.76,
+      "end": 1.92,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "trust.",
+      "start": 1.92,
+      "end": 2.4,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "You",
+      "start": 2.462267573696145,
+      "end": 2.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "write",
+      "start": 2.56,
+      "end": 2.72,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "a",
+      "start": 2.72,
+      "end": 2.8,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "scene",
+      "start": 2.8,
+      "end": 3.04,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "in",
+      "start": 3.04,
+      "end": 3.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "TypeScript",
+      "start": 3.12,
+      "end": 3.76,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "or",
+      "start": 3.76,
+      "end": 3.76,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "JSON.",
+      "start": 3.76,
+      "end": 4.24,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "It",
+      "start": 4.359387755102041,
+      "end": 4.48,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "renders",
+      "start": 4.48,
+      "end": 4.8,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 4.8,
+      "end": 4.88,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "same",
+      "start": 4.88,
+      "end": 5.2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "frames",
+      "start": 5.2,
+      "end": 5.6,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "in",
+      "start": 5.6,
+      "end": 5.76,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Node",
+      "start": 5.76,
+      "end": 6.08,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "and",
+      "start": 6.16,
+      "end": 6.4,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "in",
+      "start": 6.4,
+      "end": 6.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 6.56,
+      "end": 6.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "browser.",
+      "start": 6.56,
+      "end": 7.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Equations,",
+      "start": 7.224399092970522,
+      "end": 7.92,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "charts,",
+      "start": 7.92,
+      "end": 8.4,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "vector",
+      "start": 8.4,
+      "end": 8.8,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "effects,",
+      "start": 8.8,
+      "end": 9.28,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "ten",
+      "start": 9.52,
+      "end": 9.84,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "themes",
+      "start": 9.84,
+      "end": 10.16,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "and",
+      "start": 10.16,
+      "end": 10.32,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "a",
+      "start": 10.32,
+      "end": 10.4,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "full",
+      "start": 10.4,
+      "end": 10.8,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "audio",
+      "start": 10.8,
+      "end": 11.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "mixer",
+      "start": 11.12,
+      "end": 11.44,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "come",
+      "start": 11.44,
+      "end": 11.76,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "built",
+      "start": 11.76,
+      "end": 12.08,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "in.",
+      "start": 12.08,
+      "end": 12.32,
+      "speaker": null,
+      "source": "exact"
+    }
+  ],
+  "cues": [],
+  "marks": [
+    {
+      "kind": "mark",
+      "id": "code",
+      "index": 0,
+      "order": 0,
+      "verb": "mark",
+      "args": ["code"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 8,
+      "start": 2.462267573696145,
+      "end": 2.56,
+      "ref": "You"
+    },
+    {
+      "kind": "mark",
+      "id": "same",
+      "index": 1,
+      "order": 1,
+      "verb": "mark",
+      "args": ["same"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 16,
+      "start": 4.359387755102041,
+      "end": 4.48,
+      "ref": "It"
+    },
+    {
+      "kind": "mark",
+      "id": "packs",
+      "index": 2,
+      "order": 2,
+      "verb": "mark",
+      "args": ["packs"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 27,
+      "start": 7.224399092970522,
+      "end": 7.92,
+      "ref": "Equations,"
+    }
+  ],
+  "requests": [
+    {
+      "text": "Offline, Omni is a renderer you can trust. You write a scene in TypeScript or JSON. It renders the same frames in Node and in the browser. Equations, charts, vector effects, ten themes and a full audio mixer come built in.",
+      "speaker": null,
+      "voice": "73f0ca370b444f75b9bc06149b633814",
+      "start": 0,
+      "duration": 12.409229024943311,
+      "firstWord": 0,
+      "endWord": 41,
+      "timing": "exact",
+      "id": "vb_48fd7fc499554755b6",
+      "charged": null
+    }
+  ],
+  "alignment": {
+    "words": 41,
+    "matched": 41,
+    "ratio": 1
+  },
+  "sha256": "4b6b13970fce7ddad688822dff73808221ecd7a0b7b8091672f5381f7febf107"
+}

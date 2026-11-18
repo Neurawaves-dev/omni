@@ -1,0 +1,257 @@
+{
+  "version": 1,
+  "script": "Live, it does something new. {mark model}Claude Haiku 5.5, running through Kiro, gets one word: go. {mark invent}Every wave, label and chart that follows is invented while it speaks.",
+  "lang": "en",
+  "provider": "voice-bridge",
+  "model": null,
+  "voice": "73f0ca370b444f75b9bc06149b633814",
+  "voices": {},
+  "speed": 1.04,
+  "timing": "exact",
+  "sampleRate": 44100,
+  "duration": 9.457392290249434,
+  "words": [
+    {
+      "text": "Live,",
+      "start": 0.16,
+      "end": 0.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "it",
+      "start": 0.56,
+      "end": 0.64,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "does",
+      "start": 0.64,
+      "end": 0.8,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "something",
+      "start": 0.8,
+      "end": 1.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "new.",
+      "start": 1.12,
+      "end": 1.36,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Claude",
+      "start": 1.36,
+      "end": 1.68,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Haiku",
+      "start": 1.68,
+      "end": 2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "5.5,",
+      "start": 2,
+      "end": 2.88,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "running",
+      "start": 2.88,
+      "end": 3.2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "through",
+      "start": 3.2,
+      "end": 3.36,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Kiro,",
+      "start": 3.36,
+      "end": 3.76,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "gets",
+      "start": 3.76,
+      "end": 4,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "one",
+      "start": 4,
+      "end": 4.4,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "word:",
+      "start": 4.4,
+      "end": 4.72,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "go.",
+      "start": 4.844920634920635,
+      "end": 5.300418470418471,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Every",
+      "start": 5.724580498866213,
+      "end": 6,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "wave,",
+      "start": 6,
+      "end": 6.4,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "label",
+      "start": 6.4,
+      "end": 6.88,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "and",
+      "start": 6.88,
+      "end": 6.96,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "chart",
+      "start": 6.96,
+      "end": 7.28,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "that",
+      "start": 7.28,
+      "end": 7.44,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "follows",
+      "start": 7.44,
+      "end": 7.84,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "is",
+      "start": 7.84,
+      "end": 8,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "invented",
+      "start": 8,
+      "end": 8.48,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "while",
+      "start": 8.48,
+      "end": 8.72,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "it",
+      "start": 8.72,
+      "end": 8.8,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "speaks.",
+      "start": 8.8,
+      "end": 9.36,
+      "speaker": null,
+      "source": "exact"
+    }
+  ],
+  "cues": [],
+  "marks": [
+    {
+      "kind": "mark",
+      "id": "model",
+      "index": 0,
+      "order": 0,
+      "verb": "mark",
+      "args": ["model"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 5,
+      "start": 1.36,
+      "end": 1.68,
+      "ref": "Claude"
+    },
+    {
+      "kind": "mark",
+      "id": "invent",
+      "index": 1,
+      "order": 1,
+      "verb": "mark",
+      "args": ["invent"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 15,
+      "start": 5.724580498866213,
+      "end": 6,
+      "ref": "Every"
+    }
+  ],
+  "requests": [
+    {
+      "text": "Live, it does something new. Claude Haiku 5.5, running through Kiro, gets one word: go. Every wave, label and chart that follows is invented while it speaks.",
+      "speaker": null,
+      "voice": "73f0ca370b444f75b9bc06149b633814",
+      "start": 0,
+      "duration": 9.457392290249434,
+      "firstWord": 0,
+      "endWord": 27,
+      "timing": "exact",
+      "id": "vb_137d3fd995ff4deb95",
+      "charged": null
+    }
+  ],
+  "alignment": {
+    "words": 27,
+    "matched": 27,
+    "ratio": 1
+  },
+  "sha256": "f322fcf004a8fb1c2214d251e4c49959fac47d1b615d2cdf76072b5c36a8a882"
+}

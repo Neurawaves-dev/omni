@@ -1,0 +1,221 @@
+{
+  "version": 1,
+  "script": "Every frame of this video was rendered from code. {mark live}And one part of it did not exist until a model said it out loud.",
+  "lang": "en",
+  "provider": "voice-bridge",
+  "model": null,
+  "voice": "73f0ca370b444f75b9bc06149b633814",
+  "voices": {},
+  "speed": 1.04,
+  "timing": "exact",
+  "sampleRate": 44100,
+  "duration": 6.113718820861678,
+  "words": [
+    {
+      "text": "Every",
+      "start": 0.16,
+      "end": 0.48,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "frame",
+      "start": 0.48,
+      "end": 0.72,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "of",
+      "start": 0.72,
+      "end": 0.8,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "this",
+      "start": 0.8,
+      "end": 0.96,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "video",
+      "start": 0.96,
+      "end": 1.28,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "was",
+      "start": 1.28,
+      "end": 1.44,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "rendered",
+      "start": 1.44,
+      "end": 1.84,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "from",
+      "start": 1.84,
+      "end": 2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "code.",
+      "start": 2,
+      "end": 2.4,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "And",
+      "start": 2.48,
+      "end": 2.64,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "one",
+      "start": 2.64,
+      "end": 2.88,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "part",
+      "start": 2.88,
+      "end": 3.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "of",
+      "start": 3.12,
+      "end": 3.2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "it",
+      "start": 3.2,
+      "end": 3.28,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "did",
+      "start": 3.28,
+      "end": 3.44,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "not",
+      "start": 3.44,
+      "end": 3.76,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "exist",
+      "start": 3.76,
+      "end": 4.16,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "until",
+      "start": 4.16,
+      "end": 4.48,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "a",
+      "start": 4.48,
+      "end": 4.48,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "model",
+      "start": 4.48,
+      "end": 4.96,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "said",
+      "start": 4.96,
+      "end": 5.28,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "it",
+      "start": 5.28,
+      "end": 5.36,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "out",
+      "start": 5.36,
+      "end": 5.6,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "loud.",
+      "start": 5.6,
+      "end": 6,
+      "speaker": null,
+      "source": "exact"
+    }
+  ],
+  "cues": [],
+  "marks": [
+    {
+      "kind": "mark",
+      "id": "live",
+      "index": 0,
+      "order": 0,
+      "verb": "mark",
+      "args": ["live"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 9,
+      "start": 2.48,
+      "end": 2.64,
+      "ref": "And"
+    }
+  ],
+  "requests": [
+    {
+      "text": "Every frame of this video was rendered from code. And one part of it did not exist until a model said it out loud.",
+      "speaker": null,
+      "voice": "73f0ca370b444f75b9bc06149b633814",
+      "start": 0,
+      "duration": 6.113718820861678,
+      "firstWord": 0,
+      "endWord": 24,
+      "timing": "exact",
+      "id": "vb_c781f8332ab7497e86",
+      "charged": null
+    }
+  ],
+  "alignment": {
+    "words": 24,
+    "matched": 24,
+    "ratio": 1
+  },
+  "sha256": "cb8e30e2cda6b1c67476b3d3acc810ecbc684d615d86f1bfb858b919546b7b2e"
+}

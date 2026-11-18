@@ -1,0 +1,371 @@
+{
+  "version": 1,
+  "script": "Omni needs a model to write. {mark key}Bring a paid key, or run one on your own machine. {mark any}Any OpenAI-compatible endpoint works, sixteen presets are built in, {mark acp}and coding agents plug in over ACP. {mark free}Rendering itself never needs a model.",
+  "lang": "en",
+  "provider": "voice-bridge",
+  "model": null,
+  "voice": "73f0ca370b444f75b9bc06149b633814",
+  "voices": {},
+  "speed": 1.04,
+  "timing": "exact",
+  "sampleRate": 44100,
+  "duration": 13.636984126984126,
+  "words": [
+    {
+      "text": "Omni",
+      "start": 0.16,
+      "end": 0.48,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "needs",
+      "start": 0.48,
+      "end": 0.64,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "a",
+      "start": 0.64,
+      "end": 0.72,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "model",
+      "start": 0.72,
+      "end": 1.04,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "to",
+      "start": 1.12,
+      "end": 1.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "write.",
+      "start": 1.12,
+      "end": 1.44,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Bring",
+      "start": 1.5898866213151928,
+      "end": 1.84,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "a",
+      "start": 1.84,
+      "end": 1.84,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "paid",
+      "start": 1.84,
+      "end": 2.24,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "key,",
+      "start": 2.24,
+      "end": 2.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "or",
+      "start": 2.56,
+      "end": 2.72,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "run",
+      "start": 2.72,
+      "end": 2.96,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "one",
+      "start": 2.96,
+      "end": 3.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "on",
+      "start": 3.12,
+      "end": 3.2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "your",
+      "start": 3.2,
+      "end": 3.36,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "own",
+      "start": 3.36,
+      "end": 3.52,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "machine.",
+      "start": 3.52,
+      "end": 4,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Any",
+      "start": 4.284013605442177,
+      "end": 4.48,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "OpenAI-compatible",
+      "start": 4.48,
+      "end": 5.68,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "endpoint",
+      "start": 5.68,
+      "end": 6.16,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "works,",
+      "start": 6.16,
+      "end": 6.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "sixteen",
+      "start": 6.781315192743764,
+      "end": 7.36,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "presets",
+      "start": 7.36,
+      "end": 7.84,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "are",
+      "start": 7.84,
+      "end": 7.92,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "built",
+      "start": 7.92,
+      "end": 8.24,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "in,",
+      "start": 8.24,
+      "end": 8.48,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "and",
+      "start": 8.718571428571428,
+      "end": 8.88,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "coding",
+      "start": 8.88,
+      "end": 9.2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "agents",
+      "start": 9.2,
+      "end": 9.6,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "plug",
+      "start": 9.6,
+      "end": 9.92,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "in",
+      "start": 9.92,
+      "end": 10.08,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "over",
+      "start": 10.08,
+      "end": 10.32,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "ACP.",
+      "start": 10.56,
+      "end": 11.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Rendering",
+      "start": 11.44,
+      "end": 11.92,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "itself",
+      "start": 11.92,
+      "end": 12.4,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "never",
+      "start": 12.4,
+      "end": 12.8,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "needs",
+      "start": 12.8,
+      "end": 13.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "a",
+      "start": 13.12,
+      "end": 13.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "model.",
+      "start": 13.12,
+      "end": 13.6,
+      "speaker": null,
+      "source": "exact"
+    }
+  ],
+  "cues": [],
+  "marks": [
+    {
+      "kind": "mark",
+      "id": "key",
+      "index": 0,
+      "order": 0,
+      "verb": "mark",
+      "args": ["key"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 6,
+      "start": 1.5898866213151928,
+      "end": 1.84,
+      "ref": "Bring"
+    },
+    {
+      "kind": "mark",
+      "id": "any",
+      "index": 1,
+      "order": 1,
+      "verb": "mark",
+      "args": ["any"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 17,
+      "start": 4.284013605442177,
+      "end": 4.48,
+      "ref": "Any"
+    },
+    {
+      "kind": "mark",
+      "id": "acp",
+      "index": 2,
+      "order": 2,
+      "verb": "mark",
+      "args": ["acp"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 26,
+      "start": 8.718571428571428,
+      "end": 8.88,
+      "ref": "and"
+    },
+    {
+      "kind": "mark",
+      "id": "free",
+      "index": 3,
+      "order": 3,
+      "verb": "mark",
+      "args": ["free"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 33,
+      "start": 11.44,
+      "end": 11.92,
+      "ref": "Rendering"
+    }
+  ],
+  "requests": [
+    {
+      "text": "Omni needs a model to write. Bring a paid key, or run one on your own machine. Any OpenAI-compatible endpoint works, sixteen presets are built in, and coding agents plug in over ACP. Rendering itself never needs a model.",
+      "speaker": null,
+      "voice": "73f0ca370b444f75b9bc06149b633814",
+      "start": 0,
+      "duration": 13.636984126984126,
+      "firstWord": 0,
+      "endWord": 39,
+      "timing": "exact",
+      "id": "vb_42f5bdc7f23f4542a4",
+      "charged": null
+    }
+  ],
+  "alignment": {
+    "words": 39,
+    "matched": 39,
+    "ratio": 1
+  },
+  "sha256": "33a580f98b1e01c20a994b4024c15142a3c8e39b19dd7b31cbcf0c4032ab1bdf"
+}

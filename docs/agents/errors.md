@@ -611,6 +611,20 @@ The hosted engine could not join the call (`cause`: the room's connect error), t
 ### OMNI_LIVE_TOOL
 A client tool failed, is unknown, or its result did not fit the data channel's 64 KB message limit (`details.tool`, `cause`). The agent got an error result (or a result with `truncated: true`) instead. Fix: pass `snapshot` and `gotoStep` (or a `lesson` plan, which answers `goto_step` itself) to `hostedEngine` for those tools, register custom tools in `tools`, and keep results compact. A `goto_step` for a step the lesson plan does not have fails with the list of its steps.
 
+## Agents over ACP (`@omni/acp`)
+
+### OMNI_ACP_BAD_OPTIONS
+An ACP option is missing or invalid: no agent command, or a port outside 0 to 65535. Fix: give the agent's command line, for example `kiro-cli acp --model claude-haiku-5.5`, and a free port on 127.0.0.1.
+
+### OMNI_ACP_EXITED
+The agent process is not running: it failed to start (the command is not on PATH) or it exited (`details`, the exit code or signal). Pending requests fail with this code. Fix: run the agent command by hand to see its error; a CLI agent usually needs you to log in first (`kiro-cli login`).
+
+### OMNI_ACP_PROTOCOL
+The agent answered a request with an error, or `session/new` returned no session id. The message holds the agent's error. Fix: check that the agent speaks ACP protocol version 1 and that you are logged in; for Kiro, `kiro-cli acp --help` lists the flags its engine takes.
+
+### OMNI_ACP_TIMEOUT
+The agent did not answer `initialize` or `session/new` within `startTimeout` (default 60 s). Fix: a first start can be slow while the agent loads its MCP servers; give it a local agent config with `includeMcpJson: false` (`writeKiroAgent` does), or raise `startTimeout`.
+
 ## Studio (`@omni/studio`)
 
 Every studio error answers `{ error: { code, message, hint, type, status, details? } }` with the HTTP status below. See [studio.md](studio.md).

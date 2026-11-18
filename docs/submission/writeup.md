@@ -16,6 +16,10 @@ I also run a voice product, Neurawaves, and I wanted a tutor that draws while it
 
 **Live mode, called SALT.** A voice agent teaches on a canvas. Visuals fire from the words it says, you can interrupt it, and a finished session can be rendered to a video.
 
+**Motion invented live.** The model does not pick from pre-made visuals. Cue verbs let it draw plots whose values tween or keep flowing (a travelling wave), equations, any path, arrows, ripples, charts, counters, cards and labels, and move a camera, while it speaks. In the live episode, Claude Haiku 5.5 runs through Kiro over the Agent Client Protocol with three tools. On the word "Go" it made a two-minute explainer on noise-cancelling headphones: 57 visuals, none dropped, each within 4 ms of its word at p95. A synthetic viewer interrupted with a spoken question. The transcription took 0.65 s, and the answer, with new visuals, started 5.7 s after the question ended. How live it feels depends on how fast the model writes. Measured the same way, Haiku writes 6.2 times faster than the voice speaks and Claude Sonnet 5.5 0.7 times, at Kiro's default effort.
+
+**Bring your own model.** Rendering needs no model. Writing does, so Omni takes a paid key or a model on your machine: 16 presets (local servers, cloud keys, any OpenAI-compatible URL) and coding agents over ACP, which `@omni/acp` can also serve as an OpenAI-compatible endpoint.
+
 **The agent surface.** `omni check` compiles a scene and reports problems with a fix for each one. `omni inspect` and `omni why` say what is on screen and why a node is hidden. `omni sheet` makes one picture of nine frames. There are 20 commands, and the same tools run over MCP (ten tools). A Kiro power and four hooks wrap them.
 
 **Text, math and sound.** Text is shaped for English, French and Arabic, and Arabic reveals keep letters joined. TeX renders as outlines, and terms morph into each other by name. Sound is synthesized and mixed to -14 LUFS, with beats usable as anchors.
@@ -42,7 +46,7 @@ Kiro's other mechanisms are in the product too. Four hooks check a scene on ever
 
 ## Accomplishments
 
-- 15 packages, an `omni` command line, an MCP server and a Kiro power.
+- 16 packages, an `omni` command line, an MCP server, a Kiro power, and an ACP bridge that makes a coding agent the model.
 - Ten built-in themes that all pass WCAG AA contrast, with a generator for new ones.
 - In the last full run: 193 tests in the agent package, 180 in the studio, 116 in the examples (130 with the demo footage on disk), 89 in live, and every other package passing.
 - One real Arabic lesson on the hosted engine fired 5 visuals from the tutor's own words. The delay after the phrase was 122 ms at the median and 263 ms at p95, over 52.5 s and USD 0.030.
@@ -62,11 +66,11 @@ An offline renderer must be a pure function of time. A live voice agent is a str
 - **Omni's code is new.** The repository's first commit is dated 2026-11-15, and everything under `packages/`, `apps/`, `examples/`, `kiro/` and `scripts/` was written for this entry.
 - **Voice reaches Omni through the Neurawaves API**, called from a server with a developer key. The developer-key feature (tasks T28 and T28b) was built in the Neurawaves repository during the hackathon, on its own branch, and is not deployed. Until it is, my real-voice measurements went through a private adapter outside this repository that plugs into Omni's provider hook. The repository ships only the Neurawaves adapter and a fake voice made by formant synthesis.
 - **Recorded speech in tests** is a small set of Neurawaves house-voice clips with their metadata removed, used to replay timing tests offline.
-- **The demo video's narration** is synthetic speech in a voice designed on the owner's own voice account, made through the same private adapter. The lesson footage in the video comes from two real calls on the hosted voice-agent platform, shown without their audio.
+- **The video's narration** is synthetic speech in a voice designed on the owner's own voice account, made through the same private adapter. The live episode in it is a recorded session: Claude Haiku 5.5 through Kiro wrote the narration and every visual live, a Neurawaves voice spoke it, and the viewer's question is a second synthetic voice, labelled as such. The episode is shown as a frame-exact replay of the session log, with its recorded audio.
 - **The hosted voice-agent platform** runs the live lessons' model and call. It is a third-party service. Its per-minute price is metered in the studio's spend ledger.
 - **Open-source dependencies** are listed with their licenses in `THIRD_PARTY_LICENSES.md`. Fonts are under the SIL Open Font License. The engine code itself is original.
 - **Not included:** no third-party logo, trademarked name, footage or music appears in the gallery examples.
 
 ## Try it
 
-The studio address and a judge sign-in are in the testing instructions of this entry. To run everything locally, follow the quick start in the [README](../../README.md). It needs Node, pnpm and ffmpeg. The demo video and its sources are in `examples/demo/`.
+The studio address and a judge sign-in are in the testing instructions of this entry. To run everything locally, follow the quick start in the [README](../../README.md). It needs Node, pnpm and ffmpeg. The video is `examples/showreel/` (one Omni composition), and the live episode it shows is `examples/live-agent/`.

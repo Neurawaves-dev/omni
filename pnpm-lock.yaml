@@ -116,6 +116,9 @@ importers:
 
   examples:
     dependencies:
+      '@omni/acp':
+        specifier: workspace:*
+        version: link:../packages/acp
       '@omni/audio':
         specifier: workspace:*
         version: link:../packages/audio
@@ -170,6 +173,25 @@ importers:
         version: 5.1.0(@types/node@22.20.5)(vite@8.3.8(@types/node@22.20.5)(esbuild@0.28.2)(yaml@2.9.1))
 
   kiro:
+    devDependencies:
+      '@types/node':
+        specifier: 22.20.5
+        version: 22.20.5
+      typescript:
+        specifier: 7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: 5.1.0
+        version: 5.1.0(@types/node@22.20.5)(vite@8.3.8(@types/node@22.20.5)(esbuild@0.28.2)(yaml@2.9.1))
+
+  packages/acp:
+    dependencies:
+      '@omni/core':
+        specifier: workspace:*
+        version: link:../core
+      '@omni/llm':
+        specifier: workspace:*
+        version: link:../llm
     devDependencies:
       '@types/node':
         specifier: 22.20.5
@@ -347,6 +369,12 @@ importers:
         specifier: 2.24.1
         version: 2.24.1(@types/dom-mediacapture-record@1.0.22)
     devDependencies:
+      '@omni/math':
+        specifier: workspace:*
+        version: link:../math
+      '@omni/text':
+        specifier: workspace:*
+        version: link:../text
       '@types/node':
         specifier: 22.20.5
         version: 22.20.5

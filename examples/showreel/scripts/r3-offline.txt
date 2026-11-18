@@ -1,0 +1,1 @@
+Offline, Omni is a renderer you can trust. {mark code}You write a scene in TypeScript or JSON. {mark same}It renders the same frames in Node and in the browser. {mark packs}Equations, charts, vector effects, ten themes and a full audio mixer come built in.

@@ -49,12 +49,13 @@ function num(args: string[], i: number, name: string, fallback?: number): number
 function id(args: string[], scene: LiveScene | null, verb: string): string {
   const target = args[0];
   if (target === undefined || target === '') throw bad(`{${verb}} needs a node id: {${verb} <id> ...}.`);
-  if (scene !== null && !scene.has(target)) {
+  const resolved = scene === null ? target : resolveId(scene, target);
+  if (scene !== null && !scene.has(resolved)) {
     throw bad(
       `{${verb} ${target}} names no node; the scene has ${Object.keys(scene.ir.nodes).slice(0, 12).join(', ')}.`,
     );
   }
-  return target;
+  return resolved;
 }
 
 function freshId(args: string[], scene: LiveScene, verb: string): string {
@@ -62,8 +63,44 @@ function freshId(args: string[], scene: LiveScene, verb: string): string {
   if (target === undefined || !/^[A-Za-z0-9_][A-Za-z0-9_.:-]*$/.test(target)) {
     throw bad(`{${verb}} needs a new node id of letters, digits, "_", "-", "." or ":".`);
   }
-  if (scene.has(target)) throw bad(`{${verb} ${target}}: a node "${target}" already exists.`);
-  return target;
+  return claimId(scene, target);
+}
+
+/** Names the model gave, mapped to the node each one names now (a name reused after {clear} gets a new node). */
+const ALIASES = new WeakMap<LiveScene, Map<string, string>>();
+
+/** The node a name refers to: its latest node when the name was reused, else the name itself. */
+export function resolveId(scene: LiveScene, name: string): string {
+  return ALIASES.get(scene)?.get(name) ?? name;
+}
+
+/**
+ * A node id for a name the model wants to add. A name already in use gets a
+ * new node (`name:2`, `name:3`, ...) that the name then refers to, so models
+ * can reuse short names across sections; the earlier node stays in the log.
+ */
+export function claimId(scene: LiveScene, name: string): string {
+  if (!scene.has(name) && !ALIASES.get(scene)?.has(name)) return name;
+  let n = 2;
+  while (scene.has(`${name}:${n}`)) n++;
+  const id = `${name}:${n}`;
+  let map = ALIASES.get(scene);
+  if (map === undefined) {
+    map = new Map();
+    ALIASES.set(scene, map);
+  }
+  map.set(name, id);
+  return id;
+}
+
+/** Fade out what a reused name named before, so a re-add replaces it on screen. */
+export function retire(scene: LiveScene, name: string, at: number): Mutation[] {
+  const previous = resolveId(scene, name);
+  if (!scene.has(previous)) return [];
+  const shown = scene.valueAt(previous, 'opacity', at);
+  return typeof shown === 'number' && shown > 0.01
+    ? [{ op: 'animate', at, id: previous, prop: 'opacity', to: 0, duration: 0.25 }]
+    : [];
 }
 
 /** A cue argument as a value: numbers, true, false and null, else the text. */
@@ -75,8 +112,20 @@ export function argValue(raw: string): Json {
   return raw.trim() !== '' && Number.isFinite(n) ? n : raw;
 }
 
-const accent = (scene: LiveScene, given: string | undefined): string =>
-  given ?? (typeof scene.theme.accent === 'string' ? scene.theme.accent : '#38bdf8');
+/** A color argument: a theme color by name (accent, text, ...) or any color the core accepts. */
+export function colorArg(scene: LiveScene, given: string | undefined, fallback: string): string {
+  if (given === undefined || given === '') {
+    const t = scene.theme[fallback];
+    return typeof t === 'string' ? t : fallback.startsWith('#') ? fallback : '#38bdf8';
+  }
+  const named = scene.theme[given];
+  return typeof named === 'string' ? named : given;
+}
+
+const accent = (scene: LiveScene, given: string | undefined): string => colorArg(scene, given, 'accent');
+
+/** New nodes go under a `stage` group when the base scene has one, so camera moves and stage effects carry them. */
+const onStage = (scene: LiveScene): { parent?: string } => (scene.has('stage') ? { parent: 'stage' } : {});
 
 /** Fade a new node in from `at`. */
 const appear = (target: string, at: number, seconds = 0.3): Mutation => ({
@@ -155,7 +204,9 @@ export const BUILTIN_ACTIONS: CueActions = {
       const prop = args[1];
       if (prop === undefined) throw bad('{set} needs a prop name: {set <id> <prop> <value>}.');
       if (args[2] === undefined) throw bad('{set} needs a value: {set <id> <prop> <value>}.');
-      return [{ op: 'animate', at, id: target, prop, to: argValue(args[2]), duration: num(args, 3, 'seconds', 0.3) }];
+      const named = scene.theme[args[2]];
+      const to = typeof named === 'string' ? named : argValue(args[2]);
+      return [{ op: 'animate', at, id: target, prop, to, duration: num(args, 3, 'seconds', 0.3) }];
     },
   },
   color: {
@@ -163,12 +214,13 @@ export const BUILTIN_ACTIONS: CueActions = {
     run: ({ scene, at, args }) => {
       const target = id(args, scene, 'color');
       if (args[1] === undefined) throw bad('{color} needs a color: {color <id> #f59e0b}.');
+      const to = colorArg(scene, args[1], 'accent');
       // Lines and outlines have no fill: color their stroke instead.
       const outline =
         hasProp(scene, target, 'stroke') &&
         scene.valueAt(target, 'fill', at) === null &&
         scene.valueAt(target, 'stroke', at) !== null;
-      return [{ op: 'animate', at, id: target, prop: outline ? 'stroke' : 'fill', to: args[1], duration: 0.3 }];
+      return [{ op: 'animate', at, id: target, prop: outline ? 'stroke' : 'fill', to, duration: 0.3 }];
     },
   },
   pulse: {
@@ -202,12 +254,15 @@ export const BUILTIN_ACTIONS: CueActions = {
   rect: {
     usage: 'rect <new id> <x> <y> <width> <height> [color]: add a rounded box centered on x, y',
     run: ({ scene, at, args }) => {
+      const old = retire(scene, args[0] ?? '', at);
       const target = freshId(args, scene, 'rect');
       return [
+        ...old,
         {
           op: 'add',
           at,
           node: {
+            ...onStage(scene),
             id: target,
             type: 'rect',
             props: {
@@ -228,13 +283,16 @@ export const BUILTIN_ACTIONS: CueActions = {
   circle: {
     usage: 'circle <new id> <x> <y> <diameter> [color]: add a circle centered on x, y',
     run: ({ scene, at, args }) => {
+      const old = retire(scene, args[0] ?? '', at);
       const target = freshId(args, scene, 'circle');
       const d = num(args, 3, 'diameter');
       return [
+        ...old,
         {
           op: 'add',
           at,
           node: {
+            ...onStage(scene),
             id: target,
             type: 'ellipse',
             props: {
@@ -254,13 +312,16 @@ export const BUILTIN_ACTIONS: CueActions = {
   line: {
     usage: 'line <new id> <x1> <y1> <x2> <y2> [color] [width]: draw a line from one point to another',
     run: ({ scene, at, args }) => {
+      const old = retire(scene, args[0] ?? '', at);
       const target = freshId(args, scene, 'line');
       const [x1, y1, x2, y2] = [1, 2, 3, 4].map((i) => num(args, i, ['x1', 'y1', 'x2', 'y2'][i - 1] as string));
       return [
+        ...old,
         {
           op: 'add',
           at,
           node: {
+            ...onStage(scene),
             id: target,
             type: 'path',
             props: {
@@ -288,13 +349,16 @@ export const BUILTIN_ACTIONS: CueActions = {
   text: {
     usage: 'text <new id> <x> <y> "<words>" [size] [color]: add a label centered on x, y',
     run: ({ scene, at, args }) => {
+      const old = retire(scene, args[0] ?? '', at);
       const target = freshId(args, scene, 'text');
       if (args[3] === undefined) throw bad('{text} needs the words, quoted: {text t1 960 200 "Area = base x height"}.');
       return [
+        ...old,
         {
           op: 'add',
           at,
           node: {
+            ...onStage(scene),
             id: target,
             type: 'text',
             props: {
@@ -302,7 +366,10 @@ export const BUILTIN_ACTIONS: CueActions = {
               y: num(args, 2, 'y'),
               text: args[3],
               size: num(args, 4, 'size', 56),
-              fill: args[5] ?? (typeof scene.theme.text === 'string' ? scene.theme.text : '#f8fafc'),
+              fill:
+                args[5] === undefined && typeof scene.theme.text !== 'string'
+                  ? '#f8fafc'
+                  : colorArg(scene, args[5], 'text'),
               opacity: 0,
             },
           },
@@ -319,10 +386,12 @@ export const BUILTIN_ACTIONS: CueActions = {
       return target === undefined || src === undefined ? [] : [{ id: target, asset: { kind: 'image', src } }];
     },
     run: ({ scene, at, args, asset }) => {
+      const old = retire(scene, args[0] ?? '', at);
       const target = freshId(args, scene, 'image');
       if (args[1] === undefined) throw bad('{image} needs a URL: {image pic /media/pic.png 960 540 400 300}.');
-      const ref = asset?.(target) ?? { kind: 'image', src: args[1] };
+      const ref = asset?.(args[0] ?? target) ?? { kind: 'image', src: args[1] };
       return [
+        ...old,
         ...(scene.ir.assets[target] === undefined
           ? [{ op: 'asset', at, id: target, asset: ref } satisfies Mutation]
           : []),
@@ -330,6 +399,7 @@ export const BUILTIN_ACTIONS: CueActions = {
           op: 'add',
           at,
           node: {
+            ...onStage(scene),
             id: target,
             type: 'image',
             props: {
