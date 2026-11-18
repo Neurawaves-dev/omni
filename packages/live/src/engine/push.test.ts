@@ -60,7 +60,9 @@ describe('pushModel', () => {
     expect(metrics.sentences).toBe(2);
     const words = engine.recording().segments.flatMap((s) => s.words ?? []);
     expect(words.map((w) => w.text)).toEqual(['Here', 'is', 'a', 'dot.', 'It', 'pulses', 'now.']);
-    for (let i = 1; i < words.length; i++) expect(words[i]!.start).toBeGreaterThanOrEqual(words[i - 1]!.start);
+    for (let i = 1; i < words.length; i++) {
+      expect(words[i]?.start ?? 0).toBeGreaterThanOrEqual(words[i - 1]?.start ?? 0);
+    }
   });
 
   it('an interruption ends the stream; the next push opens a new turn', async () => {

@@ -9,6 +9,16 @@
  * `@omni/llm/speech`.
  */
 export {
+  BYOK_PRESETS,
+  type ByokChoice,
+  type ByokKind,
+  type ByokPreset,
+  type ByokSpec,
+  byok,
+  byokFromEnv,
+  realtimeVerdict,
+} from './byok.ts';
+export {
   assertSupported,
   type CapabilityOverride,
   resolveCapabilities,

@@ -6,12 +6,16 @@
   "license": "Apache-2.0",
   "type": "module",
   "sideEffects": false,
+  "bin": {
+    "omni-acp": "./bin/omni-acp.ts"
+  },
   "exports": {
     ".": "./src/index.ts",
     "./package.json": "./package.json"
   },
   "files": [
     "src",
+    "bin",
     "README.md"
   ],
   "engines": {

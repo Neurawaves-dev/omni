@@ -1,0 +1,1 @@
+So how live is live? {mark rate}It comes down to how fast your model writes. {mark voice}A voice speaks about fifteen characters a second. {mark fast}A fast model writes many times that, so the picture is ready before the word arrives.

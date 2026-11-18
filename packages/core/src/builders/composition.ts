@@ -7,13 +7,14 @@ import type {
   AudioGraph,
   Composition,
   Fps,
+  LayoutSpec,
   Node,
   Prop,
   ThemeRef,
   TimeOp,
   TimeRef,
 } from '../ir/types.ts';
-import { canonicalJson, deepFreeze } from '../json.ts';
+import { canonicalJson, deepFreeze, type Json } from '../json.ts';
 import type { NodeTypeRegistry } from '../registry.ts';
 import { type ClipInput, group, type NodeSpec } from './nodes.ts';
 
@@ -82,8 +83,24 @@ function mergeAsset(into: Record<string, AssetRef>, id: string, asset: AssetRef,
   into[id] = asset;
 }
 
+/** Layout keys whose value names another node: a bare id, or `{ to: id, ... }` (@omni/layout's relations). */
+const LAYOUT_REFS = new Set(['below', 'above', 'leftOf', 'rightOf', 'alignX', 'alignY', 'centerIn', 'inside']);
+
+/** A nested node's layout with its references to sibling nodes prefixed (`frame`, `safe`, `parent` stay). */
+function prefixLayout(layout: Json, prefix: string, ids: ReadonlySet<string>): Json {
+  if (Array.isArray(layout)) return layout.map((v) => prefixLayout(v, prefix, ids));
+  if (layout === null || typeof layout !== 'object') return layout;
+  const out: Record<string, Json> = {};
+  for (const [key, value] of Object.entries(layout)) {
+    const ref = (key === 'to' || LAYOUT_REFS.has(key)) && typeof value === 'string' && ids.has(value);
+    out[key] = ref ? `${prefix}/${value as string}` : prefixLayout(value as Json, prefix, ids);
+  }
+  return out;
+}
+
 /** Inline a nested composition's nodes and anchors under the nest group, with ids prefixed by `prefix/`. */
 function inlineNested(inner: Composition, prefix: string, parent: string, out: Collected): string {
+  const ids = new Set(Object.keys(inner.nodes));
   for (const [id, node] of Object.entries(inner.nodes)) {
     const props: Record<string, Prop> = {};
     for (const [name, prop] of Object.entries(node.props)) props[name] = prefixProp(prop, prefix);
@@ -98,6 +115,7 @@ function inlineNested(inner: Composition, prefix: string, parent: string, out: C
         ? {}
         : { window: [prefixRef(node.window[0], prefix), prefixRef(node.window[1], prefix)] }),
       ...(time === undefined ? {} : { time }),
+      ...(node.layout === undefined ? {} : { layout: prefixLayout(node.layout, prefix, ids) as LayoutSpec }),
     };
     if (copy.id in out.nodes)
       throw new OmniError('OMNI_CORE_DUPLICATE_ID', `Two nodes have id "${copy.id}".`, { path: `nodes.${copy.id}` });

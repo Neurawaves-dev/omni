@@ -27,7 +27,7 @@ import { loadProvider } from '@omni/speech/node';
 import { textReady } from '@omni/text';
 import '@omni/themes';
 import { agentKnowledge, NOISE_CANCELLING } from './knowledge.ts';
-import { type LogEvent, LiveAgentSession } from './session.ts';
+import { LiveAgentSession, type LogEvent } from './session.ts';
 
 const args = process.argv.slice(2);
 const option = (name: string, fallback: string) => {
@@ -43,10 +43,7 @@ const VIEWER_AFTER = Number(option('--viewer-after', '70'));
 const MAX_SECONDS = Number(option('--max-seconds', '330'));
 const VOICE_PROVIDER = option('--voice-provider', process.env.OMNI_VOICE_PROVIDER ?? '');
 const VIEWER_VOICE = option('--viewer-voice', 'cbc3add1f54546e6a4a1964bacb8b122');
-const VIEWER_TEXT = option(
-  '--viewer-text',
-  'Wait, so why can I still hear people talking?',
-);
+const VIEWER_TEXT = option('--viewer-text', 'Wait, so why can I still hear people talking?');
 mkdirSync(OUT, { recursive: true });
 const write = (line: string) => process.stdout.write(`${line}\n`);
 
@@ -99,9 +96,29 @@ await textReady();
 // ---- speech -----------------------------------------------------------------------------------------------------
 if (VOICE_PROVIDER === '')
   throw new Error('Give --voice-provider (or OMNI_VOICE_PROVIDER): neurawaves or module:<path>.');
-const speech = await loadProvider(VOICE_PROVIDER, {
+const loaded = await loadProvider(VOICE_PROVIDER, {
   options: { model: 'expressive', format: 'wav', reason: `live agent episode ${NOISE_CANCELLING.id}` },
 });
+/** Retry a speech call that never reached the upstream (a dropped connection), twice, before giving up. */
+const retry =
+  <A extends unknown[], R>(fn: (...a: A) => Promise<R>) =>
+  async (...a: A): Promise<R> => {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await fn(...a);
+      } catch (error) {
+        const code = (error as { details?: { code?: string } }).details?.code;
+        if (attempt >= 2 || code !== 'network_error') throw error;
+        write(`speech: network error, retry ${attempt + 1}`);
+        await new Promise((r) => setTimeout(r, 300 * (attempt + 1)));
+      }
+    }
+  };
+const speech = {
+  ...loaded,
+  synthesize: retry(loaded.synthesize.bind(loaded)),
+  ...(loaded.transcribe === undefined ? {} : { transcribe: retry(loaded.transcribe.bind(loaded)) }),
+} as typeof loaded;
 write('synthesizing the viewer question');
 const viewerSynth = await speech.synthesize({ text: VIEWER_TEXT, lang: 'en', voice: VIEWER_VOICE });
 const viewerAudio = decodeWav(viewerSynth.bytes);
@@ -195,7 +212,15 @@ try {
 }
 session.log('agent-text', { text: agentText.slice(0, 400), stop });
 const within = <T>(p: Promise<T>, ms: number, what: string) =>
-  Promise.race([p, new Promise<void>((r) => setTimeout(() => (write(`${what}: gave up after ${ms} ms`), r()), ms))]);
+  Promise.race([
+    p,
+    new Promise<void>((r) =>
+      setTimeout(() => {
+        write(`${what}: gave up after ${ms} ms`);
+        r();
+      }, ms),
+    ),
+  ]);
 await within(session.finish(), 40_000, 'finish');
 await within(agent.close(), 5000, 'agent close');
 await within(control.close(), 2000, 'control close');

@@ -1,0 +1,1 @@
+Omni needs a model to write. {mark key}Bring a paid key, or run one on your own machine. {mark any}Any OpenAI-compatible endpoint works, sixteen presets are built in, {mark acp}and coding agents plug in over ACP. {mark free}Rendering itself never needs a model.

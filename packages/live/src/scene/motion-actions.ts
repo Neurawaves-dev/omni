@@ -13,7 +13,7 @@
  */
 import type { Json, Keyframe } from '@omni/core';
 import { liveError } from '../errors.ts';
-import { claimId, type CueActions, colorArg, resolveId, retire } from './actions.ts';
+import { type CueActions, claimId, colorArg, resolveId, retire } from './actions.ts';
 import type { LiveScene, Mutation, NodeInput } from './live-scene.ts';
 
 const bad = (message: string) => liveError('OMNI_LIVE_CUE', message);
@@ -163,7 +163,10 @@ export function valuesAt(scene: LiveScene, plot: string, t: number): Record<stri
   const vb = toNumbers(b.value);
   const u = Math.min(1, Math.max(0, (t - (a.at as number)) / ((b.at as number) - (a.at as number))));
   const out: Record<string, number> = {};
-  for (const k of Object.keys(va)) out[k] = vb[k] === undefined ? (va[k] as number) : va[k]! + (vb[k]! - va[k]!) * u;
+  for (const [k, a] of Object.entries(va)) {
+    const b = vb[k];
+    out[k] = b === undefined ? a : a + (b - a) * u;
+  }
   return out;
 }
 

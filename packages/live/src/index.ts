@@ -79,7 +79,6 @@ export {
   voiceTrack,
 } from './record/compile.ts';
 export { argValue, BUILTIN_ACTIONS, type CueAction, type CueActions, type CueContext } from './scene/actions.ts';
-export { FLOW_SPAN, freeNames, MOTION_ACTIONS, valuesAt } from './scene/motion-actions.ts';
 export {
   framesValue,
   LiveScene,
@@ -89,6 +88,7 @@ export {
   type Mutation,
   type NodeInput,
 } from './scene/live-scene.ts';
+export { FLOW_SPAN, freeNames, MOTION_ACTIONS, valuesAt } from './scene/motion-actions.ts';
 export { type SceneSummary, type SummaryNode, type SummaryOptions, summarize } from './scene/summary.ts';
 export { type FetchFn, type SpeechClientOptions, speechClient } from './speech/client.ts';
 export { createSpeechHandler, type SpeechHandler, type SpeechHandlerOptions } from './speech/handler.ts';

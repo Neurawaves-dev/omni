@@ -9,7 +9,7 @@
  * Every step is logged with its session time, for the film's numbers.
  */
 import { randomBytes } from 'node:crypto';
-import { createServer, type Server } from 'node:http';
+import { createServer } from 'node:http';
 import type { AudioData } from '@omni/audio';
 import { encodeWav, resampleChannel } from '@omni/audio';
 import type { Composition } from '@omni/core';
@@ -84,7 +84,6 @@ export class LiveAgentSession {
   };
   #viewerStart: number | null = null;
   #wakers = new Set<() => void>();
-  #server: Server | null = null;
   readonly metrics: TurnMetrics[] = [];
 
   constructor(options: SessionOptions) {
@@ -300,7 +299,10 @@ export class LiveAgentSession {
         const result = await transcribe.call(this.#o.speech, {
           // A microphone pipeline sends 16 kHz speech: smaller, and faster to transcribe.
           audio: encodeWav(
-            { sampleRate: 16_000, channels: [resampleChannel(v.audio.channels[0] as Float32Array, v.audio.sampleRate, 16_000)] },
+            {
+              sampleRate: 16_000,
+              channels: [resampleChannel(v.audio.channels[0] as Float32Array, v.audio.sampleRate, 16_000)],
+            },
             { format: 's16' },
           ),
           mime: 'audio/wav',
@@ -356,10 +358,17 @@ export class LiveAgentSession {
         return reply(500, { error: (error as Error).message });
       }
     });
-    this.#server = server;
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
     const address = server.address();
     const port = typeof address === 'object' && address !== null ? address.port : 0;
-    return { url: `http://127.0.0.1:${port}`, close: () => new Promise((r) => server.close(() => r())) };
+    return {
+      url: `http://127.0.0.1:${port}`,
+      // The relay keeps its connection alive, so close it too, or close() would wait for it.
+      close: () =>
+        new Promise((r) => {
+          server.close(() => r());
+          server.closeAllConnections();
+        }),
+    };
   }
 }

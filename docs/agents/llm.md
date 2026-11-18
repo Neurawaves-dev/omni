@@ -44,6 +44,21 @@ const { value } = await completeStructured<{ title: string }>(ember, { model: 'm
 
 Every factory takes `fetch` (HTTP ones), `capabilities` (overrides) and `prices`. Credentials are required where the table lists them; a missing one is `OMNI_LLM_NO_CREDENTIALS` with `details.missing`. Keys live in closures: they are not on the provider object, not in the request URL, and masked in every error message, detail and stack (the library logs nothing). Streams ignore unknown fields and event types, so a provider can add them.
 
+## Bring your own model
+
+Rendering needs no model. Writing does: live narration and visuals, storyboards and generated themes need a paid key or a model on your machine. `byok({ preset, baseUrl?, apiKey? }, env)` returns the provider for one of 16 presets, with its key read from `env` (never from a file):
+
+| Kind | Presets | Key |
+|---|---|---|
+| Local | `ollama` (127.0.0.1:11434), `lmstudio` (:1234), `llamacpp` (:8080), `vllm` (:8000) | none; `baseUrl` moves them to another host |
+| Agent | `acp` (127.0.0.1:8790, served by `omni-acp serve -- <agent command>` from `@omni/acp`) | optional `OMNI_ACP_TOKEN` |
+| Cloud | `openai`, `groq`, `together`, `mistral`, `deepseek`, `gemini`, `xai` (OpenAI-compatible), `anthropic`, `openrouter`, `cloudflare` (own adapters) | `<NAME>_API_KEY`; Cloudflare also `CLOUDFLARE_ACCOUNT_ID` |
+| Custom | any OpenAI-compatible base URL | optional `OMNI_MODEL_API_KEY` |
+
+Local endpoints are priced as free. `byokFromEnv(env)` reads `OMNI_MODEL_PRESET` (or `OMNI_MODEL_BASE_URL`) and `OMNI_MODEL`. The CLI takes the same names: `omni storyboard --provider ollama --model qwen3:8b`.
+
+`realtimeVerdict({ firstTextSeconds, charsPerSecond, spokenShare })` says whether a model keeps up with live narration. Speech runs at about 15 characters a second, so the factor is the spoken characters the model writes per second divided by 15; 1 or more keeps up. `examples/live-agent/bench.ts` measures it for an ACP agent's models; the README has the numbers from 2026-11-18.
+
 ## Capabilities
 `provider.capabilities(model)` gives `{ vision, audio, video, tools, jsonSchema, efforts }`. Known models:
 

@@ -8,6 +8,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
   anthropic,
+  BYOK_PRESETS,
+  byok,
   cloudflareRest,
   EFFORTS,
   type Effort,
@@ -20,7 +22,30 @@ import {
 } from '@omni/llm';
 import { agentError } from './errors.ts';
 
-export const MODEL_PROVIDERS = ['cloudflare', 'openrouter', 'meta', 'anthropic', 'openai-compatible', 'fake'] as const;
+/** Presets from @omni/llm's BYOK table that are not one of the adapters above. */
+export const MODEL_PRESETS = [
+  'ollama',
+  'lmstudio',
+  'llamacpp',
+  'vllm',
+  'acp',
+  'openai',
+  'groq',
+  'together',
+  'mistral',
+  'deepseek',
+  'gemini',
+  'xai',
+] as const;
+export const MODEL_PROVIDERS = [
+  'cloudflare',
+  'openrouter',
+  'meta',
+  'anthropic',
+  'openai-compatible',
+  'fake',
+  ...MODEL_PRESETS,
+] as const;
 export type ModelProviderName = (typeof MODEL_PROVIDERS)[number];
 
 export const MODEL_FLAGS = {
@@ -29,7 +54,7 @@ export const MODEL_FLAGS = {
     value: 'name',
     choices: MODEL_PROVIDERS,
     description:
-      'The model provider. Credentials come from the environment: cloudflare (CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN), openrouter (OPENROUTER_API_KEY), meta (MODEL_API_KEY), anthropic (ANTHROPIC_API_KEY), openai-compatible (--base-url, OMNI_MODEL_API_KEY); fake replays --script. Default: OMNI_MODEL_PROVIDER.',
+      'The model provider: a cloud key or a model on your machine. Keys come from the environment: cloudflare (CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN), openrouter (OPENROUTER_API_KEY), meta (MODEL_API_KEY), anthropic (ANTHROPIC_API_KEY), openai (OPENAI_API_KEY), groq, together, mistral, deepseek, gemini, xai (<NAME>_API_KEY); local servers need none: ollama, lmstudio, llamacpp, vllm (--base-url to move them); acp is a coding agent served by omni-acp; openai-compatible takes --base-url and OMNI_MODEL_API_KEY; fake replays --script. Default: OMNI_MODEL_PROVIDER.',
   },
   model: {
     type: 'string',
@@ -79,6 +104,10 @@ const DEFAULT_MODEL: Record<ModelProviderName, string | undefined> = {
   anthropic: 'claude-sonnet-5-5',
   'openai-compatible': undefined,
   fake: 'fake-1',
+  ...(Object.fromEntries(MODEL_PRESETS.map((p) => [p, undefined])) as Record<
+    (typeof MODEL_PRESETS)[number],
+    undefined
+  >),
 };
 
 type Env = Readonly<Record<string, string | undefined>>;
@@ -172,6 +201,20 @@ export function chooseModel(request: ModelRequest, cwd: string, env: Env = proce
         );
       }
       return { ...common, provider: fakeLlm({ script }), family: 'fake', free: true };
+    }
+    default: {
+      let chosen: ReturnType<typeof byok>;
+      try {
+        chosen = byok({ preset: name, ...(request.baseUrl === undefined ? {} : { baseUrl: request.baseUrl }) }, env);
+      } catch (error) {
+        throw agentError('OMNI_AGENT_NO_MODEL', (error as Error).message);
+      }
+      return {
+        ...common,
+        provider: chosen.provider,
+        family: chosen.preset.id,
+        free: BYOK_PRESETS[name]?.kind === 'local',
+      };
     }
   }
 }

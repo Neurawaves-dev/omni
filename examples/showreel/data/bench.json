@@ -1,0 +1,323 @@
+{
+  "date": "2026-11-18T10:12:57.116Z",
+  "results": [
+    {
+      "model": "claude-haiku-5.5",
+      "warmMs": 7117,
+      "sections": [
+        {
+          "firstTextMs": 1472,
+          "totalMs": 2317,
+          "chars": 493,
+          "charsPerSecond": 213,
+          "spokenShare": 0.54,
+          "realtimeFactor": 7.7,
+          "cues": 8,
+          "cuesOk": 8,
+          "problems": [],
+          "reply": "{clear}{text t 960 200 \"Sound is a wave\" 72}Sound is a wave of air pressure, rising and falling many times a second.\n{plot w1 \"a*sin(k*x - p)\" 960 520 1400 260 accent a=1 k=2 p=0}{flow w1 p 3}Here is a steady tone drawn as a wave, moving across the screen.\n{text pitch 960 800 \"pitch: how many times a second\" 44 muted}{tween w1 k 6}Raise the pitch, and the wave squeezes tighter, repeating more often.\n{tween w1 k 2}{tween w1 a 0.3}Lower the amplitude, and the swings shrink: a quieter sound."
+        },
+        {
+          "firstTextMs": 1411,
+          "totalMs": 2078,
+          "chars": 443,
+          "charsPerSecond": 213,
+          "spokenShare": 0.37,
+          "realtimeFactor": 5.2,
+          "cues": 8,
+          "cuesOk": 8,
+          "problems": [],
+          "reply": "{clear}{text t 960 200 \"The trick: a mirror image\" 72}Now take the same wave and make its mirror image.\n{plot w1 \"a*sin(k*x - p)\" 960 430 1400 220 accent a=1 k=2 p=0}{plot w2 \"a*sin(k*x - p)\" 960 680 1400 220 anti a=1 k=2 p=3.14}{flow w1 p 3}{flow w2 p 3}The pink wave has peaks exactly where the blue one has troughs.\n{tween w2 p 3.14}{text sum 960 800 \"added together: almost nothing\" 44 sum}Add the two, and the result flattens into a line."
+        },
+        {
+          "firstTextMs": 1599,
+          "totalMs": 2582,
+          "chars": 564,
+          "charsPerSecond": 218,
+          "spokenShare": 0.42,
+          "realtimeFactor": 6.2,
+          "cues": 9,
+          "cuesOk": 9,
+          "problems": [],
+          "reply": "{clear}{text t 960 200 \"The race against time\" 72}A hum repeats slowly, so the chip has time to react.\n{text hum 520 520 \"100 hertz hum\" 44 good}{ring h1 520 620 160 good 6}{count per 520 780 0 10 1.2 64 \" ms\"}{text hiss 1400 520 \"5,000 hertz hiss\" 44 anti}{ring h2 1400 620 160 anti 6}{count per2 1400 780 0 0.2 1.2 64 \" ms\"}A 100 hertz hum repeats every ten milliseconds, while the hiss repeats every fifth of a millisecond.\n{chart c 960 600 900 300 \"10,0.2\" \"hum,hiss\" accent}Any processing delay barely matters for the hum, but it ruins the match for the hiss."
+        }
+      ],
+      "credits": 0.025158610945273635
+    },
+    {
+      "model": "claude-sonnet-5.5",
+      "warmMs": 4171,
+      "sections": [
+        {
+          "firstTextMs": 12690,
+          "totalMs": 12747,
+          "chars": 555,
+          "charsPerSecond": 44,
+          "spokenShare": 0.47,
+          "realtimeFactor": 1.4,
+          "cues": 11,
+          "cuesOk": 6,
+          "problems": [
+            "{plot} height must be a number, got \"accent\".",
+            "{flow} {flow w} names no node.",
+            "{tween} {tween w} names no node.",
+            "{tween} {tween w} names no node."
+          ],
+          "reply": "{clear}{text t 960 200 \"Sound is a wave\" 72}Sound is air pressure rising and falling around normal, {plot w 960 520 1400 300 accent a=1 k=2 p=0}{flow w p 3}many times every second.\n{text l1 960 800 \"Pitch: how often\" 48 muted}{tween w k 6 1.5}Squeeze the peaks closer together, and the pitch goes higher.\n{hide l1}{text l2 960 800 \"Loudness: how far it swings\" 48 muted}{tween w k 2 1}{tween w a 0.3 1.5}Shrink the swing, and the same sound becomes quieter.\n{count f 1560 380 0 440 2 64 \" Hz\"}We count pitch in hertz, which simply means swings per second."
+        },
+        {
+          "firstTextMs": 27063,
+          "totalMs": 27180,
+          "chars": 742,
+          "charsPerSecond": 27,
+          "spokenShare": 0.32,
+          "realtimeFactor": 0.6,
+          "cues": 13,
+          "cuesOk": 13,
+          "problems": [],
+          "reply": "{clear}{text t 960 200 \"The trick: a mirror image\" 72}{plot n \"a*sin(k*x - p)\" 960 360 1400 200 accent a=1 k=2 p=0 yRange=-2,2}{flow n p 3}{text ln 400 290 \"Noise\" 44 accent}Here is the noise again, one steady wave of pressure.\n{plot m \"a*sin(k*x - p - f)\" 960 540 1400 200 anti a=1 k=2 p=0 f=0 yRange=-2,2}{flow m p 3}{text lm 400 470 \"Anti-noise\" 44 anti}Now we copy it, {tween m f 3.1416 1.5}then flip the copy upside down.\n{tex ph 1500 445 \"p \\\\to p + \\\\pi\" 56}That flip shifts the phase by half a cycle, which means adding pi.\n{plot s \"a*sin(k*x - p) + a*sin(k*x - p - f)\" 960 720 1400 200 sum a=1 k=2 p=0 f=3.1416 yRange=-2,2}{flow s p 3}{text ls 400 650 \"Sum\" 44 sum}Add the two together, point by point, and the result is a flat line."
+        },
+        {
+          "firstTextMs": 32942,
+          "totalMs": 33313,
+          "chars": 1131,
+          "charsPerSecond": 34,
+          "spokenShare": 0.32,
+          "realtimeFactor": 0.7,
+          "cues": 19,
+          "cuesOk": 19,
+          "problems": [],
+          "reply": "{clear}{text t 960 200 \"The race against time\" 72}{plot lo \"sin(k*x - p)\" 480 400 640 220 accent k=2 p=0 yRange=-1.5,1.5}{flow lo p 3}{plot hi \"sin(k*x - p)\" 1440 400 640 220 accent k=16 p=0 yRange=-1.5,1.5}{flow hi p 12}Take a low hum, {count f1 480 560 0 100 1.5 64 \" Hz\"}around a hundred hertz, and a high hiss, {count f2 1440 560 0 5000 1.5 64 \" Hz\"}around five thousand.\n{text pl 480 660 \"repeats every 10 ms\" 44}The hum repeats every ten milliseconds, {text ph 1440 660 \"repeats every 0.2 ms\" 44}but the hiss repeats every fifth of a millisecond.\n{plot la \"sin(k*x - p - 3.1416 - d)\" 480 400 640 220 anti k=2 p=0 d=0.1 yRange=-1.5,1.5}{flow la p 3}{plot ha \"sin(k*x - p - 3.1416 - d)\" 1440 400 640 220 anti k=16 p=0 d=5 yRange=-1.5,1.5}{flow ha p 12}Delay the anti-noise by the same tiny sliver of time, and the hum still cancels, {pulse ha}while the hiss does not.\n{clear}{text t 960 200 \"How long is one wave?\" 72}{chart wl 960 520 900 380 \"340,7\" \"100 Hz hum|5,000 Hz hiss\" accent}{text cm 960 800 \"wavelength in centimetres\" 40 muted}A hum stretches over three metres of air, but the hiss fits in under seven centimetres."
+        }
+      ],
+      "credits": 1.6475638175787728
+    },
+    {
+      "model": "claude-opus-5.5",
+      "warmMs": 3940,
+      "sections": [
+        {
+          "firstTextMs": 13990,
+          "totalMs": 14105,
+          "chars": 551,
+          "charsPerSecond": 39,
+          "spokenShare": 0.46,
+          "realtimeFactor": 1.2,
+          "cues": 11,
+          "cuesOk": 11,
+          "problems": [],
+          "reply": "{clear}{text t 960 200 \"Sound is a wave\" 72}{plot w \"a*sin(k*x - p)\" 960 520 1400 260 accent a=1 k=2 p=0}{flow w p 3}Sound is air pressure rising and falling around normal, again and again.\n{tween w k 6 1.2}{text pitch 520 760 \"pitch: swings per second (Hz)\" 44}More swings every second means a higher pitch, counted in hertz.\n{tween w k 2 1}{tween w a 0.3 1.2}{text loud 1400 760 \"loudness: size of the swing\" 44}Smaller swings carry less energy, so the same sound gets quieter.\n{tween w a 1 1}{pulse w}Every sound you hear is set by these two dials."
+        },
+        {
+          "firstTextMs": 15464,
+          "totalMs": 16195,
+          "chars": 685,
+          "charsPerSecond": 42,
+          "spokenShare": 0.29,
+          "realtimeFactor": 0.8,
+          "cues": 12,
+          "cuesOk": 12,
+          "problems": [],
+          "reply": "{clear}{text t 960 200 \"The trick: a mirror image\" 72}{plot n \"a*sin(k*x - p)\" 1060 330 1200 160 accent a=1 k=2 p=0 yRange=-2,2}{text ln 290 330 \"noise\" 40 accent}Here is the noise, the wave we want to get rid of.\n{plot anti \"a*sin(k*x - p)\" 1060 520 1200 160 anti a=1 k=2 p=0 yRange=-2,2}{text la 290 520 \"copy\" 40 anti}Now make an exact copy of it.\n{plot s \"a*sin(k*x - p) + a*sin(k*x - p - d)\" 1060 710 1200 160 sum a=1 k=2 p=0 d=0 yRange=-2,2}{text ls 290 710 \"what you hear\" 40 sum}Add the two point by point, and the sound gets twice as big.\n{tween anti p 3.14 1.5}{tween s d 3.14 1.5}{set la text \"anti-noise\"}Flip the copy so peaks meet troughs, and {pulse s}the sum goes flat."
+        },
+        {
+          "firstTextMs": 15849,
+          "totalMs": 17467,
+          "chars": 899,
+          "charsPerSecond": 51,
+          "spokenShare": 0.33,
+          "realtimeFactor": 1.1,
+          "cues": 22,
+          "cuesOk": 22,
+          "problems": [],
+          "reply": "{clear}{text t 960 200 \"The race against time\" 72}{plot hum \"sin(k*x - p)\" 560 410 700 200 accent k=2 p=0}{flow hum p 3}{text lh 560 280 \"100 Hz hum\" 44}{plot hiss \"sin(k*x - p)\" 1360 410 700 200 accent k=20 p=0}{flow hiss p 30}{text lx 1360 280 \"5,000 Hz hiss\" 44}Anti-noise has to arrive on time, for a low hum and a high hiss.\n{count ph 560 610 0 10 1.2 72 \" ms\"}The hum repeats every ten milliseconds, {count ps 1360 610 0 200 1.2 72 \" µs\"}the hiss every fifth of a millisecond.\n{count wh 560 760 0 340 1.2 72 \" cm\"}One hum wave stretches over three metres, {count wx 1360 760 0 7 1.2 72 \" cm\"}one hiss wave barely seven centimetres.\n{hide hum}{hide hiss}{hide lh}{hide lx}{hide ph}{hide ps}{hide wh}{hide wx}{chart c 960 540 800 380 \"1,50\" \"hum|hiss\" anti}{text cl 960 800 \"cycle missed by a 0.1 ms delay (%)\" 40 muted}A tenth of a millisecond late shifts the hum one percent, the hiss by half."
+        }
+      ],
+      "credits": 1.3182097598673297
+    },
+    {
+      "model": "gpt-5.6-luna",
+      "warmMs": 6438,
+      "sections": [
+        {
+          "firstTextMs": 3163,
+          "totalMs": 3860,
+          "chars": 579,
+          "charsPerSecond": 150,
+          "spokenShare": 0.38,
+          "realtimeFactor": 3.8,
+          "cues": 9,
+          "cuesOk": 9,
+          "problems": [],
+          "reply": "{clear}{text title 960 200 \"Sound is a wave\" 72}{plot wave \"a*sin(k*x - p)\" 960 500 1400 260 #22d3ee a=0.45 k=2 p=0 xRange=0,6.28 yRange=-1,1 stroke=5}{flow wave p 1.5}Sound is a pressure wave: air pressure rises and falls around normal.\n{tween wave k 6 0.8}{text pitch 960 760 \"higher frequency = higher pitch\" 44 #7c8aa5}When frequency increases, the wave repeats faster, raising the pitch.\n{tween wave k 2 0.8}{tween wave a 0.85 0.8}{text loud 960 820 \"larger amplitude = louder sound\" 44 #7c8aa5}When amplitude increases, the pressure swings farther, making the sound louder."
+        },
+        {
+          "firstTextMs": 3206,
+          "totalMs": 4494,
+          "chars": 717,
+          "charsPerSecond": 160,
+          "spokenShare": 0.29,
+          "realtimeFactor": 3.1,
+          "cues": 7,
+          "cuesOk": 7,
+          "problems": [],
+          "reply": "{clear}{text title 960 200 \"The trick: a mirror image\" 72}{plot noise \"a*sin(k*x-p)\" 960 390 1400 220 #22d3ee a=0.7 k=2 p=0 xRange=0,6.28 yRange=-1,1 stroke=5}Start with the incoming noise, rising and falling across the air.\n{plot anti \"a*sin(k*x-p)\" 960 590 1400 220 #f472b6 a=0.7 k=2 p=3.14 xRange=0,6.28 yRange=-1,1 stroke=5}{text mirror 960 760 \"anti-noise: the exact mirror\" 44 #f472b6}The headphones create an anti-noise wave with every peak flipped.\n{plot sum \"a*sin(k*x-p)+a*sin(k*x-p+3.14)\" 960 790 1400 180 #fbbf24 a=0.7 k=2 p=0 xRange=0,6.28 yRange=-1,1 stroke=6}{text cancel 960 850 \"noise + anti-noise = almost zero\" 44 #fbbf24}Added point by point, the two waves cancel through destructive interference."
+        },
+        {
+          "firstTextMs": 7317,
+          "totalMs": 8278,
+          "chars": 803,
+          "charsPerSecond": 97,
+          "spokenShare": 0.37,
+          "realtimeFactor": 2.4,
+          "cues": 9,
+          "cuesOk": 9,
+          "problems": [],
+          "reply": "{clear}{text title 960 200 \"The race against time\" 72}{text lowlabel 500 300 \"100 hertz hum\" 44 #22d3ee}{plot low \"0.7*sin(k*x)\" 500 450 620 220 #22d3ee k=1 xRange=0,6.28 yRange=-1,1 stroke=5}{text highlabel 1420 300 \"5,000 hertz hiss\" 44 #22d3ee}{plot high \"0.7*sin(k*x)\" 1420 450 620 220 #22d3ee k=8 xRange=0,6.28 yRange=-1,1 stroke=5}A low hum changes slowly, while a high hiss changes much faster.\n{count lowperiod 500 700 0 10 1.2 64 \" ms\"}A 100-hertz hum repeats every ten milliseconds, leaving processing time.\n{count highperiod 1420 700 0 0.2 1.2 64 \" ms\"}A 5,000-hertz hiss repeats in a fraction of a millisecond, so delay matters.\n{chart wavelength 960 790 900 180 \"3.4,0.07\" \"100 hertz|5000 hertz\" #fbbf24}The hum has a wavelength measured in metres; the hiss has one measured in centimetres."
+        }
+      ],
+      "credits": 0.32692464895522383
+    },
+    {
+      "model": "qwen3-coder-next",
+      "warmMs": 3051,
+      "sections": [
+        {
+          "firstTextMs": 1021,
+          "totalMs": 4059,
+          "chars": 567,
+          "charsPerSecond": 140,
+          "spokenShare": 0.55,
+          "realtimeFactor": 5.2,
+          "cues": 9,
+          "cuesOk": 4,
+          "problems": [
+            "{tween} {tween wave k}: the plot has no value \"k\".",
+            "{tween} {tween wave a}: the plot has no value \"a\".",
+            "{count} size must be a number, got \" Hz\".",
+            "{tween} {tween wave k}: the plot has no value \"k\"."
+          ],
+          "reply": "{clear}{text t 960 200 \"Sound is a wave\" 72}{plot wave \"sin(x)\" 960 520 1400 260 accent xRange=0,6.3}Air pressure rises and falls around its normal level — many times each second.\n{tween wave k 2 0.8}{tween wave a 0.5 0.8}Higher pitch means more wiggles per second; louder sound means a bigger swing.\n{count freq 1500 780 100 500 1.5 \" Hz\"}{count amp 420 780 1 10 1.5 \"\"}That rate is frequency in hertz; the swing size is amplitude.\n{tween wave k 1 0.5}{tween wave a 1 0.5}Turn the frequency knob down, the wave stretches out. Turn up the amplitude — it grows taller."
+        },
+        {
+          "firstTextMs": 1070,
+          "totalMs": 2302,
+          "chars": 602,
+          "charsPerSecond": 262,
+          "spokenShare": 0.39,
+          "realtimeFactor": 6.7,
+          "cues": 11,
+          "cuesOk": 7,
+          "problems": [
+            "{tween} {tween wave1 p}: the plot has no value \"p\".",
+            "{tween} {tween wave2 p}: the plot has no value \"p\".",
+            "{tween} {tween wave2 p}: the plot has no value \"p\".",
+            "{sum} unknown verb sum"
+          ],
+          "reply": "{clear}{text t 960 200 \"The trick: a mirror image\" 72}{plot wave1 \"sin(x)\" 960 520 1400 260 accent xRange=0,6.3}{plot wave2 \"sin(x + 3.14)\" 960 520 1400 260 anti xRange=0,6.3}{plot sum \"sin(x) + sin(x + 3.14)\" 960 730 1400 180 sum xRange=0,6.3}{line baseline 260 730 1660 730 muted 2}Two waves in the same air add point by point — their pressures combine.\n{tween wave1 p 0 0.5}{tween wave2 p 3.14 0.5}{pulse sum}Here’s a wave and its exact mirror image — peak meets trough.\n{tween wave2 p 0 1.0}Flip one by 180 degrees and they cancel almost completely.\n{sum 0.1}The result? A flat line — near silence."
+        },
+        {
+          "firstTextMs": 6183,
+          "totalMs": 12378,
+          "chars": 725,
+          "charsPerSecond": 59,
+          "spokenShare": 0.36,
+          "realtimeFactor": 1.4,
+          "cues": 3,
+          "cuesOk": 3,
+          "problems": [
+            "A sentence has a malformed cue, so it is spoken without cues: {clear}{text t 960 200 \"The race against time\" 72}{plot lo"
+          ],
+          "reply": "{clear}{text t 960 200 \"The race against time\" 72}{plot low \"sin(6.28*50*x)\" 480 420 800 200 accent xRange=0,0.1 color=\"#22d3ee\" p=0}{plot high \"sin(6.28*5000*x)\" 1440 420 800 200 anti xRange=0,0.004 color=\"#f472b6\" p=0}{count lowT 480 780 0 10 1.2 \" ms\"}{count highT 1440 780 0 0.2 1.2 \" ms\"}Low hum and high hiss repeat at very different speeds — 100 hertz or 5000 hertz.\n{tex lambdaLow 240 680 \"\\\\lambda = \\\\frac{v}{f}\" 56 accent}{tex lambdaHigh 1200 680 \"\\\\lambda = \\\\frac{343}{5000}\" 56 anti}Wavelength shrinks as frequency climbs — three metres down to centimetres.\n{chart latency 960 760 1000 260 \"20,5\" \"low (100 Hz),high (5 kHz)\" good}A tiny delay is fine for low pitches, but ruins high ones — timing is everything."
+        }
+      ],
+      "credits": 0.06953666500829188
+    },
+    {
+      "model": "deepseek-3.2",
+      "warmMs": 5060,
+      "sections": [
+        {
+          "firstTextMs": 1820,
+          "totalMs": 8026,
+          "chars": 468,
+          "charsPerSecond": 58,
+          "spokenShare": 0.42,
+          "realtimeFactor": 1.6,
+          "cues": 9,
+          "cuesOk": 9,
+          "problems": [],
+          "reply": "{clear}{text title 960 200 \"What is sound?\" 72}{pause 0.4}Sound is a pressure wave in the air.{plot wave \"a*sin(k*x - p)\" 960 540 1400 260 accent a=1 k=2 p=0}{flow wave p 3}Pressure rises and falls around normal, many times a second.{ripple source 960 540 accent 5}{pause 0.3}The pitch is how many times: that's the frequency.{count freq 960 780 100 500 1.5 56 \" Hz\"}{tween wave k 8}The loudness is how far it swings: the amplitude.{tween wave a 1.8}{pause 0.5}{clear}"
+        },
+        {
+          "firstTextMs": 2357,
+          "totalMs": 6545,
+          "chars": 525,
+          "charsPerSecond": 80,
+          "spokenShare": 0.29,
+          "realtimeFactor": 1.5,
+          "cues": 9,
+          "cuesOk": 9,
+          "problems": [],
+          "reply": "{clear}{text title 960 200 \"The erasing trick\" 72}{pause 0.3}Noise‑cancelling headphones create a mirror image of the sound.{plot wave \"a*sin(k*x - p)\" 960 330 1400 200 accent a=1 k=2 p=0}{flow wave p 3}{pause 0.4}A wave plus its exact opposite adds to almost nothing.{plot anti \"a*sin(k*x - p)\" 960 520 1400 200 anti a=1 k=2 p=3.14}{flow anti p 3}{pause 0.5}Peaks meet troughs and flatten out.{plot sum \"(a*sin(k*x - p)) + (a*sin(k*x - p))\" 960 710 1400 200 sum a=1 k=2 p=0 a2=1 k2=2 p2=3.14}{flow sum p 3}{pause 0.8}{clear}"
+        },
+        {
+          "firstTextMs": 1992,
+          "totalMs": 7854,
+          "chars": 647,
+          "charsPerSecond": 82,
+          "spokenShare": 0.38,
+          "realtimeFactor": 2.1,
+          "cues": 11,
+          "cuesOk": 11,
+          "problems": [],
+          "reply": "{clear}{text title 960 200 \"A race against time\" 72}{pause 0.3}Cancelling works because the chip is fast, but not infinitely fast.{plot low \"a*sin(k*x - p)\" 960 330 1400 180 accent a=1 k=0.5 p=0}{flow low p 1}{count per1 1200 580 0 10 1 48 \" ms\"}{pause 0.5}A low hum repeats every ten milliseconds:{tex eq1 960 580 \"f = 100\\\\,\\\\text{Hz}\" 56}a tiny delay barely matters.{plot high \"a*sin(k*x - p)\" 960 710 1400 180 anti a=1 k=10 p=0}{flow high p 20}{count per2 1200 960 0 0.2 1 48 \" ms\"}{pause 0.5}A high hiss repeats every two‑tenths of a millisecond:{tex eq2 960 960 \"f = 5{,}000\\\\,\\\\text{Hz}\" 56}the same delay ruins the match.{pause 0.8}{clear}"
+        }
+      ],
+      "credits": 0.31537289883913766
+    },
+    {
+      "model": "minimax-m2.5",
+      "warmMs": 5854,
+      "sections": [
+        {
+          "firstTextMs": 26529,
+          "totalMs": 27810,
+          "chars": 334,
+          "charsPerSecond": 12,
+          "spokenShare": 0.63,
+          "realtimeFactor": 0.5,
+          "cues": 4,
+          "cuesOk": 4,
+          "problems": [],
+          "reply": "\n\n{clear}{text title 960 200 \"Sound is a wave\" 72}Sound is a pressure wave, air pushing in and out, over and over.\n{plot wave \"sin(k*x - p)\" 960 420 1400 260 accent k=1 p=0}{flow wave p 3}Watch it rise and fall as air compresses and thins.\nThe faster it vibrates, the higher the pitch.\nAnd the farther it swings, the louder the sound."
+        },
+        {
+          "firstTextMs": 3667,
+          "totalMs": 6140,
+          "chars": 516,
+          "charsPerSecond": 84,
+          "spokenShare": 0.41,
+          "realtimeFactor": 2.3,
+          "cues": 8,
+          "cuesOk": 8,
+          "problems": [],
+          "reply": "\n\n{clear}{text title 960 200 \"The trick: a mirror image\" 72}Here's the clever part. When two sounds share the same air, they simply add together.\n{plot original \"sin(k*x - p)\" 960 420 1400 260 accent k=1 p=0}{flow original p 3}This is the incoming noise.\n{plot mirror \"-sin(k*x - p)\" 960 420 1400 260 anti k=1 p=0}{flow mirror p 3}This is its mirror image, flipped upside down.\n{plot sum \"sin(k*x - p) - sin(k*x - p)\" 960 420 1400 260 muted k=1 p=0}{flow sum p 3}Add them together, and they cancel almost completely."
+        },
+        {
+          "firstTextMs": 4368,
+          "totalMs": 6885,
+          "chars": 589,
+          "charsPerSecond": 86,
+          "spokenShare": 0.41,
+          "realtimeFactor": 2.3,
+          "cues": 9,
+          "cuesOk": 9,
+          "problems": [],
+          "reply": "\n\n{clear}{text title 960 200 \"The race against time\" 72}The anti noise must be ready in time, or the match fails.\n{plot low \"sin(k*x - p)\" 960 330 600 200 accent k=0.5 p=0}{flow low p 3}{text lowlabel 330 280 \"100 Hz\" 36 muted}This low hum repeats every 10 milliseconds, plenty of time.\n{plot high \"sin(k*x - p)\" 960 550 600 200 anti k=8 p=0}{flow high p 3}{text highlabel 1410 500 \"5000 Hz\" 36 muted}But this high hiss repeats every 0.2 milliseconds, a tiny delay ruins it.\n{chart compare 960 780 900 200 \"10,0.2\" \"low hum|high hiss\" good}The shorter the wavelength, the harder to cancel."
+        }
+      ],
+      "credits": 0.28285737313432835
+    }
+  ]
+}
