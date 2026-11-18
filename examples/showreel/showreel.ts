@@ -650,7 +650,17 @@ const after = (() => {
     opacity: win(a, b, 0.3),
     children: [
       framed('after-ep', episode, a, EX_B.to, b, 760, 470, 1120),
-      chip('after-c1', 1600, 300, `transcribed in ${(FACTS.asrSeconds ?? 0).toFixed(2)} s`, a + 0.6, C.amber, 420),
+      chip(
+        'after-c1',
+        1600,
+        300,
+        FACTS.asrStreamed
+          ? `heard in ${(FACTS.asrSeconds ?? 0).toFixed(2)} s · streaming ASR`
+          : `transcribed in ${(FACTS.asrSeconds ?? 0).toFixed(2)} s`,
+        a + 0.6,
+        C.amber,
+        FACTS.asrStreamed ? 540 : 420,
+      ),
       chip('after-c2', 1600, 390, `answered ${(FACTS.answerThink ?? 0).toFixed(1)} s later`, a + 1.4, C.pink, 420),
       chip('after-c3', 1600, 480, 'with visuals it made up', a + 2.2, C.cyan, 420),
       headline('after-h', 760, 900, 'No timeline. No pre-render.', none, 64),
@@ -812,7 +822,7 @@ const byok = (() => {
     [
       'AGENTS',
       'any ACP harness, its own login',
-      ['OpenCode', 'Claude Code (adapter)', 'any ACP agent'],
+      ['Kiro', 'OpenCode', 'Claude Code (adapter)', 'any ACP agent'],
       mark('byok', 'acp'),
       C.pink,
     ],

@@ -115,6 +115,61 @@ export type VoiceQuery = {
   limit?: number;
 };
 
+/** Options for realtime transcription. */
+export type ListenOptions = {
+  /** Hz of the 16-bit mono PCM sent. Default 16000. */
+  sampleRate?: number;
+  /** Names and jargon to recognize. */
+  terms?: string[];
+  /** Earlier conversation, oldest first. */
+  history?: { role: 'user' | 'assistant'; text: string }[];
+  signal?: AbortSignal;
+};
+
+/** One turn the provider committed. Times are seconds of the audio sent. */
+export type ListenTurn = {
+  turn: number;
+  text: string;
+  words: SpokenWord[];
+  language?: string;
+  /** Why the turn ended, for example "eot" (the provider judged the speaker finished) or "finalize". */
+  reason: string;
+  /** False for noise or another voice. */
+  userTurn: boolean;
+  audioStart: number;
+  audioEnd: number;
+};
+
+export type ListenEvent =
+  | { type: 'started' }
+  | { type: 'speech_start'; turn: number }
+  | { type: 'draft'; turn: number; text: string }
+  | { type: 'user_turn_taken'; turn: number }
+  | { type: 'eager_end_of_turn'; turn: number; text: string }
+  | { type: 'turn_resumed'; turn: number }
+  | ({ type: 'committed' } & ListenTurn)
+  | { type: 'error'; message: string; recoverable: boolean };
+
+/**
+ * A realtime transcription session: PCM goes up as it is captured, and the
+ * provider decides where each turn ends and commits its text.
+ */
+export type LiveTranscription = {
+  /** Resolves when the provider accepted the session. */
+  readonly started: Promise<void>;
+  /** Raw 16-bit little-endian mono PCM at the session's rate. */
+  send(pcm: Uint8Array): void;
+  /** Commit the open turn now. */
+  finalize(): void;
+  /** Whether the agent is speaking, so an acknowledgement does not take the turn. */
+  agentSpeaking?(speaking: boolean): void;
+  on(listener: (event: ListenEvent) => void): () => void;
+  /** The next committed user turn. */
+  nextTurn(): Promise<ListenTurn>;
+  /** No more audio: commit the open turn and end the session. */
+  close(): Promise<{ seconds: number }>;
+};
+
 export type SpeechProvider = {
   /** For example "neurawaves" or "fake". */
   readonly id: string;
@@ -122,6 +177,8 @@ export type SpeechProvider = {
   stream(request: SpeechRequest): AsyncIterable<SpeechEvent>;
   synthesize(request: SpeechRequest): Promise<Synthesis>;
   transcribe?(request: TranscribeRequest): Promise<Transcript>;
+  /** Realtime transcription, for providers with a streaming model. */
+  listen?(options?: ListenOptions): LiveTranscription;
   /** The voices this provider offers. */
   voices?(query?: VoiceQuery): Promise<VoiceInfo[]>;
 };

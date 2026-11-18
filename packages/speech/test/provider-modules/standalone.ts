@@ -109,11 +109,49 @@ export default function createProvider(options: Options = {}) {
     );
     return { meta, bytes, words };
   }
+  /** Realtime transcription stand-in: commits "heard <ms> ms" on finalize or close; the term "refuse" fails it. */
+  function listen(listenOptions: { sampleRate?: number; terms?: string[] } = {}) {
+    const rate = listenOptions.sampleRate ?? 16_000;
+    let ms = 0;
+    let turn = 0;
+    const listeners = new Set<(event: { type: string; [key: string]: unknown }) => void>();
+    const committed: { text: string; turn: number }[] = [];
+    const refused = listenOptions.terms?.includes('refuse') === true;
+    const commit = () => {
+      const t = { type: 'committed', turn, text: `heard ${Math.round(ms)} ms`, words: [], reason: 'finalize' };
+      const full = { ...t, userTurn: true, audioStart: 0, audioEnd: ms / 1000 };
+      for (const l of listeners) l(full);
+      committed.push(full);
+      turn += 1;
+    };
+    return {
+      started: refused ? Promise.reject(refuse('the session was refused.')) : Promise.resolve(),
+      send(pcm: Uint8Array) {
+        ms += (pcm.length / 2 / rate) * 1000;
+      },
+      finalize: commit,
+      on(listener: (event: { type: string; [key: string]: unknown }) => void) {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
+      nextTurn: async () => {
+        if (refused) throw refuse('the session was refused.');
+        const next = committed.shift();
+        if (next === undefined) throw refuse('no turn was committed.');
+        return next;
+      },
+      close: async () => {
+        if (ms > 0 && turn === 0) commit();
+        return { seconds: Math.ceil(ms / 1000) };
+      },
+    };
+  }
   return {
     id: 'standalone',
     capabilities,
     stream,
     synthesize,
+    listen,
     voices: async () => [{ id: 'tone', name: 'Tone', languages: ['en'], default: true }],
   };
 }

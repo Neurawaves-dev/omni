@@ -68,7 +68,15 @@ const sessionEnd = Math.max(summary.duration, lastWord + 1);
 const total = sessionEnd + END_CARD;
 const viewerStart = summary.viewerStart;
 const viewerEnd = first('viewer-end');
-const asr = events.find((e) => e.kind === 'asr') as (Event & { text: string; seconds: number }) | undefined;
+const asr = events.find((e) => e.kind === 'asr') as
+  | (Event & { text: string; seconds: number; mode?: string })
+  | undefined;
+/** When the question ended: logged since streaming came in; older takes logged 0.35 s of silence after it. */
+const spokenUntil = events.find((e) => e.kind === 'viewer-end')?.spokenUntil;
+const questionEnd = typeof spokenUntil === 'number' ? spokenUntil : viewerEnd === null ? null : viewerEnd - 0.35;
+const streamed = asr?.mode === 'stream';
+/** The realtime model's live drafts while the viewer speaks. */
+const drafts = events.filter((e) => e.kind === 'asr-draft') as (Event & { text: string })[];
 const delivered = first('viewer-delivered');
 const answerWord =
   viewerStart === null ? null : (words.find((w) => w.start > (delivered ?? viewerStart))?.start ?? null);
@@ -236,7 +244,7 @@ const viewer: NodeSpec[] = [];
 if (viewerStart !== null && asr !== undefined) {
   const heardAt = (viewerEnd ?? viewerStart + 3) + asr.seconds;
   const until = (answerWord ?? viewerStart + 8) + 1.4;
-  const think = answerWord === null || viewerEnd === null ? null : answerWord - (viewerEnd - 0.35);
+  const think = answerWord === null || questionEnd === null ? null : answerWord - questionEnd;
   const left = W / 2 - 500;
   viewer.push(
     // The stage dims while the viewer speaks and the agent re-plans, and the question sits in the middle.
@@ -277,6 +285,7 @@ if (viewerStart !== null && asr !== undefined) {
           535,
           keyframes([
             [0, 'listening…'],
+            ...drafts.filter((d) => d.t < heardAt).map((d) => [d.t, d.text]),
             [heardAt, `“${asr.text}”`],
           ] as never) as never,
           { fill: C.ink, font: SANS, size: 44, weight: 560, width: 1000 },
@@ -287,7 +296,13 @@ if (viewerStart !== null && asr !== undefined) {
           622,
           keyframes([
             [0, 'the agent was cut off mid-sentence'],
-            [heardAt, `transcribed in ${asr.seconds.toFixed(2)} s  ·  Haiku is re-planning…`],
+            ...(drafts.length > 0 ? [[drafts[0]?.t, 'live transcript, streaming as the viewer speaks']] : []),
+            [
+              heardAt,
+              streamed
+                ? `final ${asr.seconds.toFixed(2)} s after the question  ·  Haiku is re-planning…`
+                : `transcribed in ${asr.seconds.toFixed(2)} s  ·  Haiku is re-planning…`,
+            ],
             ...(answerWord === null || think === null
               ? []
               : [[answerWord, `answer started ${think.toFixed(1)} s after the question`]]),
@@ -489,9 +504,11 @@ export const FACTS = {
   sessionEnd,
   viewerStart,
   viewerEnd,
+  questionEnd,
   asrSeconds: asr?.seconds ?? null,
+  asrStreamed: streamed,
   answerWord,
-  answerThink: answerWord === null || viewerEnd === null ? null : answerWord - (viewerEnd - 0.35),
+  answerThink: answerWord === null || questionEnd === null ? null : answerWord - questionEnd,
   cueP95Ms: p95,
   cues: fired.length,
   toolCalls: speaks.length,

@@ -68,6 +68,25 @@ describe('provider modules', () => {
     expect(await provider.voices?.()).toEqual([{ id: 'tone', name: 'Tone', languages: ['en'], default: true }]);
   });
 
+  it('passes realtime transcription through, with module errors turned into OmniErrors', async () => {
+    const provider = await loadProvider(standalone);
+    const live = provider.listen?.({ sampleRate: 16_000 });
+    expect(live).toBeDefined();
+    if (live === undefined) return;
+    const seen: string[] = [];
+    live.on((e) => seen.push(e.type));
+    await live.started;
+    live.send(new Uint8Array(16_000));
+    live.finalize();
+    await expect(live.nextTurn()).resolves.toMatchObject({ text: 'heard 500 ms', userTurn: true });
+    await expect(live.close()).resolves.toEqual({ seconds: 1 });
+    expect(seen).toEqual(['committed']);
+    const refused = provider.listen?.({ terms: ['refuse'] });
+    await expect(refused?.started).rejects.toSatisfy(isOmniError);
+    await expect(refused?.nextTurn()).rejects.toMatchObject({ code: 'OMNI_SPEECH_BAD_OPTIONS' });
+    expect((await loadProvider('fake')).listen).toBeUndefined();
+  });
+
   it('turns coded module errors into OmniErrors with their code, hint and details', async () => {
     const provider = await loadProvider(standalone);
     const error = await provider.synthesize({ text: '' }).catch((e: unknown) => e);

@@ -16,6 +16,8 @@ import { isOmniError, type OmniError, type OmniErrorOptions } from '@omni/core';
 import { SPEECH_ERRORS, type SpeechErrorCode, speechError } from '../src/errors.ts';
 import { type FakeProviderOptions, fakeProvider } from '../src/fake/fake-provider.ts';
 import type {
+  ListenOptions,
+  LiveTranscription,
   SpeechEvent,
   SpeechProvider,
   SpeechRequest,
@@ -118,6 +120,7 @@ export function providerProblems(value: unknown): string[] {
   if (!isFunction(p.synthesize)) problems.push('synthesize is not a function');
   if (p.transcribe !== undefined && !isFunction(p.transcribe)) problems.push('transcribe is not a function');
   if (p.voices !== undefined && !isFunction(p.voices)) problems.push('voices is not a function');
+  if (p.listen !== undefined && !isFunction(p.listen)) problems.push('listen is not a function');
   return problems;
 }
 
@@ -193,6 +196,34 @@ function wrapModuleProvider(raw: SpeechProvider): SpeechProvider {
       } catch (error) {
         throw moduleError(error, id);
       }
+    };
+  }
+  const listen = raw.listen;
+  if (listen !== undefined) {
+    provider.listen = (options?: ListenOptions): LiveTranscription => {
+      let live: LiveTranscription;
+      try {
+        live = listen.call(raw, options);
+      } catch (error) {
+        throw moduleError(error, id, options?.signal);
+      }
+      const wrap = <T>(p: Promise<T>): Promise<T> =>
+        p.catch((error: unknown) => {
+          throw moduleError(error, id, options?.signal);
+        });
+      const started = wrap(live.started);
+      started.catch(() => undefined);
+      return {
+        started,
+        send: (pcm) => live.send(pcm),
+        finalize: () => live.finalize(),
+        ...(live.agentSpeaking === undefined
+          ? {}
+          : { agentSpeaking: (speaking: boolean) => live.agentSpeaking?.(speaking) }),
+        on: (listener) => live.on(listener),
+        nextTurn: () => wrap(live.nextTurn()),
+        close: () => wrap(live.close()),
+      };
     };
   }
   return provider;

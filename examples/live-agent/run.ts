@@ -9,11 +9,12 @@
  * voice and viewer tracks, and a log with every step's session time.
  *
  *   node examples/live-agent/run.ts --voice-provider module:<path> [--model claude-haiku-5.5]
- *     [--voice <tutor voice id>] [--agent-cmd "<any ACP harness command>"]
+ *     [--voice <tutor voice id>] [--agent-cmd "<any ACP harness command>"] [--asr stream|file]
  *     [--minutes 2.5] [--viewer-after 70] [--out <dir>] [--max-seconds 330]
  *
- * Real calls: the agent's (its own billing) and speech plus one transcription
- * through the voice provider. Nothing listens beyond 127.0.0.1.
+ * Real calls: the agent's (its own billing) and speech plus the viewer's
+ * transcription through the voice provider (its realtime model when it has
+ * one). Nothing listens beyond 127.0.0.1.
  */
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -44,12 +45,14 @@ const VIEWER_AFTER = Number(option('--viewer-after', '70'));
 const MAX_SECONDS = Number(option('--max-seconds', '330'));
 const VOICE_PROVIDER = option('--voice-provider', process.env.OMNI_VOICE_PROVIDER ?? '');
 const VIEWER_VOICE = option('--viewer-voice', 'cbc3add1f54546e6a4a1964bacb8b122');
-/** The tutor's voice: Luminous Expressive Female, a licensed house voice, distinct from the narrator and the viewer. */
-const TUTOR_VOICE = option('--voice', '57bdc0132f1d4e658a3e0f418d4d939d');
+/** The tutor's voice: "explainer", a middle-aged male narration voice (the owner's pick), distinct from the viewer. */
+const TUTOR_VOICE = option('--voice', 'be01ea92181349ea8a9d9036208389fb');
+/** "stream" (default): the viewer's question goes to the provider's realtime model as it is spoken. "file": one transcription after it. */
+const ASR = option('--asr', 'stream');
 /**
- * Any ACP harness, as a command line ("opencode acp", "npx @agentclientprotocol/claude-agent-acp", ...). Plain ACP:
- * the tools go in `session/new` as an MCP server and the knowledge is the first prompt. Without it, the runner uses
- * kiro-cli acp with a local agent config that carries the knowledge as its standing prompt.
+ * Any ACP harness, as a command line ("kiro-cli acp", "opencode acp", "npx @agentclientprotocol/claude-agent-acp",
+ * ...). Plain ACP: the tools go in `session/new` as an MCP server and the knowledge is the first prompt. Without
+ * it, the runner uses Kiro (kiro-cli acp) with a local agent config that carries the knowledge as its standing prompt.
  */
 const AGENT_CMD = option('--agent-cmd', '');
 const VIEWER_TEXT = option('--viewer-text', 'Wait, so why can I still hear people talking?');
@@ -143,11 +146,24 @@ const session = new LiveAgentSession({
   speechModel: 'expressive',
   voice: TUTOR_VOICE,
   viewer: { after: VIEWER_AFTER, audio: viewerAudio, script: VIEWER_TEXT },
+  streamingAsr: ASR !== 'file',
+  asrTerms: ['noise-cancelling', 'anti-noise'],
   log: (e: LogEvent) => {
     lines.push(JSON.stringify(e));
     appendFileSync(logFile, `${JSON.stringify(e)}\n`);
     if (
-      ['speak', 'interrupt', 'viewer-start', 'asr', 'first-word', 'tool-error', 'agent-text', 'go'].includes(e.kind)
+      [
+        'speak',
+        'interrupt',
+        'viewer-start',
+        'asr',
+        'asr-open',
+        'asr-failed',
+        'first-word',
+        'tool-error',
+        'agent-text',
+        'go',
+      ].includes(e.kind)
     ) {
       write(`${e.t.toFixed(2).padStart(7)} ${e.kind} ${JSON.stringify(e).slice(0, 220)}`);
     }
@@ -277,6 +293,8 @@ const summary = {
   stop,
   duration: compiled.duration,
   viewerStart: session.viewerStart,
+  tutorVoice: TUTOR_VOICE,
+  asr: session.events.find((e) => e.kind === 'asr')?.mode ?? null,
   credits: credits.reduce((a, b) => a + b, 0),
   creditTurns: credits.length,
   turns: session.metrics,

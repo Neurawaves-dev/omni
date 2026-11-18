@@ -4,8 +4,10 @@
  * sentences, voiced with look-ahead, and every cue fires on its word. A
  * control server on 127.0.0.1 (bearer token) serves the agent's tools,
  * relayed by mcp.ts. A scripted viewer can interrupt: their recorded
- * question plays, the engine is interrupted as voice detection would, the
- * question is transcribed, and the agent's next tool result carries it.
+ * question streams to the voice provider's realtime model as it plays, the
+ * model's speech detection interrupts the engine, its turn detection decides
+ * when the question has ended, and the agent's next tool result carries the
+ * committed text (one file transcription when there is no realtime model).
  * Every step is logged with its session time, for the film's numbers.
  */
 import { randomBytes } from 'node:crypto';
@@ -27,7 +29,7 @@ import {
   type TurnMetrics,
 } from '@omni/live';
 import { performanceClock } from '@omni/player';
-import type { SpeechProvider } from '@omni/speech/core';
+import type { LiveTranscription, SpeechProvider } from '@omni/speech/core';
 
 export type LogEvent = { t: number; kind: string } & Record<string, unknown>;
 
@@ -52,10 +54,34 @@ export type SessionOptions = {
   maxAhead?: number;
   /** Characters of narration after which speak refuses (a spend guard). Default 9000. */
   maxChars?: number;
+  /**
+   * Transcribe the viewer with the provider's realtime model when it has one (`listen`): the question streams up
+   * as it is spoken and the model decides when the turn ends. Default true; false, or a provider without it, uses
+   * one file transcription after the question.
+   */
+  streamingAsr?: boolean;
+  /** Names and jargon for the realtime model to recognize. */
+  asrTerms?: string[];
   log?: (event: LogEvent) => void;
 };
 
 const CPS = 15;
+/** The realtime session is opened this long before the viewer speaks: connecting takes about 1.3 s. */
+const LISTEN_LEAD = 3;
+/** 16 kHz s16le frames of 40 ms, as a microphone pipeline sends them. */
+const FRAME_MS = 40;
+const FRAME_BYTES = (16_000 * FRAME_MS * 2) / 1000;
+
+/** Mono audio as 16 kHz 16-bit little-endian PCM. */
+function pcm16(audio: AudioData): Uint8Array {
+  const ch = resampleChannel(audio.channels[0] as Float32Array, audio.sampleRate, 16_000);
+  const out = new Uint8Array(ch.length * 2);
+  const view = new DataView(out.buffer);
+  for (let i = 0; i < ch.length; i++) {
+    view.setInt16(i * 2, Math.max(-32768, Math.min(32767, Math.round((ch[i] as number) * 32767))), true);
+  }
+  return out;
+}
 
 /** What a script will say aloud: the text without cues and directions. */
 export const spokenPart = (script: string): string =>
@@ -271,9 +297,45 @@ export class LiveAgentSession {
         return;
       }
       const delay = Math.max(0, this.#firstWordAt + v.after - this.engine.time);
+      setTimeout(() => this.#openListen(), Math.max(0, delay - LISTEN_LEAD) * 1000);
       setTimeout(() => void this.#viewerSpeaks(v), delay * 1000);
     };
     arm();
+  }
+
+  #live: LiveTranscription | null = null;
+
+  /** Open the realtime transcription session ahead of the viewer, if the provider has a streaming model. */
+  #openListen(): void {
+    const speech = this.#o.speech;
+    if (speech.listen === undefined || this.#o.streamingAsr === false || this.#live !== null) return;
+    try {
+      const live = speech.listen({
+        sampleRate: 16_000,
+        terms: this.#o.asrTerms ?? [],
+        ...(this.#heard === '' ? {} : { history: [{ role: 'assistant' as const, text: this.#heard.slice(-2000) }] }),
+      });
+      this.#live = live;
+      const t0 = this.engine.time;
+      live.started.then(
+        () => {
+          this.log('asr-open', { seconds: Number((this.engine.time - t0).toFixed(3)) });
+          live.agentSpeaking?.(true);
+        },
+        (error: Error) => this.log('asr-failed', { stage: 'open', message: error.message.slice(0, 200) }),
+      );
+    } catch (error) {
+      this.log('asr-failed', { stage: 'open', message: (error as Error).message.slice(0, 200) });
+    }
+  }
+
+  /** Cut the agent off, as voice detection would. */
+  #interrupt(by: string): { heard: string } | null {
+    const info = this.engine.interrupt();
+    this.#model.end();
+    this.#turn = null;
+    this.log('interrupt', { heard: info?.heard.slice(-120) ?? '', silentAt: info?.silentAt ?? null, by });
+    return info;
   }
 
   async #viewerSpeaks(v: ViewerCue): Promise<void> {
@@ -282,40 +344,141 @@ export class LiveAgentSession {
     this.#viewer = { state: 'speaking', at: start };
     this.log('viewer-start', { script: v.script });
     const duration = (v.audio.channels[0]?.length ?? 0) / v.audio.sampleRate;
-    // Voice detection reports speech about 0.3 s after it starts.
-    await new Promise((r) => setTimeout(r, 300));
-    const info = this.engine.interrupt();
-    this.#model.end();
-    this.#turn = null;
-    this.log('interrupt', { heard: info?.heard.slice(-120) ?? '', silentAt: info?.silentAt ?? null });
-    // End of speech is reported after a short silence.
-    await new Promise((r) => setTimeout(r, Math.max(0, (start + duration + 0.35 - this.engine.time) * 1000)));
-    this.log('viewer-end', {});
-    const transcribe = this.#o.speech.transcribe;
-    let said = v.script;
-    if (transcribe !== undefined) {
-      const t0 = this.engine.time;
-      try {
-        const result = await transcribe.call(this.#o.speech, {
-          // A microphone pipeline sends 16 kHz speech: smaller, and faster to transcribe.
-          audio: encodeWav(
-            {
-              sampleRate: 16_000,
-              channels: [resampleChannel(v.audio.channels[0] as Float32Array, v.audio.sampleRate, 16_000)],
-            },
-            { format: 's16' },
-          ),
-          mime: 'audio/wav',
-          lang: this.#o.lang ?? 'en',
-        });
-        said = result.text.trim() === '' ? v.script : result.text.trim();
-        this.log('asr', { text: said, seconds: Number((this.engine.time - t0).toFixed(3)) });
-      } catch (error) {
-        this.log('asr-failed', { message: (error as Error).message.slice(0, 200), fallback: v.script });
-      }
+    const audioEnd = start + duration;
+    setTimeout(
+      () => this.log('viewer-end', { spokenUntil: Number(audioEnd.toFixed(3)) }),
+      Math.max(0, (audioEnd - this.engine.time) * 1000),
+    );
+    const live = this.#live;
+    const streamed = live === null ? null : await this.#viewerStreamed(v, live, audioEnd);
+    let info = streamed?.info ?? null;
+    let said = streamed?.said ?? null;
+    if (streamed === null) {
+      // Voice detection reports speech about 0.3 s after it starts.
+      await new Promise((r) => setTimeout(r, 300));
+      info = this.#interrupt('vad');
+    }
+    if (said === null) {
+      // End of speech is reported after a short silence.
+      await new Promise((r) => setTimeout(r, Math.max(0, (audioEnd + 0.35 - this.engine.time) * 1000)));
+      said = await this.#transcribeFile(v, audioEnd);
     }
     this.#viewer = { state: 'heard', heard: info?.heard ?? this.#heard, said, at: start };
     this.#wake();
+  }
+
+  /**
+   * The question streams up in 40 ms frames as it is spoken, then silence, as from a microphone. The model's
+   * speech_start interrupts the agent, its drafts are logged, and its committed turn is what the agent hears.
+   * Null `said` when the stream failed: the caller falls back to a file transcription.
+   */
+  async #viewerStreamed(
+    v: ViewerCue,
+    live: LiveTranscription,
+    audioEnd: number,
+  ): Promise<{ info: { heard: string } | null; said: string | null }> {
+    const pcm = pcm16(v.audio);
+    const silence = new Uint8Array(FRAME_BYTES);
+    const t0 = performance.now();
+    let sent = 0;
+    const pump = () => {
+      const due = Math.floor((performance.now() - t0) / FRAME_MS);
+      for (; sent < due; sent++) {
+        const at = sent * FRAME_BYTES;
+        live.send(at < pcm.length ? pcm.subarray(at, Math.min(pcm.length, at + FRAME_BYTES)) : silence);
+      }
+    };
+    pump();
+    const pumping = setInterval(pump, FRAME_MS / 2);
+    let info: { heard: string } | null = null;
+    let interrupted = false;
+    const interrupt = (by: string) => {
+      if (interrupted) return;
+      interrupted = true;
+      info = this.#interrupt(by);
+      live.agentSpeaking?.(false);
+    };
+    let lastDraft = '';
+    const off = live.on((e) => {
+      if (e.type === 'speech_start') interrupt('speech_start');
+      else if (e.type === 'draft' && e.text !== lastDraft) {
+        lastDraft = e.text;
+        this.log('asr-draft', { text: e.text });
+      } else if (e.type === 'eager_end_of_turn') this.log('asr-eager', { text: e.text });
+    });
+    // If the model is slow to report speech, a local detector would have cut in by now.
+    const late = setTimeout(() => interrupt('vad'), 1500);
+    // Safety nets: commit 2.5 s after the question if the model has not, and give up 6 s after it.
+    const finalize = setTimeout(() => live.finalize(), Math.max(0, (audioEnd + 2.5 - this.engine.time) * 1000));
+    const deadline = audioEnd + 6;
+    const parts: string[] = [];
+    let reason = '';
+    let said: string | null = null;
+    try {
+      // A turn committed while the question is still playing is only its first part: keep listening.
+      while (said === null) {
+        const left = Math.max(0, deadline - this.engine.time) * 1000;
+        const turn = await Promise.race([live.nextTurn(), new Promise<null>((r) => setTimeout(() => r(null), left))]);
+        if (turn === null) throw new Error(`no committed turn within ${(deadline - audioEnd).toFixed(0)} s`);
+        if (turn.text !== '') parts.push(turn.text);
+        reason = turn.reason;
+        if (this.engine.time >= audioEnd) said = parts.join(' ');
+      }
+      this.log('asr', {
+        text: said,
+        seconds: Number((this.engine.time - audioEnd).toFixed(3)),
+        mode: 'stream',
+        reason,
+      });
+      if (said === '') said = v.script;
+    } catch (error) {
+      this.log('asr-failed', { stage: 'stream', message: (error as Error).message.slice(0, 200) });
+    } finally {
+      clearInterval(pumping);
+      for (const t of [late, finalize]) clearTimeout(t);
+      off();
+      this.#live = null;
+      void live.close().then(
+        (c) => this.log('asr-closed', { seconds: c.seconds }),
+        () => undefined,
+      );
+    }
+    interrupt('vad');
+    return { info, said };
+  }
+
+  /**
+   * One file transcription of the whole question, at 16 kHz as a microphone pipeline sends it. `seconds` in the
+   * log counts from the end of the question, as in the streamed path; `call` is the request alone.
+   */
+  async #transcribeFile(v: ViewerCue, audioEnd: number): Promise<string> {
+    const transcribe = this.#o.speech.transcribe;
+    if (transcribe === undefined) return v.script;
+    const t0 = this.engine.time;
+    try {
+      const result = await transcribe.call(this.#o.speech, {
+        audio: encodeWav(
+          {
+            sampleRate: 16_000,
+            channels: [resampleChannel(v.audio.channels[0] as Float32Array, v.audio.sampleRate, 16_000)],
+          },
+          { format: 's16' },
+        ),
+        mime: 'audio/wav',
+        lang: this.#o.lang ?? 'en',
+      });
+      const said = result.text.trim() === '' ? v.script : result.text.trim();
+      this.log('asr', {
+        text: said,
+        seconds: Number((this.engine.time - audioEnd).toFixed(3)),
+        call: Number((this.engine.time - t0).toFixed(3)),
+        mode: 'file',
+      });
+      return said;
+    } catch (error) {
+      this.log('asr-failed', { message: (error as Error).message.slice(0, 200), fallback: v.script });
+      return v.script;
+    }
   }
 
   get viewerStart(): number | null {
@@ -327,6 +490,9 @@ export class LiveAgentSession {
     const turn = this.#turn;
     this.#model.end();
     if (turn !== null) await turn;
+    const live = this.#live;
+    this.#live = null;
+    if (live !== null) await live.close().catch(() => undefined);
     this.log('finished', {});
   }
 

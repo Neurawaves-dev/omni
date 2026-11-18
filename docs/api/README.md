@@ -4,6 +4,7 @@ Generated from TSDoc comments by TypeDoc (`pnpm docs:api`). Not required reading
 
 | Package | Page | What it is |
 |---|---|---|
+| `@omni/acp` | [acp.md](acp.md) | Coding agents as Omni's model over the Agent Client Protocol: an ACP client, an @omni/llm provider with one primed session, an OpenAI-compatible server on 127.0.0.1, and helpers for kiro-cli acp |
 | `@omni/agent` | [agent.md](agent.md) | Omni agent surface: the omni CLI and its command framework, the docs index, scaffolds and the MCP server |
 | `@omni/audio` | [audio.md](audio.md) | Omni audio: the audio graph, a pure TypeScript DSP shared by Node and AudioWorklets, synthesis, mixing, ducking, loudness and beats |
 | `@omni/core` | [core.md](core.md) | Omni core: IR, time model, properties, anchors, seeded randomness and evaluate(ir, t) |

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "script": "Omni. {mark one}One engine for motion, offline and live. {mark open}Open source, under Apache 2.0.",
+  "script": "[warm, quietly proud] Omni. [short pause] {mark one}[confident, unhurried] One engine for motion, offline and live. [breath] {mark open}[brighter, inviting, with a slight smile] Open source, under Apache 2.0.",
   "lang": "en",
   "provider": "voice-bridge",
   "model": null,
@@ -9,7 +9,7 @@
   "speed": 1.04,
   "timing": "exact",
   "sampleRate": 44100,
-  "duration": 5.486780045351474,
+  "duration": 6.7667800453514735,
   "words": [
     {
       "text": "Omni.",
@@ -20,85 +20,85 @@
     },
     {
       "text": "One",
-      "start": 0.56,
-      "end": 0.8,
+      "start": 0.7460544217687075,
+      "end": 1.04,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "engine",
-      "start": 0.8,
-      "end": 1.12,
+      "start": 1.04,
+      "end": 1.44,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "for",
-      "start": 1.12,
-      "end": 1.2,
+      "start": 1.44,
+      "end": 1.52,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "motion,",
-      "start": 1.2,
-      "end": 1.68,
+      "start": 1.52,
+      "end": 2.08,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "offline",
-      "start": 1.76,
-      "end": 2.32,
+      "start": 2.16,
+      "end": 2.72,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "and",
-      "start": 2.32,
-      "end": 2.56,
+      "start": 2.72,
+      "end": 3.04,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "live.",
-      "start": 2.56,
-      "end": 2.96,
+      "start": 3.04,
+      "end": 3.44,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "Open",
-      "start": 3.0612925170068026,
-      "end": 3.36,
+      "start": 3.9495238095238094,
+      "end": 4.24,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "source,",
-      "start": 3.36,
-      "end": 3.68,
+      "start": 4.24,
+      "end": 4.72,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "under",
-      "start": 3.68,
-      "end": 4,
+      "start": 4.845238095238095,
+      "end": 5.12,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "Apache",
-      "start": 4,
-      "end": 4.48,
+      "start": 5.12,
+      "end": 5.68,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "2.0.",
-      "start": 4.48,
-      "end": 5.44,
+      "start": 5.68,
+      "end": 6.72,
       "speaker": null,
       "source": "exact"
     }
@@ -116,8 +116,8 @@
       "offset": 0,
       "span": false,
       "word": 1,
-      "start": 0.56,
-      "end": 0.8,
+      "start": 0.7460544217687075,
+      "end": 1.04,
       "ref": "One"
     },
     {
@@ -131,22 +131,22 @@
       "offset": 0,
       "span": false,
       "word": 8,
-      "start": 3.0612925170068026,
-      "end": 3.36,
+      "start": 3.9495238095238094,
+      "end": 4.24,
       "ref": "Open"
     }
   ],
   "requests": [
     {
-      "text": "Omni. One engine for motion, offline and live. Open source, under Apache 2.0.",
+      "text": "[warm, quietly proud] Omni. [short pause] [confident, unhurried] One engine for motion, offline and live. [breath] [brighter, inviting, with a slight smile] Open source, under Apache 2.0.",
       "speaker": null,
       "voice": "73f0ca370b444f75b9bc06149b633814",
       "start": 0,
-      "duration": 5.486780045351474,
+      "duration": 6.7667800453514735,
       "firstWord": 0,
       "endWord": 13,
       "timing": "exact",
-      "id": "vb_8049d03217f646559b",
+      "id": "vb_2ededf073d4b4435ab",
       "charged": null
     }
   ],
@@ -155,5 +155,5 @@
     "matched": 13,
     "ratio": 1
   },
-  "sha256": "65352610999a667fbe980dc4dff225442068e878e919ded47580f42fe1089887"
+  "sha256": "60574e018c5c6e02bed8d6e4eecc1bcb303c4103b3267efede320d2f8096af4c"
 }

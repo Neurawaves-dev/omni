@@ -21,7 +21,13 @@ for (const line of FILM.lines) {
   for (const w of n.words) words.push({ text: w.text, start: line.start + w.start, end: line.start + w.end });
 }
 
-const take = JSON.parse(readFileSync(join(FACTS.take, 'words.json'), 'utf8')) as Word[];
+const take = (JSON.parse(readFileSync(join(FACTS.take, 'words.json'), 'utf8')) as Word[]).filter(
+  // The tutor's last word, cut off under the viewer's question, is dropped from the captions.
+  (w) =>
+    FACTS.viewerStart === null ||
+    FACTS.questionEnd === null ||
+    !(w.start >= FACTS.viewerStart && w.start < FACTS.questionEnd),
+);
 const starts = FILM.starts as Record<string, number>;
 /** Episode words in [from, to), placed at film time `at` for episode time `from`. */
 const span = (from: number, to: number, at: number) => {
@@ -45,10 +51,10 @@ const events = readFileSync(join(FACTS.take, 'events.jsonl'), 'utf8')
   .split('\n')
   .map((l) => JSON.parse(l) as { kind: string; text?: string });
 const heard = events.find((e) => e.kind === 'asr')?.text ?? '';
-if (FACTS.viewerStart !== null && FACTS.viewerEnd !== null && heard !== '') {
+if (FACTS.viewerStart !== null && FACTS.questionEnd !== null && heard !== '') {
   const said = ['Viewer:', ...heard.split(/\s+/)];
   const t0 = (starts.exB as number) + (FACTS.viewerStart - b.from);
-  const t1 = t0 + (FACTS.viewerEnd - 0.35 - FACTS.viewerStart);
+  const t1 = t0 + (FACTS.questionEnd - FACTS.viewerStart);
   said.forEach((text, i) => {
     const s = t0 + ((t1 - t0) * i) / said.length;
     words.push({ text, start: s, end: s + (t1 - t0) / said.length });
