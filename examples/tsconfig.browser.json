@@ -1,8 +1,14 @@
 {
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
-    "lib": ["ES2023", "DOM", "DOM.Iterable"],
-    "types": ["node"]
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "types": [
+      "node"
+    ]
   },
   "include": [
     "browser/page.ts",
@@ -10,6 +16,10 @@
     "live/page.ts",
     "live/lesson.ts",
     "live/run.ts",
-    "live/server.ts"
+    "live/server.ts",
+    "live-agent/run.ts",
+    "live-agent/session.ts",
+    "live-agent/mcp.ts",
+    "live-agent/knowledge.ts"
   ]
 }

@@ -14,9 +14,10 @@ export { audioContextDecoder } from './engine/decoder.ts';
 export { Emitter } from './engine/emitter.ts';
 export { cueStats, percentile } from './engine/metrics.ts';
 export { type OmniEngineOptions, type OmniLiveEngine, omniEngine, type Recording } from './engine/omni-engine.ts';
+export { type PushModel, pushModel } from './engine/push.ts';
 export { type AssetLoader, type AudioSink, loadedInfo } from './engine/sink.ts';
 export { SILENT, type SpeakOptions, speakUnit, type UnitSpeech } from './engine/speak.ts';
-export type { Segment } from './engine/turn.ts';
+export type { Segment, SegmentWord } from './engine/turn.ts';
 export type * from './engine/types.ts';
 export { LIVE_ERRORS, type LiveErrorCode, liveError } from './errors.ts';
 export { cueTarget, PacedAlignment, type PacedAlignmentOptions, type TextWord, wordsOf } from './hosted/align.ts';
@@ -78,6 +79,7 @@ export {
   voiceTrack,
 } from './record/compile.ts';
 export { argValue, BUILTIN_ACTIONS, type CueAction, type CueActions, type CueContext } from './scene/actions.ts';
+export { FLOW_SPAN, freeNames, MOTION_ACTIONS, valuesAt } from './scene/motion-actions.ts';
 export {
   framesValue,
   LiveScene,

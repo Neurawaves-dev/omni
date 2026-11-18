@@ -458,7 +458,19 @@ class OmniEngine implements LiveEngine {
       }
       if (result.duration > 0) {
         slot.handle = o.audio.play(result.audio, start, { group: turn.group });
-        this.#segments.push({ turn: turn.id, start: this.#session(start), audio: result.audio, cut: null, fade: 0 });
+        const at = this.#session(start);
+        this.#segments.push({
+          turn: turn.id,
+          start: at,
+          audio: result.audio,
+          cut: null,
+          fade: 0,
+          words: result.words.map((w, k) => ({
+            text: slot.unit.words[k]?.text ?? '',
+            start: at + w.start,
+            end: at + w.end,
+          })),
+        });
       }
       slot.start = start;
       slot.end = start + result.duration;

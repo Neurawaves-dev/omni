@@ -1,0 +1,33 @@
+{
+  "name": "@omni/acp",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Coding agents as Omni's model over the Agent Client Protocol: an ACP client, an @omni/llm provider with one primed session, an OpenAI-compatible server on 127.0.0.1, and helpers for kiro-cli acp",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@omni/core": "workspace:*",
+    "@omni/llm": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "typescript": "7.0.2",
+    "vitest": "5.1.0"
+  }
+}
