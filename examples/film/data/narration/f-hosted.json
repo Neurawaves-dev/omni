@@ -1,0 +1,236 @@
+{
+  "version": 1,
+  "script": "Hosted voice agents teach live too, {mark ar}in English and in Arabic, right to left, {mark word}with each visual landing on the phrase that names it.",
+  "lang": "en",
+  "provider": "voice-bridge",
+  "model": null,
+  "voice": "73f0ca370b444f75b9bc06149b633814",
+  "voices": {},
+  "speed": 1.04,
+  "timing": "exact",
+  "sampleRate": 44100,
+  "duration": 6.819024943310658,
+  "words": [
+    {
+      "text": "Hosted",
+      "start": 0.16,
+      "end": 0.48,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "voice",
+      "start": 0.48,
+      "end": 0.72,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "agents",
+      "start": 0.72,
+      "end": 1.04,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "teach",
+      "start": 1.04,
+      "end": 1.28,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "live",
+      "start": 1.28,
+      "end": 1.68,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "too,",
+      "start": 1.68,
+      "end": 2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "in",
+      "start": 2.08,
+      "end": 2.16,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "English",
+      "start": 2.16,
+      "end": 2.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "and",
+      "start": 2.64,
+      "end": 2.8,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "in",
+      "start": 2.8,
+      "end": 2.88,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Arabic,",
+      "start": 2.88,
+      "end": 3.36,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "right",
+      "start": 3.470589569160998,
+      "end": 3.6876473922902497,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "to",
+      "start": 3.76,
+      "end": 3.84,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "left,",
+      "start": 3.84,
+      "end": 4.16,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "with",
+      "start": 4.3565986394557825,
+      "end": 4.492199546485261,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "each",
+      "start": 4.56,
+      "end": 4.72,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "visual",
+      "start": 4.72,
+      "end": 5.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "landing",
+      "start": 5.12,
+      "end": 5.52,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "on",
+      "start": 5.52,
+      "end": 5.6,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 5.6,
+      "end": 5.68,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "phrase",
+      "start": 5.68,
+      "end": 6.08,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "that",
+      "start": 6.08,
+      "end": 6.24,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "names",
+      "start": 6.24,
+      "end": 6.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "it.",
+      "start": 6.56,
+      "end": 6.72,
+      "speaker": null,
+      "source": "exact"
+    }
+  ],
+  "cues": [],
+  "marks": [
+    {
+      "kind": "mark",
+      "id": "ar",
+      "index": 0,
+      "order": 0,
+      "verb": "mark",
+      "args": ["ar"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 6,
+      "start": 2.08,
+      "end": 2.16,
+      "ref": "in"
+    },
+    {
+      "kind": "mark",
+      "id": "word",
+      "index": 1,
+      "order": 1,
+      "verb": "mark",
+      "args": ["word"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 14,
+      "start": 4.3565986394557825,
+      "end": 4.492199546485261,
+      "ref": "with"
+    }
+  ],
+  "requests": [
+    {
+      "text": "Hosted voice agents teach live too, in English and in Arabic, right to left, with each visual landing on the phrase that names it.",
+      "speaker": null,
+      "voice": "73f0ca370b444f75b9bc06149b633814",
+      "start": 0,
+      "duration": 6.819024943310658,
+      "firstWord": 0,
+      "endWord": 24,
+      "timing": "exact",
+      "id": "vb_ea805d8fb58948a9a2",
+      "charged": null
+    }
+  ],
+  "alignment": {
+    "words": 24,
+    "matched": 24,
+    "ratio": 1
+  },
+  "sha256": "29e9b2484d26870757bcaf6611451ad7365ba58211802298f4a36b73fb4810cd"
+}

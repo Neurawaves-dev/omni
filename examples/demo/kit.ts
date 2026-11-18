@@ -283,7 +283,11 @@ function placement(view: View): { scale: number; x: number; y: number } {
 }
 
 /** The camera group's transform, keyframed through the moves. */
-function cameraProps(moves: readonly CameraMove[]): { scale: unknown; x: unknown; y: unknown } {
+function cameraProps(moves: readonly CameraMove[]): {
+  scale: ReturnType<typeof keyframes>;
+  x: ReturnType<typeof keyframes>;
+  y: ReturnType<typeof keyframes>;
+} {
   if (moves.length === 0) throw new Error('A camera needs at least one view.');
   const keys: Record<'scale' | 'x' | 'y', [number, number, ...string[]][]> = { scale: [], x: [], y: [] };
   const first = placement((moves[0] as CameraMove).view);

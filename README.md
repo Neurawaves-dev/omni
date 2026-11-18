@@ -102,7 +102,7 @@ Eight finished pieces, each in a different theme, made only with Omni's packs. N
 
 ![The Arabic triangle lesson on the paper theme](examples/gallery/triangle-ar/sheet.png)
 
-Render times with one worker on an i7-10750H and CPU raster run from 7 s (kinetic-title) to 13 min 45 s (sound-logo). The theme grain costs about 0.9 s a frame at 1080p and is most of the slow cases. The showreel ([examples/showreel](examples/showreel/README.md)) is itself one Omni composition: it nests the gallery pieces and the recorded live episode at time offsets, so every frame is drawn, not filmed. The live episode it shows is in [examples/live-agent](examples/live-agent/README.md).
+Render times with one worker on an i7-10750H and CPU raster run from 7 s (kinetic-title) to 13 min 45 s (sound-logo). The theme grain costs about 0.9 s a frame at 1080p and is most of the slow cases. The demo film ([examples/film](examples/film/README.md), 2:55) and the showreel ([examples/showreel](examples/showreel/README.md)) are themselves Omni compositions: they nest the gallery pieces, the earlier demo's footage scenes and the recorded live episode at time offsets, so every frame is drawn, not filmed. The live episode they show is in [examples/live-agent](examples/live-agent/README.md).
 
 ## Live lessons and the studio
 

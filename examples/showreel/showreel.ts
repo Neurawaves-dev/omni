@@ -953,7 +953,21 @@ const anchors = Object.assign(
     .map((u) => narrationAnchors(u.n as NarrationData, { start: S(u.id) + (u.voiceAt ?? 0), prefix: `${u.id}-` })),
 );
 
-export const SHOWREEL = { total: TOTAL, starts: start, rows };
+export const SHOWREEL = {
+  total: TOTAL,
+  starts: start,
+  rows,
+  /** The live excerpts, in episode time. */
+  excerpts: { a: EX_A, b: EX_B },
+  /** Each unit's length and where its narration starts (seconds into the unit), for films that cut the reel. */
+  units: units.map((u) => ({
+    id: u.id,
+    dur: u.dur,
+    voiceAt: u.voiceAt ?? null,
+    narration: u.n === undefined ? null : idOf(u.id),
+    voiceDuration: u.n?.duration ?? null,
+  })),
+};
 
 export default composition({
   id: 'omni-showreel',

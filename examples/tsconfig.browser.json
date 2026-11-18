@@ -18,6 +18,8 @@
     "live-agent/film.ts",
     "live-agent/bench.ts",
     "showreel/showreel.ts",
-    "showreel/narrate.ts"
+    "showreel/narrate.ts",
+    "film/film.ts",
+    "film/narrate.ts"
   ]
 }
