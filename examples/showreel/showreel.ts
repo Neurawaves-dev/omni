@@ -2,7 +2,7 @@
  * The Omni showreel: offline and live motion from one engine, about two minutes. Everything on screen is an Omni
  * composition: the gallery pieces and the live episode are nested scenes (`nest`), shifted to the moment shown, so
  * the reel is drawn, not filmed. The live parts are the recorded session of Claude Haiku 5.5 driving Omni through
- * Kiro over ACP, replayed from its log with its own voice. Every number is read from a file: the session log
+ * an ACP harness, replayed from its log with its own voice. Every number is read from a file: the session log
  * (examples/live-agent/film.ts FACTS) and the throughput benchmark (data/bench.json).
  *
  *   node examples/showreel/narrate.ts   (once, with SHOWREEL_VOICE_MODULE)
@@ -83,9 +83,21 @@ const N = {
 };
 const viewerStart = FACTS.viewerStart ?? 60;
 const answerWord = FACTS.answerWord ?? viewerStart + 9;
-/** The live excerpts, in episode time. */
+/**
+ * The live excerpts, in episode time. The second one cuts the agent's re-planning (from 1 s after the transcript
+ * shows to just before the answer) when it is longer than 1.5 s, with a label on screen; the episode keeps it.
+ */
 const EX_A = { from: FACTS.firstWord - 0.3, to: FACTS.firstWord + 12.7 };
-const EX_B = { from: viewerStart - 2.4, to: answerWord + 6.5 };
+const heardAt = (FACTS.viewerEnd ?? viewerStart + 4) + (FACTS.asrSeconds ?? 0.6);
+const CUT = { from: heardAt + 1.0, to: answerWord - 0.37 };
+const EX_B = {
+  from: viewerStart - 2.4,
+  to: answerWord + 6.5,
+  cut: CUT.to - CUT.from > 1.5 ? CUT : null,
+};
+const cutLen = EX_B.cut === null ? 0 : EX_B.cut.to - EX_B.cut.from;
+/** Seconds into the second excerpt where the cut is (its first part's length). */
+const cutAt = EX_B.cut === null ? EX_B.to - EX_B.from : EX_B.cut.from - EX_B.from;
 
 type Unit = { id: string; dur: number; n?: NarrationData; voiceAt?: number };
 const units: Unit[] = [
@@ -95,7 +107,7 @@ const units: Unit[] = [
   { id: 'montage', dur: 6.4 },
   { id: 'live', n: N.live, dur: LEAD + N.live.duration + TAIL + 0.2, voiceAt: LEAD },
   { id: 'exA', dur: EX_A.to - EX_A.from },
-  { id: 'exB', n: N.cut, dur: EX_B.to - EX_B.from, voiceAt: 0.25 },
+  { id: 'exB', n: N.cut, dur: EX_B.to - EX_B.from - cutLen, voiceAt: 0.25 },
   { id: 'after', n: N.after, dur: LEAD + N.after.duration + TAIL + 0.3, voiceAt: LEAD },
   { id: 'rate', n: N.rate, dur: LEAD + N.rate.duration + TAIL + 0.6, voiceAt: LEAD },
   { id: 'byok', n: N.byok, dur: LEAD + N.byok.duration + TAIL + 0.6, voiceAt: LEAD },
@@ -520,9 +532,10 @@ const live = (() => {
   const model = mark('live', 'model');
   const invent = mark('live', 'invent');
   const script = FACTS.firstScript.replace(/\s+/g, ' ');
+  // The protocol trace any ACP harness produces, so the panel names no harness.
   const lines = [
-    '$ kiro-cli acp --agent omni-live --model claude-haiku-5.5',
-    '',
+    '→ initialize       protocol 1',
+    '→ session/new      tools: speak, look',
     '→ session/prompt   "Go."',
     `← speak  ${script.slice(0, 44)}`,
     `         ${script.slice(44, 92)}…`,
@@ -563,7 +576,7 @@ const live = (() => {
         progress: rise(model, Math.max(2, invent - model)),
       } as never),
       framed('live-ep', episode, model + 0.4, FACTS.firstWord + 24, b, 1370, 600, 820),
-      chip('live-c1', 1370, 875, `${FACTS.model} · Kiro over ACP`, invent, C.pink),
+      chip('live-c1', 1370, 875, `${FACTS.model} · any ACP harness`, invent, C.pink),
       capFor('live', N.live),
     ],
   });
@@ -579,7 +592,43 @@ const exB = group({
   id: 'u-exB',
   opacity: win(S('exB'), E('exB'), 0.25),
   children: [
-    shot('exB-ep', episode, S('exB'), EX_B.from, E('exB')),
+    ...(EX_B.cut === null
+      ? [shot('exB-ep', episode, S('exB'), EX_B.from, E('exB'))]
+      : [
+          shot('exB-ep', episode, S('exB'), EX_B.from, S('exB') + cutAt),
+          shot('exB-ep2', episode, S('exB') + cutAt, EX_B.cut.to, E('exB')),
+          group({
+            id: 'exB-gap',
+            opacity: kf([
+              [S('exB') + cutAt - 0.001, 0],
+              [S('exB') + cutAt + 0.2, 1, 'cubic-out'],
+              [S('exB') + cutAt + 2.4, 1],
+              [S('exB') + cutAt + 2.8, 0, 'cubic-in'],
+            ]),
+            children: [
+              rect({
+                id: 'exB-gap-bg',
+                x: W / 2,
+                y: 735,
+                width: 860,
+                height: 54,
+                radius: 27,
+                fill: '#04060be6',
+                stroke: C.amber,
+                strokeWidth: 2,
+              }),
+              text({
+                id: 'exB-gap-t',
+                x: W / 2,
+                y: 735,
+                text: `${cutLen.toFixed(1)} s of re-planning cut here · the episode has it in full`,
+                size: 22,
+                font: MONO,
+                fill: C.ink,
+              } as never),
+            ],
+          }),
+        ]),
     group({
       id: 'exB-cut',
       opacity: win(S('exB'), S('exB') + 2.2, 0.2),
@@ -730,7 +779,7 @@ const rate = (() => {
         id: 'rate-note',
         x: W / 2,
         y: 855,
-        text: 'Measured through Kiro over ACP at its default effort, same prompt. ×N: how many times faster the model writes than the voice speaks.',
+        text: 'Measured over ACP, one harness and one prompt for every model, at its default effort. ×N: how many times faster the model writes than the voice speaks.',
         size: 22,
         font: SANS,
         fill: C.muted,
@@ -760,7 +809,13 @@ const byok = (() => {
       mark('byok', 'any'),
       C.cyan,
     ],
-    ['AGENTS', 'over ACP, their own login', ['Kiro', 'any ACP agent'], mark('byok', 'acp'), C.pink],
+    [
+      'AGENTS',
+      'any ACP harness, its own login',
+      ['OpenCode', 'Claude Code (adapter)', 'any ACP agent'],
+      mark('byok', 'acp'),
+      C.pink,
+    ],
   ];
   return group({
     id: 'u-byok',
@@ -885,9 +940,22 @@ const epClips = [
     asset: 'ep',
     start: S('exB') + 2.3,
     offset: EX_B.from + 2.3,
-    duration: EX_B.to - EX_B.from - 2.3,
+    duration: cutAt - 2.3,
     fadeIn: 0.25,
+    ...(EX_B.cut === null ? {} : { fadeOut: 0.08 }),
   }),
+  ...(EX_B.cut === null
+    ? []
+    : [
+        clip({
+          id: 'ep-b3',
+          asset: 'ep',
+          start: S('exB') + cutAt,
+          offset: EX_B.cut.to,
+          duration: EX_B.to - EX_B.cut.to,
+          fadeIn: 0.08,
+        }),
+      ]),
   clip({ id: 'ep-viewer', asset: 'viewer', start: S('exB') + (viewerStart - EX_B.from) }),
 ];
 const cuts = ['title', 'offline', 'montage', 'live', 'exA', 'exB', 'after', 'rate', 'byok', 'close'].map((u, i) =>

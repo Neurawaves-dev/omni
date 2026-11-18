@@ -8,7 +8,7 @@ The three-minute demo (2:55). One Omni composition cut from other Omni compositi
 
 Running order: the cold open and title; the problem; offline (code in, frames out); a montage; the agent's check, fix and look loop; the studio and its themes; live (the agent's first tool call); three excerpts of the live episode, the third with the viewer's interruption; what happened after; hosted lessons in English and Arabic side by side; how live is live; bring your own model; the close.
 
-One cut is not in real time: inside the viewer excerpt, 3.3 s of the agent re-planning are removed. A label says so on screen, and the episode has the gap in full. The on-screen numbers come from the take's log and the benchmark, as in the showreel.
+One cut is not in real time: inside the viewer excerpt, 5.6 s of the agent re-planning are removed (the showreel makes the cut, and this film plays it as is). A label says so on screen, and the episode has the gap in full. The on-screen numbers come from the take's log and the benchmark, as in the showreel.
 
 ```sh
 FILM_VOICE_MODULE=module:<provider module> node examples/film/narrate.ts   # the one new line

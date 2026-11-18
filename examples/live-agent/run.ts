@@ -1,7 +1,7 @@
 /**
- * Record a live episode made by an agent. A coding agent over ACP (Kiro on
- * Claude Haiku 5.5 by default) gets the episode's knowledge in its standing
- * prompt and three tools (speak, look, listen). On "Go" it narrates and
+ * Record a live episode made by an agent. A coding agent over ACP (Claude
+ * Haiku 5.5 by default) gets the episode's knowledge before the first message
+ * and three tools (speak, look, listen). On "Go" it narrates and
  * invents every visual as it speaks; Omni's engine voices each sentence and
  * fires each cue on its word, in real time. A scripted viewer interrupts
  * once with a spoken question, which is transcribed and handed to the agent.
@@ -9,6 +9,7 @@
  * voice and viewer tracks, and a log with every step's session time.
  *
  *   node examples/live-agent/run.ts --voice-provider module:<path> [--model claude-haiku-5.5]
+ *     [--voice <tutor voice id>] [--agent-cmd "<any ACP harness command>"]
  *     [--minutes 2.5] [--viewer-after 70] [--out <dir>] [--max-seconds 330]
  *
  * Real calls: the agent's (its own billing) and speech plus one transcription
@@ -43,6 +44,14 @@ const VIEWER_AFTER = Number(option('--viewer-after', '70'));
 const MAX_SECONDS = Number(option('--max-seconds', '330'));
 const VOICE_PROVIDER = option('--voice-provider', process.env.OMNI_VOICE_PROVIDER ?? '');
 const VIEWER_VOICE = option('--viewer-voice', 'cbc3add1f54546e6a4a1964bacb8b122');
+/** The tutor's voice: Luminous Expressive Female, a licensed house voice, distinct from the narrator and the viewer. */
+const TUTOR_VOICE = option('--voice', '57bdc0132f1d4e658a3e0f418d4d939d');
+/**
+ * Any ACP harness, as a command line ("opencode acp", "npx @agentclientprotocol/claude-agent-acp", ...). Plain ACP:
+ * the tools go in `session/new` as an MCP server and the knowledge is the first prompt. Without it, the runner uses
+ * kiro-cli acp with a local agent config that carries the knowledge as its standing prompt.
+ */
+const AGENT_CMD = option('--agent-cmd', '');
 const VIEWER_TEXT = option('--viewer-text', 'Wait, so why can I still hear people talking?');
 mkdirSync(OUT, { recursive: true });
 const write = (line: string) => process.stdout.write(`${line}\n`);
@@ -132,6 +141,7 @@ const session = new LiveAgentSession({
   theme: THEME,
   speech,
   speechModel: 'expressive',
+  voice: TUTOR_VOICE,
   viewer: { after: VIEWER_AFTER, audio: viewerAudio, script: VIEWER_TEXT },
   log: (e: LogEvent) => {
     lines.push(JSON.stringify(e));
@@ -155,24 +165,28 @@ const knowledge = agentKnowledge({
   minutes: MINUTES,
 });
 writeFileSync(join(OUT, 'knowledge.md'), knowledge);
-writeKiroAgent(agentDir, {
-  name: 'omni-live',
-  description: 'Omni live episode host',
-  prompt: knowledge,
-  mcpServers: {
-    'omni-live': {
-      command: process.execPath,
-      args: [join(HERE, 'mcp.ts')],
-      env: { OMNI_LIVE_URL: control.url, OMNI_LIVE_TOKEN: session.token },
-    },
-  },
-  tools: ['@omni-live'],
-  allowedTools: ['@omni-live'],
-});
+const omniLive = {
+  command: process.execPath,
+  args: [join(HERE, 'mcp.ts')],
+  env: { OMNI_LIVE_URL: control.url, OMNI_LIVE_TOKEN: session.token },
+};
+const plain = AGENT_CMD !== '';
+if (!plain) {
+  writeKiroAgent(agentDir, {
+    name: 'omni-live',
+    description: 'Omni live episode host',
+    prompt: knowledge,
+    mcpServers: { 'omni-live': omniLive },
+    tools: ['@omni-live'],
+    allowedTools: ['@omni-live'],
+  });
+}
 
 const credits: number[] = [];
 const agent = new AcpClient({
-  command: [...kiroCommand({ agent: 'omni-live', model: MODEL }), ...(EFFORT === '' ? [] : ['--effort', EFFORT])],
+  command: plain
+    ? AGENT_CMD.split(/\s+/).filter(Boolean)
+    : [...kiroCommand({ agent: 'omni-live', model: MODEL }), ...(EFFORT === '' ? [] : ['--effort', EFFORT])],
   cwd: agentDir,
   permission: allowTools(['speak', 'look', 'listen', 'omni-live']),
   onExtension: (e) => {
@@ -181,9 +195,28 @@ const agent = new AcpClient({
 });
 const wall0 = performance.now();
 await agent.start();
-const { sessionId } = await agent.newSession();
+const { sessionId } = await agent.newSession(
+  plain
+    ? {
+        mcpServers: [
+          {
+            name: 'omni-live',
+            command: omniLive.command,
+            args: omniLive.args,
+            env: Object.entries(omniLive.env).map(([name, value]) => ({ name, value })),
+          },
+        ],
+      }
+    : {},
+);
+if (plain) {
+  // Plain ACP has no standing prompt, so the knowledge is the session's first turn.
+  for await (const _ of agent.prompt(sessionId, `${knowledge}\n\nReply with the single word: ready. Wait for "Go."`)) {
+    // The answer to the prime is not needed.
+  }
+}
 const warmMs = Math.round(performance.now() - wall0);
-write(`agent ready in ${warmMs} ms (${MODEL})`);
+write(`agent ready in ${warmMs} ms (${plain ? AGENT_CMD : MODEL})`);
 
 await session.engine.start();
 session.log('go', { model: MODEL, warmMs });

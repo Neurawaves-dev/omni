@@ -145,7 +145,7 @@ const titleCard = group({
       id: 'ov-title-credit',
       x: W / 2,
       y: 620,
-      text: `${model} through Kiro over ACP  ·  Neurawaves voice  ·  Omni engine`,
+      text: `${model} over ACP  ·  Neurawaves voice  ·  Omni engine`,
       size: 30,
       font: SANS,
       fill: C.muted,
@@ -225,7 +225,7 @@ const strip = group({
       size: 26,
       anchorY: 0.5,
     }),
-    label('ov-model', W - 80, 56, `${model} · Kiro ACP`, { anchorX: 1, anchorY: 0.5, fill: C.ink }),
+    label('ov-model', W - 80, 56, `${model} · ACP`, { anchorX: 1, anchorY: 0.5, fill: C.ink }),
     label('ov-lead', W - 80, 92, keyframes(leadFrames as never) as never, { anchorX: 1, anchorY: 0.5, fill: C.cyan }),
     label('ov-cue', W - 420, 92, `cues on word  p95 ${p95} ms`, { anchorX: 1, anchorY: 0.5 }),
   ],
@@ -480,6 +480,7 @@ if (problems.length > 0)
   throw new Error(`The film is invalid: ${problems.map((p) => `${p.path ?? ''} ${p.message}`).join('; ')}`);
 
 /** What the session log says, for the showreel's callouts. Seconds are session (and film) time. */
+const cameraIn = fired.find((e) => e.verb === 'camera' && Number((e.args as string[] | undefined)?.[2] ?? 1) > 1.05);
 export const FACTS = {
   take: TAKE,
   model,
@@ -495,5 +496,8 @@ export const FACTS = {
   cues: fired.length,
   toolCalls: speaks.length,
   firstScript: String(speaks[0]?.script ?? ''),
+  /** Session times where a new section starts ({clear}), and of the first camera push-in, if any. */
+  sections: clears,
+  cameraIn: cameraIn?.t ?? null,
 };
 export default film;

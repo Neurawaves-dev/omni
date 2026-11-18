@@ -61,11 +61,11 @@ export const BYOK_PRESETS: Readonly<Record<string, ByokPreset>> = Object.freeze(
   }),
   acp: p({
     id: 'acp',
-    label: 'ACP agent (Kiro and others)',
+    label: 'ACP agent (any harness: OpenCode, Claude Code adapter, ...)',
     kind: 'agent',
     baseUrl: 'http://127.0.0.1:8790/v1',
     keyEnv: 'OMNI_ACP_TOKEN',
-    note: 'A coding agent as the model, with its own login and billing: `omni-acp serve -- kiro-cli acp --model claude-haiku-5.5` (@omni/acp).',
+    note: 'A coding agent as the model, with its own login and billing: `omni-acp serve -- opencode acp` (@omni/acp), or any other ACP harness command.',
   }),
   openai: p({
     id: 'openai',

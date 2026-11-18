@@ -23,7 +23,6 @@ for (const line of FILM.lines) {
 
 const take = JSON.parse(readFileSync(join(FACTS.take, 'words.json'), 'utf8')) as Word[];
 const starts = FILM.starts as Record<string, number>;
-const reelStarts = SHOWREEL.starts as Record<string, number>;
 /** Episode words in [from, to), placed at film time `at` for episode time `from`. */
 const span = (from: number, to: number, at: number) => {
   for (const w of take) {
@@ -34,11 +33,11 @@ const span = (from: number, to: number, at: number) => {
 const a = SHOWREEL.excerpts.a;
 const b = SHOWREEL.excerpts.b;
 span(a.from, a.to, starts.exA as number);
-span(47, 55, starts.exC as number);
-const firstPart = FILM.gap.from - (reelStarts.exB as number);
+span(FILM.excerptC.from, FILM.excerptC.to, starts.exC as number);
+const firstPart = FILM.gap.cutAt;
 span(b.from, b.from + firstPart, starts.exB as number);
 const answer = FACTS.answerWord ?? 0;
-span(answer - 0.37, answer + 5, (starts.exB as number) + firstPart);
+if (b.cut !== null) span(b.cut.to, answer + 5, (starts.exB as number) + firstPart);
 
 // The viewer's question: the transcription the agent got, spread over the time it was spoken.
 const events = readFileSync(join(FACTS.take, 'events.jsonl'), 'utf8')

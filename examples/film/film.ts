@@ -87,15 +87,29 @@ const showreel = prepare(showreelScene, new URL('../showreel/', import.meta.url)
 const R = SHOWREEL.starts as Record<string, number>;
 const unit = (id: string) => SHOWREEL.units.find((u) => u.id === id) as (typeof SHOWREEL.units)[number];
 const reelEnd = (id: string) => (R[id] as number) + unit(id).dur;
-/** Showreel time of an episode time inside the second excerpt. */
+/** The second excerpt, already cut inside the showreel (its re-planning gap, labelled there). */
 const EXB = SHOWREEL.excerpts.b;
-const reelOfEpisode = (e: number) => (R.exB as number) + (e - EXB.from);
 const viewerStart = FACTS.viewerStart ?? 70;
-const heardAt = (FACTS.viewerEnd ?? viewerStart + 4) + (FACTS.asrSeconds ?? 0.6);
-const answer = FACTS.answerWord ?? heardAt + 5;
-/** The re-planning gap that is cut: from 1 s after the transcript shows to 0.37 s before the answer's first word. */
-const GAP = { from: reelOfEpisode(heardAt + 1.0), to: reelOfEpisode(answer - 0.37) };
-const EXC = { from: 47.0, to: 55.0 };
+const answer = FACTS.answerWord ?? viewerStart + 10;
+/** Seconds into the excerpt where its cut is, and the showreel time of the end this film uses (answer + 5 s). */
+const exbCutAt = EXB.cut === null ? EXB.to - EXB.from : EXB.cut.from - EXB.from;
+const exbEnd = reelEnd('exB') - (EXB.to - (answer + 5));
+/** Where the cut lands in the film, and what it removed, for the captions. */
+const GAP = { cutAt: exbCutAt, cut: EXB.cut };
+/**
+ * The third excerpt: 8 s ending just after the take's camera push-in, else the section after the first excerpt,
+ * and never overlapping the other two excerpts.
+ */
+const EXC = (() => {
+  const a = SHOWREEL.excerpts.a;
+  const b = SHOWREEL.excerpts.b;
+  const fits = (from: number) =>
+    from >= a.to + 0.5 && (from + 8 <= b.from - 0.5 || from >= b.to + 0.5) && from + 8 <= FACTS.sessionEnd;
+  const pushed = FACTS.cameraIn === null ? null : FACTS.cameraIn - 6.5;
+  const section = (FACTS.sections as number[]).find((t) => fits(t + 0.3));
+  const from = pushed !== null && fits(pushed) ? pushed : section !== undefined ? section + 0.3 : a.to + 0.5;
+  return { from, to: from + 8 };
+})();
 
 type Seg =
   | { id: string; kind: 'reel'; parts: [number, number][]; voice?: { file: string; at: number } }
@@ -123,10 +137,7 @@ const SEGS: Seg[] = [
   {
     id: 'exB',
     kind: 'reel',
-    parts: [
-      [R.exB as number, GAP.from],
-      [GAP.to, reelOfEpisode(answer + 5)],
-    ],
+    parts: [[R.exB as number, exbEnd]],
     voice: reelVoice('exB'),
   },
   { id: 'after', kind: 'reel', parts: [[R.after as number, reelEnd('after')]], voice: reelVoice('after') },
@@ -180,39 +191,8 @@ const sceneNests: NodeSpec[] = SEGS.filter((s) => s.kind === 'scene').map((s) =>
 );
 const exC = nest(episode, { id: 'p-exC', start: S('exC') - EXC.from, window: [EXC.from, EXC.to] });
 
-/** The viewer excerpt's cut, said on screen. */
-const cutAt = S('exB') + (GAP.from - (R.exB as number));
-const cutChip = group({
-  id: 'cut-chip',
-  opacity: keyframes([
-    [cutAt - 0.001, 0],
-    [cutAt + 0.2, 1, 'cubic-out'],
-    [cutAt + 2.4, 1],
-    [cutAt + 2.8, 0, 'cubic-in'],
-  ] as never),
-  children: [
-    rect({
-      id: 'cut-bg',
-      x: W / 2,
-      y: 735,
-      width: 860,
-      height: 54,
-      radius: 27,
-      fill: '#04060be6',
-      stroke: C.amber,
-      strokeWidth: 2,
-    }),
-    text({
-      id: 'cut-t',
-      x: W / 2,
-      y: 735,
-      text: `${(GAP.to - GAP.from).toFixed(1)} s of re-planning cut here · the episode has it in full`,
-      size: 22,
-      font: MONO,
-      fill: C.ink,
-    } as never),
-  ],
-});
+/** Film time of the cut inside the viewer excerpt (the showreel draws its label). */
+const cutAt = S('exB') + exbCutAt;
 
 /** Hosted lessons, English and Arabic side by side, from the earlier demo's real calls. */
 const hostedN: NarrationData = JSON.parse(readFileSync(at('./data/narration/f-hosted.json'), 'utf8'));
@@ -359,7 +339,6 @@ const voiceClips = SEGS.flatMap((s) => {
   return [clip({ id: `vo-${s.id}`, asset: `vo-${s.id}`, start: S(s.id) + v.at })];
 });
 const epA = SHOWREEL.excerpts.a;
-const firstPart = GAP.from - (R.exB as number);
 const epClips = [
   clip({ id: 'ep-a', asset: 'ep', start: S('exA'), offset: epA.from, duration: epA.to - epA.from }),
   clip({
@@ -378,18 +357,22 @@ const epClips = [
     asset: 'ep',
     start: S('exB') + 2.3,
     offset: EXB.from + 2.3,
-    duration: firstPart - 2.3,
+    duration: exbCutAt - 2.3,
     fadeIn: 0.25,
     fadeOut: 0.08,
   }),
-  clip({
-    id: 'ep-b3',
-    asset: 'ep',
-    start: S('exB') + firstPart,
-    offset: answer - 0.37,
-    duration: reelOfEpisode(answer + 5) - GAP.to,
-    fadeIn: 0.08,
-  }),
+  ...(EXB.cut === null
+    ? []
+    : [
+        clip({
+          id: 'ep-b3',
+          asset: 'ep',
+          start: S('exB') + exbCutAt,
+          offset: EXB.cut.to,
+          duration: answer + 5 - EXB.cut.to,
+          fadeIn: 0.08,
+        }),
+      ]),
   clip({ id: 'ep-viewer', asset: 'viewer', start: S('exB') + (viewerStart - EXB.from) }),
 ];
 const palette = soundPalette(getTheme('noir'));
@@ -449,6 +432,7 @@ export const FILM = {
   total: TOTAL,
   starts: START,
   gap: GAP,
+  excerptC: EXC,
   lines: SEGS.flatMap((s) => {
     const v = (s as { voice?: { file: string; at: number } }).voice;
     if (v === undefined) return [];
@@ -476,7 +460,6 @@ export default composition({
     reelNest,
     ...sceneNests,
     exC,
-    cutChip,
     hosted,
   ],
 });

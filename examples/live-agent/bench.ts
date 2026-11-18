@@ -1,11 +1,11 @@
 /**
- * How "live" each model is. For every model, an ACP agent (kiro-cli acp by
- * default) gets the episode's knowledge as its prime, then writes the same
+ * How "live" each model is. For every model, an ACP harness gets the
+ * episode's knowledge as its prime, then writes the same
  * three sections of narration with cues, as text. Measured per section: time
  * to the first text, writing speed, the share that is spoken, how many
  * times faster than the voice it writes (the realtime factor: 1 or more
  * keeps up), and how many of its cues run cleanly on a fresh live scene.
- * Real calls: the agent's own billing (Kiro credits), nothing else.
+ * Real calls: the agent's own billing (the harness's credits), nothing else.
  *
  *   node examples/live-agent/bench.ts [--models a,b,c] [--out bench.json]
  */

@@ -82,7 +82,7 @@ export function agentKnowledge(o: KnowledgeOptions): string {
     '## How the episode runs',
     '- When you get the message "Go", call speak immediately with the cold open. No greeting before it, no planning text.',
     `- Aim for about ${o.minutes} minutes of speech in total: around ${Math.round(o.minutes * 14)} short sentences, then stop.`,
-    '- The viewer may interrupt you. Then a speak result says so, with what they heard and what they said, and the script you sent was not played. Answer them first, in one or two sentences, with new visuals made for the answer, then go back to the episode where it fits.',
+    '- The viewer may interrupt you. Then a speak result says so, with what they heard and what they said, and the script you sent was not played. In your very next speak call, answer their exact question in one or two sentences, with new visuals made for the answer. Never say you will come back to it. Then go back to the episode where it fits.',
     '- When the episode is complete, send the outro with speak, then reply with the single word: done.',
     '',
     '## The cue language',
