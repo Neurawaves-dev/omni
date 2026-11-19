@@ -31,7 +31,8 @@ import { text } from '@omni/text';
 import { getTheme, soundPalette } from '@omni/themes';
 import { BASS, notes, PAD, PLUCK } from '../demo/music.ts';
 
-const TAKE = process.env.OMNI_LIVE_TAKE ?? fileURLToPath(new URL('../../out/live-agent/take', import.meta.url));
+/** The recorded take: OMNI_LIVE_TAKE, else the committed one (take 11, 2026-11-18). */
+const TAKE = process.env.OMNI_LIVE_TAKE ?? fileURLToPath(new URL('./take', import.meta.url));
 const read = (name: string) => readFileSync(join(TAKE, name), 'utf8');
 
 type Event = { t: number; kind: string } & Record<string, unknown>;

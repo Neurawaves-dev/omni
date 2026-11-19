@@ -11,4 +11,4 @@ SHOWREEL_VOICE_MODULE=module:<provider module> node examples/showreel/narrate.ts
 pnpm omni render examples/showreel/showreel.ts -o out/showreel/omni-showreel.mp4 --workers 2
 ```
 
-Narration: the owner's designed presenter voice on the expressive model (USD 0.03 for the eight lines). The narration WAVs are written to `out/showreel/narration/` and not committed; the word timings in `data/narration/` are.
+Narration: the owner's designed presenter voice on the expressive model (USD 0.03 for the eight lines). Each line's WAV and its word timings are committed in `data/narration/`, so the reel renders from the repository.

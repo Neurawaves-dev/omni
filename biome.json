@@ -12,7 +12,8 @@
       "!**/schema/*.schema.json",
       "!**/*.md",
       "!examples/spine/assets/*.json",
-      "!examples/gallery/*/assets/*.json"
+      "!examples/gallery/*/assets/*.json",
+      "!examples/live-agent/take"
     ]
   },
   "formatter": {

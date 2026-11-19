@@ -925,7 +925,7 @@ const voiceClips = units
   .map((u) => {
     assets[`vo-${u.id}`] = {
       kind: 'audio',
-      src: fileURLToPath(new URL(`../../out/showreel/narration/${idOf(u.id)}.wav`, import.meta.url)),
+      src: fileURLToPath(new URL(`./data/narration/${idOf(u.id)}.wav`, import.meta.url)),
     };
     return clip({ id: `vo-${u.id}`, asset: `vo-${u.id}`, start: S(u.id) + (u.voiceAt ?? 0) });
   });

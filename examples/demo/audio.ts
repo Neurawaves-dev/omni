@@ -21,7 +21,7 @@ for (const { id } of UNITS) {
   const n = await loadNarration(new URL(`./data/narration/${id}.json`, import.meta.url));
   assets[`vo-${id}`] = {
     kind: 'audio',
-    src: `../../out/demo/narration/${id}.wav`,
+    src: `./data/narration/${id}.wav`,
     duration: n.duration,
     ...(n.sha256 === undefined ? {} : { sha256: n.sha256 }),
   };

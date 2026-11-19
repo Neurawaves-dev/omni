@@ -16,4 +16,4 @@ pnpm omni render examples/film/film.ts -o out/film/omni-demo.mp4 --workers 2
 node examples/film/captions.ts -o out/film/omni-demo.srt
 ```
 
-Narration: the owner's designed presenter voice on the expressive model, the same voice as the earlier demo and the showreel. It needs their narration WAVs in `out/demo/narration/` and `out/showreel/narration/`, and the earlier demo's footage in `out/demo/footage/`.
+Narration: the owner's designed presenter voice on the expressive model, the same voice as the earlier demo and the showreel. Its narration WAVs are committed beside their timings (`data/narration/` here, in `../showreel/` and in `../demo/`), and so is the live take it excerpts (`../live-agent/take/`). The earlier demo's footage frames (`out/demo/footage/`) are not committed, so the four footage scenes need a capture first (`examples/demo/capture`).

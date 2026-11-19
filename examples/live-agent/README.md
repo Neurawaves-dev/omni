@@ -17,13 +17,15 @@ Three voices: the tutor is "explainer" (`be01ea92181349ea8a9d9036208389fb`, a mi
 node examples/live-agent/run.ts --voice-provider module:<provider module> --effort low --out out/live-agent/take
 node examples/live-agent/run.ts --voice-provider module:<provider module> --agent-cmd "opencode acp" --out out/live-agent/take
 node examples/live-agent/run.ts --voice-provider module:<provider module> --asr file --out out/live-agent/take
-OMNI_LIVE_TAKE=$PWD/out/live-agent/take pnpm omni render examples/live-agent/film.ts -o out/live-agent/episode.mp4 --workers 2
+pnpm omni render examples/live-agent/film.ts -o out/live-agent/episode.mp4 --workers 2   # the committed take; OMNI_LIVE_TAKE=<dir> renders another
 node examples/live-agent/bench.ts --models claude-haiku-5.5,gpt-5.6-luna
 ```
 
 `--agent-cmd` runs any ACP harness the plain way: the tools go to `session/new` as an MCP server and the knowledge is the session's first turn. Without it, the runner uses Kiro (`kiro-cli acp`), the harness the takes were recorded with, whose agent config carries the knowledge as a standing prompt (`writeKiroAgent` in `@omni/acp`). Only that default path has been run end to end; `--agent-cmd` has not been tried with OpenCode or Claude Code yet. `--voice` picks the tutor voice, `--asr file` replaces realtime transcription with one file transcription after the question, and `--voice-provider fake` runs a dry take with the fake voice (only the agent is a real call; the fake voice has no realtime model, so the file path runs).
 
 ## The recorded take (2026-11-18, take 11)
+
+Committed in `take/`: the session log (`events.jsonl`), the scene (`session.json`, and `session.ir.json` as JSON IR), the word times, the agent's knowledge, the summary, and the tutor and viewer audio. The episode, the showreel and the film render from it.
 
 - Agent ready 1.6 s after start; first `speak` 5.2 s and first word heard 6.2 s after "Go".
 - 13 `speak` calls, 67 cues fired across 11 verbs (plot, flow, tween, text, rect, circle, arrow, ripple, count, chart, clear), none dropped, cue lateness 2 ms at p95.

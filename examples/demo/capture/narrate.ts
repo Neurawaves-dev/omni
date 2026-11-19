@@ -5,8 +5,9 @@
  * docs/agents/speech.md call for), so a cue lands within a few tens of milliseconds of its word.
  *
  * A scene is narrated again only when its script, voice or settings changed (a key beside the audio), so a fixed
- * line costs one request, not the whole film. Output: `out/demo/narration/<scene>.wav` (not committed) and
- * `data/narration/<scene>.json` (committed: the words, cues and timings the scenes pin to).
+ * line costs one request, not the whole film. Output: `out/demo/narration/<scene>.wav`, copied to
+ * `data/narration/<scene>.wav` beside `data/narration/<scene>.json` (both committed: the audio, and the words, cues
+ * and timings the scenes pin to).
  *
  *   DEMO_VOICE_MODULE=module:/abs/path/to/the/bridge/src/index.ts DEMO_VOICE_ID=<voice id> [DEMO_VOICE_MODEL=expressive]
  *     [DEMO_VOICE_SPEED=1] node examples/demo/capture/narrate.ts [scene ...] [--max-usd 0.25]
@@ -97,5 +98,6 @@ for (const id of todo) {
   });
   writeFileSync(`${wavDir}${id}.key`, keyOf(script));
   copyFileSync(written.json, `${dataDir}${id}.json`);
+  copyFileSync(`${wavDir}${id}.wav`, `${dataDir}${id}.wav`);
   console.log(`${id}: ${written.duration.toFixed(2)} s, ${written.words.length} words, ${written.cues.length} cues`);
 }

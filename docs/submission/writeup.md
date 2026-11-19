@@ -106,4 +106,4 @@ Everything below runs from the public repository with no key and no account (Lin
 
 Real voices need a Neurawaves developer key, and writing needs a model (a local one works: Ollama, LM Studio, llama.cpp or vLLM). If the hosted studio is live, its address and a judge sign-in are in the testing instructions of this entry.
 
-The demo video is `examples/film/`: one Omni composition cut from the showreel, the earlier demo's footage scenes and the live episode. The live episode it shows is `examples/live-agent/` (take 11). Inside the viewer excerpt, 4.5 s of the agent re-planning are cut, and a label says so on screen.
+The live episode and the showreel in the video render from the repository as they are (`pnpm omni render examples/showreel/showreel.ts -o out/showreel.mp4 --workers 2`, about 6 minutes), from the committed take and narration. The demo video is `examples/film/`: one Omni composition cut from the showreel, the earlier demo's footage scenes and the live episode. The live episode it shows is `examples/live-agent/` (take 11). Inside the viewer excerpt, 4.5 s of the agent re-planning are cut, and a label says so on screen.

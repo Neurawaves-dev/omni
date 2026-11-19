@@ -118,10 +118,10 @@ type Seg =
   | { id: string; kind: 'hosted'; len: number; voice: { file: string; at: number } };
 
 const reelVoice = (u: string) => ({
-  file: at(`../../out/showreel/narration/${unit(u).narration}.wav`),
+  file: at(`../showreel/data/narration/${unit(u).narration}.wav`),
   at: unit(u).voiceAt ?? 0.35,
 });
-const demoVoice = (id: string) => ({ file: at(`../../out/demo/narration/${id}.wav`), at: 0.35 });
+const demoVoice = (id: string) => ({ file: at(`../demo/data/narration/${id}.wav`), at: 0.35 });
 
 const SEGS: Seg[] = [
   { id: 'open', kind: 'reel', parts: [[0, R.offline as number]], voice: reelVoice('cold') },
@@ -141,7 +141,7 @@ const SEGS: Seg[] = [
     voice: reelVoice('exB'),
   },
   { id: 'after', kind: 'reel', parts: [[R.after as number, reelEnd('after')]], voice: reelVoice('after') },
-  { id: 'hosted', kind: 'hosted', len: 7.6, voice: { file: at('../../out/film/narration/f-hosted.wav'), at: 0.35 } },
+  { id: 'hosted', kind: 'hosted', len: 7.6, voice: { file: at('./data/narration/f-hosted.wav'), at: 0.35 } },
   { id: 'rate', kind: 'reel', parts: [[R.rate as number, reelEnd('rate')]], voice: reelVoice('rate') },
   { id: 'byok', kind: 'reel', parts: [[R.byok as number, reelEnd('byok')]], voice: reelVoice('byok') },
   { id: 'close', kind: 'reel', parts: [[R.close as number, reelEnd('close')]], voice: reelVoice('close') },
@@ -436,11 +436,8 @@ export const FILM = {
   lines: SEGS.flatMap((s) => {
     const v = (s as { voice?: { file: string; at: number } }).voice;
     if (v === undefined) return [];
-    const json = v.file
-      .replace(/\.wav$/, '.json')
-      .replace('/out/showreel/narration/', '/examples/showreel/data/narration/')
-      .replace('/out/demo/narration/', '/examples/demo/data/narration/')
-      .replace('/out/film/narration/', '/examples/film/data/narration/');
+    // Each narration WAV sits beside its JSON in a committed data/narration folder.
+    const json = v.file.replace(/\.wav$/, '.json');
     return [{ id: s.id, start: S(s.id) + v.at, json }];
   }),
 };

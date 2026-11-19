@@ -37,7 +37,7 @@ DEMO_VOICE_MODULE=module:<bridge module> DEMO_VOICE_ID=<voice> node examples/dem
 node examples/demo/build.ts                   # out/demo/omni-demo.mp4 and omni-demo.srt
 ```
 
-The frames, the narration audio and the finished MP4 are not committed (`out/demo/`, ignored by git). The scenes that use footage pass `omni check` only where that footage is on disk, and the tests (`examples/test/demo.test.ts`) skip those checks otherwise.
+The narration audio is committed beside its timings in `data/narration/`. The footage frames and the finished MP4 are not (`out/demo/`, ignored by git). The scenes that use footage pass `omni check` only where that footage is on disk, and the tests (`examples/test/demo.test.ts`) skip those checks otherwise.
 
 ## Real calls
 The capture and narration scripts are the only code here that spends money. A hosted lesson is limited to 100 s, the narration script refuses an estimate over `--max-usd`, and the private bridge logs every call. The browser that drives the studio resolves only `127.0.0.1` and, for the lesson, the call room's own domain, which never appears on screen.

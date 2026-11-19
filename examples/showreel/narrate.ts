@@ -1,7 +1,7 @@
 /**
  * Narrates the showreel's scripts (`scripts/<id>.txt`) with the owner's designed presenter voice on the expressive
  * model, through the voice provider module named by SHOWREEL_VOICE_MODULE. Word times are snapped to the audio's
- * onsets. Output: `out/showreel/narration/<id>.wav` (not committed) and `data/narration/<id>.json` (committed).
+ * onsets. Output: `out/showreel/narration/<id>.wav`, copied with its timings to `data/narration/<id>.wav` and `.json` (committed).
  * A script is narrated again only when it changed. Refuses to start above `--max-usd` (default 0.1).
  *
  *   SHOWREEL_VOICE_MODULE=module:/abs/path/to/provider.ts node examples/showreel/narrate.ts [id ...]
@@ -60,5 +60,6 @@ for (const id of todo) {
   });
   writeFileSync(`${wavDir}${id}.key`, keyOf(scriptOf(id)));
   copyFileSync(written.json, here(`data/narration/${id}.json`));
+  copyFileSync(`${wavDir}${id}.wav`, here(`data/narration/${id}.wav`));
   console.log(`${id}: ${written.duration.toFixed(2)} s, ${written.words.length} words`);
 }
