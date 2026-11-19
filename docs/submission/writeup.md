@@ -30,9 +30,31 @@ I also run a voice product, Neurawaves, and I wanted a tutor that draws while it
 
 ## How I built it, and how Kiro was used
 
-The product is a Kiro spec: 29 numbered requirements, a design with 15 correctness properties, and a task list in which every task names its requirements and its "done when" lines. Four steering files tell each agent how to work (read only your task, write tests first, commit per step, never push) and what the hard rules are. Each task ran in its own git worktree and wrote a short entry about what it built and measured.
+Kiro shows up twice in Omni: it built the product, and it runs inside it as the live model. `docs/kiro.md` lists every mechanism with the files that implement it: [how Omni uses Kiro](../kiro.md).
 
-Kiro's other mechanisms are in the product too. Four hooks check a scene on every save, guard against keys and vendor names, remind the agent about golden hashes, and run the tests of changed packages when the agent stops. The MCP server and the power let Kiro render and look at scenes from the chat. Each property of a package that exists has a test that runs at least 200 random cases; the two for packages not built yet (the publisher and the desktop recorder) wait for them. `docs/kiro.md` lists every mechanism with the files that implement it: [how Omni uses Kiro](../kiro.md).
+**Kiro Crew built it.** One conductor session (Claude Opus 5.5) wrote the research notes, then the spec, then split the work into 54 tasks. Each task names a model tier: Opus at max or xhigh effort for the engine core, audio and the studio server, Sonnet at xhigh or high for UI, gallery and docs. For each task the conductor spawned a sub-agent with a brief, in its own git worktree, and the sub-agent wrote a short entry of what it built and measured (30 entries in `docs/progress/entries/`). The conductor checked each entry against the task's "done when" lines, ran the checks itself, and merged. 37 tasks are done; the rest (publisher, desktop recorder, extra packs) are out of scope for this entry. A review task with fresh context audited the result, and its findings (F01 to F14) became the next fix task. Crew's memory and session history carried decisions across days, and the owner steered running work with live messages.
+
+**Kiro CLI runs inside the product.** `kiro-cli acp` is how Omni's live episode gets its model: `@omni/acp` starts the agent, hands it Omni's tools as an MCP server and streams its replies over the Agent Client Protocol. Claude Haiku 5.5 through Kiro made the whole live episode in the demo for 0.06 credits a take. The same path ran the benchmark of seven models (3.99 credits). Crew suits a long build with many agents, worktrees and memory; the CLI suits an agent used as a component, started by a program, with no window.
+
+**Custom agents.** `writeKiroAgent` writes a Kiro agent config for the live episode: its standing prompt is the episode's knowledge (the cue language, the canvas, the facts), and its allow-list holds only Omni's `speak` and `look` tools, so the agent can act on its first message and cannot touch anything else. In Crew, each sub-agent's brief plays the same role: its task, the requirement IDs to read, and the checks that prove it done.
+
+**Spec-driven development.** The spec in `.kiro/specs/omni/` has 29 numbered requirements with testable acceptance criteria, a design whose section 22 lists 15 correctness properties, and the task list. A sub-agent reads only the requirements and design sections its task cites, so its context stays small and its work can be checked line by line. The difference showed when the owner asked for new work in the last week. The live generative motion and the demo film were steered turn by turn, closer to vibe coding: fast to change direction, but the live episode took eleven recorded takes to get right, and each take was judged by eye rather than against a written line. The engine under it, built from the spec, changed in one place: a nesting bug the showreel exposed, fixed with a test.
+
+**Steering.** Four steering files are always included: how to work here (`agent-loop.md`: read only your task, tests first, commit per deliverable, never push), the stack and hard rules (`tech.md`), the package map (`structure.md`) and the product (`product.md`). The rules that mattered most were the ones a model cannot infer: never name the voice vendor (write "Neurawaves"), no wall clock or unseeded randomness in frame code (so renders repeat byte for byte), and the machine's limits (11 GB of RAM: one browser, one encode and two test workers at a time, so parallel agents did not exhaust it).
+
+**Hooks.** Four project hooks turn rules into checks:
+- a scene saved in the editor is checked with `omni check`;
+- every saved file is scanned for the vendor's name and for key formats;
+- an edit to the core or the renderer reminds the agent to run the golden hashes and the browser parity check;
+- when the agent stops, the tests of every changed package run, after the person agrees.
+
+The vendor rule is also scanned over the whole git history before the repository goes public.
+
+**MCP.** Omni ships its own MCP server (`omni mcp`, ten tools), so an agent can write a scene, read it back as text, look at a sheet of frames and render without leaving the chat. In the product, MCP is how a coding agent over ACP gets Omni's tools: the session's MCP server relays `speak` and `look` to the running engine.
+
+**Property-based testing.** Every property that has a package has a fast-check test of at least 200 random cases, with the seed logged. One caught a bug that unit tests missed. The mixing property (P9) found that the true-peak limiter could overshoot its ceiling: a ring buffer was sized for 32 values but briefly held 33 during a release, so the limiter forgot its last peaks. In the failing case the first stage peaked at +0.26 dBTP, 0.28 dB above its aim, and the output went over 0 dBTP. An earlier 0.018 dB overshoot, which had been patched with a second limiter stage, very likely came from the same bug. The Arabic reveal property (P12) fails if the step that keeps joined letters together is removed. The budget property (P10) races concurrent reservations against D1 in the Workers runtime and shows the spend cap holds.
+
+**Kiro powers.** Omni ships one: `kiro/power-omni`, the MCP server plus four skills (write a scene, render and check, narrate with cues, pick a theme), in the format Kiro documents, with a test for every required field. Tests check the power and the hooks against Kiro's documented formats. Neither was loaded into a real Kiro install during the build, because the agents were not allowed to change the machine's Kiro settings. The build itself used no third-party powers.
 
 ## Challenges
 
@@ -58,7 +80,7 @@ Planned and not built: benchmarks against Remotion and HyperFrames (there is no 
 
 ## Category: Frankenstein
 
-An offline renderer must be a pure function of time. A live voice agent is a stream that a person can interrupt at any moment. Those two designs do not fit together, and Omni sews them with anchors: a cue is pinned to a word, a beat or a marker, and both modes read the same anchors. The result is one scene that renders to a file and also plays live.
+An offline renderer must be a pure function of time. A live voice agent is a stream that a person can interrupt at any moment. Those two designs do not fit together, and Omni sews them with anchors: a cue is pinned to a word, a beat or a marker, and both modes read the same anchors. The result is one scene that renders to a file and also plays live. Around that seam are more parts that were not made to meet: a renderer that matches the browser frame for frame, coding agents over ACP as the live model, realtime speech recognition that decides when a viewer has finished speaking, TeX math, Arabic shaping, and a Cloudflare Worker studio with a spend ledger.
 
 ## Disclosure of pre-existing work
 
@@ -69,8 +91,19 @@ An offline renderer must be a pure function of time. A live voice agent is a str
 - **The video's narration** is synthetic speech in a voice designed on the owner's own voice account, made through the same private adapter. The live episode in it is a recorded session: Claude Haiku 5.5 through Kiro wrote the narration and every visual live, a Neurawaves voice spoke it, and the viewer's question is a second synthetic voice, labelled as such. The episode is shown as a frame-exact replay of the session log, with its recorded audio. The studio and hosted-lesson parts are drawn over footage captured from the local studio and two real hosted calls.
 - **The hosted voice-agent platform** runs the live lessons' model and call. It is a third-party service. Its per-minute price is metered in the studio's spend ledger.
 - **Open-source dependencies** are listed with their licenses in `THIRD_PARTY_LICENSES.md`. Fonts are under the SIL Open Font License. The engine code itself is original.
-- **Not included:** no third-party logo, trademarked name, footage or music appears in the gallery examples.
+- **Not included:** no third-party logo, footage or music appears in the gallery examples or the video. The music is composed by Omni's own audio engine. The video names models and tools as plain text only where it reports what was measured or what Omni supports (the benchmark table and the list of model presets).
 
 ## Try it
 
-The studio address and a judge sign-in are in the testing instructions of this entry. To run everything locally, follow the quick start in the [README](../../README.md). It needs Node, pnpm and ffmpeg. The demo video is `examples/film/` (one Omni composition cut from the showreel, the earlier demo's footage scenes and the live episode), and the live episode it shows is `examples/live-agent/`. Inside the viewer excerpt, 5.6 s of the agent re-planning are cut; a label says so on screen.
+Everything below runs from the public repository with no key and no account (Linux or macOS, Node 22.18 or newer, pnpm and ffmpeg).
+
+1. `pnpm install`, then `pnpm omni doctor` to check Node, ffmpeg, the encoders and the fonts.
+2. `pnpm omni render examples/gallery/kinetic-title/scene.ts -o out/kinetic-title.mp4 --workers 1`: a 16-second 1080p film with sound, in about 10 seconds.
+3. `pnpm omni check`, `pnpm omni sheet` and `pnpm omni inspect --at 2` on the same scene: what an agent reads before it renders.
+4. `pnpm -F @omni/studio dev:fake`: the studio on 127.0.0.1 with a fake model and a fake voice, signed in with the account it prints.
+5. `pnpm omni:link`, then `omni mcp`, or the Kiro power in `kiro/power-omni`, to drive Omni from an agent.
+6. `node examples/live-agent/run.ts --voice-provider fake` with `kiro-cli` signed in (or `--agent-cmd` for another ACP harness): a live episode with the fake voice, so only the agent's own credits are spent (about 0.06 credits).
+
+Real voices need a Neurawaves developer key, and writing needs a model (a local one works: Ollama, LM Studio, llama.cpp or vLLM). If the hosted studio is live, its address and a judge sign-in are in the testing instructions of this entry.
+
+The demo video is `examples/film/`: one Omni composition cut from the showreel, the earlier demo's footage scenes and the live episode. The live episode it shows is `examples/live-agent/` (take 11). Inside the viewer excerpt, 4.5 s of the agent re-planning are cut, and a label says so on screen.

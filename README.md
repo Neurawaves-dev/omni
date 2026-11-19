@@ -8,10 +8,10 @@ Open source under Apache-2.0, by Neurawaves. Status: pre-alpha, built for Kirowe
 
 ## Quick start
 
-Needs Node 22.18 or newer, pnpm 11 and ffmpeg on your PATH. These steps were run from a fresh `git clone` on 2026-11-17 (Linux, Node 26.8, ffmpeg n9.0.1).
+Needs Node 22.18 or newer, pnpm 11 and ffmpeg on your PATH. These steps were run from a fresh `git clone` on 2026-11-19 (Linux, Node 26.8, ffmpeg n9.0.1).
 
 ```sh
-pnpm install                  # 1 min 48 s on a cold store, over the network
+pnpm install                  # about 2 min on a cold store, over the network
 pnpm omni doctor              # Node, ffmpeg, encoders, CanvasKit, fonts, browser (2 s)
 pnpm omni render examples/gallery/kinetic-title/scene.ts -o out/kinetic-title.mp4 --workers 1
 ```
