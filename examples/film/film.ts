@@ -2,12 +2,12 @@
  * The three-minute demo film. One Omni composition cut from other Omni compositions:
  *
  * - the showreel (examples/showreel), nested once, with a time-remap curve that plays the parts of it this film uses
- *   in this film's order, with a cut inside the viewer excerpt that removes 3.3 s of the agent re-planning (labelled
- *   on screen; the episode has the gap in full);
- * - four scenes of the earlier demo (examples/demo), which are drawn over footage captured from the real studio,
- *   the agent's terminal loop and two real hosted lessons, each with its own narration;
- * - one more excerpt of the live episode (examples/live-agent), where the agent draws a chain of arrows and pushes
- *   the camera in.
+ *   in this film's order. Its live part is one connected story: the tutor explains, a viewer cuts in, the tutor is
+ *   stopped, the question is transcribed, and the display changes to the answer, with a cut inside it that removes
+ *   the agent's re-planning wait (labelled on screen; the episode has the gap in full);
+ * - scenes of the earlier demo (examples/demo), which are drawn over footage captured from the real studio, the
+ *   agent's terminal loop and two real hosted lessons, each with its own narration;
+ * - a short scene of how Kiro was used, drawn from the real files of the repository (`.kiro/`, the power).
  *
  * Every frame is drawn by Omni; nothing is a video file. The sound is the narration of each part, the live episode's
  * own voice and viewer, a synthesized bed ducked under them, and a sound on every cut.
@@ -35,6 +35,7 @@ import '@omni/math';
 import { captions, type NarrationData, narrationAnchors } from '@omni/speech';
 import { text } from '@omni/text';
 import { getTheme, soundPalette } from '@omni/themes';
+import { unitOf } from '../demo/kit.ts';
 import { BASS, HAT, notes, PAD, PLUCK } from '../demo/music.ts';
 import s1Scene from '../demo/scenes/s1-problem.ts';
 import s3Scene from '../demo/scenes/s3-loop.ts';
@@ -42,7 +43,8 @@ import s4aScene from '../demo/scenes/s4a-studio.ts';
 import s4bScene from '../demo/scenes/s4b-themes.ts';
 import s5bScene from '../demo/scenes/s5b-lesson-en-visuals.ts';
 import s6aScene from '../demo/scenes/s6a-lesson-ar.ts';
-import episodeScene, { FACTS } from '../live-agent/film.ts';
+import { kiroScene } from '../demo/scenes/s7-kiro.ts';
+import { FACTS } from '../live-agent/film.ts';
 import showreelScene, { SHOWREEL } from '../showreel/showreel.ts';
 
 const W = 1920;
@@ -80,41 +82,26 @@ const s4a = prepare(s4aScene, DEMO);
 const s4b = prepare(s4bScene, DEMO);
 const s5b = prepare(s5bScene, DEMO, ['captions']);
 const s6a = prepare(s6aScene, DEMO, ['captions']);
-const episode = prepare(episodeScene, new URL('../live-agent/', import.meta.url));
 const showreel = prepare(showreelScene, new URL('../showreel/', import.meta.url));
+/** How Kiro was used: the blueprint scene of the demo, drawn from the real files, with this film's shorter line. */
+const KIRO_LEN = 7.6;
+const kiroN: NarrationData = JSON.parse(readFileSync(at('./data/narration/f-kiro.json'), 'utf8'));
+const kiro = prepare(kiroScene(unitOf('f-kiro', kiroN, KIRO_LEN)), DEMO);
 
 // ---- the cut --------------------------------------------------------------------------------------------------
 const R = SHOWREEL.starts as Record<string, number>;
 const unit = (id: string) => SHOWREEL.units.find((u) => u.id === id) as (typeof SHOWREEL.units)[number];
 const reelEnd = (id: string) => (R[id] as number) + unit(id).dur;
-/** The second excerpt, already cut inside the showreel (its re-planning gap, labelled there). */
+/** The viewer excerpt, played whole, already cut inside the showreel (its re-planning gap, labelled there). */
 const EXB = SHOWREEL.excerpts.b;
 const viewerStart = FACTS.viewerStart ?? 70;
-const answer = FACTS.answerWord ?? viewerStart + 10;
-/** Seconds into the excerpt where its cut is, and the showreel time of the end this film uses (answer + 5 s). */
+/** Seconds into the excerpt where its cut is. */
 const exbCutAt = EXB.cut === null ? EXB.to - EXB.from : EXB.cut.from - EXB.from;
-const exbEnd = reelEnd('exB') - (EXB.to - (answer + 5));
 /** Where the cut lands in the film, and what it removed, for the captions. */
 const GAP = { cutAt: exbCutAt, cut: EXB.cut };
-/**
- * The third excerpt: 8 s ending just after the take's camera push-in, else the section after the first excerpt,
- * and never overlapping the other two excerpts.
- */
-const EXC = (() => {
-  const a = SHOWREEL.excerpts.a;
-  const b = SHOWREEL.excerpts.b;
-  const fits = (from: number) =>
-    from >= a.to + 0.5 && (from + 8 <= b.from - 0.5 || from >= b.to + 0.5) && from + 8 <= FACTS.sessionEnd;
-  const pushed = FACTS.cameraIn === null ? null : FACTS.cameraIn - 6.5;
-  const section = (FACTS.sections as number[]).find((t) => fits(t + 0.3));
-  const from = pushed !== null && fits(pushed) ? pushed : section !== undefined ? section + 0.3 : a.to + 0.5;
-  return { from, to: from + 8 };
-})();
-
 type Seg =
   | { id: string; kind: 'reel'; parts: [number, number][]; voice?: { file: string; at: number } }
   | { id: string; kind: 'scene'; scene: Composition; len: number; voice: { file: string; at: number } }
-  | { id: string; kind: 'episode'; from: number; len: number }
   | { id: string; kind: 'hosted'; len: number; voice: { file: string; at: number } };
 
 const reelVoice = (u: string) => ({
@@ -127,17 +114,22 @@ const SEGS: Seg[] = [
   { id: 'open', kind: 'reel', parts: [[0, R.offline as number]], voice: reelVoice('cold') },
   { id: 'problem', kind: 'scene', scene: s1, len: 11.3, voice: demoVoice('s1-problem') },
   { id: 'offline', kind: 'reel', parts: [[R.offline as number, reelEnd('offline')]], voice: reelVoice('offline') },
-  { id: 'montage', kind: 'reel', parts: [[R.montage as number, (R.montage as number) + 5.2]] },
   { id: 'loop', kind: 'scene', scene: s3, len: 20.3, voice: demoVoice('s3-loop') },
+  {
+    id: 'kiro',
+    kind: 'scene',
+    scene: kiro,
+    len: KIRO_LEN,
+    voice: { file: at('./data/narration/f-kiro.wav'), at: 0.35 },
+  },
   { id: 'studio', kind: 'scene', scene: s4a, len: 10.8, voice: demoVoice('s4a-studio') },
   { id: 'themes', kind: 'scene', scene: s4b, len: 6.8, voice: demoVoice('s4b-themes') },
   { id: 'live', kind: 'reel', parts: [[R.live as number, reelEnd('live')]], voice: reelVoice('live') },
   { id: 'exA', kind: 'reel', parts: [[R.exA as number, reelEnd('exA')]] },
-  { id: 'exC', kind: 'episode', from: EXC.from, len: EXC.to - EXC.from },
   {
     id: 'exB',
     kind: 'reel',
-    parts: [[R.exB as number, exbEnd]],
+    parts: [[R.exB as number, reelEnd('exB')]],
     voice: reelVoice('exB'),
   },
   { id: 'after', kind: 'reel', parts: [[R.after as number, reelEnd('after')]], voice: reelVoice('after') },
@@ -147,8 +139,7 @@ const SEGS: Seg[] = [
   { id: 'close', kind: 'reel', parts: [[R.close as number, reelEnd('close')]], voice: reelVoice('close') },
 ];
 
-const lenOf = (s: Seg) =>
-  s.kind === 'reel' ? s.parts.reduce((n, [a, b]) => n + (b - a), 0) : s.kind === 'episode' ? s.len : s.len;
+const lenOf = (s: Seg) => (s.kind === 'reel' ? s.parts.reduce((n, [a, b]) => n + (b - a), 0) : s.len);
 const START: Record<string, number> = {};
 let clock = 0;
 for (const s of SEGS) {
@@ -189,8 +180,6 @@ const reelNest = group({
 const sceneNests: NodeSpec[] = SEGS.filter((s) => s.kind === 'scene').map((s) =>
   nest((s as Extract<Seg, { kind: 'scene' }>).scene, { id: `p-${s.id}`, start: S(s.id), window: [0, lenOf(s)] }),
 );
-const exC = nest(episode, { id: 'p-exC', start: S('exC') - EXC.from, window: [EXC.from, EXC.to] });
-
 /** Film time of the cut inside the viewer excerpt (the showreel draws its label). */
 const cutAt = S('exB') + exbCutAt;
 
@@ -341,23 +330,14 @@ const voiceClips = SEGS.flatMap((s) => {
 const epA = SHOWREEL.excerpts.a;
 const epClips = [
   clip({ id: 'ep-a', asset: 'ep', start: S('exA'), offset: epA.from, duration: epA.to - epA.from }),
-  clip({
-    id: 'ep-c',
-    asset: 'ep',
-    start: S('exC'),
-    offset: EXC.from,
-    duration: EXC.to - EXC.from,
-    fadeIn: 0.15,
-    fadeOut: 0.2,
-  }),
-  // The second excerpt: its first 2.3 s sit under the narrator's line, then the viewer, then the cut to the answer.
-  clip({ id: 'ep-b1', asset: 'ep', start: S('exB'), offset: EXB.from, duration: 2.3, fadeOut: 0.3 }),
+  // The viewer excerpt: the tutor explaining sits under the narrator's line, then the viewer, then the cut to the answer.
+  clip({ id: 'ep-b1', asset: 'ep', start: S('exB'), offset: EXB.from, duration: SHOWREEL.quiet, fadeOut: 0.3 }),
   clip({
     id: 'ep-b2',
     asset: 'ep',
-    start: S('exB') + 2.3,
-    offset: EXB.from + 2.3,
-    duration: exbCutAt - 2.3,
+    start: S('exB') + SHOWREEL.quiet,
+    offset: EXB.from + SHOWREEL.quiet,
+    duration: exbCutAt - SHOWREEL.quiet,
     fadeIn: 0.25,
     fadeOut: 0.08,
   }),
@@ -369,14 +349,14 @@ const epClips = [
           asset: 'ep',
           start: S('exB') + exbCutAt,
           offset: EXB.cut.to,
-          duration: answer + 5 - EXB.cut.to,
+          duration: EXB.to - EXB.cut.to,
           fadeIn: 0.08,
         }),
       ]),
   clip({ id: 'ep-viewer', asset: 'viewer', start: S('exB') + (viewerStart - EXB.from) }),
 ];
 const palette = soundPalette(getTheme('noir'));
-const score = notes(TOTAL, { arpeggioFrom: 7.2, hatFrom: S('montage') });
+const score = notes(TOTAL, { arpeggioFrom: 7.2, hatFrom: S('loop') });
 const cuts = SEGS.slice(1).map((s) => sfx('transition', S(s.id) - 0.04, { id: `cut-${s.id}`, palette, gain: -15 }));
 const accents = [
   sfx('hit', (R.title as number) - 0.04, { id: 'title-hit', palette, gain: -8 }),
@@ -432,7 +412,6 @@ export const FILM = {
   total: TOTAL,
   starts: START,
   gap: GAP,
-  excerptC: EXC,
   lines: SEGS.flatMap((s) => {
     const v = (s as { voice?: { file: string; at: number } }).voice;
     if (v === undefined) return [];
@@ -456,7 +435,6 @@ export default composition({
     rect({ id: 'ground', x: W / 2, y: H / 2, width: W, height: H, fill: '#04060b' }),
     reelNest,
     ...sceneNests,
-    exC,
     hosted,
   ],
 });

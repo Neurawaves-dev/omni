@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "script": "Then a viewer cuts in.",
+  "script": "A minute in, it explains the hardware. {mark cut}Then a viewer cuts in.",
   "lang": "en",
   "provider": "voice-bridge",
   "model": null,
@@ -9,64 +9,129 @@
   "speed": 1.04,
   "timing": "exact",
   "sampleRate": 44100,
-  "duration": 1.2810657596371882,
+  "duration": 3.4753514739229026,
   "words": [
     {
-      "text": "Then",
+      "text": "A",
       "start": 0.16,
-      "end": 0.32,
+      "end": 0.24,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "minute",
+      "start": 0.24,
+      "end": 0.48,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "in,",
+      "start": 0.48,
+      "end": 0.8,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "it",
+      "start": 0.8,
+      "end": 0.88,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "explains",
+      "start": 0.88,
+      "end": 1.36,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "the",
+      "start": 1.36,
+      "end": 1.44,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "hardware.",
+      "start": 1.44,
+      "end": 1.92,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Then",
+      "start": 2.0345351473922904,
+      "end": 2.4,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "a",
-      "start": 0.32,
-      "end": 0.4,
+      "start": 2.4,
+      "end": 2.48,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "viewer",
-      "start": 0.4,
-      "end": 0.72,
+      "start": 2.48,
+      "end": 2.8,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "cuts",
-      "start": 0.72,
-      "end": 0.96,
+      "start": 2.8,
+      "end": 3.12,
       "speaker": null,
       "source": "exact"
     },
     {
       "text": "in.",
-      "start": 0.96,
-      "end": 1.2,
+      "start": 3.12,
+      "end": 3.36,
       "speaker": null,
       "source": "exact"
     }
   ],
   "cues": [],
-  "marks": [],
+  "marks": [
+    {
+      "kind": "mark",
+      "id": "cut",
+      "index": 0,
+      "order": 0,
+      "verb": "mark",
+      "args": ["cut"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 7,
+      "start": 2.0345351473922904,
+      "end": 2.4,
+      "ref": "Then"
+    }
+  ],
   "requests": [
     {
-      "text": "Then a viewer cuts in.",
+      "text": "A minute in, it explains the hardware. Then a viewer cuts in.",
       "speaker": null,
       "voice": "73f0ca370b444f75b9bc06149b633814",
       "start": 0,
-      "duration": 1.2810657596371882,
+      "duration": 3.4753514739229026,
       "firstWord": 0,
-      "endWord": 5,
+      "endWord": 12,
       "timing": "exact",
-      "id": "vb_a70957354ab841a697",
+      "id": "vb_17449d658aa341128e",
       "charged": null
     }
   ],
   "alignment": {
-    "words": 5,
-    "matched": 5,
+    "words": 12,
+    "matched": 12,
     "ratio": 1
   },
-  "sha256": "8e1905ac9c7fba596d48db66227aee9546607a7b8e0b0554f205f6822f5885e8"
+  "sha256": "7103757d3d122cfa2b425dc147bcdc283c1809268d26c7a5f4c2879c711e80f7"
 }

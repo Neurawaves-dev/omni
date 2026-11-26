@@ -17,7 +17,7 @@ import {
   tween,
 } from '@omni/core';
 import { column, row } from '@omni/layout';
-import { captions, cueAnchor, narrationAnchors } from '@omni/speech';
+import { captions, cueAnchor, type NarrationData, narrationAnchors } from '@omni/speech';
 import { loadNarration } from '@omni/speech/node';
 import { text } from '@omni/text';
 import { look } from '../gallery/kit-a.ts';
@@ -30,13 +30,20 @@ export const FPS = 30;
 export { look };
 export type Look = ReturnType<typeof look>;
 
-/** A scene's narration, its cue anchors (composition time = narration time + LEAD) and its length. */
+/**
+ * A scene's narration, its cue anchors (composition time = narration time + LEAD) and its length. `unit` reads a
+ * demo scene's own narration; `unitOf` takes narration from elsewhere (the film's own lines) and a length.
+ */
 export async function unit(id: UnitId) {
   const n = await loadNarration(new URL(`./data/narration/${id}.json`, import.meta.url));
+  return unitOf(id, n, unitDuration(id));
+}
+
+export function unitOf(id: string, n: NarrationData, duration: number) {
   return {
     id,
     n,
-    duration: unitDuration(id),
+    duration,
     anchors: narrationAnchors(n, { start: LEAD }),
     /** The time a `{show name}` cue of the script fires, as a TimeRef, with an optional offset in seconds. */
     cue: (name: string, offset = 0): TimeRef => at(cueAnchor(n, 'show', name), { offset }),
@@ -50,7 +57,7 @@ export async function unit(id: UnitId) {
     },
   };
 }
-export type Unit = Awaited<ReturnType<typeof unit>>;
+export type Unit = ReturnType<typeof unitOf>;
 
 /** Burned-in captions with the spoken word marked, drawn in the scene's theme. */
 export function captionBar(u: Unit, o: { y?: number; size?: number } = {}): NodeSpec {

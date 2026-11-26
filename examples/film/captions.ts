@@ -1,6 +1,7 @@
 /**
  * The film's captions as SRT: every narrated line at its place in the film, the live episode's own voice in the
- * three excerpts (cut where the film cuts), and the viewer's question as it was transcribed.
+ * two excerpts (cut where the film cuts, and left out where the narrator speaks over it), and the viewer's question
+ * as it was transcribed.
  *
  *   node examples/film/captions.ts [-o out/film/omni-demo.srt]
  */
@@ -39,11 +40,14 @@ const span = (from: number, to: number, at: number) => {
 const a = SHOWREEL.excerpts.a;
 const b = SHOWREEL.excerpts.b;
 span(a.from, a.to, starts.exA as number);
-span(FILM.excerptC.from, FILM.excerptC.to, starts.exC as number);
+// The tutor explaining sits under the narrator's bridge line, which has its own captions: the tutor's captions begin
+// with the first whole sentence after that line, so no fragment of a sentence appears alone.
 const firstPart = FILM.gap.cutAt;
-span(b.from, b.from + firstPart, starts.exB as number);
-const answer = FACTS.answerWord ?? 0;
-if (b.cut !== null) span(b.cut.to, answer + 5, (starts.exB as number) + firstPart);
+const tutorFrom =
+  FACTS.sentences.find((x) => x.start >= b.from + SHOWREEL.quiet && x.start < (FACTS.viewerStart ?? 0))?.start ??
+  b.from + firstPart;
+span(tutorFrom, b.from + firstPart, (starts.exB as number) + (tutorFrom - b.from));
+if (b.cut !== null) span(b.cut.to, b.to, (starts.exB as number) + firstPart);
 
 // The viewer's question: the transcription the agent got, spread over the time it was spoken.
 const events = readFileSync(join(FACTS.take, 'events.jsonl'), 'utf8')

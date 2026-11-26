@@ -2,15 +2,16 @@
  * s7-kiro: how Omni was built with Kiro, drawn as a blueprint. The four boxes list what is really in the repository:
  * the spec files, the steering files, the hook files and the power's skills, read from `.kiro/` and `kiro/power-omni/`
  * when this scene loads. The hook strip shows the real output of `omni check` on the card the loop scene fixed.
+ * `kiroScene(unit)` draws it for any narration with the cues `{show spec}`, `{show steering}`, `{show hooks}` and
+ * `{show power}`; the demo uses its own line, the demo film a shorter one.
  */
-import { composition, group, keyframes, type NodeSpec, path, rect, tween } from '@omni/core';
+import { type Composition, composition, group, keyframes, type NodeSpec, path, rect, tween } from '@omni/core';
 import '@omni/themes';
 import { readdirSync } from 'node:fs';
 import { text } from '@omni/text';
 import terminalData from '../data/terminal.json' with { type: 'json' };
-import { captionBar, FPS, H, look, unit, W, wipe } from '../kit.ts';
+import { captionBar, FPS, H, look, type Unit, unit, W, wipe } from '../kit.ts';
 
-const u = await unit('s7-kiro');
 const L = look('blueprint');
 const enter = L.easing('enter');
 const FEATURES = { liga: 0, calt: 0 } as const;
@@ -44,7 +45,7 @@ const CX0 = 96 + BOX.w / 2;
 const CY = 520;
 const boxCx = (k: number): number => CX0 + k * PITCH;
 
-function boxNode(box: Box, k: number): NodeSpec {
+function boxNode(u: Unit, box: Box, k: number): NodeSpec {
   const start = u.cueSeconds(box.cue) - 0.25;
   const hw = BOX.w / 2;
   const hh = BOX.h / 2;
@@ -123,7 +124,7 @@ function boxNode(box: Box, k: number): NodeSpec {
 }
 
 /** An arrow from one box to the next, drawn as the next box starts. */
-function arrow(k: number): NodeSpec {
+function arrow(u: Unit, k: number): NodeSpec {
   const x1 = boxCx(k) + BOX.w / 2 + 12;
   const x2 = boxCx(k + 1) - BOX.w / 2 - 12;
   const start = u.cueSeconds((BOXES[k + 1] as Box).cue) - 0.5;
@@ -145,111 +146,118 @@ const checked = (terminalData as { commands: { shown: string; lines: string[] }[
 );
 if (checked === undefined) throw new Error('No captured omni check of loop/fixed.ts in data/terminal.json.');
 const RESULT = ((checked.lines[0] as string).split(';')[0] as string).split(', ').slice(0, 4).join(', ');
-const tHooks = u.cueSeconds('hooks');
 const STRIP = { x: 96, y: 790, w: 1728, h: 70 };
 
-const strip: NodeSpec[] = [
-  rect({
-    id: 'hook-strip',
-    x: STRIP.x + STRIP.w / 2,
-    y: STRIP.y + STRIP.h / 2,
-    width: STRIP.w,
-    height: STRIP.h,
-    stroke: L.color('ink'),
-    strokeWidth: 2,
-    fill: `${L.color('surface')}cc`,
-    opacity: tween(0, 1, { start: tHooks + 0.6, duration: 0.4, easing: enter }),
-  }),
-  text({
-    id: 'hook-save',
-    text: 'save loop/fixed.ts',
-    style: 'code',
-    size: 24,
-    fill: L.color('muted'),
-    features: FEATURES,
-    anchorX: 0,
-    x: STRIP.x + 32,
-    y: STRIP.y + STRIP.h / 2,
-    opacity: tween(0, 1, { start: tHooks + 0.9, duration: 0.3, easing: enter }),
-  }),
-  text({
-    id: 'hook-arrow',
-    text: '→  check-scene-on-save  →',
-    style: 'code',
-    size: 24,
-    fill: L.color('accent'),
-    features: FEATURES,
-    anchorX: 0,
-    x: STRIP.x + 32 + 19 * 14.4,
-    y: STRIP.y + STRIP.h / 2,
-    opacity: tween(0, 1, { start: tHooks + 1.5, duration: 0.3, easing: enter }),
-  }),
-  text({
-    id: 'hook-result',
-    text: RESULT,
-    style: 'code',
-    size: 24,
-    fill: L.color('positive'),
-    features: FEATURES,
-    anchorX: 0,
-    x: STRIP.x + 32 + 19 * 14.4 + 26 * 14.4,
-    y: STRIP.y + STRIP.h / 2,
-    opacity: tween(0, 1, { start: tHooks + 2.3, duration: 0.3, easing: enter }),
-  }),
-];
-
-export default composition({
-  id: 'demo-s7-kiro',
-  width: W,
-  height: H,
-  fps: FPS,
-  duration: u.duration,
-  seed: 35,
-  theme: { id: 'blueprint' },
-  anchors: u.anchors,
-  children: [
-    rect({ id: 'ground', x: W / 2, y: H / 2, width: W, height: H, fill: L.color('bg') }),
-    rect({ id: 'kicker-mark', x: 103, y: 104, width: 14, height: 14, fill: L.color('accent') }),
+function hookStrip(u: Unit): NodeSpec[] {
+  const tHooks = u.cueSeconds('hooks');
+  return [
+    rect({
+      id: 'hook-strip',
+      x: STRIP.x + STRIP.w / 2,
+      y: STRIP.y + STRIP.h / 2,
+      width: STRIP.w,
+      height: STRIP.h,
+      stroke: L.color('ink'),
+      strokeWidth: 2,
+      fill: `${L.color('surface')}cc`,
+      opacity: tween(0, 1, { start: tHooks + 0.6, duration: 0.4, easing: enter }),
+    }),
     text({
-      id: 'kicker-label',
-      text: 'HOW IT WAS BUILT',
-      style: 'label',
+      id: 'hook-save',
+      text: 'save loop/fixed.ts',
+      style: 'code',
+      size: 24,
+      fill: L.color('muted'),
+      features: FEATURES,
+      anchorX: 0,
+      x: STRIP.x + 32,
+      y: STRIP.y + STRIP.h / 2,
+      opacity: tween(0, 1, { start: tHooks + 0.9, duration: 0.3, easing: enter }),
+    }),
+    text({
+      id: 'hook-arrow',
+      text: '→  check-scene-on-save  →',
+      style: 'code',
       size: 24,
       fill: L.color('accent'),
+      features: FEATURES,
       anchorX: 0,
-      x: 126,
-      y: 104,
-      opacity: tween(0, 1, { start: 0.2, duration: 0.3, easing: enter }),
+      x: STRIP.x + 32 + 19 * 14.4,
+      y: STRIP.y + STRIP.h / 2,
+      opacity: tween(0, 1, { start: tHooks + 1.5, duration: 0.3, easing: enter }),
     }),
     text({
-      id: 'headline',
-      text: 'Built with Kiro',
-      style: 'headline',
-      size: 72,
-      fill: L.color('ink'),
+      id: 'hook-result',
+      text: RESULT,
+      style: 'code',
+      size: 24,
+      fill: L.color('positive'),
+      features: FEATURES,
       anchorX: 0,
-      x: 96,
-      y: 190,
-      kinetic: { by: 'grapheme', from: { opacity: 0 }, stagger: 1, easing: 'linear' },
-      progress: tween(0, 1, { start: 0.3, duration: 1.0, easing: 'linear' }),
+      x: STRIP.x + 32 + 19 * 14.4 + 26 * 14.4,
+      y: STRIP.y + STRIP.h / 2,
+      opacity: tween(0, 1, { start: tHooks + 2.3, duration: 0.3, easing: enter }),
     }),
-    ...BOXES.map(boxNode),
-    ...[0, 1, 2].map(arrow),
-    ...strip,
-    rect({
-      id: 'rule',
-      x: W / 2,
-      y: 772,
-      width: 1728,
-      height: 2,
-      fill: L.color('grid'),
-      opacity: keyframes([
-        [0, 0],
-        [tHooks, 0],
-        [tHooks + 0.6, 1],
-      ]),
-    }),
-    captionBar(u, { y: 985 }),
-    wipe(L.color('accent'), enter),
-  ],
-});
+  ];
+}
+
+export function kiroScene(u: Unit): Composition {
+  const tHooks = u.cueSeconds('hooks');
+  return composition({
+    id: 'demo-s7-kiro',
+    width: W,
+    height: H,
+    fps: FPS,
+    duration: u.duration,
+    seed: 35,
+    theme: { id: 'blueprint' },
+    anchors: u.anchors,
+    children: [
+      rect({ id: 'ground', x: W / 2, y: H / 2, width: W, height: H, fill: L.color('bg') }),
+      rect({ id: 'kicker-mark', x: 103, y: 104, width: 14, height: 14, fill: L.color('accent') }),
+      text({
+        id: 'kicker-label',
+        text: 'HOW IT WAS BUILT',
+        style: 'label',
+        size: 24,
+        fill: L.color('accent'),
+        anchorX: 0,
+        x: 126,
+        y: 104,
+        opacity: tween(0, 1, { start: 0.2, duration: 0.3, easing: enter }),
+      }),
+      text({
+        id: 'headline',
+        text: 'Built with Kiro',
+        style: 'headline',
+        size: 72,
+        fill: L.color('ink'),
+        anchorX: 0,
+        x: 96,
+        y: 190,
+        kinetic: { by: 'grapheme', from: { opacity: 0 }, stagger: 1, easing: 'linear' },
+        progress: tween(0, 1, { start: 0.3, duration: 1.0, easing: 'linear' }),
+      }),
+      ...BOXES.map((box, k) => boxNode(u, box, k)),
+      ...[0, 1, 2].map((k) => arrow(u, k)),
+      ...hookStrip(u),
+      rect({
+        id: 'rule',
+        x: W / 2,
+        y: 772,
+        width: 1728,
+        height: 2,
+        fill: L.color('grid'),
+        opacity: keyframes([
+          [0, 0],
+          [tHooks, 0],
+          [tHooks + 0.6, 1],
+        ]),
+      }),
+      captionBar(u, { y: 985 }),
+      wipe(L.color('accent'), enter),
+    ],
+  });
+}
+
+export default kiroScene(await unit('s7-kiro'));

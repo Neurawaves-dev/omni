@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "script": "Built with Kiro: {show spec}a spec, {show steering}steering files, {show hooks}hooks, {show power}and a power.",
+  "lang": "en",
+  "provider": "voice-bridge",
+  "model": null,
+  "voice": "73f0ca370b444f75b9bc06149b633814",
+  "voices": {},
+  "speed": 1.04,
+  "timing": "exact",
+  "sampleRate": 44100,
+  "duration": 3.7888208616780044,
+  "words": [
+    {
+      "text": "Built",
+      "start": 0.16,
+      "end": 0.4,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "with",
+      "start": 0.4,
+      "end": 0.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "Kiro:",
+      "start": 0.56,
+      "end": 1.04,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "a",
+      "start": 1.04,
+      "end": 1.12,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "spec,",
+      "start": 1.12,
+      "end": 1.68,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "steering",
+      "start": 1.7087074829931972,
+      "end": 2.16,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "files,",
+      "start": 2.16,
+      "end": 2.56,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "hooks,",
+      "start": 2.56,
+      "end": 3.04,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "and",
+      "start": 3.12,
+      "end": 3.2,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "a",
+      "start": 3.2,
+      "end": 3.28,
+      "speaker": null,
+      "source": "exact"
+    },
+    {
+      "text": "power.",
+      "start": 3.28,
+      "end": 3.76,
+      "speaker": null,
+      "source": "exact"
+    }
+  ],
+  "cues": [
+    {
+      "kind": "cue",
+      "id": "cue-0",
+      "index": 0,
+      "order": 0,
+      "verb": "show",
+      "args": ["spec"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 3,
+      "start": 1.04,
+      "end": 1.12,
+      "ref": "a"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-1",
+      "index": 1,
+      "order": 1,
+      "verb": "show",
+      "args": ["steering"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 5,
+      "start": 1.7087074829931972,
+      "end": 2.16,
+      "ref": "steering"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-2",
+      "index": 2,
+      "order": 2,
+      "verb": "show",
+      "args": ["hooks"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 7,
+      "start": 2.56,
+      "end": 3.04,
+      "ref": "hooks,"
+    },
+    {
+      "kind": "cue",
+      "id": "cue-3",
+      "index": 3,
+      "order": 3,
+      "verb": "show",
+      "args": ["power"],
+      "edge": "start",
+      "offset": 0,
+      "span": false,
+      "word": 8,
+      "start": 3.12,
+      "end": 3.2,
+      "ref": "and"
+    }
+  ],
+  "marks": [],
+  "requests": [
+    {
+      "text": "Built with Kiro: a spec, steering files, hooks, and a power.",
+      "speaker": null,
+      "voice": "73f0ca370b444f75b9bc06149b633814",
+      "start": 0,
+      "duration": 3.7888208616780044,
+      "firstWord": 0,
+      "endWord": 11,
+      "timing": "exact",
+      "id": "vb_21de5a1d033441f7a6",
+      "charged": null
+    }
+  ],
+  "alignment": {
+    "words": 11,
+    "matched": 11,
+    "ratio": 1
+  },
+  "sha256": "f8651876157cdef6ea074c95ea83458ce0a41e322a919d8727f33251d45dd355"
+}

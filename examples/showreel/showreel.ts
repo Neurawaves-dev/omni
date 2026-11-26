@@ -87,13 +87,31 @@ const answerWord = FACTS.answerWord ?? viewerStart + 9;
  * The live excerpts, in episode time. The second one cuts the agent's re-planning (from 1 s after the transcript
  * shows to just before the answer) when it is longer than 1.5 s, with a label on screen; the episode keeps it.
  */
-const EX_A = { from: FACTS.firstWord - 0.3, to: FACTS.firstWord + 12.7 };
+const sentences = FACTS.sentences;
+const doneSentences = sentences.filter((s) => s.complete);
+/** The end of the last complete sentence that ends by `t`. */
+const sentenceEndBy = (t: number): number =>
+  Math.max(...doneSentences.filter((s) => s.end <= t).map((s) => s.end), FACTS.firstWord);
+/** Both excerpts start and end on sentence boundaries, so no one is cut off in the middle of a word the film chose. */
+const EX_A = { from: FACTS.firstWord - 0.3, to: sentenceEndBy(FACTS.firstWord + 12.5) + 0.25 };
 const heardAt = (FACTS.viewerEnd ?? viewerStart + 4) + (FACTS.asrSeconds ?? 0.6);
 const CUT = { from: heardAt + 1.0, to: answerWord - 0.37 };
+/**
+ * The viewer sample is one connected story: the tutor is heard explaining (the two sentences before the viewer
+ * speaks), the viewer cuts in, the tutor is stopped mid-word, the question appears as it is transcribed, and the
+ * display changes to the answer. It ends after the answer's second sentence, where the answer's own picture starts.
+ */
+const explained = doneSentences.filter((s) => s.end < viewerStart);
+const answered = doneSentences.filter((s) => s.start >= answerWord - 0.1);
 const EX_B = {
-  from: viewerStart - 2.4,
-  to: answerWord + 6.5,
+  from: (explained[explained.length - 2]?.start ?? viewerStart - 5) - 0.15,
+  to: ((answered[1] ?? answered[0])?.end ?? answerWord + 8) + 0.3,
   cut: CUT.to - CUT.from > 1.5 ? CUT : null,
+};
+/** "1:05" for an episode time of 65 s. */
+const minSec = (t: number): string => {
+  const s = Math.round(t);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 const cutLen = EX_B.cut === null ? 0 : EX_B.cut.to - EX_B.cut.from;
 /** Seconds into the second excerpt where the cut is (its first part's length). */
@@ -261,13 +279,13 @@ function framed(
   });
 }
 
-const capFor = (u: string, n: NarrationData) =>
+const capFor = (u: string, n: NarrationData, y = 1000) =>
   captions({
     id: `cap-${u}`,
     narration: n,
     prefix: `${u}-`,
     x: W / 2,
-    y: 1000,
+    y,
     size: 36,
     maxChars: 60,
     font: SANS,
@@ -583,10 +601,24 @@ const live = (() => {
 })();
 
 // ---- 6, 7 the episode itself, with its own voice -------------------------------------------------------------------
+/**
+ * Where in the episode a shot is from: a chip in the top left (clear of the episode's own strip and of the agent's
+ * visuals) that says it from `a` to `b`, so every jump in time is named on screen.
+ */
+const clockChip = (id: string, episodeTime: number, a: number, b: number): NodeSpec =>
+  group({
+    id: `${id}-win`,
+    opacity: win(a, b, 0.2),
+    children: [chip(id, 300, 122, `${minSec(episodeTime)} into the episode`, a, C.amber, 400)],
+  });
+
 const exA = group({
   id: 'u-exA',
   opacity: win(S('exA'), E('exA'), 0.25),
-  children: [shot('exA-ep', episode, S('exA'), EX_A.from, E('exA'))],
+  children: [
+    shot('exA-ep', episode, S('exA'), EX_A.from, E('exA')),
+    clockChip('exA-clock', FACTS.firstWord, S('exA') + 0.3, E('exA') - 0.2),
+  ],
 });
 const exB = group({
   id: 'u-exB',
@@ -629,14 +661,10 @@ const exB = group({
             ],
           }),
         ]),
-    group({
-      id: 'exB-cut',
-      opacity: win(S('exB'), S('exB') + 2.2, 0.2),
-      children: [
-        rect({ id: 'exB-veil', x: W / 2, y: H / 2, width: W, height: H, fill: '#04060b99' }),
-        headline('exB-h', W / 2, 520, 'Then a viewer cuts in.', S('exB') + 0.2, 84, C.pink),
-      ],
-    }),
+    // Where this part is from, before and after the cut, then what the narrator says over the tutor explaining.
+    clockChip('exB-clock1', EX_B.from, S('exB') + 0.3, S('exB') + cutAt - 0.2),
+    ...(EX_B.cut === null ? [] : [clockChip('exB-clock2', EX_B.cut.to, S('exB') + cutAt + 0.3, E('exB') - 0.2)]),
+    capFor('exB', N.cut, 880),
   ],
 });
 
@@ -941,16 +969,20 @@ function idOf(u: string): string {
     close: 'r11-close',
   }[u] as string;
 }
+/**
+ * Seconds of the second excerpt that sit under the narrator's line (the tutor explaining), so they play quieter: until
+ * the line ends, and never into the viewer's first word.
+ */
+const QUIET = Math.min(cutAt - 0.5, viewerStart - EX_B.from - 0.1, 0.25 + N.cut.duration + 0.2);
 const epClips = [
   clip({ id: 'ep-a', asset: 'ep', start: S('exA'), offset: EX_A.from, duration: EX_A.to - EX_A.from }),
-  // The first seconds of the second excerpt sit under the narrator's line, so they play quieter.
-  clip({ id: 'ep-b1', asset: 'ep', start: S('exB'), offset: EX_B.from, duration: 2.3, fadeOut: 0.3 }),
+  clip({ id: 'ep-b1', asset: 'ep', start: S('exB'), offset: EX_B.from, duration: QUIET, fadeOut: 0.3 }),
   clip({
     id: 'ep-b2',
     asset: 'ep',
-    start: S('exB') + 2.3,
-    offset: EX_B.from + 2.3,
-    duration: cutAt - 2.3,
+    start: S('exB') + QUIET,
+    offset: EX_B.from + QUIET,
+    duration: cutAt - QUIET,
     fadeIn: 0.25,
     ...(EX_B.cut === null ? {} : { fadeOut: 0.08 }),
   }),
@@ -1037,6 +1069,8 @@ export const SHOWREEL = {
   rows,
   /** The live excerpts, in episode time. */
   excerpts: { a: EX_A, b: EX_B },
+  /** Seconds at the start of the second excerpt that play under the narrator's line. */
+  quiet: QUIET,
   /** Each unit's length and where its narration starts (seconds into the unit), for films that cut the reel. */
   units: units.map((u) => ({
     id: u.id,

@@ -41,7 +41,7 @@ const events: Event[] = read('events.jsonl')
   .split('\n')
   .map((l) => JSON.parse(l) as Event);
 const summary = JSON.parse(read('summary.json')) as { model: string; duration: number; viewerStart: number | null };
-const words = JSON.parse(read('words.json')) as { text: string; start: number; end: number }[];
+const words = JSON.parse(read('words.json')) as { text: string; start: number; end: number; turn?: number }[];
 const session = parse(read('session.ir.json'));
 
 const W = 1920;
@@ -88,6 +88,28 @@ const leads = events.filter(
   (e) => e.kind === 'speak-return' && typeof e.ahead === 'number' && (e.ahead as number) < 20,
 );
 const clears = fired.filter((e) => e.verb === 'clear').map((e) => e.t);
+/**
+ * The take's sentences in session seconds: a run of words that ends at a word with . ? or !, or at the end of a
+ * turn (an interrupted sentence ends there, unfinished). Films cut the episode at these boundaries.
+ */
+const sentences = (() => {
+  const out: { start: number; end: number; complete: boolean }[] = [];
+  let cur: { start: number; end: number; turn: number } | null = null;
+  for (const w of words) {
+    if (cur !== null && w.turn !== cur.turn) {
+      out.push({ start: cur.start, end: cur.end, complete: false });
+      cur = null;
+    }
+    cur ??= { start: w.start, end: w.end, turn: w.turn ?? 0 };
+    cur.end = w.end;
+    if (/[.?!]$/.test(w.text)) {
+      out.push({ start: cur.start, end: cur.end, complete: true });
+      cur = null;
+    }
+  }
+  if (cur !== null) out.push({ start: cur.start, end: cur.end, complete: false });
+  return out;
+})();
 const speaks = events.filter((e) => e.kind === 'speak');
 const model = summary.model
   .replace('claude-haiku-5.5', 'Claude Haiku 5.5')
@@ -516,6 +538,8 @@ export const FACTS = {
   firstScript: String(speaks[0]?.script ?? ''),
   /** Session times where a new section starts ({clear}), and of the first camera push-in, if any. */
   sections: clears,
+  /** The take's sentences (start and end in session seconds), for cutting at their boundaries. */
+  sentences,
   cameraIn: cameraIn?.t ?? null,
 };
 export default film;
