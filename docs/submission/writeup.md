@@ -2,7 +2,30 @@
 
 Category: Frankenstein. Omni is open source under Apache-2.0, made by Hassen Hamdi (Neurawaves).
 
-Omni is an engine and a kit for motion graphics, video and audio that coding agents drive from code. The same scene also runs as a live voice lesson, where each visual appears on the spoken word that names it.
+## In 30 seconds
+
+**What it is.** Omni is an open-source engine where a coding agent writes a video as code, reads back what it drew as text, fixes it and renders it. The same scene runs live: a model narrates and draws an explainer while it speaks, and a viewer can interrupt with a spoken question.
+
+**The problem.** Coding agents cannot see video, so they guess or wait for a person to watch the render. Omni gives them eyes in text: `omni check`, `omni inspect` and one sheet of nine frames.
+
+**Who it is for.** Developers who ask agents for video. Teachers and creators who want a visual to land on the word it belongs to. Anyone who wants a motion tool on their own machine, with their own model.
+
+**Why it needed Kiro.** A Kiro spec gave agents a plan and a way to check their work: 29 requirements and 54 tasks, each ending in "done when" lines. Kiro Crew ran one sub-agent per task (262 commits in five days). Then `kiro-cli` became the live model inside the product.
+
+**Try it.** Clone the repository: no key and no account, and a 16-second film renders in about 10 seconds.
+
+## Kiro features used, and where to find each
+
+| Kiro feature | What it did here | Where |
+|---|---|---|
+| Specs | 29 requirements, a design with 15 correctness properties, 54 tasks with "done when" lines | [`.kiro/specs/omni/`](https://github.com/Neurawaves-dev/omni/tree/build/.kiro/specs/omni) |
+| Steering | Four always-included files: how an agent works here, the stack and hard rules, the package map, the product | [`.kiro/steering/`](https://github.com/Neurawaves-dev/omni/tree/build/.kiro/steering) |
+| Hooks | Four: check a scene on save, guard against keys and vendor names, golden-hash reminder, tests of changed packages on stop | [`.kiro/hooks/`](https://github.com/Neurawaves-dev/omni/tree/build/.kiro/hooks) |
+| Kiro Crew | A conductor and one sub-agent per task, each with a model tier, in its own git worktree, each writing a progress entry (30 of them) | [`docs/progress/`](https://github.com/Neurawaves-dev/omni/tree/build/docs/progress) |
+| Kiro CLI and custom agent | `kiro-cli acp` is the live model: `writeKiroAgent` makes an agent whose standing prompt is the episode's knowledge and whose only tools are `speak` and `look` | [`packages/acp/`](https://github.com/Neurawaves-dev/omni/tree/build/packages/acp), [`examples/live-agent/`](https://github.com/Neurawaves-dev/omni/tree/build/examples/live-agent) |
+| MCP | `omni mcp` serves ten tools, so an agent writes, checks and renders without leaving the chat; the live agent gets its tools from a session MCP server | [`packages/agent/`](https://github.com/Neurawaves-dev/omni/tree/build/packages/agent) |
+| Power | `kiro/power-omni`: the MCP server plus four skills, in the format Kiro documents | [`kiro/power-omni/`](https://github.com/Neurawaves-dev/omni/tree/build/kiro/power-omni) |
+| Property-based testing | 13 of the 15 properties have tests of at least 200 random cases each (the other two belong to packages not built yet); one found a limiter bug that unit tests missed | [`docs/kiro.md`](https://github.com/Neurawaves-dev/omni/blob/build/docs/kiro.md) |
 
 ## Inspiration
 
@@ -73,6 +96,14 @@ The vendor rule is also scanned over the whole git history before the repository
 - In the last full run: 193 tests in the agent package, 180 in the studio, 116 in the examples (130 with the demo footage on disk), 89 in live, and every other package passing.
 - One real Arabic lesson on the hosted engine fired 5 visuals from the tutor's own words. The delay after the phrase was 122 ms at the median and 263 ms at p95, over 52.5 s and USD 0.030.
 - The studio's first page loads 14.8 KB gzipped, and a browser check ran 164 checks with no accessibility issue reported.
+
+## Built to outlast the hackathon
+
+- **Open and offline.** Apache-2.0. Rendering needs no key, no account and no network, so a classroom, a laptop on a train or a CI job can run it.
+- **Agents can pick it up cold.** `omni docs` is a one-page index written for an agent, there is an MCP server and a Kiro power, and errors carry a code, a hint and a link to their doc. All 16 packages have a README and a generated API page.
+- **Any model, any voice.** Sixteen model presets, from Ollama and LM Studio on your own machine to cloud keys, plus any coding agent over the Agent Client Protocol. Voices plug in through one small provider interface, and the repository ships a fake voice so nothing needs an account to start.
+- **For learners.** Live lessons run in English and Arabic, right to left, with every visual landing on the phrase that names it. All ten themes pass WCAG AA contrast.
+- **Spend-safe by design.** The studio server keeps a spend ledger with a hard cap per user and for the whole studio, and a property test races concurrent calls against it.
 
 ## What is next
 
