@@ -53,7 +53,7 @@ I also run a voice product, Neurawaves, and I wanted a tutor that draws while it
 
 ## How I built it, and how Kiro was used
 
-Kiro shows up twice in Omni: it built the product, and it runs inside it as the live model. `docs/kiro.md` lists every mechanism with the files that implement it: [how Omni uses Kiro](../kiro.md).
+Kiro shows up twice in Omni: it built the product, and it runs inside it as the live model. `docs/kiro.md` lists every mechanism with the files that implement it: [how Omni uses Kiro](https://github.com/Neurawaves-dev/omni/blob/build/docs/kiro.md).
 
 **Kiro Crew built it.** One conductor session (Claude Opus 5.5) wrote the research notes, then the spec, then split the work into 54 tasks. Each task names a model tier: Opus at max or xhigh effort for the engine core, audio and the studio server, Sonnet at xhigh or high for UI, gallery and docs. For each task the conductor spawned a sub-agent with a brief, in its own git worktree, and the sub-agent wrote a short entry of what it built and measured (30 entries in `docs/progress/entries/`). The conductor checked each entry against the task's "done when" lines, ran the checks itself, and merged. 37 tasks are done; the rest (publisher, desktop recorder, extra packs) are out of scope for this entry. A review task with fresh context audited the result, and its findings (F01 to F14) became the next fix task. Crew's memory and session history carried decisions across days, and the owner steered running work with live messages.
 
